@@ -10,7 +10,7 @@ already does. The model understands; the simulation computes. Under 2 GB for gam
 
 ## Where it stands
 - **Written and working as code:** draft laws, changing and ending laws, talks with terms and counter-offers, own answers to events, their pages, contract tests (`tests/suites/terms.gd`, `study.gd`).
-- **Not good enough to play:** the model gets 4 of 18 unusual messages right at step 200, 9 at step 400 (later steps: audit, section 1); the engine gives absurd results even for right readings (audit, section 2).
+- **Not good enough to play:** the model gets 4 of 18 unusual messages right at step 200, 9 at steps 400 and 600 (audit, section 1); the engine gives absurd results even for right readings (audit, section 2).
 - **Waiting for the owner:** section 4 of the audit, the architecture that replaces size words and effect points. Nothing of it is built. Do not build before the owner agrees.
 - **Not started:** parties and ministers in the player's words; packaging the model with the game (`tools/mind/get.sh` is named in `tools/memory.sh` but does not exist, `tools/release.sh` does not pack it).
 
@@ -75,6 +75,17 @@ It is auditing the same systems and plans bills with stages (`sim.s.bills`), sit
 Agreed between the sessions on 1 January, **not approved by the owner**: votes party by party (its unapproved patch has `SimParliament.chance(sim, dispute, stand)`; `SimMade.chance` then goes), tax bases added once in the budget
 module, sizes by money and people reached through conditions, one shared read-only table of people and branches (columns in our audit, section 4). Its documents: `docs/simulation-audit.md` and `docs/continue.md` on its branch;
 raw results on `claude/simulation-audit-backup`, never to be merged. The format of effects will change; that session wants to agree it with us before building. Do not rely on `SimEconomy.diminish`.
+
+## Web access: what there was, what is left
+Findings only, nothing was changed or built.
+- **The first AI (3.7 MB network) had it, in a narrow form**: "Online mode", experimental, **off by default** (`app/sources.gd`, `data/sources.json`, Settings). The network never searched or read the web. It only helped to find
+  which of 58 listed topics a question was about. Code then put an address together from a fixed list and a country code, read one figure by fixed rules, checked it and showed it beside the answer, with source and date.
+  The player's words were never sent, and nothing entered the simulation. Ten sources are listed; three ever worked and are on (UN, Inter-Parliamentary Union, World Bank).
+- **Still there, unchanged:** the same file, topics and switch, for questions, the cards of prepared decisions and the offices.
+- **Not connected to the new AI:** player-written laws, talks and answers to events never use it, and the language model never sees a figure from it. The local model process itself has no web access.
+- **With and without:** never compared. Every test of Qwen ran without it. There is nothing to switch on for the model yet, so such a test needs work first.
+- Worth knowing before anyone builds it: figures for laws should come from the shared table (audit, section 4), which works offline and keeps saves repeatable. Online figures in the simulation would make two players' games differ.
+  Online facts could help with what no table covers ("how many beekeepers"), but the present sources hold national statistics, not such things.
 
 ## Unfinished checks
 - **Memory and speed of the exported game with this adapter: not measured.** The last figure, 1,237 MB at most (game 526, model 711; Linux, drawn by the processor), is from before the laws, the talks and the

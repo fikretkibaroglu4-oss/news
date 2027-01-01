@@ -1,0 +1,248 @@
+
+model ready after 0.9 s, 2 threads
+
+=== PLAYER (law DEU): Anyone who plants a hedge instead of a fence gets their water bill halved for three years
+MODEL  [order, 1.8 s] Message: Anyone who plants a hedge instead of a fence gets their water bill halved for three years
+       -> pay | who: anyone who plants a hedge instead of a fence | sum: half of the water bill | end: three years
+MODEL  [belongs to, 0.6 s] People: anyone who plants a hedge instead of a fence
+       -> farmers | few
+MODEL  [follows, 2.9 s] Measure: half of the water bill for anyone who plants a hedge instead of a fence
+       -> why: Hedgehogs get shelter, and farmers lose a little money. | reach: some | felt: hardly | better: environment, incomes | worse: - | for: farmers, people in the countryside | against: -
+       5.3 s together
+DRAFT  [law] pay | who: anyone who plants a hedge instead of a fence | sum: half of the water bill | end: three years
+ENGINE matched who=farmers what=; heads 0.01000 (size class from the model); market from the list; sum 0.5 each=- months=36; fund={  }
+ENGINE keeps of the reading: better ["environment", "incomes"], worse [], for ["farmers", "rural"], against []
+RESULT costs $12.8 billion, raises $0 million a year (sum assumed by the engine); { "approval": 0.4, "balance": -0.25 }; passes 95%
+
+=== PLAYER (law DEU): Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+MODEL  [order, 1.9 s] Message: Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+       -> require | who: lottery winners above 10 million | what: spend a tenth of it in the town where the ticket was sold
+MODEL  [belongs to, 0.7 s] People: lottery winners above 10 million
+       -> people on very high incomes | handful
+MODEL  [belongs to, 0.5 s] Subject: spend a tenth of it in the town where the ticket was sold
+       -> taxes | small
+MODEL  [follows, 3.3 s] Measure: lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+       -> why: The town gets something to spend on, and the winners get a little more. | reach: rare | felt: hardly | better: fairness, supply | worse: - | for: people in the countryside | against: people on very high incomes
+       6.3 s together
+DRAFT  [law] require | who: lottery winners above 10 million | what: spend a tenth of it in the town where the ticket was sold
+ENGINE matched who=rich what=; heads 0.00005 (size class from the model); market from the list; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["fairness", "supply"], worse [], for ["rural"], against ["rich"]
+RESULT costs $205 million, raises $0 million a year; { "approval": 0.02, "inflation": 0.0, "growth": 0.0, "balance": 0.0 }; passes 94%
+
+=== PLAYER (law DEU): Beekeepers may put hives on the roofs of all ministries, and the honey is sold to pay for school gardens
+MODEL  [order, 2.4 s] Message: Beekeepers may put hives on the roofs of all ministries, and the honey is sold to pay for school gardens
+       -> allow | who: beekeepers | what: put hives on the roofs of all ministries // pay | who: school gardens | what: sale of honey | fund: sales of honey
+MODEL  [belongs to, 0.6 s] People: beekeepers
+       -> farmers | rare
+MODEL  [belongs to, 0.5 s] Subject: put hives on the roofs of all ministries
+       -> pollution | small
+MODEL  [follows, 2.8 s] Measure: beekeepers may put hives on the roofs of all ministries
+       -> why: The state has less to hide, and the bees stay safe. | reach: handful | felt: hardly | better: environment, honesty | worse: - | for: everyone | against: -
+MODEL  [belongs to, 0.4 s] People: school gardens
+       -> children | few
+MODEL  [belongs to, 0.4 s] Subject: sale of honey
+       -> food | small
+MODEL  [belongs to, 0.4 s] Subject: sales of honey
+       -> food | small
+MODEL  [follows, 2.8 s] Measure: sale of honey for school gardens
+       -> why: Schools get fruit and money, and farmers earn less. | reach: some | felt: hardly | better: education, supply | worse: incomes, business | for: children, schools | against: farmers
+       10.5 s together
+DRAFT  [law] allow | who: beekeepers | what: put hives on the roofs of all ministries // pay | who: school gardens | what: sale of honey | fund: sales of honey
+ENGINE matched who=farmers what=pollution; heads 0.00120 (size class from the model); market small; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["environment", "honesty"], worse [], for ["everyone"], against []
+ENGINE matched who=children what=food; heads 0.01000 (size class from the model); market small; sum - each=- months=0; fund={ "by": "tax", "what": "food", "who": "", "said": "sales of honey", "market": "small" }
+ENGINE keeps of the reading: better ["education", "supply"], worse ["incomes", "business"], for ["children"], against ["farmers"]
+RESULT costs $41 million, raises $41 million a year; { "approval": -0.55, "integrity": 0.28, "growth": 0.0 }; passes 84%
+
+=== PLAYER (law DEU): Charge companies 50 cents for every email they send to staff after 8 pm, and give the money to the staff
+MODEL  [order, 3.1 s] Message: Charge companies 50 cents for every email they send to staff after 8 pm, and give the money to the staff
+       -> pay | who: companies | what: every email they send to staff after 8 pm | sum: 50 cents // pay | who: the staff | what: the money for emails they send to staff after 8 pm
+MODEL  [belongs to, 0.5 s] Subject: every email they send to staff after 8 pm
+       -> the administration | none
+MODEL  [follows, 3.3 s] Measure: 50 cents towards every email they send to staff after 8 pm for companies
+       -> why: Staff get paid for work they do at home, and companies save on email. | reach: some | felt: somewhat | better: business, fairness | worse: - | for: companies, staff | against: -
+MODEL  [belongs to, 0.5 s] Subject: the money for emails they send to staff after 8 pm
+       -> the police | tiny
+MODEL  [follows, 2.9 s] Measure: the money for emails they send to staff after 8 pm for the staff
+       -> why: Staff feel watched, and the police have to call twice a day. | reach: some | felt: strongly | better: - | worse: safety, order | for: - | against: police officers, employees
+       10.2 s together
+DRAFT  [law] pay | who: companies | what: every email they send to staff after 8 pm | sum: 50 cents // pay | who: the staff | what: the money for emails they send to staff after 8 pm
+ENGINE matched who=firms what=public_offices; heads 0.20000 (list of groups); market none; sum 0.5 each=true months=12; fund={  }
+ENGINE keeps of the reading: better ["business", "fairness"], worse [], for ["firms"], against []
+ENGINE matched who=workers what=police; heads 0.42000 (list of groups); market tiny; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better [], worse ["safety", "order"], for ["workers"], against ["police_officers"]
+RESULT costs $215 million, raises $0 million a year; { "growth": 0.01, "approval": 0.35, "stability": -0.81, "balance": 0.0 }; passes 89%
+
+=== PLAYER (law NGA): Retired submarines become hostels for homeless people
+MODEL  [order, 1.2 s] Message: Retired submarines become hostels for homeless people
+       -> wish | what: hostels for homeless people | only: retired submarines
+MODEL  [ideas, 2.5 s] Country: Nigeria
+Goal: Retired submarines become hostels for homeless people
+       -> spend | what: a boat for every homeless person // require | who: the state | what: build a boat for every homeless person // pay | who: retired submarines | what: a hotel
+       3.7 s together
+DRAFT  [wish] 
+IDEA   spend | what: a boat for every homeless person
+IDEA   require | who: the state | what: build a boat for every homeless person
+IDEA   pay | who: retired submarines | what: a hotel
+
+=== PLAYER (law DEU): Let grandparents take the parental leave instead of the parents, if both parents work
+MODEL  [order, 1.4 s] Message: Let grandparents take the parental leave instead of the parents, if both parents work
+       -> allow | who: grandparents | what: take the parental leave | if: both parents work
+MODEL  [belongs to, 0.5 s] People: grandparents
+       -> families | few
+MODEL  [belongs to, 0.5 s] Subject: take the parental leave
+       -> working hours | none
+MODEL  [follows, 2.8 s] Measure: grandparents may take the parental leave
+       -> why: Children stay in the same household, and parents have less work. | reach: some | felt: strongly | better: community, fairness | worse: business | for: families, workers | against: young people
+       5.2 s together
+DRAFT  [law] allow | who: grandparents | what: take the parental leave | if: both parents work
+ENGINE matched who=families what=working_time; heads 0.01000 (size class from the model); market none; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["community", "fairness"], worse ["business"], for ["families", "workers"], against ["young"]
+RESULT costs $0 million, raises $0 million a year; { "stability": 0.29, "approval": 0.97, "growth": -0.26 }; passes 91%
+
+=== PLAYER (law DEU): Replace school grades with a letter from the teacher, except in the last year
+MODEL  [order, 1.5 s] Message: Replace school grades with a letter from the teacher, except in the last year
+       -> require | what: a letter from the teacher for school grades | except: the last year
+MODEL  [belongs to, 0.5 s] Subject: a letter from the teacher for school grades
+       -> school posts | small
+MODEL  [follows, 2.7 s] Measure: duty: a letter from the teacher for school grades
+       -> why: Teachers feel it more strongly, and schools spend some money on it. | reach: many | felt: strongly | better: education, honesty | worse: - | for: teachers | against: -
+       4.8 s together
+DRAFT  [law] require | what: a letter from the teacher for school grades | except: the last year
+ENGINE matched who= what=schools; heads 0.18000 (list of groups); market from the list; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["education", "honesty"], worse [], for ["teachers"], against []
+RESULT costs $205 million, raises $0 million a year; { "growth": 0.18, "approval": 0.83, "integrity": 2.89, "balance": 0.0 }; passes 96%
+
+=== PLAYER (law DEU): Farmers near airports get 900 dollars a year for the noise, airlines pay for it
+MODEL  [order, 1.9 s] Message: Farmers near airports get 900 dollars a year for the noise, airlines pay for it
+       -> pay | who: farmers near airports | sum: 900 dollars a year | fund: tax on airlines
+MODEL  [belongs to, 0.5 s] People: farmers near airports
+       -> farmers | few
+MODEL  [belongs to, 0.5 s] Subject: airlines
+       -> flights | medium
+MODEL  [follows, 2.9 s] Measure: 900 dollars a year for farmers near airports
+       -> why: Farmers who fly get paid for it, and the airport gets more room. | reach: some | felt: somewhat | better: business, incomes | worse: - | for: farmers, companies | against: -
+       5.7 s together
+DRAFT  [law] pay | who: farmers near airports | sum: 900 dollars a year | fund: tax on airlines
+ENGINE matched who=farmers what=; heads 0.01000 (size class from the model); market from the list; sum 900.0 each=true months=0; fund={ "by": "tax", "what": "flights", "who": "", "said": "tax on airlines", "market": "medium" }
+ENGINE keeps of the reading: better ["business", "incomes"], worse [], for ["farmers", "firms"], against []
+RESULT costs $752 million, raises $752 million a year; { "growth": 0.02, "approval": 0.18 }; passes 94%
+
+=== PLAYER (more): only within 10 kilometres, and make it 1200
+MODEL  [order, 1.9 s] Message: only within 10 kilometres, and make it 1200
+       -> pay | who: farmers near airports | sum: 1200 dollars a year | only: within 10 kilometres
+MODEL  [belongs to, 0.5 s] People: farmers near airports
+       -> farmers | few
+MODEL  [follows, 2.8 s] Measure: 1200 dollars a year for farmers near airports
+       -> why: Farmers who fly get paid for it, and the airport has to build a plane. | reach: some | felt: somewhat | better: business, incomes | worse: - | for: farmers | against: -
+       5.2 s together
+DRAFT  [law] pay | who: farmers near airports | sum: 1200 dollars a year | only: within 10 kilometres
+ENGINE matched who=farmers what=; heads 0.01000 (size class from the model); market from the list; sum 1200.0 each=true months=0; fund={  }
+ENGINE keeps of the reading: better ["business", "incomes"], worse [], for ["farmers"], against []
+RESULT costs $1.0 billion, raises $0 million a year; { "growth": 0.02, "approval": 0.21, "balance": -0.02 }; passes 95%
+
+=== PLAYER (law DEU): Swap the tax on wages for one on land over the next ten years
+MODEL  [order, 1.0 s] Message: Swap the tax on wages for one on land over the next ten years
+       -> untax | what: wages | end: ten years
+MODEL  [follows, 3.0 s] Measure: no tax on wages
+       -> why: Workers earn more for the same work, and firms have less reason to cut hours. | reach: some | felt: strongly | better: incomes, fairness | worse: business | for: workers, everyone | against: companies
+       4.0 s together
+DRAFT  [law] untax | what: wages | end: ten years
+ENGINE matched who= what=wages; heads 0.05000 (list of groups); market from the list; sum - each=- months=120; fund={  }
+ENGINE keeps of the reading: better ["incomes", "fairness"], worse ["business"], for ["workers", "everyone"], against ["firms"]
+RESULT costs $230 billion, raises $0 million a year (sum assumed by the engine); { "approval": 3.08, "growth": 0.75, "balance": -4.5, "inflation": 1.35 }; passes 90%
+
+=== PLAYER (law DEU): Hire unemployed actors to read to people in hospitals for 15 dollars an hour until the end of 2028
+MODEL  [order, 2.6 s] Message: Hire unemployed actors to read to people in hospitals for 15 dollars an hour until the end of 2028
+       -> pay | who: people in hospitals | what: read to unemployed actors | sum: 15 dollars an hour | end: the end of 2028
+MODEL  [belongs to, 0.5 s] People: people in hospitals
+       -> health workers | few
+MODEL  [belongs to, 0.4 s] Subject: read to unemployed actors
+       -> jobs | none
+MODEL  [follows, 3.0 s] Measure: 15 dollars an hour towards read to unemployed actors for people in hospitals
+       -> why: People in hospitals need help more often, and the state has to pay for it. | reach: few | felt: somewhat | better: health, supply | worse: - | for: people in hospitals | against: -
+       6.5 s together
+DRAFT  [law] pay | who: people in hospitals | what: read to unemployed actors | sum: 15 dollars an hour | end: the end of 2028
+ENGINE matched who=nurses what=; heads 0.01000 (size class from the model); market from the list; sum 25500.0 each=true months=24; fund={  }
+ENGINE keeps of the reading: better ["health", "supply"], worse [], for ["nurses"], against []
+RESULT costs $21.3 billion, raises $0 million a year; { "approval": 0.51, "inflation": -0.02, "growth": 0.12, "balance": -0.42 }; passes 96%
+
+=== PLAYER (law DEU): Nobody may sell a house to a buyer who has not slept in it for one night
+MODEL  [order, 1.4 s] Message: Nobody may sell a house to a buyer who has not slept in it for one night
+       -> ban | what: sell a house to a buyer who has not slept in it for one night
+MODEL  [belongs to, 0.5 s] Subject: sell a house to a buyer who has not slept in it for one night
+       -> empty homes | none
+MODEL  [follows, 3.4 s] Measure: ban on sell a house to a buyer who has not slept in it for one night
+       -> why: Buyers sleep in their homes, and sellers have less reason to sell. | reach: few | felt: somewhat | better: housing, safety | worse: - | for: people who live in the countryside | against: people who want to sell
+       5.3 s together
+DRAFT  [law] ban | what: sell a house to a buyer who has not slept in it for one night
+ENGINE matched who= what=empty_homes; heads 0.01000 (list of groups); market none; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["housing", "safety"], worse [], for [], against []
+RESULT costs $0 million, raises $0 million a year; { "approval": 0.22, "stability": 0.36 }; passes 94%
+
+=== PLAYER (law DEU): Make the rich feel it
+MODEL  [order, 0.8 s] Message: Make the rich feel it
+       -> wish | what: make the rich feel it
+MODEL  [ideas, 3.2 s] Country: Germany
+Goal: Make the rich feel it
+       -> untax | who: people on very high incomes | what: tax on very high incomes // require | who: banks | what: pay for loans with money from the state // spend | what: research on the fairness of the tax system
+       4.0 s together
+DRAFT  [wish] 
+IDEA   untax | who: people on very high incomes | what: tax on very high incomes
+IDEA   require | who: banks | what: pay for loans with money from the state
+IDEA   spend | what: research on the fairness of the tax system
+
+=== PLAYER (law DEU): Turn all roads into rivers
+MODEL  [order, 1.0 s] Message: Turn all roads into rivers
+       -> impossible | what: turn all roads into rivers
+       1.0 s together
+DRAFT  [impossible] 
+
+=== PLAYER (talk DEU EGY): We pay to restore the old quarter of Cairo if you stop jailing bloggers
+MODEL  [talks, 1.9 s] Message: We pay to restore the old quarter of Cairo if you stop jailing bloggers
+       -> propose // they: end | what: jailing bloggers // we: spend | what: restore the old quarter of Cairo
+MODEL  [stake, 1.7 s] Term: they stop jailing bloggers
+       -> why: They would lose a tool for their own bosses, and journalists would dare again. | give: light | get: serious
+MODEL  [stake, 1.9 s] Term: we spend restore the old quarter of Cairo
+       -> why: It is a matter of pride and a long way round, and our neighbours would envy us. | give: light | get: serious
+       5.5 s together
+DRAFT  propose  | they: end | what: jailing bloggers // we: spend | what: restore the old quarter of Cairo
+ENGINE restore the old quarter of Cairo: +9.0 to them. It is a matter of pride and a long way round, and our neighbours would envy us.
+ENGINE an end to jailing bloggers: -6.5 to them. We could do that.
+THEY SAY: We could do that. We would sign if you added a promise of protection.
+
+=== PLAYER (talk DEU MNG): Forty of your horse riders train our mounted police, and your students study here for free
+MODEL  [talks, 2.1 s] Message: Forty of your horse riders train our mounted police, and your students study here for free
+       -> propose // they: troops | what: forty of your horse riders train our mounted police // they: students | what: study here for free
+MODEL  [stake, 1.9 s] Term: they send forty of your horse riders train our mounted police
+       -> why: They could train a regiment of soldiers elsewhere, and our police would be ready for a riot. | give: light | get: serious
+       3.9 s together
+DRAFT  propose  | they: troops | what: forty of your horse riders train our mounted police
+ENGINE forty of your horse riders train our mounted police: -7.7 to them. Foreign soldiers are a difficult subject with our people.
+THEY SAY: Foreign soldiers are a difficult subject with our people. We would sign if you added 150 million dollars.
+
+=== PLAYER (talk DEU ISL): You teach us to drill for hot water and we take your fish without tariffs
+MODEL  [talks, 1.9 s] Message: You teach us to drill for hot water and we take your fish without tariffs
+       -> propose // they: research | what: drill for hot water // we: trade | what: fish | only: without tariffs
+MODEL  [stake, 1.3 s] Term: they share research drill for hot water
+       -> why: It is cheap and they would rather not. | give: light | get: light
+       3.3 s together
+DRAFT  propose  | they: research | what: drill for hot water // we: trade | what: fish | only: without tariffs
+ENGINE refuses: The European Union decides on tariffs for all its members. Your country cannot change them alone.
+
+=== PLAYER (event DEU): The national museum was robbed at night. | Offer the thieves a pardon if everything is back by Friday
+MODEL  [order, 1.4 s] Message: Offer the thieves a pardon if everything is back by Friday
+       -> pay | who: the thieves | what: a pardon | only: everything is back by Friday
+MODEL  [belongs to, 0.5 s] People: the thieves
+       -> prisoners | few
+MODEL  [belongs to, 0.5 s] Subject: a pardon
+       -> prisons | none
+MODEL  [follows, 2.6 s] Measure: a pardon for the thieves
+       -> why: Thieves fear that a life without a prison is worth more. | reach: handful | felt: strongly | better: honesty, order | worse: freedom | for: everyone | against: politicians
+       5.0 s together
+DRAFT  [law] pay | who: the thieves | what: a pardon | only: everything is back by Friday
+ENGINE matched who=prisoners what=prisons; heads 0.01000 (size class from the model); market none; sum - each=- months=0; fund={  }
+ENGINE keeps of the reading: better ["honesty", "order"], worse ["freedom"], for ["prisoners", "everyone"], against ["politicians"]
+RESULT costs $1 million, raises $0 million a year; { "integrity": 0.06, "stability": 0.05, "freedom": -0.18, "approval": 0.12 }; passes 85%
+
+59 answers from the model: half within 1.5 s, slowest 3.4 s

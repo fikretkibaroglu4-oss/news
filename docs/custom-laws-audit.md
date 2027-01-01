@@ -7,14 +7,14 @@ Living document. Only what was measured, with where to find it. Raw outputs: `to
 
 Same pipeline, same settings, 2 threads, training paused. "Right" means the draft says what the player meant; judged by hand, strictly.
 
-| | Untouched, our prompt | Untouched, form explained and examples shown | Step 200 of 919 | Step 400 |
-|---|---|---|---|---|
-| Draft right | 0 | 1 | 4 | 9 |
-| Partly right | 0 | 4 | 6 | 7 |
-| Wrong, or nothing usable | 18 | 13 | 8 | 2 |
-| Statement pairs told apart (40, half by luck) | 32 | same model | 29 | 33 |
-| of them with both answers right | 5 | same model | 0 | 12 |
-| Time of one answer: half within, slowest | 3.7 s, 14.0 s | 1.3 s, 16.8 s | 1.5 s, 3.9 s | 1.6 s, 3.5 s |
+| | Untouched, our prompt | Untouched, form explained and examples shown | Step 200 of 919 | Step 400 | Step 600 |
+|---|---|---|---|---|---|
+| Draft right | 0 | 1 | 4 | 9 | 9 |
+| Partly right | 0 | 4 | 6 | 7 | 5 |
+| Wrong, or nothing usable | 18 | 13 | 8 | 2 | 4 |
+| Statement pairs told apart (40, half by luck) | 32 | same model | 29 | 33 | 33 |
+| of them with both answers right | 5 | same model | 0 | 12 | 17 |
+| Time of one answer: half within, slowest | 3.7 s, 14.0 s | 1.3 s, 16.8 s | 1.5 s, 3.9 s | 1.6 s, 3.5 s | 1.5 s, 3.4 s |
 
 - **The training mostly teaches the model to express what it already understood.** Drafts go from 0 to 9 right, and not by form alone: at step 400 the airlines pay and the farmers
   receive, and Iceland's and Egypt's sides are right, in sentences unlike any in the training data. But asked without any form (is this statement right, or the same turned around?) the
@@ -26,6 +26,8 @@ Same pipeline, same settings, 2 threads, training paused. "Right" means the draf
 - Its reasons ("why") are mostly nonsense: "Grandparents can care for their own children, and some employers want to hire them."
 - Step 400, still wrong: swaps the wage tax for land as "untax wages, only land"; gives the submarines a duty. Partly: ignores "make it 1200" and keeps 900 **without a word**; loses "halved",
   the school gardens, "instead of the parents", that grades end, and that students study with *us*. "Make the rich feel it" is now taken as a wish, but the three ideas offered are about pensions.
+- **Step 600 is not better than step 400**, although the loss fell from 0.52 to 0.27: the second pass learns the examples, not the skill. New right: the hedge, the honey, 1200. Newly wrong: patients are paid to
+  read to actors, the state pays the companies for their e-mails (both right at 400), the airlines drop out of the changed law, submarines become "a boat for every homeless person".
 - On dev examples of the known kind (`results/dev-200.txt`) it fills laws to 0.70 and changes to 0.82 by field. That flatters it: unusual ideas do far worse.
 
 ## 2. The engine, tested with right answers and no model

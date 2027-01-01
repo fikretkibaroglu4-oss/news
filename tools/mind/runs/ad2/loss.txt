@@ -19,3 +19,13 @@
 360 loss 0.547 44.8 min
 380 loss 0.511 46.5 min
 400 loss 0.517 48.3 min
+420 loss 0.515 52.4 min
+440 loss 0.519 54.1 min
+460 loss 0.473 55.7 min
+480 loss 0.403 57.2 min
+500 loss 0.372 59.1 min
+520 loss 0.341 60.9 min
+540 loss 0.339 62.5 min
+560 loss 0.301 63.9 min
+580 loss 0.272 65.5 min
+600 loss 0.267 67.0 min
