@@ -238,3 +238,33 @@ func test_diplomacy_reacts() -> void:
 	ok("T05" in g.at_war("T04"), "war starts")
 	g._end_war("T04", "T05", "test")
 	ok(g.at_war("T04").is_empty(), "war ends")
+
+
+## Equal Earth forward projection (Savric, Patterson, Jenny 2018), central meridian 11E, in map units.
+func project(lon: float, lat: float) -> Vector2:
+	var l := deg_to_rad(wrapf(lon - 11.0, -180.0, 180.0))
+	var t := asin(sqrt(3.0) / 2.0 * sin(deg_to_rad(lat)))
+	var t2 := t * t
+	var t6 := t2 * t2 * t2
+	var x := 2.0 * sqrt(3.0) * l * cos(t) / (3.0 * (1.340264 - 3.0 * 0.081106 * t2 + t6 * (7.0 * 0.000893 + 9.0 * 0.003796 * t2)))
+	var y := t * (1.340264 - 0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2))
+	return Vector2(x, -y) * 637.1
+
+
+func test_map_territories() -> void:
+	var m := MapView.new()
+	for spec: Array in [["Simferopol", 34.10, 44.95, "UKR"], ["Kerch", 36.40, 45.33, "UKR"], ["Hargeisa", 44.06, 9.56, "SOM"], ["Burao", 45.53, 9.52, "SOM"],
+			["Kyrenia district", 33.30, 35.29, "CYP"], ["Famagusta district", 33.80, 35.20, "CYP"], ["South Pole", 0.0, -89.0, "ATA"], ["Pristina", 21.16, 42.66, "XKX"], ["Paris", 2.35, 48.85, "FRA"],
+			["Essequibo", -59.5, 5.1, "GUY"], ["Srinagar", 74.80, 34.10, "IND"], ["Gilgit", 74.31, 35.92, "PAK"], ["Kota Kinabalu area", 116.3, 5.9, "MYS"], ["Arunachal Pradesh", 94.3, 28.1, "IND"], ["Laayoune area", -13.0, 27.0, "ESH"],
+			["Golan Heights", 35.80, 33.0, "SYR"], ["Nuuk area", -50.5, 64.5, "DNK"], ["Kaliningrad", 20.9, 54.7, "RUS"]]:
+		var w := project(spec[1], spec[2])
+		var hit := ""
+		for id: String in m.ids:
+			var v: PackedVector2Array = m._tri_v[id]
+			var t: PackedInt32Array = m._tri_i[id]
+			for i in range(0, t.size(), 3):
+				if Geometry2D.point_is_inside_triangle(w, v[t[i]], v[t[i + 1]], v[t[i + 2]]):
+					hit = id
+		ok(hit == spec[3], "%s belongs to %s, map says %s" % [spec[0], spec[3], hit])
+	ok(Array(m.ids).filter(func(i: String) -> bool: return not i in ["ATA", "ESH", "VAT", "ZZZ"]).size() == 196, "exactly 196 playable countries")
+	m.free()

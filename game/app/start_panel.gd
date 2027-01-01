@@ -11,14 +11,16 @@ func _init(main: Main) -> void:
 	app = main
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", UI.S4)
-	add_child(UI.vbox(UI.S1, [UI.text("Choose a country", "LargeTitle"), UI.text("You take office on 1 January 2026.", "Reading", "secondary")]))
+	add_child(UI.vbox(UI.S1, [UI.text("Choose a country", "LargeTitle"), UI.text("Click the map or search.", "Reading", "secondary")]))
 	var chosen := app.view_id
-	if chosen != "":
+	if Main.REGIONS.has(chosen):
+		add_child(UI.text("%s is a region. Nobody governs it." % Main.REGIONS[chosen], "Body", "secondary"))
+	elif chosen != "":
 		var d: Dictionary = app.sim.data[chosen]
 		var go := UI.button("Govern %s" % d["name"], "Prominent")
 		go.custom_minimum_size.y = 40
 		go.pressed.connect(func() -> void: app.start_game(chosen))
-		add_child(Rows.card(UI.vbox(UI.S2, [UI.text(d["name"], "Title2"), Rows.fact("Capital", d["capital"]), Rows.fact("People", Fmt.people(d["start"]["pop"])), Rows.fact("Economy", Fmt.money(d["start"]["gdp"])), Rows.fact("Growth", Fmt.metric("growth", d["start"]["growth"])), Rows.fact("Inflation", Fmt.metric("inflation", d["start"]["inflation"])), go])))
+		add_child(Rows.card(UI.vbox(UI.S2, [UI.text(d["name"], "Title2"), Rows.fact("Capital", d["capital"]), Rows.fact("People", Fmt.people(d["start"]["pop"])), Rows.fact("Economy", Fmt.money(d["start"]["gdp"])), go])))
 		go.ready.connect(func() -> void: go.grab_focus())
 	elif FileAccess.file_exists(Main.AUTOSAVE):
 		var head := Saves.peek(Main.AUTOSAVE)
@@ -37,15 +39,22 @@ func _init(main: Main) -> void:
 		var m := app.matches(t, 1)
 		if not m.is_empty(): app.open_country(m[0]))
 	add_child(find)
+	list.visible = false
 	add_child(list)
-	fill()
+	var all := UI.button("Browse All Countries", "Link", "chevron-right")
+	all.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	all.pressed.connect(func() -> void:
+		all.visible = false
+		fill(true))
+	add_child(all)
 
 
-func fill() -> void:
+func fill(everything := false) -> void:
+	list.visible = everything or find.text.strip_edges() != ""
 	for k in list.get_children():
 		list.remove_child(k)
 		k.queue_free()
-	for id: String in app.matches(find.text, 196):
+	for id: String in app.matches(find.text, 196 if everything else 6):
 		var cell := Rows.Cell.new(UI.hbox(UI.S2, [UI.text(app.names[id], "Body"), UI.text(app.sim.data[id]["region"], "Callout", "secondary", false)]), "Row", 8, 7)
 		cell.toggle_mode = true
 		cell.button_pressed = id == app.view_id

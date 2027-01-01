@@ -8,7 +8,7 @@ func _init() -> void:
 	var a := OS.get_cmdline_user_args()
 	out = a[0]
 	if "fixture" in a:
-		var ids: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/map.json"))["countries"].keys().filter(func(i: String) -> bool: return not i in ["ESH", "VAT"])
+		var ids: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/map.json"))["countries"].keys().filter(func(i: String) -> bool: return not i in ["ESH", "VAT", "ATA", "ZZZ"])
 		var f := Fixture.countries(196)
 		var d := {}
 		for i in 196:
@@ -22,7 +22,12 @@ func _init() -> void:
 
 
 func shot(name_: String) -> void:
-	for i in 50:
+	# Needs --fixed-fps 60. Remove the switch if the game ever gets GPU particles.
+	RenderingServer.render_loop_enabled = false
+	for i in 90:
+		await process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
 		await process_frame
 	root.get_texture().get_image().save_png("%s/%s.png" % [out, name_])
 	print("shot ", name_)
@@ -59,6 +64,18 @@ func _go() -> void:
 	m.close_sheet()
 	m.show_view("area", "economy")
 	await shot("08_economy_dark")
+	Prefs.values["appearance"] = "light"
+	m._restyle()
+	m.open_country("ATA")
+	m.map.show_world()
+	await shot("10_antarctica")
+	m.run("inspector")
+	for spec: Array in [["crimea", "UKR"], ["somaliland", "SOM"], ["cyprus", "CYP"]]:
+		m.map.focus_country(spec[1])
+		await shot("11_" + spec[0])
+	m._slide["side"].target.x = 1.0
+	m.show_view("briefing")
+	await shot("12_sidebar")
 	Sheets.settings(m)
 	await shot("09_settings_dark")
 	quit()

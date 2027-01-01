@@ -14,21 +14,21 @@ const TYPE := {
 	"Reading": [15, 22, 400], "Body": [13, 17, 400], "Callout": [12, 16, 400], "Caption": [11, 14, 600],
 }
 const LIGHT := {
-	"label": Color("1c1c1e"), "secondary": Color("5b5b62"), "tertiary": Color("85858d"), "on_accent": Color.WHITE,
+	"label": Color("1d1d1f"), "secondary": Color("636368"), "tertiary": Color("85858d"), "on_accent": Color.WHITE,
 	"accent": Color("d9163c"), "accent_hover": Color("e5294e"), "accent_press": Color("b50f30"), "accent_text": Color("c8102f"),
-	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f6f6f8"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.05, 0.08, 0.15, 0.20),
+	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
-	"sea": Color("cfdde8"), "land": Color("f3f1ea"), "border": Color("8f9aa6"), "coast": Color("9fb0bf"), "inert": Color("dcdcd8"), "map_text": Color("2a3037"), "map_halo": Color(1, 1, 1, 0.75),
-	"low": Color("a8700a"), "mid": Color("efece3"), "high": Color("2f6cc4"),
+	"sea": Color("bddcee"), "land": Color("f8f5ee"), "border": Color("9aa3ad"), "coast": Color("93b5c9"), "inert": Color("fbfcfd"), "map_text": Color("2a3037"), "map_halo": Color(1, 1, 1, 0.75),
+	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }
 const DARK := {
-	"label": Color("f4f4f6"), "secondary": Color("b2b2bb"), "tertiary": Color("85858e"), "on_accent": Color.WHITE,
+	"label": Color("f5f5f7"), "secondary": Color("a9a9b0"), "tertiary": Color("85858e"), "on_accent": Color.WHITE,
 	"accent": Color("dc2347"), "accent_hover": Color("ea3a5c"), "accent_press": Color("b91a39"), "accent_text": Color("ff7d92"),
-	"surface": Color("2a2a2e"), "page": Color("161618"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
+	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
-	"sea": Color("0e141a"), "land": Color("343a41"), "border": Color("0e141a"), "coast": Color("46525e"), "inert": Color("23272c"), "map_text": Color("eef1f4"), "map_halo": Color(0.05, 0.07, 0.09, 0.8),
+	"sea": Color("10202c"), "land": Color("343a41"), "border": Color("10202c"), "coast": Color("3f5261"), "inert": Color("59636d"), "map_text": Color("eef1f4"), "map_halo": Color(0.05, 0.07, 0.09, 0.8),
 	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
 }
 
@@ -57,17 +57,21 @@ static func c(role: String) -> Color:
 	return v
 
 
-static func font(weight: int) -> Font:
-	if not _fonts.has(weight):
+## Text above 18 pt uses the typeface's display cut with tighter spacing.
+static func font(weight: int, display := false) -> Font:
+	var k := weight + (10000 if display else 0)
+	if not _fonts.has(k):
 		var v := FontVariation.new()
 		var base: FontFile = load("res://assets/fonts/inter-latin-opsz-normal.woff2")
 		base.fallbacks = [load("res://assets/fonts/inter-latin-ext-opsz-normal.woff2"), load("res://assets/fonts/inter-vietnamese-opsz-normal.woff2")]
 		v.base_font = base
 		var ts := TextServerManager.get_primary_interface()
-		v.variation_opentype = {ts.name_to_tag("wght"): weight}
+		v.variation_opentype = {ts.name_to_tag("wght"): weight, ts.name_to_tag("opsz"): 32 if display else 14}
+		if display:
+			v.spacing_glyph = -1
 		v.opentype_features = {ts.name_to_tag("tnum"): 1}
-		_fonts[weight] = v
-	return _fonts[weight]
+		_fonts[k] = v
+	return _fonts[k]
 
 
 static func icon(name: String, size := 16) -> Texture2D:
@@ -108,9 +112,10 @@ static func build_theme() -> Theme:
 	for n: String in TYPE:
 		var spec: Array = TYPE[n]
 		t.set_type_variation(n, "Label")
-		t.set_font("font", n, font(spec[2]))
+		var face := font(spec[2], int(spec[0]) > 18)
+		t.set_font("font", n, face)
 		t.set_font_size("font_size", n, spec[0])
-		t.set_constant("line_spacing", n, maxi(0, int(spec[1]) - int(ceil(font(spec[2]).get_height(spec[0])))))
+		t.set_constant("line_spacing", n, maxi(0, int(spec[1]) - int(ceil(face.get_height(spec[0])))))
 		t.set_color("font_color", n, c("label"))
 	t.set_color("font_color", "Label", c("label"))
 	var clear := Color.TRANSPARENT
@@ -121,7 +126,7 @@ static func build_theme() -> Theme:
 		"Plain": [clear, c("fill_hover"), c("fill_press"), c("label"), c("label"), 16, 8],
 		"Link": [clear, clear, clear, c("accent_text"), c("accent_text"), 6, 0],
 		"Row": [clear, c("fill"), c("fill_press"), c("label"), c("secondary"), 10, 8],
-		"Story": [c("surface") if dark else Color("f4f4f6"), c("fill_press") if dark else Color("ececef"), c("fill_press"), c("label"), c("secondary"), 14, 0],
+		"Story": [c("surface") if dark else Color("f5f5f7"), c("fill_press") if dark else Color("ebebee"), c("fill_press"), c("label"), c("secondary"), 14, 0],
 		"Option": [c("fill"), c("fill_hover"), c("fill_press"), c("label"), c("secondary"), 14, 14],
 	}
 	for n: String in kinds:

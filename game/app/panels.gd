@@ -34,7 +34,6 @@ static func topic_of(app: Main, kind: String, id: String) -> String:
 static func briefing(app: Main) -> Control:
 	var g := app.sim
 	var first := int(g.s["month"]) == 0
-	var wide := app.panel_width() > 600.0
 	var box := UI.vbox(UI.S4, [UI.vbox(0, [UI.text("Briefing", "LargeTitle"), UI.text(g.date_text(), "LargeTitle", "secondary")])])
 	if first:
 		box.add_child(UI.text(_situation(app), "Reading"))
@@ -42,7 +41,7 @@ static func briefing(app: Main) -> Control:
 	if not desk.is_empty():
 		box.add_child(story(app, "event", desk[0], true))
 		if desk.size() > 1:
-			box.add_child(_grid(desk.slice(1).map(func(e: Dictionary) -> Control: return story(app, "event", e, false)), 2 if wide and desk.size() > 2 else 1))
+			box.add_child(_grid(desk.slice(1).map(func(e: Dictionary) -> Control: return story(app, "event", e, false)), 1))
 	if not first:
 		var outcomes: Array = g.s["report"]["outcomes"]
 		box.add_child(Rows.section(g.date_text(-1).get_slice(" ", 0) + " in Brief"))
@@ -51,15 +50,19 @@ static func briefing(app: Main) -> Control:
 			var mark := UI.glyph(tone[0], 16, tone[1])
 			mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			box.add_child(UI.hbox(UI.S3, [mark, UI.vbox(2, [UI.text(o["title"], "Title3"), UI.text(o["text"], "Body", "secondary")])]))
-		box.add_child(_changes(app, 2 if wide else 1))
+		box.add_child(_changes(app, 1))
 	var news: Array = (g.s["news"] as Array).filter(func(n: Dictionary) -> bool: return int(n["weight"]) >= 3)
 	news.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["weight"]) > int(y["weight"]))
 	if not news.is_empty():
 		box.add_child(Rows.section("Abroad"))
-		box.add_child(_grid(news.slice(0, 2).map(func(n: Dictionary) -> Control: return _abroad(app, n)), 2 if wide else 1))
+		box.add_child(_grid(news.slice(0, 2).map(func(n: Dictionary) -> Control: return _abroad(app, n)), 1))
 	var open_goals := (g.s["goals"] as Array).filter(func(x: Dictionary) -> bool: return x["state"] == "open").size()
-	box.add_child(Rows.Disclosure.new("Your goals, %d open" % open_goals, "goals", func() -> Control: return UI.vbox(UI.S3, (g.s["goals"] as Array).map(func(x: Dictionary) -> Control: return _goal(g, x)))))
+	box.add_child(Rows.Disclosure.new("Your Goals, %d Open" % open_goals, "goals", func() -> Control: return UI.vbox(UI.S3, (g.s["goals"] as Array).map(func(x: Dictionary) -> Control: return _goal(g, x)))))
 	return box
+
+
+static func region(title: String) -> Control:
+	return UI.vbox(UI.S2, [UI.text(title, "LargeTitle"), UI.text("No government to lead here. It stays on the map as a region.", "Reading", "secondary")])
 
 
 static func proposals(app: Main) -> Control:
@@ -100,7 +103,8 @@ static func story(app: Main, kind: String, e: Dictionary, lead: bool) -> Button:
 	var state := "Decided: %s" % g.s["chosen"][at]["label"] if at >= 0 else "Needs your answer"
 	if at >= 0:
 		words.add_child(UI.hbox(UI.S1, [UI.glyph("circle-check", 13, "accent_text"), UI.text(state, "Caption", "accent_text")]))
-	var cell := Rows.Cell.new(UI.vbox(0, [Cover.new(topic, about, 168.0 if lead else 88.0), UI.pad(words, 16, 12, 16, 14)]), "Story", 0, 0)
+	var content: Control = UI.vbox(0, [Cover.new(topic, about, 112.0), UI.pad(words, 16, 12, 16, 14)]) if lead else UI.pad(UI.hbox(UI.S3, [Cover.new(topic, about, 56.0, 10.0), words]), 10, 10, 12, 10)
+	var cell := Rows.Cell.new(content, "Story", 0, 0)
 	cell.accessibility_name = "%s. %s" % [e["title"], state]
 	cell.pressed.connect(func() -> void: app.show_view(kind, e["uid"]))
 	return cell
@@ -212,7 +216,7 @@ static func event(app: Main, e: Dictionary) -> Control:
 
 
 static func _article(topic: String, about: String, title: String, lead: String, body: String) -> VBoxContainer:
-	return UI.vbox(UI.S3, [Cover.new(topic, about, 148.0), UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
+	return UI.vbox(UI.S3, [Cover.new(topic, about, 96.0), UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
 
 
 static func policy(app: Main, pid: String) -> Control:
@@ -337,10 +341,10 @@ static func country(app: Main, id: String) -> Control:
 			cells.append(cell)
 		box.add_child(UI.vbox(0, cells.slice(0, 3)))
 		if cells.size() > 3:
-			box.add_child(Rows.Disclosure.new("More actions", "actions", func() -> Control: return UI.vbox(0, cells.slice(3))))
+			box.add_child(Rows.Disclosure.new("More Actions", "actions", func() -> Control: return UI.vbox(0, cells.slice(3))))
 	box.add_child(Rows.card(UI.vbox(UI.S2, [
 		Rows.fact("Economy", Fmt.money(c["gdp"])), Rows.fact("People", Fmt.people(c["pop"])), Rows.fact("Growth", Fmt.metric("growth", c["growth"])), Rows.fact("Stability", Fmt.metric("stability", c["stability"]))])))
-	box.add_child(Rows.Disclosure.new("Facts and sources, 1 January 2026", "facts", func() -> Control: return facts(app, id)))
+	box.add_child(Rows.Disclosure.new("Facts and Sources", "facts", func() -> Control: return facts(app, id)))
 	return box
 
 

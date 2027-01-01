@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads raw country data from primary sources into tools/cache/data. Prints one line per file.
 No value is typed in here: only series codes, item ids found by label, and query text."""
-import concurrent.futures as cf, datetime, json, pathlib, sys, time, urllib.parse, urllib.request
+import concurrent.futures as cf, datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
 OUT = pathlib.Path(__file__).resolve().parent.parent / "cache/data"; OUT.mkdir(parents=True, exist_ok=True)
 UA = "data-pipeline/1.0 AI-Scraper (84ade25)"
 START = "2026-01-01"
@@ -24,12 +24,16 @@ Q = {
  "nuclear": f'SELECT DISTINCT ?iso ?kLabel WHERE {{ ?k rdfs:label ?kLabel . FILTER(?kLabel IN ("nuclear-weapon state"@en,"nuclear power"@en,"nuclear weapons state"@en,"state with nuclear weapons"@en,"list of states with nuclear weapons"@en)) {STATE} {{ ?c wdt:P31 ?k }} UNION {{ ?k wdt:P527 ?c }} UNION {{ ?c wdt:P1552 ?k }} }}',
  "wars": f'SELECT DISTINCT ?w ?wLabel ?iso ?start ?end WHERE {{ ?w wdt:P31/wdt:P279* wd:Q198 ; wdt:P580 ?start . OPTIONAL{{?w wdt:P582 ?end}} FILTER(?start < "{START}T00:00:00Z"^^xsd:dateTime && ?start > "1990-01-01T00:00:00Z"^^xsd:dateTime) FILTER(!BOUND(?end) || ?end >= "{START}T00:00:00Z"^^xsd:dateTime) {STATE} ?w wdt:P710 ?c . ?w rdfs:label ?wLabel . FILTER(LANG(?wLabel)="en") }}',
 }
-def get(url, accept="application/json"):
-    for n in range(4):
+def get(url, accept="application/json", tries=4, pause=3):
+    for n in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept}), timeout=90) as r: return json.load(r)
+        except urllib.error.HTTPError as e:   # the server says how long to wait; obey it
+            err = e; after = e.headers.get("Retry-After", ""); wait = int(after) + 1 if after.isdigit() else pause * (n + 1)
+            if e.code == 400: break
+            if n + 1 < tries: print(f"  HTTP {e.code}, waiting {wait}s", flush=True); time.sleep(wait)
         except Exception as e:
-            err = e; time.sleep(3 * (n + 1))
+            err = e; time.sleep(pause * (n + 1))
     raise RuntimeError(f"{url[:120]}: {err}")
 def save(name, url, payload):
     (OUT / f"{name}.json").write_text(json.dumps({"url": url, "retrieved": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "data": payload}))
@@ -42,19 +46,18 @@ def imf(k, code):
     u = f"https://www.imf.org/external/datamapper/api/v1/{code}"; d = get(u)["values"][code]
     return save("imf_" + k, u, {c: {y: v for y, v in s.items() if 2014 <= int(y) <= 2025} for c, s in d.items()})   # later years are forecasts: dropped here
 def wd(k, q):
-    d = get("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}), "application/sparql-results+json")
+    d = get("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}), "application/sparql-results+json", 6, 60)
     return save("wd_" + k, "https://query.wikidata.org/", [{a: b["value"].replace("http://www.wikidata.org/entity/", "") for a, b in r.items()} for r in d["results"]["bindings"]])
 if __name__ == "__main__":
+    # usage: fetch.py [name ...]   without names, fetches only what is not cached yet
     only = sys.argv[1:]
-    jobs = [(wb, k, c) for k, c in WB.items()] + [(wb, k, c, 3) for k, c in WGI.items()] + [(imf, k, c) for k, c in IMF.items()]
-    slow = [(wd, k, q) for k, q in Q.items()]
-    pick = lambda js: [j for j in js if not only or any(o in (j[0].__name__ + "_" + j[1]) for o in only)]
-    def run(j):
-        try: return j[0](*j[1:])
-        except Exception as e: return (f"FAILED {j[0].__name__}_{j[1]}", str(e)[:160])
-    with cf.ThreadPoolExecutor(6) as a, cf.ThreadPoolExecutor(3) as b:
-        res = [a.submit(run, j) for j in pick(jobs)] + [b.submit(run, j) for j in pick(slow)]
-        bad = 0
-        for f in res:
-            r = f.result(); bad += r[0].startswith("FAILED"); print(*r)
+    def want(prefix, k): return any(o == prefix + k for o in only) if only else not (OUT / f"{prefix}{k}.json").exists()
+    def run(f, *a):
+        try: print(*f(*a), flush=True); return 0
+        except Exception as e: print("FAILED", f.__name__, a[0], str(e)[-160:], flush=True); return 1
+    jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)]
+    with cf.ThreadPoolExecutor(4) as pool: bad = sum(pool.map(lambda j: run(*j), jobs))
+    for i, (k, q) in enumerate([x for x in Q.items() if want("wd_", x[0])]):   # one at a time, spaced out
+        if i: time.sleep(15)
+        bad += run(wd, k, q)
     sys.exit(bad > 0)

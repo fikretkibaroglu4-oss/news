@@ -41,7 +41,7 @@ func _init() -> void:
 	clip_contents = true
 	accessibility_name = "World map"
 	_load()
-	_cam = Spring.new(Vector3(0, -150, log(0.42) / log(2.0)), 0.5)
+	_cam = Spring.new(Vector3(0, -40, log(0.42) / log(2.0)), 0.5)
 	add_child(_layer)
 	for n: MeshInstance2D in [_fill, _coast, _border, _home_outline, _outline]:
 		_layer.add_child(n)
@@ -187,7 +187,7 @@ func focus_country(id: String) -> void:
 
 
 func show_world() -> void:
-	_go(Vector2(0, -130), _min_zoom() * 1.02)
+	_go(Vector2(0, -40), _min_zoom() * 1.02)
 
 
 func zoom_by(f: float, at := Vector2.INF) -> void:
@@ -220,7 +220,7 @@ func _view_center() -> Vector2:
 
 
 func _min_zoom() -> float:
-	return maxf(0.18, minf((size.x - insets.position.x - insets.size.x) / 3450.0, size.y / 1500.0))
+	return maxf(0.18, minf((size.x - insets.position.x - insets.size.x) / 3450.0, size.y / 1620.0))
 
 
 func _go(at: Vector2, z: float) -> void:
@@ -229,7 +229,7 @@ func _go(at: Vector2, z: float) -> void:
 
 
 func _bounded(t: Vector3) -> Vector3:
-	return Vector3(clampf(t.x, -1750, 1750), clampf(t.y, -860, 700), t.z)
+	return Vector3(clampf(t.x, -1750, 1750), clampf(t.y, -860, 860), t.z)
 
 
 func _process(dt: float) -> void:
@@ -249,6 +249,10 @@ func _place() -> void:
 	_layer.position = _view_center() - Vector2(_cam.pos.x, _cam.pos.y) * z
 	for n: MeshInstance2D in [_coast, _border, _outline, _home_outline]:
 		(n.material as ShaderMaterial).set_shader_parameter("zoom", z)
+	# Outlines thin out with distance so small islands stay islands.
+	var near := clampf(z / 1.2, 0.35, 1.0)
+	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.6 * near)
+	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.6 * near)
 	_overlay.queue_redraw()
 
 
