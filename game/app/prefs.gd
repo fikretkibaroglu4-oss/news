@@ -3,7 +3,7 @@ extends RefCounted
 ## Settings the person chose. "auto" follows the operating system.
 
 const PATH := "user://settings.cfg"
-static var values := {"appearance": "auto", "text_size": 1.0, "motion": "auto", "transparency": "auto", "contrast": "auto", "sound": "on", "online": "off", "best": [], "sidebar": true, "inspector": true, "window": []}
+static var values := {"appearance": "auto", "text_size": 1.0, "motion": "auto", "transparency": "auto", "contrast": "auto", "sound": "on", "online": "off", "currency": "USD", "best": [], "sidebar": true, "inspector": true, "window": []}
 
 
 static func load_file() -> void:
@@ -22,6 +22,8 @@ static func put(k: String, v: Variant) -> void:
 
 
 static func apply() -> void:
+	SimText.cash = func(dollars: float) -> String: return Fmt.per_person(dollars)
+	Fmt.currency = values["currency"] if Fmt.currencies["currencies"].has(values["currency"]) else "USD"
 	UI.dark = DisplayServer.is_dark_mode() if values["appearance"] == "auto" and DisplayServer.is_dark_mode_supported() else values["appearance"] == "dark"
 	UI.reduce_motion = values["motion"] == "on" or (values["motion"] == "auto" and DisplayServer.accessibility_should_reduce_animation() == 1)
 	UI.reduce_transparency = values["transparency"] == "on" or (values["transparency"] == "auto" and DisplayServer.accessibility_should_reduce_transparency() == 1)

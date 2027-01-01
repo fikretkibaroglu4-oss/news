@@ -9,6 +9,7 @@ static func settings(app: Main) -> void:
 	_choice(app, box, "Reduce motion", "motion", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Reduce transparency", "transparency", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Increase contrast", "contrast", ["auto", "on"], ["Automatic", "On"])
+	_choice(app, box, "Currency", "currency", ["USD", "EUR", "JPY", "GBP", "CNY"], ["USD", "EUR", "JPY", "GBP", "CNY"])
 	_choice(app, box, "Sound", "sound", ["on", "off"], ["On", "Off"])
 	_choice(app, box, "Online figures (experimental)", "online", ["off", "on"], ["Off", "On"])
 	box.add_child(UI.text("When on, Insights can ask the World Bank for your country’s newest figures. The game contacts no other site, and what you write is never sent.", "Callout", "secondary"))
@@ -31,6 +32,7 @@ static func about(app: Main) -> void:
 		for k: String in app.facts.sources:
 			var s: Dictionary = app.facts.sources[k]
 			box.add_child(UI.vbox(0, [UI.text(s["title"], "Headline"), UI.text("%s. Retrieved %s." % [s["url"], s["retrieved"]], "Callout", "secondary")]))
+	box.add_child(UI.vbox(0, [UI.text(Fmt.currencies["title"], "Headline"), UI.text("%s. Retrieved %s. Amounts are converted from US dollars at this one rate, so they do not follow the market." % [Fmt.currencies["url"], Fmt.currencies["retrieved"]], "Callout", "secondary")]))
 	box.add_child(UI.vbox(0, [UI.text("Map", "Headline"), UI.text("Natural Earth 5.1.1, public domain, drawn for this game. Borders follow UN-recognised status where territory is disputed and imply no endorsement.", "Callout", "secondary")]))
 	box.add_child(UI.vbox(0, [UI.text("Typeface, icons and flags", "Headline"), UI.text("Inter, SIL Open Font License 1.1. Lucide, ISC License. Flags: flag-icons, MIT License. Engine: Godot, MIT License.", "Callout", "secondary")]))
 	box.add_child(UI.text("Everything after 1 January 2026 is simulated. It predicts nothing.", "Body", "secondary"))

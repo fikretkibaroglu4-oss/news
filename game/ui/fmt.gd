@@ -3,7 +3,7 @@ class_name Fmt
 
 const NAMES := {
 	"growth": "Growth", "inflation": "Inflation", "unemployment": "Unemployment", "balance": "Budget balance", "debt": "Public debt",
-	"approval": "Approval", "stability": "Stability", "integrity": "Integrity", "freedom": "Freedom", "milex": "Defence spending", "gdp": "Economy",
+	"approval": "Approval", "stability": "Stability", "integrity": "Integrity", "freedom": "Freedom", "milex": "Defence spending", "gdp": "Size of the economy",
 }
 ## Where room is short.
 const SHORT := {"inflation": "Prices", "unemployment": "Jobless", "balance": "Budget", "debt": "Debt", "milex": "Defence"}
@@ -39,12 +39,34 @@ static func metric(m: String, v: float) -> String:
 	return num(v) + "%"
 
 
+## The five currencies amounts can be shown in, with the average rate of the year the starting figures are from. Only the display changes: the
+## simulation counts in US dollars.
+static var currencies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/currencies.json"))
+static var currency := "USD"
+
+
+## An amount given in billions of US dollars, in the chosen currency.
 static func money(bn: float) -> String:
-	if bn >= 1000.0:
-		return "$%s trillion" % num(bn / 1000.0, 2 if bn < 10000.0 else 1)
-	if bn >= 1.0:
-		return "$%s billion" % num(bn, 1 if bn < 100.0 else 0)
-	return "$%s million" % grouped(bn * 1000.0)
+	var c: Dictionary = currencies["currencies"][currency]
+	var v := absf(bn) * float(c["per_dollar"])
+	var said := ""
+	if v >= 999.5: said = "%s trillion" % (grouped(v / 1000.0) if v >= 999500.0 else num(v / 1000.0, 2 if v < 10000.0 else (1 if v < 100000.0 else 0)))
+	elif v >= 0.9995: said = "%s billion" % num(v, 1 if v < 100.0 else 0)
+	else: said = "%s million" % grouped(v * 1000.0)
+	return ("−" if bn < 0.0 else "") + String(c["sign"]) + said
+
+
+## The same where room is short: $5.12T.
+static func short_money(bn: float) -> String:
+	return money(bn).replace(" trillion", "T").replace(" billion", "B").replace(" million", "M")
+
+
+## A sum for one person, in US dollars, to three significant figures.
+static func per_person(dollars: float) -> String:
+	var c: Dictionary = currencies["currencies"][currency]
+	var v := absf(dollars) * float(c["per_dollar"])
+	var unit := pow(10.0, maxf(0.0, floorf(log(maxf(v, 1.0)) / log(10.0)) - 2.0))
+	return ("−" if dollars < 0.0 else "") + String(c["sign"]) + grouped(roundf(v / unit) * unit)
 
 
 static func people(millions: float) -> String:

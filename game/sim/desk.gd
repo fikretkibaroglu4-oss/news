@@ -15,7 +15,7 @@ static func prepare(sim: Sim) -> void:
 		sim.s["queue"].erase(q)
 		if q["vars"].has("project") and SimProjects.find(sim, q["vars"]["project"]).is_empty():
 			continue   # finished or given up in the meantime
-		put(sim, q["id"], q["vars"])
+		if sim.content["events"].has(q["id"]): put(sim, q["id"], q["vars"])   # a saved game may wait for one that no longer exists
 	# Dates that were already fixed on the real calendar when the game starts.
 	for eid: String in sim.content["events"]:
 		var ev: Dictionary = sim.content["events"][eid]

@@ -68,7 +68,10 @@ func play(d: CountryData, content: Dictionary, style: String, ids: Array) -> voi
 					"random": at_random(g)
 					"delegate":   # everything left to the ministers
 						for post: String in SimCabinet.POSTS: SimDelegation.allow(g, post, 2)
-					"advised":    # whatever the ministers propose
+					"advised":    # whatever the ministers advise
+						for e: Dictionary in g.s["desk"]:
+							var ev: Dictionary = g.content["events"][e["id"]]
+							g.choose({"kind": "event", "id": e["uid"], "option": SimCabinet.advice(g, e["uid"], ev.get("topic", "world"), ev["options"])[0][1]})
 						for x: Dictionary in SimCouncil.proposals(g): g.choose(x["p"])
 					"gestures":
 						for a: String in ["visit", "aid", "protest"]: everyone(g, a)

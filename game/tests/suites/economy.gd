@@ -17,8 +17,8 @@ func effect_of(policy: String, metric: String, months: int) -> float:
 		SimEffects.apply(a, a.content["policies"][policy]["effects"].filter(func(e: Dictionary) -> bool: return not e.has("event")), "T04", {}, policy)
 		for i in months:
 			for g: Sim in [a, b]:
-				if g.s["over"].is_empty():
-					g.end_month()
+				if not g.s["over"].is_empty(): g.continue_as_successor()   # the country goes on, so both are compared at the same date
+				g.end_month()
 		total += float(a.me()[metric]) - float(b.me()[metric])
 	return total / 6.0
 

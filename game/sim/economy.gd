@@ -46,7 +46,7 @@ static func step(sim: Sim, id: String) -> void:
 			sanction * 1.2, 3.0 * war_weight],
 		"unemployment": [clampf(-gap * 0.45, -4.0, 9.0), 1.0 * war_weight],
 		"balance": [
-			clampf(gap * 0.4, -6.0, 4.0), -clampf((float(c["debt"]) - float(b["debt"])) * 0.03, -2.0, 5.0),
+			clampf(gap * 0.4, -6.0, 4.0), -dearer(c, b),
 			float(w["oil"]) * clampf(energy * 0.1, -0.3, 2.5), float(b["milex"]) - float(c["milex"]), -2.0 * war_weight],
 		"approval": [
 			clampf(gap * 1.7, -14.0, 9.0), -minf(22.0, hot * 1.1),
@@ -69,13 +69,9 @@ static func step(sim: Sim, id: String) -> void:
 	# Debt as a share of GDP: this month's deficit adds to it, and a larger economy divides it. Inflation counts only up to 12 percent, because
 	# beyond that lenders ask for more.
 	var wider := 1.0 + monthly(nominal(float(start["growth"]), float(start["inflation"])))
-	var usual := 1.0 + monthly(nominal(float(b["growth"]), float(b["inflation"])))
-	var steady := float(b["debt"]) * (1.0 - 1.0 / usual)
 	var borrow := -float(c["balance"]) / 12.0
 	var old_debt := float(c["debt"])
-	# Structural gap between reported deficits and debt paths (grants, asset sales) is held constant.
-	var residual := clampf(steady + float(b["balance"]) / 12.0 / usual, -0.15, 0.15)
-	c["debt"] = clampf((old_debt + borrow) / wider + residual, 0.0, 600.0)
+	c["debt"] = clampf((old_debt + borrow) / wider + beside(b), 0.0, 600.0)
 	SimEffects.book(sim, id, "debt", borrow, "Budget deficit" if borrow > 0.0 else "Budget surplus")
 	SimEffects.book(sim, id, "debt", float(c["debt"]) - old_debt - borrow, "Growth and inflation")
 	c["pop"] = float(c["pop"]) * (1.0 + monthly(float(d["pop_growth"])))
@@ -89,6 +85,31 @@ static func monthly(percent: float) -> float:
 ## Real growth and inflation together, in percent a year.
 static func nominal(growth: float, inflation: float) -> float:
 	return ((1.0 + growth / 100.0) * (1.0 + clampf(inflation, -5.0, 12.0) / 100.0) - 1.0) * 100.0
+
+
+## What moves the debt beside the deficit in a usual month (grants, asset sales): the gap between the published deficit and debt path, held constant.
+static func beside(b: Dictionary) -> float:
+	var usual := 1.0 + monthly(nominal(float(b["growth"]), float(b["inflation"])))
+	return clampf(float(b["debt"]) * (1.0 - 1.0 / usual) + float(b["balance"]) / 12.0 / usual, -0.15, 0.15)
+
+
+## The budget balance at which the debt neither rises nor falls as a share of GDP. The formula for the debt, solved for the balance.
+static func steady_balance(c: Dictionary, b: Dictionary) -> float:
+	var wider := 1.0 + monthly(nominal(float(c["growth"]), float(c["inflation"])))
+	return -12.0 * ((float(c["debt"]) - beside(b)) * wider - float(c["debt"]))
+
+
+## The debt after some months in which nothing else changes.
+static func debt_in(c: Dictionary, b: Dictionary, months: int) -> float:
+	var wider := 1.0 + monthly(nominal(float(c["growth"]), float(c["inflation"])))
+	var v := float(c["debt"])
+	for i in months: v = clampf((v - float(c["balance"]) / 12.0) / wider + beside(b), 0.0, 600.0)
+	return v
+
+
+## How much more interest the debt costs than at the start, as a share of GDP.
+static func dearer(c: Dictionary, b: Dictionary) -> float:
+	return clampf((float(c["debt"]) - float(b["debt"])) * 0.03, -2.0, 5.0)
 
 
 ## Moves metric m toward base + parts + modifiers; books each part's exact share of the change.

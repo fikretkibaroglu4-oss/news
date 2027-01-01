@@ -419,7 +419,9 @@ static func insights(app: Main) -> Control:
 	box.add_child(Rows.list(SimForecast.FIGURES.map(func(m: String) -> Control:
 		var f: Array = seen[m]
 		var worse := (float(f[2]) - float(f[0])) * float(Sim.BETTER[m]) < -0.06 * maxf(5.0, absf(float(f[0])))
-		return UI.hbox(UI.S3, [UI.vbox(1, [UI.text(Fmt.NAMES[m], "Body"), UI.text("Now %s" % Fmt.metric(m, f[0]), "Callout", "secondary")]), UI.text(_range(m, minf(f[1], f[3]), maxf(f[1], f[3])), "Body", "bad" if worse else "label", false)]))))
+		var low := minf(f[1], f[3])
+		var high := maxf(f[1], f[3])
+		return UI.vbox(3, [UI.hbox(UI.S3, [UI.text(Fmt.NAMES[m], "Body"), UI.text(_range(m, low, high), "Body", "bad" if worse else "label", false)]), Charts.Span.new(float(f[0]), low, float(f[2]), high, worse), UI.text("Now %s, expected %s" % [Fmt.metric(m, f[0]), Fmt.metric(m, f[2])], "Caption", "secondary")]))))
 	# The figure heading the wrong way fastest, what moves it, and what would help.
 	var worst := ""
 	var top := 0.15

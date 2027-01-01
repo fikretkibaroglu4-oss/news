@@ -15,6 +15,10 @@ func ok(cond: bool, what: String) -> void:
 			print("  ✗ %s: %s" % [label, what])
 
 
+func near(a: float, b: float, what: String, within := 0.0001) -> void:
+	ok(absf(a - b) <= within, "%s (%s, %s)" % [what, a, b])
+
+
 func sim(player := "T04", seed_value := 11) -> Sim:
 	var g := Sim.new(Fixture.countries(), Fixture.content())
 	g.new_game(player, seed_value)

@@ -26,6 +26,10 @@ func test_debt_follows_its_formula() -> void:
 			var b: Dictionary = g.s["b"][id]
 			var usual := 1.0 + SimEconomy.monthly(SimEconomy.nominal(b["growth"], b["inflation"]))
 			var slack := clampf(float(b["debt"]) * (1.0 - 1.0 / usual) + float(b["balance"]) / 12.0 / usual, -0.15, 0.15)
+			near(SimEconomy.beside(b), slack, "%s: what moves the debt beside the deficit" % id)
+			var held := before.duplicate()
+			held["balance"] = SimEconomy.steady_balance(before, b)
+			near(SimEconomy.debt_in(held, b, 12), float(before["debt"]), "%s: the steady balance holds the debt" % id, 0.05)
 			var causes: Dictionary = g.s["report"]["causes"].get("debt", {})
 			var other := 0.0
 			for k: String in causes:
@@ -78,7 +82,7 @@ func test_measures_add_up_sensibly() -> void:
 
 
 ## Relations are mutual and the published parts add up to them.
-func test_relations_add_up() -> void:
+func test_parts_of_relations_add_up() -> void:
 	var g := real("POL")
 	for id: String in g.data:
 		if id == "POL": continue
@@ -105,3 +109,27 @@ func test_forecasts_are_as_sure_as_they_say() -> void:
 	var share := float(inside) / all
 	print("  %d of %d outcomes inside the forecast range" % [inside, all])
 	ok(share > 0.6 and share < 0.97, "eight in ten outcomes fall inside (%.2f)" % share)
+
+
+func test_figures_agree_with_each_other() -> void:
+	var g := real("DEU")
+	for i in 6: g.end_month()
+	g.s["over"] = {}
+	var past := Figures.past_size(g, "DEU")
+	var rates: Array = g.data["DEU"]["past"]["growth"]
+	for i in range(1, past.size()): near((float(past[i]) / float(past[i - 1]) - 1.0) * 100.0, float(rates[i]), "the size of the past follows published growth", 0.001)
+	ok(Figures.rank(g, "USA") == 1 and Figures.rank(g, "DEU") in [3, 4], "ranks by size")
+	ok(Figures.nth(1) == "1st" and Figures.nth(12) == "12th" and Figures.nth(22) == "22nd" and Figures.nth(111) == "111th", "ordinals")
+	var c := g.me()
+	near(float(c["gdp"]) * 1000.0 / float(c["pop"]), g.value("income", "DEU"), "income per person", 0.01)
+	for m: String in Sim.METRICS: ok(not Figures.behind(g, m).is_empty(), "%s has something behind it" % m)
+	# One rate per currency, and the same amount in each.
+	for code: String in Fmt.currencies["currencies"]:
+		Fmt.currency = code
+		ok(Fmt.money(1000.0).begins_with(Fmt.currencies["currencies"][code]["sign"]), "%s has its sign" % code)
+	Fmt.currency = "EUR"
+	ok(Fmt.money(1000.0) == "€885 billion" and Fmt.money(5000.0) == "€4.42 trillion" and Fmt.money(-20.0) == "−€17.7 billion" and Fmt.per_person(50000.0) == "€44,200", "euros: %s %s %s %s" % [Fmt.money(1000.0), Fmt.money(5000.0), Fmt.money(-20.0), Fmt.per_person(50000.0)])
+	Fmt.currency = "JPY"
+	ok(Fmt.money(5118.5) == "¥766 trillion" and Fmt.short_money(0.05) == "¥7.5B", "yen: %s %s" % [Fmt.money(5118.5), Fmt.short_money(0.05)])
+	Fmt.currency = "USD"
+	ok(Fmt.money(999.9) == "$1.00 trillion" and Fmt.money(0.9999) == "$1.0 billion", "rounding at a border: %s %s" % [Fmt.money(999.9), Fmt.money(0.9999)])

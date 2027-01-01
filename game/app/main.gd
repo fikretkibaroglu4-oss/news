@@ -488,7 +488,7 @@ func _fill_rail() -> void:
 		_rail_list.add_child(_nav("War", "swords", "war", foe, names[foe]))
 	_rail_list.add_child(UI.pad(Rows.Line.new(), 10, 8, 10, 8))
 	var me := sim.me()
-	_rail_list.add_child(_nav("Economy", "trending-up", "area", "economy", Fmt.signed(me["growth"]) + "%"))
+	_rail_list.add_child(_nav("Economy", "trending-up", "area", "economy", Fmt.short_money(me["gdp"])))
 	_rail_list.add_child(_nav("Society", "users", "area", "society", Fmt.metric("unemployment", me["unemployment"])))
 	_rail_list.add_child(_nav("Politics", "landmark", "area", "politics", Fmt.metric("approval", me["approval"])))
 	_rail_list.add_child(_nav("Security", "shield", "area", "security", str(roundi(me["stability"]))))
@@ -501,7 +501,9 @@ func _nav(title: String, icon: String, v: String, id := "", note := "", also: Ar
 	var mark := UI.glyph(icon, 18, "accent_text")
 	var row := UI.hbox(UI.S3, [mark])
 	if wide:
-		row.add_child(UI.text(title, "Nav", "label"))
+		var words := UI.text(title, "Nav", "label", false)
+		words.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(words)
 		if note != "":
 			row.add_child(UI.text(note, "Body", "secondary", false))
 	else:
@@ -509,7 +511,7 @@ func _nav(title: String, icon: String, v: String, id := "", note := "", also: Ar
 	var b := Rows.Cell.new(row, "Nav", 10, 8)
 	b.toggle_mode = true
 	b.button_pressed = here
-	var says: String = {"overview": "%s waiting" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
+	var says: String = {"overview": "%s waiting" % note, "economy": "size %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
 	b.accessibility_name = title + (", " + says if says != "" else "")
 	b.tooltip_text = commands.hint("war" if v == "war" else (id if id != "" else {"search": "find"}.get(v, v)), title) if not wide else (says.left(1).to_upper() + says.substr(1))
 	b.set_meta("nav", v + ":" + id)

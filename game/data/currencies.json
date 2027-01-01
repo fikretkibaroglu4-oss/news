@@ -1,0 +1,34 @@
+{
+ "year": "2025",
+ "title": "World Bank, official exchange rate, average of 2025",
+ "url": "https://data.worldbank.org/indicator/PA.NUS.FCRF",
+ "updated": "2026-12-16",
+ "retrieved": "2027-01-01",
+ "currencies": {
+  "USD": {
+   "sign": "$",
+   "name": "US dollar",
+   "per_dollar": 1.0
+  },
+  "EUR": {
+   "sign": "€",
+   "name": "Euro",
+   "per_dollar": 0.884969
+  },
+  "JPY": {
+   "sign": "¥",
+   "name": "Japanese yen",
+   "per_dollar": 149.657927
+  },
+  "GBP": {
+   "sign": "£",
+   "name": "Pound sterling",
+   "per_dollar": 0.759474
+  },
+  "CNY": {
+   "sign": "CN¥",
+   "name": "Chinese yuan",
+   "per_dollar": 7.189847
+  }
+ }
+}

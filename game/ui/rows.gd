@@ -52,15 +52,17 @@ class Spark extends Control:
 
 class Meter extends Control:
 	var value: float
-	func _init(v: float) -> void:
+	var strong: bool
+	func _init(v: float, strong_ := true) -> void:
 		value = v
+		strong = strong_
 		custom_minimum_size = Vector2(0, 6)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
 		draw_style_box(UI.box(UI.c("fill_press"), 3), Rect2(Vector2.ZERO, size))
-		draw_style_box(UI.box(UI.c("accent"), 3), Rect2(Vector2.ZERO, Vector2(maxf(6, size.x * clampf(value, 0, 1)), size.y)))
+		draw_style_box(UI.box(UI.c("accent" if strong else "tertiary"), 3), Rect2(Vector2.ZERO, Vector2(maxf(6, size.x * clampf(value, 0, 1)), size.y)))
 
 
 ## Two to five mutually exclusive choices.

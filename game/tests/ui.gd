@@ -196,6 +196,24 @@ func _go() -> void:
 		for other: String in ["RUS", "DEU", "KEN"]:
 			m.open_country(other)
 			await check_screen(m, "%s looks at %s" % [id, other])
+	m.show_view("insights")
+	if m.ahead.look(m.sim).is_empty(): await m.ahead.ready_now
+	await check_screen(m, "insights, worked out")
+	ok(not m.ahead.look(m.sim).is_empty(), "the forecast is there")
+	# Amounts in every currency, in the size of text that needs the most room.
+	for code: String in Fmt.currencies["currencies"]:
+		Prefs.values["currency"] = code
+		Prefs.values["text_size"] = 1.3
+		m._restyle()
+		Panels.opened_figure = "gdp"
+		m.show_view("area", "economy")
+		await check_screen(m, "economy in %s" % code)
+		m.show_view("overview")
+		await check_screen(m, "overview in %s" % code)
+	Prefs.values["currency"] = "USD"
+	Prefs.values["text_size"] = 1.0
+	Panels.opened_figure = ""
+	m._restyle()
 	# A war has a page of its own.
 	m.start_game("UKR", 4)
 	m.run("war")

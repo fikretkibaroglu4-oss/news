@@ -35,10 +35,11 @@ static func needs(sim: Sim) -> Dictionary:
 	var c := sim.me()
 	var b: Dictionary = sim.s["b"][sim.s["player"]]
 	var vote := sim.months_to_election(sim.s["player"])
-	var w := {"approval": 1.8 if vote > 0 and vote <= 14 else 0.7, "stability": 0.6, "growth": 0.5, "unemployment": 0.5, "inflation": 0.5, "balance": 0.15, "debt": 0.1, "integrity": 0.15, "freedom": 0.1}
+	var w := {"approval": 1.8 if vote > 0 and vote <= 14 else 0.7, "stability": 0.6, "growth": 0.5, "unemployment": 0.5, "inflation": 0.5, "balance": 0.3, "debt": 0.1, "integrity": 0.15, "freedom": 0.1}
 	for g: Dictionary in SimPolitics.open_goals(sim): w[g["m"]] = float(w.get(g["m"], 0.0)) + 1.0
 	w["inflation"] += clampf((float(c["inflation"]) - maxf(4.0, float(b["inflation"]))) * 0.1, 0.0, 1.0)
 	w["stability"] += clampf((SimPolitics.breaking_point(sim) + 8.0 - float(c["stability"])) * 0.15, 0.0, 2.0)
+	w["balance"] += clampf((minf(-3.0, float(b["balance"])) - 0.5 - float(c["balance"])) * 0.4, 0.0, 2.0)   # a deficit beyond the usual one is a need of its own
 	w["balance"] += clampf((SimEconomy.lending_limit(sim, sim.s["player"]) + 3.0 - float(c["balance"])) * 0.35, 0.0, 1.5)
 	return w
 
@@ -66,7 +67,7 @@ static func proposals(sim: Sim) -> Array:
 	for post: String in ideas:
 		var list: Array = ideas[post]
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["v"] > b["v"])
-		var good: Array = list.slice(0, 6).filter(func(x: Dictionary) -> bool: return float(x["v"]) >= 0.45 * float(list[0]["v"]))
+		var good: Array = list.slice(0, 5).filter(func(x: Dictionary) -> bool: return float(x["v"]) >= 0.7 * float(list[0]["v"]))
 		for n in good.size():
 			var x: Dictionary = good[(int(sim.s["month"]) / 2 + n) % good.size()]
 			if sim.why_not(x["p"]) == "":

@@ -7,7 +7,7 @@ extends RefCounted
 const HANDS := ["Ask first", "No new costs", "Free hand"]
 const ABOUT := ["Decides nothing without you.", "May decide what costs the budget nothing.", "May also spend up to 0.6% of GDP, and answers requests you leave open."]
 const PAUSE := 3        ## months between two decisions of the same minister
-const SHARE := 0.6      ## how much of a measure a delegated decision delivers
+const SHARE := 0.5      ## how much of a measure a delegated decision delivers
 const LIMIT := 0.6      ## of GDP, for a free hand
 
 
@@ -103,5 +103,5 @@ static func answer(sim: Sim, e: Dictionary) -> bool:
 	var o: Dictionary = ev["options"][best]
 	var part: Dictionary = o if sim.rng.randf() < float(o.get("chance", 1.0)) else o["else"]
 	sim._outcome(e["title"], "%s chose “%s”. %s" % [m["name"], sim.fill(o["label"], e["vars"]), sim.fill(part["result"], e["vars"])], "done" if part == o else "failed")
-	SimEffects.apply(sim, part["effects"], sim.s["player"], e["vars"], e["title"])
+	SimEffects.apply(sim, toned(part["effects"], SHARE), sim.s["player"], e["vars"], e["title"])
 	return true

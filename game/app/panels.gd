@@ -4,13 +4,13 @@ class_name Panels
 
 ## title, icon, its figures, the topics of its reforms
 const AREAS := {
-	"economy": ["Economy", "trending-up", ["growth", "inflation", "balance", "debt"], ["economy"]],
+	"economy": ["Economy", "trending-up", ["gdp", "growth", "inflation", "balance", "debt"], ["economy"]],
 	"society": ["Society", "users", ["unemployment", "approval"], ["society"]],
 	"politics": ["Politics", "landmark", ["approval", "integrity", "freedom"], ["state"]],
 	"security": ["Security", "shield", ["stability", "milex"], ["security"]],
 }
 const MEANING := {
-	"growth": "Yearly growth of the economy, after inflation.", "inflation": "How fast prices rise over a year.", "unemployment": "Share of the workforce looking for a job.",
+	"gdp": "Everything the country produces in a year (GDP), at the prices and exchange rate of 2025.", "growth": "Yearly growth of the economy, after inflation.", "inflation": "How fast prices rise over a year.", "unemployment": "Share of the workforce looking for a job.",
 	"balance": "Government income minus spending.", "debt": "What the state owes, against a year’s output.", "approval": "Share of people who back your government.",
 	"stability": "How firmly order holds.", "integrity": "How well corruption is kept in check.", "freedom": "Civil and political rights.", "milex": "Spending on the armed forces.",
 }
@@ -99,6 +99,7 @@ static func expected(g: Sim, effects: Array, them := "", spread: Array = []) -> 
 		if said.is_empty():
 			said.append("too small to notice")
 		var value := ", ".join(said)
+		if e["m"] == "balance" and e["who"] != "them" and absf(e["later"]) >= 0.05: value += " (%s a year)" % Fmt.short_money(float(g.me()["gdp"]) * float(e["later"]) / 100.0)
 		if float(e["p"]) < 1.0: value += " (%d%% chance)" % roundi(float(e["p"]) * 100.0)
 		rows.append(UI.hbox(UI.S3, [UI.text(name_, "Callout", "secondary"), _right(value)]))
 	return UI.vbox(3, rows)
@@ -147,7 +148,10 @@ static func overview(app: Main) -> Control:
 	var box := UI.vbox(UI.S4, [UI.pad(UI.vbox(0, [UI.text("Overview", "LargeTitle"), UI.text(g.date_text(), "Reading", "secondary")]), 0, 0, 40, 0), tabs(app, OVERVIEW)])
 	box.add_child(Offices.front_page(app))
 	var strip := []
-	for m: String in ["approval", "growth", "inflation", "stability"]:
+	for m: String in ["approval", "gdp", "growth", "inflation", "stability"]:
+		if m == "gdp":
+			strip.append(["Economy", Fmt.short_money(c["gdp"])])
+			continue
 		strip.append([Fmt.SHORT.get(m, Fmt.NAMES[m]), Fmt.metric(m, c[m]).replace(" of 100", ""), moved(app, m), Fmt.GOOD[m]])
 	box.add_child(Rows.strip(strip))
 	if first:
@@ -508,6 +512,8 @@ static func area(app: Main, name_: String) -> Control:
 	box.add_child(Rows.section("Policies"))
 	box.add_child(Rows.list(g.content["levers"].keys().filter(func(id: String) -> bool: return g.content["levers"][id]["area"] == name_).map(func(id: String) -> Control: return _lever(app, id))))
 	if name_ == "economy":
+		box.add_child(Rows.section("Economies of Similar Size"))
+		box.add_child(Figures.peers(app, g.s["player"]))
 		box.add_child(Rows.section("Budget"))
 		box.add_child(_budget(app))
 		box.add_child(Rows.section("Trade"))
@@ -529,9 +535,11 @@ static func _figure(app: Main, m: String) -> Control:
 	if open:
 		content.add_child(UI.text(MEANING[m], "Callout", "secondary"))
 		content.add_child(trend(app, m))
-		if absf(moved(app, m)) >= 0.05:
+		for row: Array in Figures.behind(app.sim, m):
+			content.add_child(UI.hbox(UI.S3, [UI.text(row[0], "Callout", "secondary"), _right(row[1], 0.9)]))
+		if m != "gdp" and absf(moved(app, m)) >= 0.05:
 			content.add_child(UI.hbox(UI.S2, [UI.text("Change last month", "Callout"), Rows.delta(moved(app, m), "", Fmt.GOOD[m])]))
-		for c: Array in causes(app, m, 4):
+		for c: Array in causes(app, m, 5 if m != "gdp" else 0):
 			content.add_child(UI.hbox(UI.S2, [UI.text(c[0], "Callout", "secondary"), UI.text(Fmt.signed(c[1]), "Callout", "label", false)]))
 	var cell := Rows.Cell.new(content, "Row", 14, 9)
 	cell.accessibility_name = "%s, %s" % [Fmt.NAMES[m], Fmt.metric(m, app.sim.me()[m])]
@@ -546,12 +554,12 @@ static func _figure(app: Main, m: String) -> Control:
 static func trend(app: Main, m: String, height := 132.0) -> Control:
 	var g := app.sim
 	var months := (g.s["history"] as Array).filter(func(h: Dictionary) -> bool: return h.has(m)).map(func(h: Dictionary) -> float: return float(h[m]))
-	var years: Array = g.data[g.s["player"]].get("past", {}).get(m, [])
+	var years: Array = Figures.past_size(g, g.s["player"]) if m == "gdp" else g.data[g.s["player"]].get("past", {}).get(m, [])
 	if years.is_empty() and months.size() < 2:
 		return UI.text("The chart begins once a month has passed.", "Callout", "secondary")
-	var box := UI.vbox(UI.S1, [Charts.Trend.new(m, years, months, height)])
+	var box := UI.vbox(UI.S1, [Charts.Trend.new(m, years, months, height, float(g.s["b"][g.s["player"]][m]) if height > 120.0 and m in ["growth", "inflation", "unemployment", "approval", "stability"] else INF)])
 	if not years.is_empty() and height > 120.0:
-		box.add_child(UI.text("Grey: published figures, 2016 to 2025. Blue: since you took office.", "Caption", "secondary"))
+		box.add_child(UI.text("Grey: worked back from the published growth rates, 2016 to 2025. Blue: since you took office." if m == "gdp" else "Grey: published figures, 2016 to 2025. Blue: since you took office.%s" % (" Dashed: the usual level." if m in ["growth", "inflation", "unemployment"] else ""), "Caption", "secondary"))
 	return box
 
 
@@ -725,7 +733,7 @@ static func _budget(app: Main) -> Control:
 			var v := float(f["v"])
 			if spec[2] != "": v = maxf(0.0, v + float(g.content["levers"][spec[2]]["step"]) * SimLevers.at(g, spec[2]))
 			years[f["date"]] = true
-			rows.add_child(UI.vbox(3, [UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right(Fmt.num(v) + "% of GDP", 0.6)]), Rows.Meter.new(v / most)]))
+			rows.add_child(UI.vbox(3, [UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right("%s%% of GDP, %s" % [Fmt.num(v), Fmt.short_money(float(g.me()["gdp"]) * v / 100.0)], 0.9)]), Rows.Meter.new(v / most)]))
 		box.add_child(rows)
 	if not years.is_empty():
 		var span: Array = years.keys()
@@ -849,7 +857,9 @@ static func country(app: Main, id: String) -> Control:
 		now.append(Rows.fact("Next election", g.date_text(g.months_to_election(id)), "From the last vote and the length of a term. " + app.facts.source_text(g.data[id]["election"]) if app.facts and g.data[id]["election"].has("source") else ""))
 	if SimParliament.months_to_renewal(g, id) < 900:
 		now.append(Rows.fact("Legislative election", g.date_text(SimParliament.months_to_renewal(g, id))))
-	for m: String in ["growth", "inflation", "stability"]:
+	now.append(Rows.fact("Income per person", Figures.income(g, id)))
+	now.append(Rows.fact("Size of the economy", Figures.standing(g, id)))
+	for m: String in ["growth", "inflation", "unemployment", "debt", "balance", "stability"]:
 		now.append(Rows.fact(Fmt.NAMES[m], Fmt.metric(m, c[m])))
 	for foe: String in g.at_war(id):
 		if foe != pid: now.append(Rows.fact("At war with", g.country_name(foe)))

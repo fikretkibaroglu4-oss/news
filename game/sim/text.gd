@@ -7,6 +7,10 @@ extends RefCounted
 const WITH_ARTICLE := ["NLD", "USA", "GBR", "ARE", "PHL", "MDV", "BHS", "GMB", "COM", "SLB", "MHL", "DOM", "CAF"]
 
 
+## How a sum of US dollars is written. The app puts the chosen currency here; nothing is ever calculated from it.
+static var cash := func(dollars: float) -> String: return "$%s" % rounded(dollars)
+
+
 ## One of several ways to say the same. The choice follows from the month and the country, never from the dice, so wording cannot change a game.
 static func vary(sim: Sim, about: String, ways: Array) -> String:
 	return ways[absi(hash("%s %d" % [about, int(sim.s["month"])])) % ways.size()]
@@ -39,7 +43,7 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	put["balance"] = ("a deficit of %s of GDP" if float(c["balance"]) < 0.0 else "a surplus of %s of GDP") % percent(absf(float(c["balance"])))
 	put["approval"] = "%d percent" % roundi(float(c["approval"]))
 	put["stability"] = str(roundi(float(c["stability"])))
-	put["income"] = "$%s" % rounded(sim.value("income", pid))
+	put["income"] = cash.call(sim.value("income", pid))
 	put["jobs"] = rounded(clampf(float(c["pop"]) * 120.0, 40.0, 6000.0))
 	if "{partner}" in text and SimParliament.partner(sim, pid) >= 0:
 		put["partner"] = SimParliament.party_name(sim, pid, SimParliament.partner(sim, pid))
