@@ -1,0 +1,16 @@
+child_deaths                 windows  3136  median change -5.95  typical size 6.30  nine in ten below 36.10  same direction 94%  median yearly rate -3.2%
+homicides                    windows  1528  median change -0.38  typical size 0.93  nine in ten below 10.50  same direction 68%  median yearly rate -2.3%
+power                        windows  3371  median change +1.10  typical size 1.30  nine in ten below 19.90  same direction 65%  median yearly rate +0.1%
+poverty                      windows   872  median change -0.50  typical size 0.90  nine in ten below 13.90  same direction 65%  median yearly rate -5.1%
+schooling                    windows   252  median change +2.72  typical size 2.95  nine in ten below 7.56  same direction 91%  median yearly rate +0.3%
+road_deaths                  windows  1830  median change -1.50  typical size 2.60  nine in ten below 9.10  same direction 66%  median yearly rate -0.8%
+dust                         windows  3000  median change -1.23  typical size 2.18  nine in ten below 7.50  same direction 69%  median yearly rate -0.8%
+idle_youth                   windows  1039  median change -1.46  typical size 2.58  nine in ten below 8.25  same direction 66%  median yearly rate -1.0%
+order (WGI score)            windows  3397  median change +0.41  typical size 4.75  nine in ten below 13.78  same direction 53%  median yearly rate +0.1%
+integrity (WGI score)        windows  3348  median change -0.54  typical size 4.09  nine in ten below 11.50  same direction 53%  median yearly rate -0.1%
+freedom (WGI score)          windows  3423  median change -0.08  typical size 3.25  nine in ten below 10.60  same direction 51%  median yearly rate -0.0%
+doctors                      windows  1324  median change +0.35  typical size 0.40  nine in ten below 0.95  same direction 85%  median yearly rate +1.9%
+water                        windows  3070  median change +1.61  typical size 1.96  nine in ten below 11.67  same direction 76%  median yearly rate +0.2%
+arms share                   windows  2441  median change -0.05  typical size 0.31  nine in ten below 1.43  same direction 55%  median yearly rate -0.4%
+births                       windows  3472  median change -0.28  typical size 0.32  nine in ten below 0.90  same direction 78%  median yearly rate -1.1%
+over 65                      windows  3689  median change +1.10  typical size 1.10  nine in ten below 3.71  same direction 86%  median yearly rate +1.5%
