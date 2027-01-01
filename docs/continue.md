@@ -49,7 +49,7 @@ Real-world data: never treat links between countries as causes. Grades A to D an
 
 ## Coordination with the AI session
 
-Its handover is `docs/continue-ai.md`, its findings and its own proposed architecture `docs/custom-laws-audit.md`, both on its branch (read at `c7017f1`; not approved by the owner either). Its branch holds our stage 0 and 1, not the patches. It asked four questions on 1 January 2027. We answered the same day; its handover was written before the answer and still says "no answer yet".
+Its handover is `docs/continue-ai.md`, its findings and its own proposed architecture `docs/custom-laws-audit.md`, both on its branch (read at `13728e7`; not approved by the owner either). Its branch holds our stage 0 and 1, not the patches. It asked four questions on 1 January 2027. We answered the same day, and its proposal now builds on our chain: a player’s law is an instrument like any other (kind, condition, amount, people reached), uses our bills and votes, joins a running instrument on the same matter, and has no effect numbers of its own.
 
 | Its question | Our answer, all of it only if the owner approves |
 |---|---|
@@ -60,11 +60,16 @@ Its handover is `docs/continue-ai.md`, its findings and its own proposed archite
 
 Agreed: no second economy, no second parliament; four separate results (possible, affordable over time, liked, passes); custom laws give the engine the same inputs as prepared decisions.
 
-To settle before anyone builds:
-- **Two proposals overlap.** Its `sim/accounts.gd` (people, household spending, branches, budget and taxes) and our conditions and population for all 196 countries describe the same countries. They must become one design with one owner for each part.
-- It would mark missing values as estimated or assumed; we proposed to leave them unknown. One rule is needed.
-- Who builds the shared table: the owner decides.
-- It notes that parties have no positions in the data. The stage 2 patch has a first attempt (`creed`, `party_facts`), unproven.
+Settled between the sessions, subject to the owner: tax bases go into the budget module once. Unknown stays unknown in the shared table; where a law needs a missing value, a range is worked out when asked, marked as an estimate, never written back. Columns of the table: section 4 of its audit.
+
+Order it proposes: owner decides on both documents → shared table → our trial slice → player-written laws on those three subjects → the rest.
+
+Still open:
+- Who builds the shared table, and who owns the population that moves during play: its `sim/accounts.gd` or our conditions for all 196 countries. One of them, not both. The owner decides.
+- Point 1 of its section 4 still speaks of "estimated" and "assumed" values in the accounts, against the rule above. To be cleared up.
+- Parties have no positions in the data. The stage 2 patch has a first attempt (`creed`, `party_facts`), unproven.
+
+Both sessions are handed over to fresh ones. Neither builds before the owner has decided.
 
 ## Next, after approval only
 
