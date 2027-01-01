@@ -98,12 +98,26 @@ Worked through with real figures: abolishing the wage tax costs at most the 4.8%
 the land tax, popular at first, and its vote depends on the parties. 900 dollars a year for everyone who works on a farm (not only near airports) reaches about 440,000 people in Germany ($0.4bn) and
 about 38 million in Nigeria ($34bn, 12% of GDP, more than all the state's revenue: not possible).
 
+**Together with the simulation session.** Its audit (`docs/simulation-audit.md` on `claude/funny-darwin-ttd27g`) finds the same core fault in the prepared decisions: they pay out
+points instead of changing a condition. Its proposal is one chain, instrument in force → condition → figure → people and politics. The two proposals fit:
+- A player's law becomes an **instrument like any other**: kind (law, value, programme, building, one-off), condition it works on, amount, people reached. It uses their list of instruments, their
+  conditions, their bills and votes (`stand`). Ours ends at the translation and the counting of people and money.
+- So mechanisms (5) feed their conditions, and `SimMade` gets no effect numbers of its own. A player's law on the same matter as a running instrument joins it and does not stack.
+- Tax bases are added once, in the budget module.
+- **Neither proposal is approved. Order:** owner decides on both → shared table → their trial slice (health, safety, integration) → player-written laws on those three subjects → the rest.
+
+Proposed shared table, one row per country and measure: `country, measure, value, unit, year, source, kind (measured | modelled by the publisher)`. Measures: people by sex and age (five-year groups), births, deaths,
+in work, self-employed, farm / industry / services, jobless, jobless youth, city share, born abroad, income of the top and bottom tenth, household spending by 12 kinds, value added by 4 branches, rents of oil, gas, coal, minerals,
+pupils, teachers, nurses, soldiers, and the budget lines already in `countries.json`. **Unknown stays unknown in the table.** Where a law needs a missing value, the estimate is made when asked, as a range,
+marked as an estimate, and never written back.
+
 **Limits, plainly**
 - It cannot know the number of beekeepers or evening e-mails. It gives an honest range, sometimes a wide one.
 - The table of cells is fitted from totals. How traits go together (old and poor and rural) is partly assumed, and wrong somewhere.
 - How people react to prices is known for broad goods in richer countries. Elsewhere it is a stated assumption, with a wider range.
 - Parties have names and seats but no positions in the data. Until such data is found, the vote rests on their voters' gains, government or opposition, and deals.
 - Cultural and moral effects (freedom, honour, trust) have no unit. They stay a judgement, limited by how many are touched and shown as such.
+- Evidence for the size of effects is thin. The simulation session grades it (A to D, its F17); a law by a player is mostly C or D and says so.
 - Everything still hangs on the model reading the sentence right. Today it mostly does not.
 
 Order of work: accounts and counting with tests against published figures → mechanisms for money and prices → possible/affordable → vote and opinion together with the simulation session →

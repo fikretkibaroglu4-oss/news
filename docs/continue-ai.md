@@ -72,7 +72,9 @@ Stop training while measuring speed. Judge drafts by hand: field scores (`dev.py
 
 ## What depends on the simulation session (`claude/funny-darwin-ttd27g`)
 It is auditing the same systems and plans bills with stages (`sim.s.bills`), situations and treaties as objects. Our part uses `Sim.passing`, `SimImpact.fit`, `SimEffects.estimate`, `SimBudget`, `SimNeeds.survey`.
-Asked on 1 January: will votes go party by party, will `SimBudget.ledger` be the one place for taxes and budget lines, how will effects be sized, is a shared table of people and branches welcome? **No answer yet.**
+Agreed between the sessions on 1 January, **not approved by the owner**: votes party by party (its unapproved patch has `SimParliament.chance(sim, dispute, stand)`; `SimMade.chance` then goes), tax bases added once in the budget
+module, sizes by money and people reached through conditions, one shared read-only table of people and branches (columns in our audit, section 4). Its documents: `docs/simulation-audit.md` and `docs/continue.md` on its branch;
+raw results on `claude/simulation-audit-backup`, never to be merged. The format of effects will change; that session wants to agree it with us before building. Do not rely on `SimEconomy.diminish`.
 
 ## Unfinished checks
 - **Memory and speed of the exported game with this adapter: not measured.** The last figure, 1,237 MB at most (game 526, model 711; Linux, drawn by the processor), is from before the laws, the talks and the
