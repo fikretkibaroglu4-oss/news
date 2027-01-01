@@ -97,6 +97,11 @@ try:
             side = lambda s: "; ".join(t for w, t in c["table"] if w == s) or "nothing"
             u = f"Talks with {c['with']}. On the table: we: {side('we')}. they: {side('they')}.\nThey said: {c['said'] or 'We are listening.'}\nWe say: {c['t']}"
             r, dt, n = chat(N_SYS, u, 200, N_SHOTS, sch); res["N"].append([c["t"], text(r), round(dt, 2), n])
+    if "V" in a.parts:
+        res["V"] = []
+        sy = "You write one or two sentences that a person in a political game says. Use only the facts given. Keep numbers exactly as they are. Add no other facts, names, numbers or promises."
+        for c in load("voice")["cases"]:
+            r, dt, n = chat(sy, f"Speaker: {c['who']}\nSpeaks to: {c['to']}\nPosition: {c['view']}\nFacts:\n- " + "\n- ".join(c["facts"]) + "\nWhat does the speaker say?", 110); res["V"].append([c["who"], text(r), round(dt, 2), n])
 finally:
     try: res["pss_mb"] = sum(int(l.split()[1]) for l in open(f"/proc/{srv.pid}/smaps_rollup") if l.startswith("Pss:")) // 1024
     except Exception: pass

@@ -210,3 +210,47 @@ func loops() -> void:
 		r = m / maxf(1e-300, 1.0)
 		for q in g.nv: x[q] = y[q] / m
 	print("LOOPS largest monthly factor with every loop taken as reinforcing: %.5f (below 1 = dies out)" % r)
+
+
+## Starts in 2000 with the real figures and the real income of each country, and asks in 2018: did those conditions move more than elsewhere that did so in reality? The world trend is taken out on both sides,
+## so 0 = no better than "everywhere the same". "links" = the prototype, "gap" = the plain rule that whoever is behind catches up, for comparison.
+func replay() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../data/start2000.json"))
+	var with := _replay(d, 1.0)
+	for k: String in ["child_deaths", "doctors", "homicides", "poverty", "power", "water", "schooling", "road_deaths", "idle_youth", "dust", "integrity", "freedom", "order"]:
+		var real := []; var ours := []; var gap := []
+		var g: Core = with
+		var i: int = g.ix[k]
+		for c in g.n:
+			var x: Dictionary = d[g.names[c]]
+			if x["a"][k] == null or x["b"][k] == null or null in x["income"]: continue
+			var was := Core.to_z(g.kind[i], x["a"][k])
+			real.append(Core.to_z(g.kind[i], x["b"][k]) - was); ours.append(g.z[c * g.nv + i]); gap.append(-was)
+		dump[k] = [real.duplicate(), ours.duplicate(), gap.duplicate()]
+		if real.size() < 20: print("REPLAY %-13s too few countries (%d)" % [k, real.size()]); continue
+		print("REPLAY %-13s %3d countries  links %+.2f  gap %+.2f  median change, real %+.2f ours %+.2f  spread, real %.2f ours %.2f" % [k, real.size(), rank(ours, real), rank(gap, real), med(real.duplicate()), med(ours.duplicate()), spread(real), spread(ours)])
+	FileAccess.open("res://results/replay.json", FileAccess.WRITE).store_string(JSON.stringify(dump))
+var dump := {}
+func spread(a: Array) -> float:
+	var m := med(a.duplicate())
+	return med(a.map(func(x: float) -> float: return absf(x - m)))
+func _replay(d: Dictionary, _w: float) -> Core:
+	var g := make(1, false, false)
+	for c in g.n:
+		var a: Dictionary = d[g.names[c]]["a"]
+		for k: String in a:
+			if g.ix.has(k) and k not in ["income", "s_health"] and not (a[k] == null and k in ["integrity", "freedom", "order"]): g.z0[c * g.nv + g.ix[k]] = Core.to_z(g.kind[g.ix[k]], a[k]) if a[k] != null else NAN
+		if a["gdp"] != null: g.gdp[c] = a["gdp"] / 1e9
+		if a["pop"] != null: g.pop[c] = a["pop"] / 1e6
+		if a["births"] != null: g.births[c] = a["births"]
+		if a["old"] != null: g.old[c] = a["old"]
+	for m in 18 * 12:
+		g.step()
+		for c in g.n:
+			var p: Array = d[g.names[c]]["income"]
+			if null in p: continue
+			var y := m / 12
+			g.z[c * g.nv + g.ix["income"]] = log(lerpf(p[y], p[y + 1], (m % 12) / 12.0) / p[0])
+			var h: Variant = d[g.names[c]]["a"]["s_health"]; var e: Variant = d[g.names[c]]["b"]["s_health"]
+			if h != null and e != null: g.spend[c * 6] = g.spend0[c * 6] * lerpf(1.0, clampf(float(e) / maxf(0.1, h), 0.3, 4.0), m / 216.0)
+	return g

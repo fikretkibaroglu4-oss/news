@@ -41,6 +41,7 @@ Both sessions' proposals agree with each other and, in the main line, with mine:
 | N8 Party positions alone put most votes near half. Discipline and bargaining must decide | observed |
 | N9 V-Party gives positions for 118 of 155 parliaments (62 with two thirds of the seats) by plain matching; its licence is not clear | verified, licence open |
 | N10 An army's start can be derived from spending since 1990 for 153 countries | verified that data exist, method untested |
+| N11a A replay of 2000–2018 was possible and nobody had done it: cause-and-effect links as written explain 4% of the differences between countries, "who is behind catches up" 13% | observed |
 | N11 No model that fits the memory limit reads laws reliably. See [ai.md](ai.md) | see there |
 | N12 A published page about a model says little: BotPsy's tool-use score doubles its parent's, yet it reads our messages worse without reasoning | observed |
 

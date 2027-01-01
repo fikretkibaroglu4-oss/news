@@ -112,12 +112,13 @@ carried   share really carried out this month (capacity, money, staff), never fi
 ## 5. Conditions: one equation
 
 Levels on the log scale, shares on the log-odds scale, as distance `z` from a country's own start:
-`z += ( Σ weight·z_driver + instruments·carried + world trend·t − z ) / pace`
+`z += ( Σ weight·z_driver + instruments·carried + world trend·t + catching up·(usual level of countries like this − own level) − z ) / pace + luck`
 
 Why this form: the same effort closes a share of what is left, so Burundi gains more than Germany without a rule that says so, and no ceiling has to be written **[run]**: gain follows need with rank correlation 0.70–0.94 for eight of twelve instruments. It also splits exactly into causes, since it is linear in `z`.
 - **Services wear out.** Money only keeps them; 20 years of 30% less cost Germany a quarter of its doctors and 7% of income, Nigeria's child deaths rise, and recovery takes years **[run]**. Today: nothing changes (F10).
 - **World trends** from real figures: child deaths fell in 94% of all ten-year windows, by 3.2% a year **[data]**. Starts are not resting points.
 - **Money is arithmetic, not links.** Output: lasting level from conditions (roads 0.106, meta-analysis), demand around it, catching up. Debt, interest, lenders who stop lending, spending that then cannot be paid, settlement. These real brakes replaced every artificial cap **[run]**: no senseless value in 60 years, also after a shock to all countries.
+- **Tested against history** **[run]**: started in 2000 with real figures, real incomes and real health spending, asked for 2018, judged on countries not used for fitting. The links explain 4% of how differently countries moved (child deaths 16%, honesty 12%, poverty 12%, order 10%, most others nothing). The plain rule "who is behind catches up" explains 13%, both together 13%. And without catching up, our countries move five to fifty times too alike. So *catching up* and *luck of a realistic size* are part of the equation (**not yet in the prototype**), links must be fitted to histories inside countries where possible, and **the game must never claim to foresee**: it shows ranges. Some of the catching up is measurement noise.
 - **Grades**: A experiments and reviews of them; B within countries over time; C between countries; D judgement. Shown to the player as "well known / likely / our assumption". Most links are C or D, and will stay so.
 
 Four instruments (inspectors, open books, free press, curfew) help **less** where need is greater, because weak states carry out less. That is a trap real states are in, not a fault, so the audit's "reward must follow need" is replaced by: *the possible gain follows need, the carried-out part follows the state.*
@@ -205,7 +206,7 @@ Memory with AI and platform state: [ai.md](ai.md), §5.
 
 - **Loop test**: strength of all loops with every sign taken as reinforcing must stay below 1 per month for all 196 countries (prototype 0.9951 **[run]**), and 60 years still, with luck, after a shock. Runs in seconds, for every change of a link.
 - **Audit probes** as acceptance: solve, match (possible gain), cure, repeat, neglect, answers, others, touch.
-- **Against reality**: spread of ten-year changes against World Bank figures (`research/data/real_changes.txt`); cost of ten real programmes within a factor of two; rerun 2000–2019 from old starts and compare direction. The last has never been done **[open]**.
+- **Against reality**: spread of ten-year changes against World Bank figures (`research/data/real_changes.txt`); cost of ten real programmes within a factor of two; rerun 2000–2019 from old starts and compare (`probe.gd replay`, `replay_fit.py`). First result above: bad, and now measurable.
 - **Books balance** every month: money, people, seats, trade.
 - **No exceptions**: a test searches the core for country codes.
 
@@ -228,5 +229,6 @@ The look stays. What changes is what pages are about:
 | A direct push on order is harmless | False. Rule 1 |
 | Everything counted, so nothing is the same everywhere | False where no data exists (example 5). Ranges and *unknown* |
 | Party positions decide votes | Only with discipline and bargaining (§6) |
+| The links carry the world | Only a small part: 4% of real differences over 18 years. Catching up and luck added to the design; ranges shown |
 | The prototype is realistic | No. Order changes 7.6 points in ten years (really 4.8), honesty 0.6 (really 4.1). Debt sinks by 30 points over 60 quiet years for no good reason. Solving everything in Nigeria lifts order from 17 to 87: too easy. Shapes are right, sizes are not calibrated |
 | 50 cells are too few | Enough for income, age, place. Not for regions, faiths, ethnic groups, which decide politics in many states. Kept out until there is data; a real gap |

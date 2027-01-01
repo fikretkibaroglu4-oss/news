@@ -1,0 +1,13 @@
+REPLAY child_deaths  188 countries  links +0.37  gap +0.31  median change, real -0.60 ours -0.62  spread, real 0.22 ours 0.07
+REPLAY doctors       179 countries  links +0.22  gap +0.46  median change, real +0.37 ours +0.30  spread, real 0.23 ours 0.08
+REPLAY homicides     122 countries  links +0.20  gap -0.02  median change, real -0.37 ours -0.22  spread, real 0.44 ours 0.02
+REPLAY poverty       116 countries  links +0.37  gap +0.51  median change, real -1.10 ours -0.65  spread, real 0.93 ours 0.30
+REPLAY power         187 countries  links -0.16  gap +0.50  median change, real +1.47 ours +0.60  spread, real 1.34 ours 0.00
+REPLAY water         185 countries  links +0.05  gap +0.37  median change, real +0.59 ours +0.56  spread, real 0.48 ours 0.00
+REPLAY schooling      89 countries  links -0.11  gap -0.08  median change, real +0.58 ours +0.36  spread, real 0.29 ours 0.03
+REPLAY road_deaths   178 countries  links -0.18  gap -0.16  median change, real -0.14 ours -0.12  spread, real 0.25 ours 0.00
+REPLAY idle_youth     78 countries  links +0.17  gap +0.36  median change, real -0.20 ours -0.23  spread, real 0.29 ours 0.01
+REPLAY dust          188 countries  links -0.03  gap -0.09  median change, real -0.16 ours -0.09  spread, real 0.14 ours 0.02
+REPLAY integrity     184 countries  links +0.35  gap +0.29  median change, real -0.05 ours +0.02  spread, real 0.29 ours 0.01
+REPLAY freedom       188 countries  links +0.14  gap +0.32  median change, real +0.15 ours +0.02  spread, real 0.21 ours 0.01
+REPLAY order         188 countries  links +0.32  gap +0.55  median change, real +0.01 ours +0.29  spread, real 0.39 ours 0.11
