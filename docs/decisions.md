@@ -34,3 +34,7 @@ One line each, newest last. "Why" in brackets.
 30. Reforms add up to less and less, and richer economies have less room to grow faster. A government falls when order drops well below what its country is used to, so fragile states are playable.
 31. A country that starts at war starts with figures that already include the war; only changes count. Relations between countries at war are never better than hostile.
 32. Player decision, 1 Jan 2027: the game stays free. IPU election data (CC BY-NC-SA 4.0) is therefore kept, credited in the README and in Sources and Licences.
+33. Player feedback, 1 Jan 2027: optimized, sound engine and architecture. `sim.gd` (1,100 lines) became seven modules and `main.gd` (876 lines) gave up menus, search, files, map colours and sheets. Game fingerprints before and after the split were identical.
+34. Leaders are "verified" only when Wikidata and the UN protocol list name the same person; the UN list alone is late for some countries. Figures older than 2024, or more than a set distance from a second source, are "estimated".
+35. A month without an event brings back a matter settled at least a year ago, or puts the two best proposals on the briefing. Ignoring an event costs 40 percent less than at first.
+36. Countries at war with the player never appear as partners in ordinary events; fishing needs two coasts; refugees come only from countries under attack; aid goes to poorer, struck or invaded countries.

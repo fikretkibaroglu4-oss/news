@@ -9,7 +9,7 @@ Nothing dated after 2025 enters a fact, except leaders, whose term must cover 1 
 import csv, datetime, json, pathlib, re, statistics, subprocess, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "tools/cache/data"; MAP = ROOT / "tools/cache/map"; OUT = ROOT / "game/data"
 START, LAST = "2026-01-01", 2025
-TOL = {"gdp": ("rel", .05), "population": ("rel", .03), "growth": ("abs", .75), "inflation": ("abs", 1.0), "debt": ("abs", 5.0), "balance": ("abs", 1.0)}
+TOL = {"gdp": ("rel", .05), "population": ("rel", .03), "growth": ("abs", .75), "inflation": ("abs", 1.0), "debt": ("abs", 5.0), "balance": ("abs", 1.0), "unemployment": ("abs", 1.0)}
 IMFID = {"XKX": "UVK", "PSE": "WBG"}
 def raw(n): return json.loads((RAW / f"{n}.json").read_text())
 def have(n): return (RAW / f"{n}.json").exists()
@@ -44,6 +44,7 @@ def choose(k, options, modelled=()):
     v, y, src = best
     others = [s[y] for o, s in options if o != src and y in s]
     if src in modelled or (others and k in TOL and not any(near(k, v, o) for o in others)): st = "estimated"
+    elif y < 2024: st = "estimated"   # an old figure stands in for the start of 2026
     elif others: st = "verified"
     else: st = "verified" if src in ("wb", "sipri") else "estimated"
     return {"v": round(v, 4), "source": src, "date": str(y), "status": st}
@@ -123,15 +124,20 @@ def un_list():
     if lost: print("UN list, rows not matched:", lost)
     return out
 UNL = un_list()
+WORDS = re.compile(r"\b(same as|head of state|emperor|king|queen|president|minister|general|le|division|his|her|majesty|highness|colonel|captain)\b", re.I)
+def whole(names): return bool(names) and all(len(n.split()) >= 2 and len(n.split()) <= 6 and not WORDS.search(n) and "?" not in n for n in names)
 def leader(i, k):
+    """Who held the office on 1 January 2026. "Verified" needs two sources: Wikidata and the UN protocol list naming the same person.
+    The UN list runs late for some countries and its two columns sometimes run together, so alone it is never more than an estimate."""
     u, w = UNL.get(i, {}).get(k), wikidata_leader(i, k)
-    if k == "head_of_government" and u and u["none"]: return {"v": "No separate office", "source": "unp", "date": raw("un_protocol")["retrieved"][:10], "status": "verified"}
-    names = " and ".join(w[0]) if w else ""
-    if u and u["names"] and (u["names"] != ["?"] or w) and u["since"] and u["since"] <= START:   # listed in December 2026, appointed before the start: in office on 1 January 2026
-        same = w and set(plain(names).split()) & {x for x in plain(" ".join(u["names"])).split() if len(x) > 2}
-        if u["names"] == ["?"]: return {"v": names, "source": "wikidata", "date": "since " + (w[1] or u["since"]), "status": "verified" if w[1] and abs(int(w[1][:4]) - int(u["since"][:4])) < 1 else "estimated"}
-        return {"v": names if same else " and ".join(u["names"]), "source": "unp", "date": "since " + u["since"], "status": "verified"}
-    if w: return {"v": names, "source": "wikidata", "date": "since " + w[1] if w[1] else "start not recorded", "status": "verified" if w[2] and w[1] else "estimated"}
+    if k == "head_of_government" and u and (u["none"] or any("same as head of state" in n.lower() for n in u["names"])):
+        return {"v": "No separate office", "source": "unp", "date": raw("un_protocol")["retrieved"][:10], "status": "verified"}
+    listed = u["names"] if u and u["since"] and u["since"] <= START else []
+    if w and w[1]:
+        names = " and ".join(w[0]); words = {x for n in w[0] for x in plain(n).split() if len(x) > 2}
+        same = bool(words & {x for x in plain(" ".join(listed)).split() if len(x) > 2})
+        return {"v": names, "source": "wikidata", "date": "since " + w[1], "status": "verified" if same else "estimated", **({"also": "unp"} if same else {})}
+    if whole(listed): return {"v": " and ".join(listed), "source": "unp", "date": "since " + u["since"], "status": "estimated"}
     return {"v": None, "status": "missing"}
 missing = {"v": None, "status": "missing"}
 NEC = json.loads((OUT / "map.json").read_text())["capitals"]; WBC = raw("wb_countries")["data"]

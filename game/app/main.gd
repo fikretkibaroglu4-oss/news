@@ -266,9 +266,7 @@ func _layout() -> void:
 	_legend.position = Vector2((edge + size.x - _legend.size.x) * 0.5, size.y - _legend.size.y - PAD)
 	map.insets = Rect2(edge, 0.0, 0.0, 0.0)
 	map.set_process(true)
-	if _sheet:
-		_sheet.size = size
-
+	
 
 ## Opaque card for reading and deciding. Translucency is kept for the chrome over the map.
 class Page extends PanelContainer:
@@ -642,7 +640,6 @@ func sheet(title: String, message: String, buttons: Array, body: Control = null,
 	_background_focus(false)
 	_sheet = ModalCard.new(title, message, buttons, body, width)
 	add_child(_sheet)
-	_sheet.size = size
 
 
 func has_sheet() -> bool:

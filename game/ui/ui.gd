@@ -182,10 +182,15 @@ static func build_theme() -> Theme:
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	t.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
 	for bar: String in ["VScrollBar", "HScrollBar"]:
-		t.set_stylebox("scroll", bar, box(clear, 3, 3, 3))
-		t.set_stylebox("scroll_focus", bar, box(clear, 3, 3, 3))
+		t.set_stylebox("scroll", bar, box(clear, 3, 5, 5))
+		t.set_stylebox("scroll_focus", bar, box(clear, 3, 5, 5))
 		for st: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+			# A slim thumb set in from the card's edge and rounded corners, as overlay scrollers are.
 			var g := box(Color(c("label"), 0.22 if st == "grabber" else 0.42), 3, 3, 3)
+			g.expand_margin_left = -1.0
+			g.expand_margin_right = -4.0
+			g.expand_margin_top = -12.0
+			g.expand_margin_bottom = -12.0
 			t.set_stylebox(st, bar, g)
 	var menu := box(c("opaque"), 12, 6, 6)
 	menu.set_border_width_all(1)

@@ -1,0 +1,28 @@
+# Architecture
+
+Dependencies point one way: `app` → `ui` and `sim`; `sim` knows nothing of screens. Data is built once by `tools/` and only read by the game.
+
+| Part | Files | Job |
+|---|---|---|
+| Engine | `sim/sim.gd` | The state `s`, reading it, decisions, and the order of a turn. The only entry point for the app. |
+| | `sim/economy.gd` | Monthly country model. Each metric moves toward a base plus named parts, so every change has exact causes. |
+| | `sim/effects.gd` | Applies authored effects and books each change under its cause. |
+| | `sim/world.gd` | Markets, wars, disasters, other governments. |
+| | `sim/politics.gd` | Elections, fall of governments, goals. |
+| | `sim/desk.gd` | Which events and proposals reach the player. |
+| | `sim/text.gd` | Fills authored text with the country's figures. |
+| | `sim/saves.gd`, `content.gd`, `country_data.gd` | Versioned saves, authored content, sourced facts. |
+| Components | `ui/` | Theme tokens, rows, glass, springs, number formats, the map. No game rules. |
+| Screens | `app/main.gd` | Window layout and navigation. |
+| | `app/commands.gd` | Every command, its shortcut and menu place. |
+| | `app/panels.gd`, `start_panel.gd`, `sheets.gd`, `modal_card.gd` | What the card and sheets show. |
+| | `app/map_modes.gd`, `country_search.gd`, `game_files.gd` | Map tints, search, save and open. |
+
+Rules that keep it sound:
+
+- The state is one dictionary of plain values. A save is a snapshot of it, and the engine modules are static functions over it, so nothing is hidden elsewhere.
+- One seeded random generator. Same seed and same decisions give the same game; `tests/fingerprint.gd` prints a hash per game to prove that a refactor changes nothing.
+- Events, policies and actions are JSON. New content needs no code.
+- The map redraws only while something moves.
+
+Checks: `tools/test.sh` (engine, every country for two years, every screen, keyboard), `tools/shots.sh`, `tools/bench.sh` (timings).
