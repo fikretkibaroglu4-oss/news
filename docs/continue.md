@@ -35,12 +35,17 @@ Backup of everything needed to repeat the measurements: branch `claude/simulatio
 
 ## Investigated
 
-Economy, budget, circumstances, needs, impact, all decisions against their problems, repeats, limits, advice, events, neglect, population, diplomacy payments, arms, foreign policy choices: F1 to F15.
+All simulation systems, versions A, B and C: findings F1 to F18, proposed design, order of work and tests are in the audit. **Waiting for the owner’s review.**
 
-## Still open
+Real-world data: never treat links between countries as causes. Grades A to D and the rule are in F17.
 
-1. After a war: the economy falls for ten more years in two test games (−53% and −75%); find out why.
-2. Opponent, parties, elections, voters: what they look at.
-3. The other 195 countries: which conditions change at all.
-4. Map of how systems feed each other; speed (now about 44 ms a month); proposed design, tradeoffs, checks.
-5. Report to the owner, then wait.
+## Not done
+
+- Literature search for causal sizes (grade A).
+- Seats and parties against real votes; rates of wars and sanctions against real ones.
+- Most runs use one or two seeds.
+- Talk to the AI session about the new form of effects before step 1.
+
+## Next, after approval only
+
+Step 1 of "Order of work": the trial slice, then stop and show results.
