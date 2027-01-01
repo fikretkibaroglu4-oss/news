@@ -13,6 +13,7 @@ For a fresh session working on the overhaul outside the AI. Short on purpose; ev
 - Do not tune toward a result ("competent play must win"). If something surprises, find out why before changing it.
 - Ministers, opponents and foreign governments are intelligent, and differ by interests, beliefs, duties, institutions, aims and circumstances.
 - No new variable or complexity where an existing system can carry the meaning. Mind speed, upkeep and all 196 countries: one shared design, no technical debt.
+- **Be brutally honest about quality, your own work first.** No softened wording, no inflated ratings. Judge the game by how well it does what it is for: governing a real country, understanding its problems, living with the consequences. Holds for every review and report from now on.
 - Explain significant design decisions. Keep the original behaviour and unreviewed changes apart.
 
 ## Rules in force
@@ -30,18 +31,16 @@ For a fresh session working on the overhaul outside the AI. Short on purpose; ev
 | Stage 2, half built (voter groups, real people) | git stash; backup `tools/audit/stage2-half-built.patch` |
 | Stages 4, 5, 6 | open |
 
+Backup of everything needed to repeat the measurements: branch `claude/simulation-audit-backup` (never merge it), start at `tools/audit/README.md`. The documents are edited here and copied there.
+
 ## Investigated
 
-Economy, budget, circumstances, needs, impact, all decisions against their problems, limits, advice, foreign policy choices.
+Economy, budget, circumstances, needs, impact, all decisions against their problems, repeats, limits, advice, events, neglect, population, diplomacy payments, arms, foreign policy choices: F1 to F15.
 
 ## Still open
 
-1. Repeats: fill R1; classify every decision (law, programme, one-off, building, step).
-2. What lasts after a measure ends; neglect and decay.
-3. Events: do their options touch the problem they describe?
-4. Diplomacy, treaties, trade, aid; war, arms, aftermath.
-5. Opponent, parties, elections, voters.
-6. People: births, ageing, migration.
-7. The other 195 countries: which conditions change at all.
-8. Full list of caps, floors, waiting times and odds, each judged (F12).
-9. How systems feed each other (map of links), speed budget, proposed architecture, tradeoffs, checks.
+1. After a war: the economy falls for ten more years in two test games (−53% and −75%); find out why.
+2. Opponent, parties, elections, voters: what they look at.
+3. The other 195 countries: which conditions change at all.
+4. Map of how systems feed each other; speed (now about 44 ms a month); proposed design, tradeoffs, checks.
+5. Report to the owner, then wait.
