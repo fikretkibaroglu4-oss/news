@@ -1,0 +1,32 @@
+AFTER PAK year 2: growth -11.3 against 1.1, debt 94 against 76, interest premium 14.3 against 0.3, balance -15.8 against -6.6, usual growth 4.1 against 3.9, prices 8 against 3
+AFTER PAK year 4: growth -2.1 against 2.0, debt 118 against 82, interest premium 12.3 against 0.6, balance -15.6 against -6.8, usual growth 2.4 against 3.5, prices 6 against 4
+AFTER PAK year 6: growth -7.2 against 3.0, debt 150 against 86, interest premium 23.1 against 0.5, balance -19.1 against -6.4, usual growth 2.2 against 3.5, prices 5 against 3
+AFTER PAK year 8: growth -9.2 against 2.8, debt 222 against 86, interest premium 80.4 against 0.6, balance -60.0 against -6.6, usual growth 1.9 against 4.2, prices 10 against 5
+CAUSE PAK Costly borrowing                              -0.728 a month more than without the war
+CAUSE PAK Debt burden                                   -0.346 a month more than without the war
+CAUSE PAK Sanctions                                     -0.153 a month more than without the war
+CAUSE PAK Ordinary fluctuation                          -0.140 a month more than without the war
+CAUSE PAK Lenders stop lending                          -0.135 a month more than without the war
+CAUSE PAK Budget decisions                              -0.039 a month more than without the war
+CAUSE PAK High inflation                                -0.027 a month more than without the war
+CAUSE PAK Foreign Minister: Priya Malhotra              -0.006 a month more than without the war
+CAUSE PAK Foreign Minister: Imran Chaudhry              -0.002 a month more than without the war
+CAUSE PAK Finance Minister: Arjun Kapoor                -0.001 a month more than without the war
+CAUSE PAK Finance Minister: Vikram Bose                 -0.001 a month more than without the war
+CAUSE PAK Foreign Minister: Priya Rao                   -0.000 a month more than without the war
+CAUSE PAK Finance Minister: Sanjay Nair                 -0.000 a month more than without the war
+CAUSE PAK Oil prices                                    +0.000 a month more than without the war
+CAUSE PAK Finance Minister: Meera Bose                  +0.000 a month more than without the war
+CAUSE PAK Foreign Minister: Vikram Chaudhry             +0.000 a month more than without the war
+CAUSE PAK Foreign Minister: Sanjay Bose                 +0.000 a month more than without the war
+CAUSE PAK Foreign Minister: Sunita Rahman               +0.000 a month more than without the war
+CAUSE PAK Foreign Minister: Priya Nair                  +0.001 a month more than without the war
+CAUSE PAK Finance Minister: Imran Joshi                 +0.001 a month more than without the war
+CAUSE PAK Finance Minister: Arjun Rahman                +0.002 a month more than without the war
+CAUSE PAK Finance Minister: Rohan Joshi                 +0.002 a month more than without the war
+CAUSE PAK Foreign Minister: Farah Rahman                +0.003 a month more than without the war
+CAUSE PAK World demand                                  +0.005 a month more than without the war
+CAUSE PAK Trade partners                                +0.007 a month more than without the war
+CAUSE PAK Finance Minister: Meera Chaudhry              +0.009 a month more than without the war
+CAUSE PAK Instability                                   +0.052 a month more than without the war
+CAUSE PAK Return to normal                              +1.398 a month more than without the war

@@ -1,0 +1,4 @@
+RIVAL tribune: { "growth": 147, "unemployment": 78, "stability": 91, "inflation": 100, "balance": 25, "integrity": 6, "freedom": 33 }
+RIVAL professor: { "growth": 219, "balance": 119, "stability": 62, "inflation": 12, "integrity": 16, "freedom": 46, "unemployment": 6 }
+RIVAL prosecutor: { "growth": 165, "unemployment": 11, "integrity": 130, "stability": 70, "inflation": 17, "balance": 26, "freedom": 61 }
+RIVAL general: { "growth": 148, "stability": 255, "inflation": 22, "balance": 21, "integrity": 6, "freedom": 28 }

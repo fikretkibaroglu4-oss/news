@@ -1,0 +1,9 @@
+stability    n=196 explained 43%  per typical difference: income +13.1
+stability    n=168 explained 63%  per typical difference: homicides +1.9, battle_deaths -6.0, unemployment -2.5, integrity +12.3
+stability    n=142 explained 65%  per typical difference: homicides -0.6, battle_deaths -5.2, unemployment -2.3, integrity +7.1, freedom +6.9, gini +2.8, extreme_poverty -4.8, income -4.0
+child_deaths n=194 explained 73%  per typical difference: income -0.8
+child_deaths n=138 explained 78%  per typical difference: income -0.4, doctors -0.2, water -0.2, electricity -0.0, literacy -0.2, battle_deaths +0.0
+homicides    n=168 explained 7%  per typical difference: income -0.3
+homicides    n=127 explained 40%  per typical difference: income -0.0, gini +0.5, integrity -0.1, youth_idle +0.0, unsentenced +0.1
+income       n=139 explained 81%  per typical difference: electricity +0.0, internet +0.5, literacy +0.2, integrity +0.4, doctors +0.3
+integrity    n=137 explained 78%  per typical difference: bribery -2.2, freedom +11.0, income +4.5

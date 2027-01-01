@@ -1,0 +1,1 @@
+COST 3.3965 ms a month for 196 countries x 30 conditions, worked out in full

@@ -1,0 +1,2 @@
+TOUCH stability -25, five years on: growth -1.0, inflation +0.3, unemployment +0.4, balance -0.6, debt +2.7, approval -1.0, stability -21.9, integrity +0.0, freedom -0.5, milex +0.0, pop +0.0 | largest change in any neighbour 3.49
+TOUCH inflation +15, five years on: growth -0.1, inflation +5.6, unemployment +0.0, balance +0.4, debt -8.8, approval -0.7, stability -0.7, integrity +0.0, freedom +0.0, milex +0.0, pop +0.0 | largest change in any neighbour 0.00

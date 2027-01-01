@@ -1,0 +1,2 @@
+TOUCH integrity -25, five years on: growth +0.0, inflation +0.0, unemployment +0.0, balance +0.0, debt -0.0, approval +0.0, stability -0.0, integrity -22.7, freedom +0.0, milex +0.0, pop +0.0 | largest change in any neighbour 0.00
+TOUCH unemployment +8, five years on: growth -0.0, inflation -0.0, unemployment +4.8, balance -0.0, debt +0.0, approval -0.5, stability -0.4, integrity +0.0, freedom +0.0, milex +0.0, pop +0.0 | largest change in any neighbour 0.00

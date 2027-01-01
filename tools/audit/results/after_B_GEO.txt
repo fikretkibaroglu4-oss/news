@@ -1,0 +1,24 @@
+AFTER GEO year 2: growth 1.4 against 7.5, debt 47 against 32, interest premium 7.6 against 0.0, balance -10.2 against -0.8, usual growth 6.9 against 7.1, prices 9 against 6
+AFTER GEO year 4: growth 4.7 against 5.5, debt 55 against 30, interest premium 3.2 against 0.0, balance -6.6 against -2.1, usual growth 6.6 against 7.0, prices 9 against 7
+AFTER GEO year 6: growth 1.7 against 4.3, debt 58 against 31, interest premium 3.7 against 0.0, balance -7.1 against -2.5, usual growth 6.2 against 6.6, prices 9 against 7
+AFTER GEO year 8: growth -1.8 against 3.8, debt 68 against 34, interest premium 7.4 against 0.2, balance -9.8 against -3.0, usual growth 5.2 against 5.9, prices 8 against 6
+CAUSE GEO Costly borrowing                              -0.230 a month more than without the war
+CAUSE GEO Instability                                   -0.124 a month more than without the war
+CAUSE GEO Debt burden                                   -0.060 a month more than without the war
+CAUSE GEO Ordinary fluctuation                          -0.034 a month more than without the war
+CAUSE GEO Budget decisions                              -0.020 a month more than without the war
+CAUSE GEO High inflation                                -0.018 a month more than without the war
+CAUSE GEO Trade partners                                -0.016 a month more than without the war
+CAUSE GEO War damage                                    -0.015 a month more than without the war
+CAUSE GEO Finance Minister: Roman Baran                 -0.002 a month more than without the war
+CAUSE GEO Foreign Minister: Milena Danilov              -0.001 a month more than without the war
+CAUSE GEO Oil prices                                    -0.000 a month more than without the war
+CAUSE GEO Sanctions                                     -0.000 a month more than without the war
+CAUSE GEO World demand                                  +0.000 a month more than without the war
+CAUSE GEO Finance Minister: Irina Zielinski             +0.000 a month more than without the war
+CAUSE GEO Finance Minister: Daria Ilic                  +0.002 a month more than without the war
+CAUSE GEO Foreign Minister: Andrei Horvat               +0.003 a month more than without the war
+CAUSE GEO Finance Minister: Pavel Horvat                +0.003 a month more than without the war
+CAUSE GEO Foreign Minister: Roman Petrenko              +0.004 a month more than without the war
+CAUSE GEO Foreign Minister: Katarina Horvat             +0.005 a month more than without the war
+CAUSE GEO Return to normal                              +0.473 a month more than without the war

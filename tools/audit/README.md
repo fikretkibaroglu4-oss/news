@@ -37,7 +37,13 @@ tools/audit/run.sh B solve NGA
 | `people` | none | Births, migration and population over 20 years | 3 min |
 | `neglect` | none | 20 years of nothing, and of cutting health, schools, building | 3 min |
 | `rival` | none | What the opponent campaigns on, by style | 5 min |
+| `others` | none | Change in the other 195 countries in ten years | 1 min |
+| `after` | country, attacker | Why an economy keeps falling after a war | 1 min |
 | `bench` | none | Milliseconds a month | 1 min |
+
+`probe4.gd` asks what moves the other countries: `moved SEED` and `touch 0..3` (1 min each). It needs a copy with `python3 scripts/instrument.py GAME_DIR` applied, never the real game: `godot --headless --path GAME_DIR -s res://tests/probe4.gd -- moved 4`. `scripts/ties.gd` counts changed relations.
+
+Real data: `python3 scripts/within_countries.py GAME_DIR/data/circumstances.json` (World Bank API, numpy) and `scripts/conditions_explain.py GAME_DIR`. Associations, not causes; see F17.
 
 Governing styles over ten years (`results/study*.txt`) come from `tools/study.py` in the stage 1 patch: `python3 tools/study.py OUT.json --game /tmp/audit/C/game --years 10 --seeds 2`. study1 = B, study2 = an earlier state of C, study3 = later C, two styles only.
 

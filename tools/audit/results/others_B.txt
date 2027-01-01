@@ -1,0 +1,8 @@
+OTHERS pop: typical change in ten years 0.81, nine in ten below 12.12, unmoved (<0.5) 84 of 195
+OTHERS stability: typical change in ten years 0.67, nine in ten below 3.82, unmoved (<0.5) 80 of 195
+OTHERS integrity: typical change in ten years 0.00, nine in ten below 0.00, unmoved (<0.5) 195 of 195
+OTHERS freedom: typical change in ten years 0.00, nine in ten below 0.00, unmoved (<0.5) 186 of 195
+OTHERS milex: typical change in ten years 0.00, nine in ten below 0.00, unmoved (<0.5) 192 of 195
+OTHERS debt: typical change in ten years 8.08, nine in ten below 47.56, unmoved (<0.5) 7 of 195
+OTHERS unemployment: typical change in ten years 0.41, nine in ten below 1.78, unmoved (<0.5) 111 of 195
+OTHERS bloc changes: membership is fixed data

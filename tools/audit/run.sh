@@ -11,12 +11,12 @@ if [ "$1" = setup ]; then
 		[ -d "$to" ] && continue
 		mkdir "$to" && git -C "$repo" archive "${v##*:}" | tar -x -C "$to"
 		[ "${v%%:*}" = C ] && (cd "$to" && git init -q && git apply --whitespace=nowarn "$here/stage1-uncommitted.patch" && rm -rf .git)
-		cp "$here/probe.gd" "$here/probe2.gd" "$to/game/tests/"
+		cp "$here"/probe*.gd "$to/game/tests/"
 		timeout 600 "$godot" --headless --path "$to/game" --import >/dev/null 2>&1 || true
 		echo "ready: $to"
 	done
 	exit
 fi
 to=$work/$1; mode=$2; shift 2
-file=probe2.gd; grep -q "^func $mode(" "$here/probe.gd" && file=probe.gd
+for file in probe.gd probe2.gd probe3.gd; do grep -q "^func $mode(" "$here/$file" && break; done
 "$godot" --headless --path "$to/game" -s res://tests/$file -- "$mode" "$@" 2>&1 | grep -E "^[A-Z]+[: ]" | grep -vE "^(WARNING|ERROR|SCRIPT)"

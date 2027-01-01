@@ -1,0 +1,2 @@
+TIES 10 of 18915 pairs of other countries changed by more than 5 points in ten years; with the player 10 of 195
+TIES arms spending, blocs, trade shares and population growth are read from data: 0.01["European Union", "G7", "NATO"]

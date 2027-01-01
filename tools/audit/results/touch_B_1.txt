@@ -1,0 +1,2 @@
+TOUCH debt +40, five years on: growth -0.6, inflation +0.8, unemployment +0.2, balance -3.0, debt +42.1, approval -1.6, stability -0.8, integrity +0.0, freedom +0.0, milex +0.0, pop +0.0 | largest change in any neighbour 0.11
+TOUCH milex +3, five years on: growth +0.0, inflation +0.0, unemployment +0.0, balance +0.0, debt +0.0, approval +0.0, stability +0.0, integrity +0.0, freedom +0.0, milex +3.0, pop +0.0 | largest change in any neighbour 0.00

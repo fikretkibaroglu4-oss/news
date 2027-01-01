@@ -1,0 +1,11 @@
+MOVED growth: total push 85.9 points per country in ten years (shared 17%, own state 28%, others 5%, war 3%, noise 39%, decision 7%, event or war 1%)
+MOVED inflation: total push 49.6 points per country in ten years (shared 21%, own state 36%, others 0%, war 2%, noise 39%, decision 2%, event or war 0%)
+MOVED unemployment: total push 13.1 points per country in ten years (own state 73%, war 2%, decision 25%)
+MOVED balance: total push 76.9 points per country in ten years (own state 50%, shared 11%, war 2%, noise 21%, decision 16%, event or war 0%)
+MOVED approval: total push 81.2 points per country in ten years (own state 97%, war 3%)
+MOVED stability: total push 11.7 points per country in ten years (own state 86%, war 14%)
+MOVED integrity: total push 8.0 points per country in ten years (decision 100%)
+MOVED freedom: total push 0.6 points per country in ten years (event or war 100%)
+MOVED milex: total push 0.4 points per country in ten years (war 100%)
+DECIDED 158 own policies by 195 governments in ten years: { "works": 49, "rates": 24, "cheap_money": 17, "price_relief": 11, "cuts": 38, "gift": 2, "taxes": 17 }; governments that never act: 120
+TIES relations between two other countries that changed by more than 5: 1 of 1; new treaties, blocs or sanctions anywhere: { "trade": 29, "sanction": 3 }; changes of government seen in the news: 66

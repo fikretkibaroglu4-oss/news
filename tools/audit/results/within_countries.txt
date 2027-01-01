@@ -1,0 +1,11 @@
+{'order': 5048, 'honesty': 4994, 'voice': 5080, 'homicides': 3801, 'battle': 1115, 'jobless': 6464, 'poverty': 2307, 'gini': 2014, 'income': 6978, 'pop': 7308, 'child': 6720, 'water': 6052, 'power': 6929, 'prices': 6214}
+order      between  n= 174 explained  84%  battle -0.39*, honesty +0.48*, voice +0.12 , jobless -0.02 , income +0.06 , prices -0.05 
+order      within   n= 802 explained  25%  battle -0.37*, honesty +0.16*, voice +0.13*, jobless -0.00 , income +0.13*, prices -0.08*
+order      between  n= 162 explained  83%  homicides -0.03 , battle -0.41*, honesty +0.64*, jobless -0.03 
+order      within   n= 419 explained  16%  homicides -0.16*, battle -0.29*, honesty +0.17*, jobless -0.00 
+order      between  n= 174 explained  72%  battle -0.48*, jobless -0.05 , income +0.46*, prices -0.14*
+order      within   n= 807 explained  19%  battle -0.38*, jobless +0.01 , income +0.16*, prices -0.08 
+child      between  n= 191 explained  83%  income -0.58*, water -0.19*, power -0.21*, battle -0.01 
+child      within   n= 735 explained  13%  income -0.26*, water -0.22*, power -0.00 , battle +0.05 
+homicides  between  n= 162 explained  18%  jobless +0.18 , honesty -0.33*, income -0.07 
+homicides  within   n= 419 explained   3%  jobless +0.00 , honesty -0.09 , income -0.14 
