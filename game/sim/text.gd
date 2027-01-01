@@ -1,0 +1,51 @@
+class_name SimText
+extends RefCounted
+## Fills authored text with the country's own names and figures.
+## Static functions over a Sim: the state stays in one place, `sim.s`.
+
+
+static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
+	if not "{" in text:
+		return text
+	var pid: String = sim.s["player"]
+	var c: Dictionary = sim.s["c"][pid]
+	var put := {"country": sim.country_name(pid), "capital": String(sim.data[pid]["capital"]), "forces": "army" if float(c["milex"]) > 0.05 else "police"}
+	if "{election}" in text:
+		put["election"] = sim.date_text(sim.months_to_election(pid))
+	for m: String in ["inflation", "growth", "unemployment"]:
+		put[m] = percent(float(c[m]))
+	put["inflation_usual"] = percent(maxf(0.0, float(sim.s["b"][pid]["inflation"])))
+	put["pop_growth"] = percent(float(sim.data[pid]["pop_growth"]))
+	put["debt"] = percent(float(c["debt"])) + " of GDP"
+	put["milex"] = percent(float(c["milex"])) + " of GDP"
+	put["balance"] = ("a deficit of %s of GDP" if float(c["balance"]) < 0.0 else "a surplus of %s of GDP") % percent(absf(float(c["balance"])))
+	put["approval"] = "%d percent" % roundi(float(c["approval"]))
+	put["stability"] = str(roundi(float(c["stability"])))
+	put["income"] = "$%s" % rounded(sim.value("income", pid))
+	put["jobs"] = rounded(clampf(float(c["pop"]) * 120.0, 40.0, 6000.0))
+	if vars.has("other"):
+		var o: String = vars["other"]
+		put["other"] = sim.country_name(o)
+		put["other_capital"] = String(sim.data[o]["capital"])
+		put["relation"] = sim.relation_word(sim.rel(pid, o)).to_lower()
+		for w: Dictionary in sim.s["wars"]:
+			if Sim.key(w["a"], w["b"]) == Sim.key(pid, o):
+				var f := float(w["front"]) * (1.0 if w["a"] == pid else -1.0)
+				put["war_months"] = str(int(w["months"]) + 1)
+				put["front"] = "Your forces are advancing." if f > 0.2 else ("The enemy is advancing." if f < -0.2 else "The front has barely moved.")
+	if vars.has("foe"):
+		put["foe"] = sim.country_name(vars["foe"])
+	return text.format(put)
+
+
+static func percent(v: float) -> String:
+	return ("%.1f" % v).trim_suffix(".0").replace("-", "−") + " percent"
+
+
+## 1834 -> "1,800": two significant digits, grouped.
+static func rounded(v: float) -> String:
+	var step := pow(10.0, maxf(0.0, floorf(log(maxf(v, 1.0)) / log(10.0)) - 1.0))
+	var t := str(int(roundf(v / step) * step))
+	for i in range(t.length() - 3, 0, -3):
+		t = t.insert(i, ",")
+	return t

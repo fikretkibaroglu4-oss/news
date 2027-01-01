@@ -309,6 +309,27 @@ static func country_row(app: Main, id: String) -> Button:
 	return cell
 
 
+## One thing the player can do toward another country.
+static func _action_cell(app: Main, aid: String, id: String) -> Control:
+	var g := app.sim
+	var a: Dictionary = g.content["actions"][aid]
+	var p := {"kind": "action", "id": aid, "target": id, "label": g.fill(a["title"], {"other": id})}
+	var at := app.decision_index("action", aid, id)
+	var sub: String = a["text"]
+	if a.has("accept"):
+		sub += " Success: %s." % Sim.chance_word(g.action_chance(aid, id)).to_lower()
+	var cell := Rows.Cell.new(UI.hbox(UI.S3, [UI.vbox(2, [UI.text(a["label"], "Headline", "bad" if a.get("grave", false) else "label"), UI.text(sub, "Callout", "secondary")]), UI.glyph("circle-check" if at >= 0 else "circle", 18, "accent_text" if at >= 0 else "tertiary")]), "Row", 8, 8)
+	cell.toggle_mode = true
+	cell.button_pressed = at >= 0
+	cell.disabled = at < 0 and g.why_not(p) != ""
+	cell.accessibility_name = "%s. %s" % [a["label"], sub]
+	cell.pressed.connect(func() -> void:
+		if at >= 0: app.undecide(at)
+		elif a.get("grave", false): app.confirm_grave(p)
+		else: app.decide(p))
+	return cell
+
+
 static func country(app: Main, id: String) -> Control:
 	var g := app.sim
 	var d: Dictionary = g.data[id]
@@ -331,30 +352,13 @@ static func country(app: Main, id: String) -> Control:
 	if not tags.is_empty():
 		box.add_child(UI.text(" · ".join(tags), "Body", "accent_text"))
 	if not mine:
-		var cells: Array[Control] = []
-		for aid: String in g.content["actions"]:
-			var a: Dictionary = g.content["actions"][aid]
-			var p := {"kind": "action", "id": aid, "target": id, "label": g.fill(a["title"], {"other": id})}
-			var at := app.decision_index("action", aid, id)
-			var why := g.why_not(p)
-			if at < 0 and why != "" and not why.begins_with("You have used"):
-				continue
-			var sub: String = a["text"]
-			if a.has("accept"):
-				sub += " Success: %s." % Sim.chance_word(g.action_chance(aid, id)).to_lower()
-			var cell := Rows.Cell.new(UI.hbox(UI.S3, [UI.vbox(2, [UI.text(a["label"], "Headline", "bad" if a.get("grave", false) else "label"), UI.text(sub, "Callout", "secondary")]), UI.glyph("circle-check" if at >= 0 else "circle", 18, "accent_text" if at >= 0 else "tertiary")]), "Row", 8, 8)
-			cell.toggle_mode = true
-			cell.button_pressed = at >= 0
-			cell.disabled = at < 0 and why != ""
-			cell.accessibility_name = "%s. %s" % [a["label"], sub]
-			cell.pressed.connect(func() -> void:
-				if at >= 0: app.undecide(at)
-				elif a.get("grave", false): app.confirm_grave(p)
-				else: app.decide(p))
-			cells.append(cell)
-		box.add_child(UI.vbox(0, cells.slice(0, 3)))
-		if cells.size() > 3:
-			box.add_child(Rows.Disclosure.new("More Actions", "actions", func() -> Control: return UI.vbox(0, cells.slice(3))))
+		var open: Array = (g.content["actions"] as Dictionary).keys().filter(func(aid: String) -> bool:
+			var why := g.why_not({"kind": "action", "id": aid, "target": id})
+			return app.decision_index("action", aid, id) >= 0 or why == "" or why.begins_with("You have used"))
+		var cells := func(ids: Array) -> Control: return UI.vbox(0, ids.map(func(aid: String) -> Control: return _action_cell(app, aid, id)))
+		box.add_child(cells.call(open.slice(0, 3)))
+		if open.size() > 3:
+			box.add_child(Rows.Disclosure.new("More Actions", "actions", func() -> Control: return cells.call(open.slice(3))))
 	box.add_child(Rows.card(UI.vbox(UI.S2, [
 		Rows.fact("Economy", Fmt.money(c["gdp"])), Rows.fact("People", Fmt.people(c["pop"])), Rows.fact("Growth", Fmt.metric("growth", c["growth"])), Rows.fact("Stability", Fmt.metric("stability", c["stability"]))])))
 	box.add_child(Rows.Disclosure.new("Facts and Sources", "facts", func() -> Control: return facts(app, id)))

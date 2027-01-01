@@ -1,0 +1,134 @@
+class_name SimEconomy
+extends RefCounted
+## The monthly country model. Every metric moves toward a base plus named parts, so each change has exact causes.
+## Static functions over a Sim: the state stays in one place, `sim.s`.
+
+## What pushes each metric, in the order `step` works the numbers out.
+const PARTS := {
+	"growth": ["World demand", "Oil prices", "Instability", "High inflation", "Debt burden", "Sanctions", "War", "Ordinary fluctuation"],
+	"inflation": ["Oil prices", "Overheating economy", "Loose budget", "Sanctions", "War"],
+	"unemployment": ["Economic growth", "War"],
+	"balance": ["Tax revenue from growth", "Interest on debt", "Oil prices", "Military spending", "War"],
+	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "War"],
+	"stability": ["Public mood", "Cost of living", "Jobs", "War"],
+	"integrity": [],
+	"freedom": [],
+	"milex": ["War"],
+}
+const NONE: Array = []
+
+
+static func step(sim: Sim, id: String) -> void:
+	var c: Dictionary = sim.s["c"][id]
+	var b: Dictionary = sim.s["b"][id]
+	var d: Dictionary = sim.data[id]
+	var w: Dictionary = sim.s["world"]
+	var open := clampf(float(d["openness"]) / 100.0, 0.1, 1.5)
+	var gap := float(c["growth"]) - float(b["growth"])
+	var hot := maxf(0.0, float(c["inflation"]) - maxf(4.0, float(b["inflation"])))
+	# The starting figures of a country already at war include that war. Only the change since then counts, so peace brings relief.
+	var fighting := not sim.at_war(id).is_empty()
+	var war_weight := SimWorld.war_weight(sim, id) - float(b.get("war", 0.0))
+	var weariness := (4.0 - 0.9 * minf(20.0, SimWorld.war_months(sim, id) if b.get("war", 0.0) == 0.0 else float(sim.s["month"]) * 0.35 + 5.0)) if fighting else (5.0 if b.get("war", 0.0) > 0.0 else 0.0)
+	var sanction := sanction_load(sim, id)
+	var energy := float(d["energy_exports"])   # + exporter, - importer, as a share of GDP
+	var parts := {
+		"growth": [
+			float(w["demand"]) * open * 1.1, float(w["oil"]) * clampf(energy * 0.12, -0.6, 2.5),
+			-0.07 * maxf(0.0, 35.0 - float(c["stability"])), -minf(4.0, hot * 0.06),
+			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)),
+			-sanction, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
+		"inflation": [
+			float(w["oil"]) * 0.9, clampf(gap * 0.25, -2.0, 4.0),
+			clampf((float(b["balance"]) - float(c["balance"])) * 0.3, -1.5, 8.0),
+			sanction * 1.2, 3.0 * war_weight],
+		"unemployment": [clampf(-gap * 0.45, -4.0, 9.0), 1.0 * war_weight],
+		"balance": [
+			clampf(gap * 0.4, -6.0, 4.0), -clampf((float(c["debt"]) - float(b["debt"])) * 0.03, -2.0, 5.0),
+			float(w["oil"]) * clampf(energy * 0.1, -0.3, 2.5), float(b["milex"]) - float(c["milex"]), -2.0 * war_weight],
+		"approval": [
+			clampf(gap * 1.7, -14.0, 9.0), -minf(22.0, hot * 1.1),
+			clampf((float(b["unemployment"]) - float(c["unemployment"])) * 1.6, -14.0, 7.0),
+			-minf(9.0, float(sim.s["office"]) * 0.16) if id == sim.s["player"] else 0.0,
+			weariness],
+		"stability": [
+			(float(c["approval"]) - float(b["approval"])) * 0.35, -minf(14.0, hot * 0.4),
+			minf(0.0, (float(b["unemployment"]) - float(c["unemployment"])) * 0.7), -9.0 * war_weight],
+		"integrity": [], "freedom": [], "milex": [1.5 * war_weight],
+	}
+	var start := c.duplicate()
+	for m: String in Sim.METRICS:
+		move(sim, id, c, b, m, parts[m])
+	var real := float(c["growth"]) / 1200.0
+	var old_gdp := float(c["gdp"])
+	c["gdp"] = maxf(0.001, old_gdp * (1.0 + real))
+	SimEffects.book(sim, id, "gdp", float(c["gdp"]) - old_gdp, "Economic growth")
+	# Debt-to-GDP: deficits add, nominal growth erodes. Erosion is capped: runaway inflation also raises borrowing costs.
+	var nominal := minf(float(start["growth"]) + clampf(float(start["inflation"]), 0.0, 12.0), 16.0)
+	var steady := float(b["debt"]) * (float(b["growth"]) + clampf(float(b["inflation"]), 0.0, 12.0)) / 1200.0
+	var borrow := -float(c["balance"]) / 12.0
+	var erode := -float(c["debt"]) * nominal / 1200.0
+	var old_debt := float(c["debt"])
+	# Structural gap between reported deficits and debt paths (grants, asset sales) is held constant.
+	var residual := clampf(steady + float(b["balance"]) / 12.0, -0.15, 0.15)
+	c["debt"] = clampf(old_debt + borrow + erode + residual, 0.0, 600.0)
+	SimEffects.book(sim, id, "debt", borrow, "Budget deficit" if borrow > 0.0 else "Budget surplus")
+	SimEffects.book(sim, id, "debt", float(c["debt"]) - old_debt - borrow, "Growth and inflation")
+	c["pop"] = float(c["pop"]) * (1.0 + float(d["pop_growth"]) / 1200.0)
+
+
+## Moves metric m toward base + parts + modifiers; books each part's exact share of the change.
+static func move(sim: Sim, id: String, c: Dictionary, b: Dictionary, m: String, parts: Array) -> void:
+	var spec: Array = Sim.METRICS[m]
+	var rate: float = spec[0]
+	var old := float(c[m])
+	var total := float(b[m]) - old
+	for p: float in parts:
+		total += p
+	var mods: Array = sim.mods_by[id].get(m, NONE) if sim.mods_by.has(id) else NONE
+	var fade := 1.0
+	if not mods.is_empty():
+		var sum := 0.0
+		for mod: Dictionary in mods:
+			sum += float(mod["v"])
+		fade = diminish(sim, id, m, sum)
+		for mod: Dictionary in mods:
+			total += float(mod["v"]) * fade
+	var raw := rate * total
+	c[m] = clampf(old + raw, spec[1], spec[2])
+	if id != sim.s["player"]:
+		return   # only the player's country is explained, so only it pays for the bookkeeping
+	var k := rate * ((float(c[m]) - old) / raw if absf(raw) > 1e-9 else 0.0)
+	SimEffects.book(sim, id, m, (float(b[m]) - old) * k, "Return to normal")
+	for i in parts.size():
+		SimEffects.book(sim, id, m, float(parts[i]) * k, PARTS[m][i])
+	for mod: Dictionary in mods:
+		SimEffects.book(sim, id, m, float(mod["v"]) * fade * k, mod["cause"])
+
+
+## Measures add up to less and less: one good reform helps, ten do not help ten times as much. Losses are not softened.
+## Richer economies have less room to catch up.
+static func diminish(sim: Sim, id: String, m: String, sum: float) -> float:
+	var cap := INF
+	match m:
+		"growth": cap = lerpf(3.2, 1.3, smoothstep(3000.0, 45000.0, sim.value("income", id))) if sum > 0.0 else INF
+		"unemployment": cap = maxf(1.0, float(sim.s["b"][id]["unemployment"]) * 0.35) if sum < 0.0 else INF
+		"approval": cap = 14.0 if sum > 0.0 else INF
+		"stability", "integrity", "freedom": cap = 24.0 if sum > 0.0 else INF
+		"balance": cap = 6.0 if sum > 0.0 else INF
+	var k := absf(sum) / cap
+	return tanh(k) / k if k > 0.001 else 1.0
+
+
+## Growth points lost to sanctions, by the combined size of the countries imposing them.
+static func sanction_load(sim: Sim, id: String) -> float:
+	var load_sum := 0.0
+	var mine := float(sim.s["c"][id]["gdp"])
+	for k: String in sim.s["links"]:
+		if not k.begins_with("sanction:") or not (id in k):
+			continue
+		var pair := k.trim_prefix("sanction:").split("|")
+		var foe := pair[0] if pair[1] == id else pair[1]
+		var hit := sqrt(float(sim.s["c"][foe]["gdp"]) / maxf(0.01, mine)) * 0.45
+		load_sum += minf(2.0, hit) if sim.s["links"][k]["by"] == foe else minf(0.8, hit * 0.35)
+	return minf(load_sum, 5.0)

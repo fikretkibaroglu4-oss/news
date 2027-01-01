@@ -1,0 +1,184 @@
+class_name SimDesk
+extends RefCounted
+## Chooses what reaches the player's desk each month: events that fit the country, and proposals.
+## Static functions over a Sim: the state stays in one place, `sim.s`.
+
+
+static func prepare(sim: Sim) -> void:
+	sim.s["chosen"] = []
+	sim.s["desk"] = []
+	var due := []
+	for q: Dictionary in sim.s["queue"]:
+		if int(q["at"]) <= int(sim.s["month"]):
+			due.append(q)
+	for q: Dictionary in due:
+		sim.s["queue"].erase(q)
+		put(sim, q["id"], q["vars"])
+	# Dates that were already fixed on the real calendar when the game starts.
+	for eid: String in sim.content["events"]:
+		var ev: Dictionary = sim.content["events"][eid]
+		if ev.has("at") and int(ev["at"]) == int(sim.s["month"]) and all_true(sim, ev.get("when", []), sim.s["player"]):
+			var who: String = ev.get("vars", {}).get(sim.s["player"], "")
+			put(sim, eid, {"other": who} if sim.data.has(who) else {})
+	var rels := _player_relations(sim)
+	var pool := []
+	for eid: String in sim.content["events"]:
+		var ev: Dictionary = sim.content["events"][eid]
+		if ev.get("chained", false) or ev.has("at") or int(sim.s["cool"].get("ev:" + eid, -1)) > int(sim.s["month"]):
+			continue
+		if all_true(sim, ev.get("when", []), sim.s["player"]):
+			var vars := cast_for(sim, ev, rels)
+			if not vars.has("none"):
+				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev), eid, vars])
+	var want := 2 if sim.s["month"] == 0 else (1 + int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.15))
+	if sim.s["desk"].is_empty() and pool.is_empty():
+		# A quiet month: a matter settled at least a year ago may return before its usual time.
+		for eid: String in sim.content["events"]:
+			var ev: Dictionary = sim.content["events"][eid]
+			var since := int(sim.s["month"]) - int(sim.s["cool"].get("ev:" + eid, 0)) + int(ev.get("cooldown", 24))
+			if not ev.get("chained", false) and not ev.has("at") and since >= 12 and int(ev.get("cooldown", 24)) <= 48 and all_true(sim, ev.get("when", []), sim.s["player"]):
+				var vars := cast_for(sim, ev, rels)
+				if not vars.has("none"):
+					pool.append([float(since), eid, vars])
+	while sim.s["desk"].size() < want and not pool.is_empty():
+		var i := pick(sim, pool)
+		put(sim, pool[i][1], pool[i][2])
+		pool.remove_at(i)
+	sim.s["desk"] = sim.s["desk"].slice(0, 3)
+	sim.s["agenda"] = make_agenda(sim)
+
+
+static func urgency(sim: Sim, ev: Dictionary) -> float:
+	var u := 1.0
+	for pull: Array in ev.get("pull", []):
+		u += maxf(0.0, (sim.value(pull[0], sim.s["player"]) - float(pull[1])) * float(pull[2]))
+	return minf(u, 12.0)
+
+
+static func pick(sim: Sim, pool: Array) -> int:
+	var total := 0.0
+	for p: Array in pool:
+		total += float(p[0])
+	var x := sim.rng.randf() * total
+	for i in pool.size():
+		x -= float(pool[i][0])
+		if x <= 0.0:
+			return i
+	return pool.size() - 1
+
+
+static func put(sim: Sim, eid: String, vars: Dictionary) -> void:
+	var ev: Dictionary = sim.content["events"][eid]
+	sim.s["cool"]["ev:" + eid] = int(sim.s["month"]) + int(ev.get("cooldown", 24))
+	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": SimText.fill(sim, ev.get("why", ""), vars)})
+
+
+static func make_agenda(sim: Sim) -> Array:
+	var pool := []
+	for pid: String in sim.content["policies"]:
+		var p: Dictionary = sim.content["policies"][pid]
+		if int(sim.s["cool"].get("pol:" + pid, -1)) > int(sim.s["month"]) or not all_true(sim, p.get("when", []), sim.s["player"]):
+			continue
+		pool.append([float(p.get("weight", 1.0)) * urgency(sim, p) * sim.rng.randf_range(0.75, 1.25), pid, p["area"]])
+	pool.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	var out := []
+	var areas := {}
+	for row: Array in pool:
+		if int(areas.get(row[2], 0)) < 2:
+			areas[row[2]] = int(areas.get(row[2], 0)) + 1
+			out.append(row[1])
+		if out.size() == 5:
+			break
+	return out
+
+
+static func all_true(sim: Sim, conds: Array, id: String) -> bool:
+	for c: Array in conds:
+		if not test(sim, c, id):
+			return false
+	return true
+
+
+static func test(sim: Sim, c: Array, id: String) -> bool:
+	match String(c[0]):
+		"flag": return sim.s["flags"].has(c[1])
+		"no_flag": return not sim.s["flags"].has(c[1])
+		"democracy": return sim.is_democracy(id) == bool(c[1])
+		"parliamentary": return (sim.data[id].get("election", {}).get("office", "") == "parliament") == bool(c[1])
+		"coastal": return bool(sim.data[id]["coastal"]) == bool(c[1])
+		"is": return id in c[1]
+		"bloc": return c[1] in sim.data[id]["blocs"]
+		"region": return sim.data[id]["region"] in c[1]
+	var v := sim.value(c[0], id)
+	return v < float(c[2]) if c[1] == "<" else v > float(c[2])
+
+
+static func pair_test(sim: Sim, c: Array, other: String) -> bool:
+	var pid: String = sim.s["player"]
+	match String(c[0]):
+		"no_link": return not sim.has_link(c[1], pid, other)
+		"link": return sim.has_link(c[1], pid, other)
+		"my_sanction": return sim.sanctions_by(pid, other) == pid
+		"war": return (other in sim.at_war(pid)) == bool(c[1])
+		"neighbor": return (other in sim.data[pid]["neighbors"]) == bool(c[1])
+		"not_allied": return not sim.allied(pid, other)
+		"at_war": return not sim.at_war(other).is_empty()
+		"needs_aid": return sim.value("income", other) < 12000.0 or sim.s["flags"].has("disaster:" + other) or sim.invaded(other)
+		"other_flag": return sim.s["flags"].has(String(c[1]) + ":" + other)
+	push_error("Unknown pair test %s" % c)
+	return false
+
+
+## The player's relation with everyone, worked out once a month because every event with a partner asks for it.
+static func _player_relations(sim: Sim) -> Dictionary:
+	var out := {}
+	for id: String in sim.data:
+		out[id] = sim.rel(sim.s["player"], id)
+	return out
+
+
+## Picks the other country an event is about.
+static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
+	if not ev.has("cast"):
+		return {}
+	var pid: String = sim.s["player"]
+	var pool := []
+	for id: String in sim.data:
+		if id == pid:
+			continue
+		var r: float = rels[id]
+		if r > float(ev.get("max_rel", 100.0)) or r < float(ev.get("min_rel", -100.0)):
+			continue
+		if ev["cast"] != "enemy" and id in sim.at_war(pid):
+			continue   # countries at war with each other do not trade, ask favours or quarrel over fish
+		var near: bool = id in sim.data[pid]["neighbors"]
+		var size := sqrt(float(sim.s["c"][id]["gdp"]))
+		var w := 0.0
+		match String(ev["cast"]):
+			"neighbor": w = 1.0 if near else 0.0
+			"tense_neighbor": w = maxf(0.0, 12.0 - r) if near else 0.0
+			"rival": w = maxf(0.0, -10.0 - r) * (4.0 if near else 1.0) * size
+			"friend": w = maxf(0.0, r - 25.0) * size
+			"power": w = size * size if float(sim.s["c"][id]["gdp"]) > 1000.0 else 0.0
+			"coastal_neighbor": w = 1.0 if near and sim.data[id]["coastal"] else 0.0
+			"enemy": w = 1.0 if id in sim.at_war(pid) else 0.0
+			"sanctioner": w = 1.0 if sim.sanctions_by(pid, id) == id else 0.0
+			"struck": w = (3.0 if near else 1.0) if sim.s["flags"].has("disaster:" + id) else 0.0
+			"attacked_neighbor": w = 1.0 if near and sim.invaded(id) else 0.0
+		if w > 0.0:
+			pool.append([w, id])
+	if pool.is_empty():
+		return {"none": true}
+	var vars := {"other": pool[pick(sim, pool)][1]}
+	if ev.get("foe", false):
+		# The country the other one is really at odds with: an enemy at war first, then the worst relation of weight.
+		var foes := []
+		for id: String in sim.data:
+			var r := sim.rel(vars["other"], id)
+			if id != pid and id != vars["other"] and (r < -12.0 or id in sim.at_war(vars["other"])):
+				foes.append([(400.0 if id in sim.at_war(vars["other"]) else 0.0) - r * sqrt(float(sim.s["c"][id]["gdp"])), id])
+		if foes.is_empty():
+			return {"none": true}
+		foes.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+		vars["foe"] = foes[0][1]
+	return vars

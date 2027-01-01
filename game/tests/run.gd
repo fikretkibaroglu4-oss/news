@@ -171,7 +171,7 @@ func test_all_content_runs() -> void:
 				var g := Sim.new(base, c)
 				g.new_game("T07", o * 10 + tries)
 				g.s["desk"] = []
-				g._put_on_desk(eid, {"other": "T08", "foe": "T10"})
+				SimDesk.put(g, eid, {"other": "T08", "foe": "T10"})
 				var e: Dictionary = g.s["desk"][0]
 				ok(not ("{" in String(e["title"]) + String(e["text"]) + String(e["why"])), "%s text is filled" % eid)
 				if o < n:
@@ -189,7 +189,7 @@ func test_all_content_runs() -> void:
 		for tries in 4:
 			var g := Sim.new(base, c)
 			g.new_game("T04", tries)
-			g._resolve_action(aid, "T05")
+			g.resolve_action(aid, "T05")
 			ok(not g.s["report"].get("outcomes", []).is_empty(), "%s resolves" % aid)
 
 
@@ -204,8 +204,8 @@ func effect_of(policy: String, metric: String, months: int) -> float:
 		var b := Sim.new(Fixture.countries(), c)
 		a.new_game("T04", 40 + k)
 		b.new_game("T04", 40 + k)
-		a._index_mods()
-		a._apply(a.content["policies"][policy]["effects"].filter(func(e: Dictionary) -> bool: return not e.has("event")), "T04", {}, policy)
+		SimEffects.index_mods(a)
+		SimEffects.apply(a, a.content["policies"][policy]["effects"].filter(func(e: Dictionary) -> bool: return not e.has("event")), "T04", {}, policy)
 		for i in months:
 			for g: Sim in [a, b]:
 				if g.s["over"].is_empty():
@@ -228,10 +228,10 @@ func test_policies_do_what_they_say() -> void:
 func test_diplomacy_reacts() -> void:
 	var g := sim("T04", 9)
 	var r0 := g.rel("T04", "T05")
-	g._resolve_action("sanctions", "T05")
+	g.resolve_action("sanctions", "T05")
 	ok(g.rel("T04", "T05") < r0 - 20.0, "sanctions sour relations")
-	ok(g.sanctions_by("T04", "T05") == "T04" and g._sanction_load("T05") > 0.0 and g._sanction_load("T04") > 0.0, "sanctions cost both sides")
-	g._resolve_action("lift_sanctions", "T05")
+	ok(g.sanctions_by("T04", "T05") == "T04" and SimEconomy.sanction_load(g, "T05") > 0.0 and SimEconomy.sanction_load(g, "T04") > 0.0, "sanctions cost both sides")
+	g.resolve_action("lift_sanctions", "T05")
 	ok(g.sanctions_by("T04", "T05") == "", "sanctions can be lifted")
 	var strong := 0.0
 	var weak := 0.0
@@ -239,9 +239,9 @@ func test_diplomacy_reacts() -> void:
 		if id != "T04":
 			if float(g.s["c"][id]["gdp"]) > strong: strong = float(g.s["c"][id]["gdp"])
 	ok(strong > weak, "fixture has large economies")
-	g._start_war("T04", "T05", "test")
+	SimWorld.start_war(g, "T04", "T05", "test")
 	ok("T05" in g.at_war("T04"), "war starts")
-	g._end_war("T04", "T05", "test")
+	SimWorld.end_war(g, "T04", "T05", "test")
 	ok(g.at_war("T04").is_empty(), "war ends")
 
 

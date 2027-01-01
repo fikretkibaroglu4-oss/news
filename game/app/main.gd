@@ -322,7 +322,7 @@ func refresh() -> void:
 		"start": c = StartPanel.new(self)
 		"briefing": c = Panels.briefing(self)
 		"event":
-			var e := sim._desk_item(view_id)
+			var e := sim.desk_item(view_id)
 			c = Panels.briefing(self) if e.is_empty() else Panels.event(self, e)
 		"policy": c = Panels.policy(self, view_id)
 		"proposals": c = Panels.proposals(self)

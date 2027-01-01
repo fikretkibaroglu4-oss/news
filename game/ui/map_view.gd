@@ -32,6 +32,8 @@ var _palette_tex: ImageTexture
 var _fade := 1.0
 var _colors: Dictionary = {}
 var _meeting: Dictionary = {}       ## war marker positions, by pair
+var _by_size: Array = []           ## ids, largest country first
+var _widths: Dictionary = {}
 var _dragging := false
 var _drag_from := Vector2.ZERO
 var _moved := 0.0
@@ -82,15 +84,14 @@ func _load() -> void:
 	ids = PackedStringArray(index["countries"].keys())
 	for n in ids.size():
 		var c: Dictionary = index["countries"][ids[n]]
-		var f := _floats(bin, c["v"])
-		var v := PackedVector2Array()
-		for i in range(0, f.size(), 2):
-			v.append(Vector2(f[i], f[i + 1]))
+		var v := _points(bin, c["v"])
 		var tri := bin.slice(int(c["i"][0]), int(c["i"][0]) + int(c["i"][1]) * 4).to_int32_array()
 		var base := all_v.size()
 		all_v.append_array(v)
-		for i in v.size():
-			all_uv.append(Vector2(n, 0))
+		var own := PackedVector2Array()
+		own.resize(v.size())
+		own.fill(Vector2(n, 0))
+		all_uv.append_array(own)
 		for t in tri:
 			all_i.append(t + base)
 		_tri_v[ids[n]] = v
@@ -113,49 +114,56 @@ func _load() -> void:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_fill.mesh = m
 	_coast.mesh = _line_mesh(ring_lines)
-	var lake_v := PackedVector2Array()
-	var lf := _floats(bin, index["lakes"]["v"])
-	for i in range(0, lf.size(), 2):
-		lake_v.append(Vector2(lf[i], lf[i + 1]))
-	arr[Mesh.ARRAY_VERTEX] = lake_v
+	arr[Mesh.ARRAY_VERTEX] = _points(bin, index["lakes"]["v"])
 	arr[Mesh.ARRAY_TEX_UV] = null
 	arr[Mesh.ARRAY_INDEX] = bin.slice(int(index["lakes"]["i"][0]), int(index["lakes"]["i"][0]) + int(index["lakes"]["i"][1]) * 4).to_int32_array()
 	var lake_mesh := ArrayMesh.new()
 	lake_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_lakes.mesh = lake_mesh
 	var lines: Array[PackedVector2Array] = []
-	var bf := _floats(bin, index["borders"]["v"])
+	var bf := _points(bin, index["borders"]["v"])
 	var p := 0
 	for len_ in bin.slice(int(index["borders"]["l"][0]), int(index["borders"]["l"][0]) + int(index["borders"]["l"][1]) * 4).to_int32_array():
-		var l := PackedVector2Array()
-		for i in len_:
-			l.append(Vector2(bf[p], bf[p + 1]))
-			p += 2
-		lines.append(l)
+		lines.append(bf.slice(p, p + len_))
+		p += len_
 	_border.mesh = _line_mesh(lines)
 
 
-func _floats(bin: PackedByteArray, span: Array) -> PackedFloat32Array:
-	return bin.slice(int(span[0]), int(span[0]) + int(span[1]) * 4).to_float32_array()
+func _points(bin: PackedByteArray, span: Array) -> PackedVector2Array:
+	return bin.slice(int(span[0]), int(span[0]) + int(span[1]) * 4).to_vector2_array()
 
 
 func _line_mesh(lines: Array[PackedVector2Array]) -> ArrayMesh:
+	var most := 0
+	for l in lines:
+		most += maxi(0, l.size() - 1)
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
+	v.resize(most * 4)
+	uv.resize(most * 4)
+	col.resize(most * 4)
+	idx.resize(most * 6)
+	var k := 0
+	var n := 0
 	for l in lines:
 		for i in l.size() - 1:
 			var a := l[i]
 			var b := l[i + 1]
 			if a.is_equal_approx(b):
 				continue
-			var n := (b - a).orthogonal().normalized()
-			var k := v.size()
-			v.append_array([a, a, b, b])
-			uv.append_array([n, n, n, n])
-			col.append_array([Color(0, 1, 0), Color(1, 1, 0), Color(0, 0, 0), Color(1, 0, 0)])
-			idx.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
+			var side := (b - a).orthogonal().normalized()
+			v[k] = a; v[k + 1] = a; v[k + 2] = b; v[k + 3] = b
+			uv[k] = side; uv[k + 1] = side; uv[k + 2] = side; uv[k + 3] = side
+			col[k] = Color(0, 1, 0); col[k + 1] = Color(1, 1, 0); col[k + 2] = Color(0, 0, 0); col[k + 3] = Color(1, 0, 0)
+			idx[n] = k; idx[n + 1] = k + 1; idx[n + 2] = k + 2; idx[n + 3] = k + 1; idx[n + 4] = k + 3; idx[n + 5] = k + 2
+			k += 4
+			n += 6
+	v.resize(k)
+	uv.resize(k)
+	col.resize(k)
+	idx.resize(n)
 	if v.is_empty():
 		return null
 	var arr := []
@@ -318,8 +326,10 @@ func _draw_overlay() -> void:
 	var font := UI.font(600)
 	var view := Rect2(Vector2.ZERO, size).grow(40)
 	var used: Array[Rect2] = []
-	var order: Array = names.keys()
-	order.sort_custom(func(a: String, b: String) -> bool: return float(index["countries"][a]["label"][2]) > float(index["countries"][b]["label"][2]))
+	if _by_size.is_empty():
+		_by_size = names.keys()
+		_by_size.sort_custom(func(a: String, b: String) -> bool: return float(index["countries"][a]["label"][2]) > float(index["countries"][b]["label"][2]))
+	var order := _by_size.duplicate()
 	for id: String in [home, selected]:
 		if names.has(id):
 			order.erase(id)
@@ -336,7 +346,7 @@ func _draw_overlay() -> void:
 		if (id == home or id == selected) and r < 9.0:
 			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
 		var fs := clampi(int(9.0 + r * 0.13), 11, 17)
-		var w := font.get_string_size(names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := _width(font, names[id], fs)
 		if not (r * 3.0 > w or id == selected or id == home or id == hovered or z > (3.4 if dot else 2.2)):
 			continue
 		_label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, UI.c("accent_text" if id == home or id == selected else "map_text"), used, id == selected or id == home)
@@ -368,9 +378,17 @@ func _pin(at: Vector2, fill: Color) -> void:
 	_overlay.draw_circle(at, 2.8, UI.c("surface").lerp(Color(fill, 1.0), fill.a), true, -1, true)
 
 
+## Measured once per font, size and text: names do not change while the map moves.
+func _width(font: Font, text: String, fs: int) -> float:
+	var k := [font.get_instance_id(), fs, text]
+	if not _widths.has(k):
+		_widths[k] = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return _widths[k]
+
+
 ## Centred text with a soft halo, skipped when it would cover another name.
 func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color: Color, used: Array[Rect2], always: bool) -> bool:
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var w := _width(font, text, fs)
 	var pos := (at + Vector2(-w * 0.5, below if below > 0.0 else fs * 0.36)).round()
 	var box := Rect2(pos - Vector2(4, fs + 1), Vector2(w + 8, fs + 7))
 	if not always and used.any(func(u: Rect2) -> bool: return u.intersects(box)):
