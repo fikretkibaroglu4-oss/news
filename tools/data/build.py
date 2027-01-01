@@ -181,7 +181,7 @@ CUR = json.loads((pathlib.Path(__file__).parent / "curated.json").read_text()); 
 
 # --- Countries ---------------------------------------------------------------
 def r(x, n=2): return None if x is None else round(x, n)
-SHORT = {"CHN": "China", "COG": "Congo", "COD": "DR Congo", "CZE": "Czechia", "USA": "United States", "FSM": "Micronesia"}   # everyday names
+SHORT = {"CHN": "China", "COG": "Congo", "COD": "DR Congo", "CZE": "Czechia", "USA": "United States", "FSM": "Micronesia", "TUR": "Türkiye", "CPV": "Cabo Verde", "CIV": "Côte d’Ivoire", "TLS": "Timor-Leste", "BHS": "Bahamas", "GMB": "Gambia"}   # short names as the UN uses them, everyday ones where the UN form is long
 rows = {}
 for i in ids:
     m = IMFID.get(i, i); I = {k: IMF[k].get(m, {}) for k in IMF}; W = {k: WB[k].get(i, {}) for k in WB}

@@ -25,3 +25,11 @@ One line each, newest last. "Why" in brackets.
 21. This replaces decision 3: the map now uses Natural Earth's default edition plus those rules [its ISO edition has no Crimea at all].
 22. Scenarios: an event quotes the country's own figures, and appears only where it makes sense (EU deficit rule, NATO target, OPEC quotas, transit ports for landlocked states, debt talks, aid cuts, war mobilisation, coalition or security-service trouble by type of government).
 23. Events fixed on the real calendar use only sources published before 1 January 2026, shown with the event. What really happened later in 2026 is never used.
+24. Player feedback, 1 Jan 2027: like Apple Maps. Shaded land and sea floor, slanted sea names, capital pins, floating pill controls, place card on the left. Made from public domain Natural Earth data; nothing of Apple's is copied.
+25. Player feedback, 1 Jan 2027: professional, polished and clean, nothing edgy. This replaces decision 15: the accent is a calm blue. Thinner outlines, a small grey shield for a war, placed on the shared border. Headlines, results and option notes are plain and neutral; no quips, no graphic detail.
+26. Country data comes from the World Bank, IMF, UN and IPU, with Wikidata only for what they lack. "Verified" means reported for 2024 or 2025 by the source or agreed by two sources; projections and modelled or older values are "estimated"; the rest is "missing". A missing figure starts at a median, and the country page lists it as assumed.
+27. Impossible published values are skipped as source errors (Somalia's debt of 345,000 percent of GDP). The limits are in `tools/data/build.py`.
+28. UN voting records are not used: the UN Digital Library turns automated clients away. Relations start from shared blocs, freedom gap, region, borders and wars.
+29. Which countries vote for a president (and so which election counts) is a design judgement listed in `build.py`. Invaded countries do not hold elections while the war lasts.
+30. Reforms add up to less and less, and richer economies have less room to grow faster. A government falls when order drops well below what its country is used to, so fragile states are playable.
+31. A country that starts at war starts with figures that already include the war; only changes count. Relations between countries at war are never better than hostile.

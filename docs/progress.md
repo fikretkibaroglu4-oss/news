@@ -2,9 +2,10 @@
 
 Resume here.
 
-- Done: map pipeline, simulation core, content (43 events, 32 policies, 12 actions), saves, UI shell, tests on synthetic fixtures.
-- Next: `tools/data` pipeline -> `game/data/countries.json` + `world.json` (needs World Bank, IMF, UN, Wikidata hosts).
-- Then: stage 2 check (playable slice), all 196, polish and builds.
+- Done: map pipeline and Apple Maps style, simulation, content (64 events, 32 policies, 12 actions), saves, UI, real data for 196 countries, neutral wording.
+- In progress: Wikidata download (alliances, missing leaders, terms of office), then `python3 -I tools/data/build.py`.
+- Next: stage checks by a fresh subagent (30 random values against the sources), then polish and builds for three platforms.
+- Not verified: exported builds on Windows and macOS, screen readers on a real desktop.
 
-Commands (from `game/`): `godot --headless --path . -s res://tests/run.gd` runs the tests;
-`xvfb-run godot --path . -s res://tests/shots.gd -- OUT fixture` takes screenshots.
+Commands: `tools/test.sh` runs every test; `tools/shots.sh OUT` takes screenshots;
+`godot --headless --path game -s res://tests/balance.gd -- FRA KEN` plays countries for tuning.
