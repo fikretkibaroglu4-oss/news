@@ -114,7 +114,7 @@ carried   share really carried out this month (capacity, money, staff), never fi
 Levels on the log scale, shares on the log-odds scale, as distance `z` from a country's own start:
 `z += ( Σ weight·z_driver + instruments·carried + world trend·t + catching up·(usual level of countries like this − own level) − z ) / pace + luck`
 
-Why this form: the same effort closes a share of what is left, so Burundi gains more than Germany without a rule that says so, and no ceiling has to be written **[run]**: gain follows need with rank correlation 0.70–0.94 for eight of twelve instruments. It also splits exactly into causes, since it is linear in `z`.
+Why this form: the same effort closes a share of what is left, so Burundi gains more than Germany without a rule that says so, and no ceiling has to be written **[run]**: gain follows need with rank correlation 0.66–0.95 for eight of twelve instruments. It also splits exactly into causes, since it is linear in `z`.
 - **Services wear out.** Money only keeps them; 20 years of 30% less cost Germany a quarter of its doctors and 7% of income, Nigeria's child deaths rise, and recovery takes years **[run]**. Today: nothing changes (F10).
 - **World trends** from real figures: child deaths fell in 94% of all ten-year windows, by 3.2% a year **[data]**. Starts are not resting points.
 - **Money is arithmetic, not links.** Output: lasting level from conditions (roads 0.106, meta-analysis), demand around it, catching up. Debt, interest, lenders who stop lending, spending that then cannot be paid, settlement. These real brakes replaced every artificial cap **[run]**: no senseless value in 60 years, also after a shock to all countries.

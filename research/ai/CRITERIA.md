@@ -33,3 +33,4 @@ Two ways to get more out of the same model, tried on part X only, for every mode
 - `selfcheck.py`: the model judges its own readings, shown as sentences. Useful only if AUC ≥ 0.85.
 Also `checks.py` (plain rules). Useful only if it catches ≥ 90% of wrong readings and flags ≤ 20% of right ones.
 - Part V, 12 cases (`voice.json`): facts put into one or two sentences. Wrong if it holds a number that is not in the facts (rule), or a claim, promise or side that is not (read by hand). Good enough for play: 12 of 12 without a wrong number, at most 1 wrong claim.
+- Control, added after five models: Qwen3.5 9B (Q4_K_M, about 5.7 GB, can never ship) on the same parts. If it fails as well, the test or the format is at fault and not the size of the model.
