@@ -1,0 +1,2 @@
+NEGLECT NGA [doctors, child deaths, schooling, power, order, income]: without [5.42, 59.46, 78.14, 76.69, 19.52, 1.0], after 20 years of cuts [4.17, 67.24, 74.92, 73.75, 17.84, 0.97], ten years after they end [5.77, 41.7, 81.01, 81.12, 21.43, 0.98]
+NEGLECT DEU [doctors, child deaths, schooling, power, order, income]: without [60.17, 1.86, nan, 99.97, 62.37, 1.0], after 20 years of cuts [46.25, 2.1, nan, 99.97, 59.84, 0.93], ten years after they end [64.03, 1.31, nan, 99.98, 64.39, 0.98]

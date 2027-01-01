@@ -39,6 +39,9 @@ var taken := {}                    ## decisions of governments: id -> number
 var settled := 0                   ## debts cut by agreement with lenders
 var changed := 0                   ## governments voted out
 
+## What changes everywhere with medicine, machines and habit, a year: median of all countries since 2000 (research/data/real_changes.txt), on the scale of z.
+const CLIMB := {"child_deaths": -0.03, "doctors": 0.015, "schooling": 0.03, "power": 0.04, "water": 0.04, "dust": -0.008, "road_deaths": -0.008, "idle_youth": -0.01, "homicides": -0.012}
+var climb: PackedFloat64Array
 const S := ["s_health", "s_schools", "s_police", "s_infra", "s_benefits", "s_admin"]
 const WEAR := [84.0, 120.0, 60.0, 300.0, 6.0, 72.0]     ## months a service lives on what was spent: staff leave, buildings last, benefits stop at once
 const OTHER := ["income", "jobless", "trust", "dear", "output"]
@@ -57,7 +60,9 @@ func setup(data: String, seed_value := 1) -> void:
 	names = PackedStringArray(d.keys())
 	n = names.size()
 	kind.resize(nv); pace.resize(nv)
+	climb.resize(nv)
 	for i in nv:
+		climb[i] = float(CLIMB.get(v[i], 0.0))
 		kind[i] = vars[v[i]][0] if vars.has(v[i]) else "log"
 		pace[i] = 1.0 / float(vars[v[i]][1]) if vars.has(v[i]) else 0.0
 	var ls: Array = spec["links"]
@@ -143,9 +148,8 @@ func _collect(c: int) -> void:
 	for id: String in force[c]:
 		var spec: Dictionary = inst[id]
 		var size: float = force[c][id]["size"]
-		var works := capacity(c)
 		if spec.has("push"):
-			for k: String in spec["push"]: push[c * nv + ix[k]] += float(spec["push"][k]) * size * works
+			for k: String in spec["push"]: push[c * nv + ix[k]] += float(spec["push"][k]) * size   # how well it is carried out is asked every month, not once
 		if spec.has("on"): spend[c * S.size() + S.find(spec["on"])] += float(spec["per"]) * size
 var cuts := {}
 
@@ -183,7 +187,8 @@ func country(c: int) -> void:
 		z[at + i] += (log(maxf(0.02, 1.0 + (paid - 1.0) * works)) - z[at + i]) / WEAR[s]
 	# Conditions: each moves toward where its causes lead.
 	var t := PackedFloat64Array(); t.resize(nv)
-	for i in nv: t[i] = push[at + i]
+	var able := capacity(c)
+	for i in nv: t[i] = push[at + i] * able + climb[i] * month / 12.0
 	for k in l_to.size(): t[l_to[k]] += l_w[k] * z[at + l_from[k]]
 	for i in nv:
 		if pace[i] > 0.0 and not is_nan(z0[at + i]): z[at + i] += (t[i] - z[at + i]) * pace[i]
@@ -293,6 +298,9 @@ const GOOD := {"child_deaths": 5.0, "schooling": 98.0, "homicides": 1.0, "power"
 func govern() -> void:
 	for c in n:
 		if (c + month) % 12 != 0: continue
+		if foresee:
+			weigh(c)
+			continue
 		var best := ""
 		var top := 0.28
 		var broke := risk(c)
@@ -320,3 +328,50 @@ func weight(c: int, k: String) -> float:
 		"order", "homicides": return 1.0 + 0.5 * lean[c * 2 + 1]
 		"poverty": return 1.0 - 0.4 * lean[c * 2]
 	return 0.8
+
+
+# --- The same with a forecast ------------------------------------------------------------------
+
+var foresee := false
+const KEEP := ["gdp", "pop", "old", "gap", "infl", "hope", "debt", "rate", "bal", "trend", "drift", "cash", "trust", "felt", "joy"]
+
+## What a country looks like in some years if this instrument is in force, and nothing else changes: [conditions, trust felt, risk]. The same rules as the game.
+func ahead_of(c: int, id: String, months := 24) -> Array:
+	var was_z := z.slice(c * nv, c * nv + nv); var was_push := push.slice(c * nv, c * nv + nv); var was_spend := spend.slice(c * S.size(), (c + 1) * S.size())
+	var was := KEEP.map(func(k: String) -> float: return get(k)[c])
+	var m0 := month; var luck := noise; var d0 := due[c]; var s0 := settled
+	noise = false; due[c] = -1
+	if id != "": enact(c, id)
+	for i in months:
+		country(c)
+		month += 1
+	var out := [z.slice(c * nv, c * nv + nv), felt[c] + trust[c], risk(c)]
+	if id != "": (force[c] as Dictionary).erase(id)
+	for i in nv: z[c * nv + i] = was_z[i]; push[c * nv + i] = was_push[i]
+	for s in S.size(): spend[c * S.size() + s] = was_spend[s]
+	for i in KEEP.size():
+		var a: PackedFloat64Array = get(KEEP[i]); a[c] = was[i]; set(KEEP[i], a)
+	month = m0; noise = luck; due[c] = d0; settled = s0
+	return out
+
+
+## One forecast for all, different judgement: what its voters would feel, what the country lacks, what it believes in, what it can pay.
+func weigh(c: int) -> void:
+	var list := []
+	for id: String in inst:
+		if not (force[c] as Dictionary).has(id): list.append([need(c, inst[id]["for"]) * weight(c, inst[id]["for"]) + taste(c, id), id])
+	list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var base := ahead_of(c, "")
+	var best := ""; var top := 0.06
+	for x: Array in list.slice(0, 4):
+		var f := ahead_of(c, x[1])
+		var u := 1.2 * (float(f[1]) - float(base[1])) * (1.0 if due[c] >= 0 else 0.4) - 0.5 * (float(f[2]) - float(base[2])) + 0.25 * taste(c, x[1])
+		for k: String in GOOD:
+			var i: int = ix[k]
+			if is_nan(z0[c * nv + i]) or need(c, k) <= 0.0: continue
+			var dir := -1.0 if k in ["child_deaths", "homicides", "poverty", "housing", "road_deaths", "idle_youth", "dust", "fighting"] else 1.0
+			u += weight(c, k) * 0.5 * dir * (f[0][i] - base[0][i])
+		if u > top: top = u; best = x[1]
+	if best != "":
+		enact(c, best)
+		taken[best] = int(taken.get(best, 0)) + 1

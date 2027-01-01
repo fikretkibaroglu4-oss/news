@@ -1,0 +1,3 @@
+REST still: 0 values out of any sense, largest distance from the start 2.00 (IND fighting), debt moved by median -11.7, most 0.0, settled with lenders 0 times
+REST luck: 0 values out of any sense, largest distance from the start 1.99 (IND fighting), debt moved by median -10.6, most 147.0, settled with lenders 0 times
+REST shock: 0 values out of any sense, largest distance from the start 2.00 (IND fighting), debt moved by median -1.9, most 149.1, settled with lenders 47 times

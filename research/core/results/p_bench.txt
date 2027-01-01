@@ -1,0 +1,2 @@
+BENCH 22.13 ms a month for 196 countries, 26 variables, 44 links, governments included; state 88 KB
+BENCH one country, one month: 96.2 microseconds

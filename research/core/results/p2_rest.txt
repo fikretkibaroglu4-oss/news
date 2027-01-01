@@ -1,0 +1,3 @@
+REST still: 0 values out of any sense, largest distance from the start 2.77 (IND child_deaths), debt moved by median -30.4, most 0.0, settled with lenders 0 times
+REST luck: 0 values out of any sense, largest distance from the start 2.77 (IND child_deaths), debt moved by median -27.4, most 124.8, settled with lenders 4 times
+REST shock: 0 values out of any sense, largest distance from the start 2.77 (IND child_deaths), debt moved by median -18.8, most 143.5, settled with lenders 43 times

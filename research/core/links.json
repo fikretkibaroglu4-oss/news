@@ -42,7 +42,7 @@
  "inspectors":  {"kind": "programme", "on": "s_admin", "most": 1.0, "per": 0.2, "for": "integrity"},
  "open_books":  {"kind": "law", "push": {"integrity": 0.35}, "for": "integrity"},
  "free_press":  {"kind": "law", "push": {"freedom": 0.6, "integrity": 0.1}, "for": "freedom"},
- "curfew":      {"kind": "law", "push": {"order": 0.5, "freedom": -0.6}, "for": "order"},
+ "curfew":      {"kind": "law", "push": {"order": 0.2, "freedom": -0.6}, "for": "order"},
  "clean_air":   {"kind": "law", "push": {"dust": -0.35}, "for": "dust"},
  "speed_limit": {"kind": "law", "push": {"road_deaths": -0.25}, "for": "road_deaths"},
  "youth_places":{"kind": "programme", "push": {"idle_youth": -0.35}, "per": 0.3, "for": "idle_youth"}

@@ -1,0 +1,15 @@
+OTHERS child_deaths  median change in ten years 4.12, unmoved 0 of 194
+OTHERS schooling     median change in ten years 0.83, unmoved 22 of 140
+OTHERS homicides     median change in ten years 0.35, unmoved 26 of 168
+OTHERS power         median change in ten years 0.01, unmoved 109 of 194
+OTHERS poverty       median change in ten years 0.81, unmoved 38 of 165
+OTHERS integrity     median change in ten years 0.60, unmoved 18 of 196
+OTHERS freedom       median change in ten years 6.01, unmoved 2 of 196
+OTHERS order         median change in ten years 8.53, unmoved 1 of 196
+OTHERS dust          median change in ten years 0.48, unmoved 1 of 194
+OTHERS road_deaths   median change in ten years 0.81, unmoved 3 of 192
+OTHERS idle_youth    median change in ten years 1.68, unmoved 0 of 167
+OTHERS fighting      median change in ten years 0.00, unmoved 130 of 196
+OTHERS housing       median change in ten years 0.69, unmoved 62 of 191
+OTHERS decisions { "curfew": 107, "cash": 60, "free_press": 79, "open_books": 76, "inspectors": 69, "police": 90, "works": 47, "teachers": 35, "speed_limit": 25, "youth_places": 35, "clean_air": 12, "clinics": 18 }, governments voted out 53
+OTHERS different sets of instruments in force: 111 in 196 countries

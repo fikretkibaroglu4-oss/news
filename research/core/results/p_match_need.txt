@@ -1,0 +1,12 @@
+MATCH clinics      on child_deaths rank correlation of gain with need 0.91
+MATCH teachers     on schooling    rank correlation of gain with need 0.84
+MATCH police       on homicides    rank correlation of gain with need 0.91
+MATCH works        on power        rank correlation of gain with need 0.73
+MATCH cash         on poverty      rank correlation of gain with need 0.77
+MATCH inspectors   on integrity    rank correlation of gain with need -0.60
+MATCH open_books   on integrity    rank correlation of gain with need -0.49
+MATCH free_press   on freedom      rank correlation of gain with need -0.44
+MATCH curfew       on order        rank correlation of gain with need -0.27
+MATCH clean_air    on dust         rank correlation of gain with need 0.91
+MATCH speed_limit  on road_deaths  rank correlation of gain with need 0.94
+MATCH youth_places on idle_youth   rank correlation of gain with need 0.89

@@ -1,0 +1,4 @@
+REPEAT clinics: child_deaths once 81.85, every month 81.85
+REPEAT open_books: integrity once 32.04, every month 32.04
+REPEAT police: homicides once 13.49, every month 13.49
+REPEAT free_press: freedom once 44.18, every month 44.18

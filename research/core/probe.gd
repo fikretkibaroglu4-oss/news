@@ -13,6 +13,8 @@ func make(seed_value := 1, noise := false, acting := false) -> Core:
 	g.setup(ProjectSettings.globalize_path("res://").path_join(DATA), seed_value)
 	g.noise = noise
 	g.acting = acting
+	g.foresee = fore
+	g.growth_now.resize(g.n)
 	return g
 
 
@@ -117,6 +119,13 @@ func others() -> void:
 
 
 ## The same government in ten countries, and ten beliefs in the same country.
+func foresight() -> void:
+	fore = true
+	others()
+	actors()
+	bench()
+var fore := false
+
 func actors() -> void:
 	var g := make(1, false, true)
 	for c in g.n: g.lean[c * 2] = 0.0; g.lean[c * 2 + 1] = 0.0

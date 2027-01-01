@@ -1,0 +1,2 @@
+ACTORS the same beliefs everywhere, first choice: { "curfew": 31, "works": 18, "open_books": 21, "cash": 29, "police": 31, "free_press": 7, "teachers": 5, "clean_air": 5, "youth_places": 1 }, nothing: 48
+ACTORS Brazil under nine beliefs [market, order]: { "-0.8 -0.8": ["cash"], "-0.8 +0.0": ["police"], "-0.8 +0.8": ["police"], "+0.0 -0.8": ["open_books"], "+0.0 +0.0": ["police"], "+0.0 +0.8": ["police"], "+0.8 -0.8": ["open_books"], "+0.8 +0.0": [], "+0.8 +0.8": ["curfew"] }
