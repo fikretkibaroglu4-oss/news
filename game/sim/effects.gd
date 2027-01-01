@@ -143,3 +143,23 @@ static func fade_relations(sim: Sim) -> void:
 			sim.s["rel"].erase(k)
 		else:
 			sim.s["rel"][k] = v
+
+
+## What a set of effects should do at home, strongest first: [[metric or "rel", size with sign], ...]. For showing before a choice.
+static func forecast(effects: Array) -> Array:
+	var sum := {}
+	for e: Dictionary in effects:
+		if e.get("to", "") == "other":
+			continue
+		if e.has("rel"):
+			sum["rel"] = float(sum.get("rel", 0.0)) + float(e["rel"]) / 4.0
+		elif e.has("m"):
+			# In points people would notice: a percent of growth weighs more than a percent of approval.
+			var weight: float = {"growth": 4.0, "inflation": 2.5, "unemployment": 3.0, "balance": 3.0, "debt": 1.0}.get(e["m"], 1.0)
+			sum[e["m"]] = float(sum.get(e["m"], 0.0)) + (float(e.get("now", 0.0)) + float(e.get("shift", 0.0))) * weight * float(e.get("p", 1.0))
+	var out := []
+	for m: String in sum:
+		if absf(sum[m]) >= 0.4:
+			out.append([m, sum[m]])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return absf(a[1]) > absf(b[1]))
+	return out

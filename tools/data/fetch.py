@@ -80,6 +80,28 @@ def wikidata():
         for q, e in api(ids="|".join(want[i:i+50]), props="labels", languages="en|mul").items(): labels[q] = next((l["value"] for l in e.get("labels", {}).values()), q)
         print("  labels", min(i + 50, len(want)), flush=True)
     return save("wikidata", "https://www.wikidata.org/", {"countries": items, "labels": labels, "terms": terms})
+ORGS = ["NATO", "European Union", "Collective Security Treaty Organization", "African Union", "ASEAN", "Arab League", "Cooperation Council for the Arab States of the Persian Gulf", "Shanghai Cooperation Organisation", "BRICS",
+  "Caribbean Community", "Mercosur", "Economic Community of West African States", "Organization of the Petroleum Exporting Countries", "Commonwealth of Nations", "G7", "Eurasian Economic Union", "Organisation of Islamic Cooperation",
+  "Pacific Islands Forum", "Alliance of Sahel States", "Organization of American States"]
+def sparql(name, where, cols):
+    """One query to the Wikidata query service. Countries come back as ISO codes, organisations are found by their label."""
+    q = "SELECT DISTINCT " + " ".join("?" + c for c in cols) + " WHERE { " + where + ' SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,fr,es". } }'
+    time.sleep(5); d = get("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q}), accept="application/sparql-results+json")["results"]["bindings"]
+    return save(name, "https://query.wikidata.org/", [{k: v["value"][:10] if v.get("datatype", "").endswith("dateTime") else v["value"] for k, v in r.items()} for r in d])
+def wikidata_offices():
+    """Everyone with a dated claim to the top two offices that covers the start date."""
+    return sparql("wikidata_offices", f"""VALUES (?prop ?kind) {{ (wdt:P1906 "head_of_state") (wdt:P1313 "head_of_government") }}
+      ?c wdt:P297 ?iso ; ?prop ?office . ?p p:P39 ?st . ?st ps:P39 ?office ; pq:P580 ?s . OPTIONAL {{ ?st pq:P582 ?e }}
+      FILTER(?s <= "{START}T00:00:00Z"^^xsd:dateTime && ?s > "1950-01-01T00:00:00Z"^^xsd:dateTime) FILTER(!BOUND(?e) || ?e > "{START}T00:00:00Z"^^xsd:dateTime)""", ["iso", "kind", "pLabel", "s", "e"])
+def wikidata_members():
+    """Membership as stated by the country and by the organisation."""
+    return sparql("wikidata_members", "VALUES ?name { " + " ".join(f'"{o}"@en' for o in ORGS) + """ } ?o rdfs:label ?name .
+      { ?c p:P463 ?st . ?st ps:P463 ?o } UNION { ?o p:P527 ?st . ?st ps:P527 ?c } ?c wdt:P297 ?iso .
+      OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } OPTIONAL { ?st pq:P2868|pq:P3831 ?role }""", ["name", "iso", "s", "e", "roleLabel"])
+def wikidata_votes():
+    """Dates of presidential elections."""
+    return sparql("wikidata_votes", f"""?type rdfs:label "presidential election"@en . ?el wdt:P31/wdt:P279* ?type ; wdt:P17 ?c ; wdt:P585 ?d . ?c wdt:P297 ?iso .
+      FILTER(?d < "{START}T00:00:00Z"^^xsd:dateTime && ?d > "2000-01-01T00:00:00Z"^^xsd:dateTime)""", ["iso", "d"])
 def ipu():
     """Dates of every parliamentary election and the length of each chamber's term."""
     base = "https://api.data.ipu.org/v1/"; val = lambda a, k: (a.get(k) or {}).get("value") if isinstance(a.get(k), dict) else a.get(k)
@@ -94,7 +116,7 @@ def ipu():
     return save("ipu", base, out)
 def wb_countries():
     u = "https://api.worldbank.org/v2/country?format=json&per_page=400"
-    return save("wb_countries", u, {c["id"]: {"name": c["name"], "capital": c["capitalCity"], "income": c["incomeLevel"]["value"]} for c in get(u)[1] if c["region"]["value"] != "Aggregates"})
+    return save("wb_countries", u, {c["id"]: {"name": c["name"], "capital": c["capitalCity"], "at": [c["longitude"], c["latitude"]], "income": c["incomeLevel"]["value"]} for c in get(u)[1] if c["region"]["value"] != "Aggregates"})
 def protocol():
     """UN Protocol list of heads of state and government, as text."""
     u = "https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf"
@@ -110,6 +132,6 @@ if __name__ == "__main__":
         except Exception as e: print("FAILED", f.__name__, *a[:1], str(e)[-160:], flush=True); return 1
     jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)] + [(un, k, c) for k, c in UN.items() if want("un_", k)]
     with cf.ThreadPoolExecutor(4) as pool: bad = sum(pool.map(lambda j: run(*j), jobs))
-    for f in (wb_countries, ipu, protocol, wikidata):
+    for f in (wb_countries, ipu, protocol, wikidata_offices, wikidata_members, wikidata_votes, wikidata):
         if f.__name__ in only or not only and not (OUT / f"{'un_protocol' if f is protocol else f.__name__}.json").exists(): bad += run(f)
     sys.exit(bad > 0)

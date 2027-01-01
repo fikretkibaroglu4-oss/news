@@ -4,6 +4,19 @@ extends RefCounted
 ## Static functions over a Sim: the state stays in one place, `sim.s`.
 
 
+const WITH_ARTICLE := ["NLD", "USA", "GBR", "ARE", "PHL", "MDV", "BHS", "GMB", "COM", "SLB", "MHL", "DOM", "CAF"]
+
+
+## Sentences start with a capital letter and names in s take a plain apostrophe.
+static func tidy(t: String) -> String:
+	t = t.replace("s’s ", "s’ ")
+	if t.begins_with("the "):
+		t = "T" + t.substr(1)
+	for stop: String in [". ", "? ", "! ", "\n"]:
+		t = t.replace(stop + "the ", stop + "The ")
+	return t
+
+
 static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	if not "{" in text:
 		return text
@@ -35,7 +48,7 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 				put["front"] = "Your forces are advancing." if f > 0.2 else ("The enemy is advancing." if f < -0.2 else "The front has barely moved.")
 	if vars.has("foe"):
 		put["foe"] = sim.country_name(vars["foe"])
-	return text.format(put)
+	return tidy(text.format(put))
 
 
 static func percent(v: float) -> String:

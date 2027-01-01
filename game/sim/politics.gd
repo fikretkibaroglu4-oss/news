@@ -16,7 +16,7 @@ static func step(sim: Sim) -> void:
 		if next < at or (next - at) % every != 0:
 			continue
 		var c: Dictionary = sim.s["c"][id]
-		var win := sim.rng.randf() < 1.0 / (1.0 + exp(-(float(c["approval"]) - 46.0) / 4.0))
+		var win := sim.rng.randf() < win_chance(sim, id)
 		if id == pid:
 			sim.s["report"]["election"] = win
 			if win:
@@ -33,9 +33,38 @@ static func step(sim: Sim) -> void:
 				"Approval was %d percent" % roundi(float(c["approval"])) if win else "Voters wanted a change", [id], 2 + int(float(c["gdp"]) > 1500.0))
 	var mine: Dictionary = sim.me()
 	# Fragile states live with little order; what topples a government is a fall below what people are used to.
-	var floor_ := minf(18.0, float(sim.s["b"][pid]["stability"]) * 0.55)
-	if sim.s["over"].is_empty() and float(mine["stability"]) < floor_ and sim.rng.randf() < (floor_ - float(mine["stability"])) * 0.02:
+	var short := breaking_point(sim) - float(mine["stability"])
+	sim.s["strain"] = int(sim.s.get("strain", 0)) + 1 if short > 0.0 else 0
+	# Nobody falls overnight: the briefing warns first, and there are two months to steady things.
+	if sim.s["over"].is_empty() and int(sim.s["strain"]) > 2 and sim.rng.randf() < short * 0.02:
 		end_term(sim, "ousted", "Your government has fallen", "Public order had broken down and the government could no longer carry out its decisions.")
+
+
+## How likely the sitting government is to win a vote held today.
+static func win_chance(sim: Sim, id: String) -> float:
+	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0) / 4.0))
+
+
+## Stability below which a government can fall. Fragile states live with little order, so theirs is lower.
+static func breaking_point(sim: Sim) -> float:
+	return minf(18.0, float(sim.s["b"][sim.s["player"]]["stability"]) * 0.55)
+
+
+## What could end the government, while there is time to act: [[title, text, area to look at, urgent], ...].
+static func warnings(sim: Sim) -> Array:
+	var out := []
+	var pid: String = sim.s["player"]
+	var margin := float(sim.me()["stability"]) - breaking_point(sim)
+	if margin < 0.0:
+		out.append(["Your government could fall", "Public order is breaking down. Steady it within two months.", "security", true])
+	elif margin < 4.0:
+		out.append(["Order is wearing thin", "A little less stability and the government would be in danger.", "security", true])
+	var left := sim.months_to_election(pid)
+	if left <= 6:
+		var when := "this month" if left == 0 else "in %d month%s" % [left, "" if left == 1 else "s"]
+		var odds := win_chance(sim, pid)
+		out.append(["Election " + when, "On today’s approval, winning is %s." % Sim.chance_word(odds).to_lower(), "politics", odds < 0.4])
+	return out
 
 
 static func end_term(sim: Sim, kind: String, title: String, text: String) -> void:

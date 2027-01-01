@@ -3,7 +3,7 @@ extends RefCounted
 ## Settings the person chose. "auto" follows the operating system.
 
 const PATH := "user://settings.cfg"
-static var values := {"appearance": "auto", "text_size": 1.0, "motion": "auto", "transparency": "auto", "contrast": "auto", "sidebar": false, "inspector": true, "window": []}
+static var values := {"appearance": "auto", "text_size": 1.0, "motion": "auto", "transparency": "auto", "contrast": "auto", "sidebar": true, "inspector": true, "window": []}
 
 
 static func load_file() -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dglkddd40csbs"
-path="res://.godot/imported/land.webp-7047da4069edb769d0e663a18b331db5.ctex"
+uid="uid://b15k3utojfa6r"
+path="res://.godot/imported/ground.webp-d072aed456d84f450a5988a844d2b0b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/map/land.webp"
-dest_files=["res://.godot/imported/land.webp-7047da4069edb769d0e663a18b331db5.ctex"]
+source_file="res://assets/map/ground.webp"
+dest_files=["res://.godot/imported/ground.webp-d072aed456d84f450a5988a844d2b0b1.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

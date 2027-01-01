@@ -7,28 +7,30 @@ const S3 := 12
 const S4 := 16
 const S6 := 24
 const RADIUS := 16.0
-const CONTROL_H := 32
-## name: [size, line height, weight]  (macOS text styles)
+const CONTROL_H := 36
+## name: [size, line height, weight]. Sizes are the macOS text styles of the Human Interface Guidelines; Reading is for longer text.
 const TYPE := {
-	"LargeTitle": [32, 36, 800], "Title1": [24, 28, 800], "Title2": [19, 23, 780], "Title3": [15, 19, 720], "Headline": [13, 17, 680],
-	"Reading": [15, 22, 400], "Body": [13, 17, 400], "Callout": [12, 16, 400], "Caption": [11, 14, 600],
+	"LargeTitle": [26, 32, 750], "Title1": [22, 26, 720], "Title2": [17, 22, 680], "Title3": [15, 20, 620], "Headline": [13, 16, 620],
+	"Reading": [15, 22, 400], "Nav": [15, 20, 480], "Body": [13, 17, 400], "Callout": [12, 15, 400], "Caption": [11, 14, 560],
 }
 const LIGHT := {
-	"label": Color("1d1d1f"), "secondary": Color("636368"), "tertiary": Color("6e6e76"), "on_accent": Color.WHITE,
-	"accent": Color("0b66d0"), "accent_hover": Color("1f78e0"), "accent_press": Color("0952a8"), "accent_text": Color("0a58b8"),
-	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
+	"label": Color("1d1d1f"), "secondary": Color("626267"), "tertiary": Color("6e6e76"), "on_accent": Color.WHITE,
+	"accent": Color("0a6ae0"), "accent_hover": Color("1f7cf0"), "accent_press": Color("0856ba"), "accent_text": Color("0a60cf"),
+	"surface": Color("ffffff"), "page": Color("f8f8f6"), "rail": Color("fdfdfc"), "glass": Color(0.99, 0.99, 0.99, 0.94), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
-	"sea": Color("9fd5f1"), "shallow": Color("bce5f8"), "land": Color("f3f0e5"), "border": Color("a39aa6"), "coast": Color("7fb4d0"), "map_text": Color("43474d"), "sea_text": Color("2f78a3"), "map_halo": Color(1, 1, 1, 0.72),
+	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "sea_text": Color("0f4f86"), "map_halo": Color(1, 1, 1, 0.8),
+	"sky_top": Color("05070b"), "sky_low": Color("0b0f16"), "glow": Color("9fd0ff", 0.8), "haze": Color("d8efff", 0.5),
 	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }
 const DARK := {
 	"label": Color("f5f5f7"), "secondary": Color("a9a9b0"), "tertiary": Color("94949c"), "on_accent": Color.WHITE,
 	"accent": Color("1a6fd8"), "accent_hover": Color("3584e8"), "accent_press": Color("145bb3"), "accent_text": Color("84b8ff"),
-	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
+	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "rail": Color("232326"), "glass": Color(0.15, 0.15, 0.16, 0.94), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
 	"sea": Color("15273a"), "shallow": Color("1d3449"), "land": Color("32363a"), "border": Color("767079"), "coast": Color("2b4a61"), "map_text": Color("d9dce1"), "sea_text": Color("7fb0d6"), "map_halo": Color(0.08, 0.09, 0.11, 0.75),
+	"sky_top": Color("0a0c11"), "sky_low": Color("12161d"), "glow": Color("4f86c6", 0.55), "haze": Color("6d9fdc", 0.22),
 	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
 }
 
@@ -57,11 +59,10 @@ static func c(role: String) -> Color:
 	return v
 
 
-## Slanted and spaced, for water names.
+## Lightly spaced, for water names.
 static func sea_font() -> Font:
 	if not _fonts.has("sea"):
 		var v := (font(500) as FontVariation).duplicate()
-		v.variation_transform = Transform2D(Vector2(1, 0.0), Vector2(0.2, 1), Vector2.ZERO)
 		v.spacing_glyph = 1
 		_fonts["sea"] = v
 	return _fonts["sea"]
@@ -78,7 +79,7 @@ static func font(weight: int, display := false) -> Font:
 		var ts := TextServerManager.get_primary_interface()
 		v.variation_opentype = {ts.name_to_tag("wght"): weight, ts.name_to_tag("opsz"): 32 if display else 14}
 		if display:
-			v.spacing_glyph = -1
+			v.spacing_glyph = 0
 		v.opentype_features = {ts.name_to_tag("tnum"): 1}
 		_fonts[k] = v
 	return _fonts[k]
@@ -131,13 +132,16 @@ static func build_theme() -> Theme:
 	var clear := Color.TRANSPARENT
 	# name: [normal, hover, pressed, text, icon, radius, horizontal padding]
 	var kinds := {
-		"Prominent": [c("accent"), c("accent_hover"), c("accent_press"), c("on_accent"), c("on_accent"), 16, 16],
-		"Bordered": [c("fill"), c("fill_hover"), c("fill_press"), c("label"), c("label"), 16, 14],
-		"Plain": [clear, c("fill_hover"), c("fill_press"), c("label"), c("label"), 16, 8],
+		"Prominent": [c("accent"), c("accent_hover"), c("accent_press"), c("on_accent"), c("on_accent"), 18, 18],
+		"Bordered": [c("fill"), c("fill_hover"), c("fill_press"), c("accent_text"), c("accent_text"), 18, 16],
+		"Plain": [clear, c("fill_hover"), c("fill_press"), c("label"), c("label"), 12, 8],
+		"Round": [c("fill"), c("fill_hover"), c("fill_press"), c("secondary"), c("secondary"), 15, 0],
+		"Tile": [c("surface"), c("fill_hover"), c("fill_press"), c("accent_text"), c("accent_text"), 12, 4],
+		"Nav": [clear, c("fill"), c("fill_press"), c("label"), c("secondary"), 10, 8],
 		"Link": [clear, clear, clear, c("accent_text"), c("accent_text"), 6, 0],
 		"Row": [clear, c("fill"), c("fill_press"), c("label"), c("secondary"), 10, 8],
-		"Story": [c("surface") if dark else Color("f5f5f7"), c("fill_press") if dark else Color("ebebee"), c("fill_press"), c("label"), c("secondary"), 14, 0],
-		"Option": [c("fill"), c("fill_hover"), c("fill_press"), c("label"), c("secondary"), 14, 14],
+		"Story": [c("surface"), c("surface").lerp(c("label"), 0.05), c("surface").lerp(c("label"), 0.1), c("label"), c("secondary"), 14, 0],
+		"Option": [c("surface"), c("surface").lerp(c("label"), 0.05), c("surface").lerp(c("label"), 0.1), c("label"), c("secondary"), 14, 14],
 	}
 	for n: String in kinds:
 		var k: Array = kinds[n]
@@ -165,14 +169,21 @@ static func build_theme() -> Theme:
 	picked.border_color = c("accent_text")
 	t.set_stylebox("pressed", "Option", picked)
 	t.set_stylebox("hover_pressed", "Option", picked)
+	# A chosen tile or place is solid, so that it can be seen from across the room.
+	for n: String in ["Tile"]:
+		for st: String in ["pressed", "hover_pressed"]:
+			t.set_stylebox(st, n, box(c("accent"), 12, 4))
+	var here := box(Color(c("accent"), 0.12 if not dark else 0.3), 10, 8)
+	t.set_stylebox("pressed", "Nav", here)
+	t.set_stylebox("hover_pressed", "Nav", here)
 	var seg := box(c("surface") if not dark else Color(1, 1, 1, 0.20), 13, 12, 4)
 	t.set_type_variation("Segment", "Plain")
 	t.set_stylebox("normal", "Segment", box(clear, 13, 12, 4))
 	t.set_stylebox("hover", "Segment", box(c("fill"), 13, 12, 4))
 	t.set_stylebox("pressed", "Segment", seg)
 	t.set_stylebox("hover_pressed", "Segment", seg)
-	t.set_stylebox("normal", "LineEdit", box(c("fill"), 16, 12))
-	t.set_stylebox("focus", "LineEdit", ring(16))
+	t.set_stylebox("normal", "LineEdit", box(c("fill"), 10, 12))
+	t.set_stylebox("focus", "LineEdit", ring(10))
 	t.set_color("font_color", "LineEdit", c("label"))
 	t.set_color("font_placeholder_color", "LineEdit", c("secondary"))
 	t.set_color("caret_color", "LineEdit", c("accent_text"))

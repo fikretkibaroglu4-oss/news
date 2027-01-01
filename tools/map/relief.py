@@ -1,52 +1,44 @@
 #!/usr/bin/env python3
-"""Natural Earth I raster (public domain) -> two small textures in the game's projection.
-land.webp: soft land cover with relief, land colour spread past the coast so no sea tint shows at the edges.
-sea.webp:  sea floor brightness, grey. Usage: relief.py NE1_50M_SR_W.tif OUTDIR"""
+"""Natural Earth I raster (public domain) -> three textures that wrap around the globe.
+ground.webp: land colour only, very smooth.  relief.jpg: hill shading only, grey, 128 = flat.
+sea.webp:    shelf and deep water, grey, very smooth.      Usage: relief.py NE1_50M_SR_W.tif OUTDIR"""
 import sys, numpy as np
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 src = np.asarray(Image.open(sys.argv[1]).convert("RGB")); H, W = src.shape[:2]
-SCALE, LON0, X1, Y1 = 637.1, 11.0, 1725.0, 840.0          # map units; the texture spans -X1..X1, -Y1..Y1
-def project_back(w):
-    h = int(round(w * Y1 / X1)); x = (np.arange(w) + .5) / w * 2 * X1 - X1; y = Y1 - (np.arange(h) + .5) / h * 2 * Y1
-    A = (1.340264, -.081106, .000893, .003796); t = y / SCALE
-    yy = t.copy()
-    for _ in range(12):
-        a = yy; f = a * (A[0] + A[1]*a**2 + A[2]*a**6 + A[3]*a**8) - t; d = A[0] + 3*A[1]*a**2 + 7*A[2]*a**6 + 9*A[3]*a**8
-        yy = a - f / d
-    yy = np.clip(yy, -np.pi/3, np.pi/3); lat = np.arcsin(np.clip(2 / 3**.5 * np.sin(yy), -1, 1))
-    d = A[0] + 3*A[1]*yy**2 + 7*A[2]*yy**6 + 9*A[3]*yy**8
-    global raw_lon
-    raw_lon = np.degrees((x[None, :] / SCALE) * (3 * d / (2 * 3**.5 * np.cos(yy)))[:, None])
-    lon = raw_lon + LON0
-    lon = (np.clip(lon, LON0 - 180, LON0 + 180) + 180) % 360 - 180
-    u = np.clip(((lon + 180) / 360 * W).astype(int), 0, W - 1); v = np.clip(((90 - np.degrees(lat)) / 180 * H).astype(int), 0, H - 1)
-    return u, np.broadcast_to(v[:, None], u.shape)
-def box(a, r):                                              # blurred mean, wide
+def sample(w):
+    """Longitude and latitude stay as they are: the game wraps the textures around a sphere."""
+    img = Image.fromarray(src).resize((w, w // 2), Image.LANCZOS); return np.asarray(img).astype(np.float32)
+def box(a, r):
+    """Blurred mean. Wraps around the world from side to side."""
     for ax in (0, 1):
-        q = np.pad(a.astype(np.float64), [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode="edge").cumsum(ax); n = a.shape[ax]
+        q = np.pad(a.astype(np.float64), [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode="wrap" if ax else "edge").cumsum(ax); n = a.shape[ax]
         a = (np.take(q, range(2*r+1, n + 2*r+1), ax) - np.take(q, range(n), ax)) / (2*r + 1)
     return a.astype(np.float32)
+def soft(a, r): return box(box(box(a, r), r), r)            # three box blurs are close to a Gaussian
 def spread(img, ok):
+    """Carries values past the coast, so that no sea colour shows at the edge of the land, or the reverse."""
     out = img.copy(); hole = ~ok
-    for r in (2, 6, 20, 80):
-        w = box(ok.astype(np.float32), r); fill = np.stack([box(np.where(ok, img[..., c], 0), r) for c in range(img.shape[2])], -1) / np.maximum(w, 1e-4)[..., None]
+    for r in (2, 6, 20, 80, 300):
+        w = box(ok.astype(np.float32), r); fill = box(np.where(ok, img, 0), r) / np.maximum(w, 1e-4)
         put = hole & (w > .002); out[put] = fill[put]; hole &= ~put
-    out[hole] = (238, 236, 228)[:img.shape[2]] if img.shape[2] == 3 else 200
-    return out
-u, v = project_back(4096); p = src[v, u].astype(np.float32)
+    out[hole] = img[ok].mean(); return out
+def grey(p): return p @ np.array([.299, .587, .114], np.float32)
+p = sample(6144)
 sea = (p[..., 2] > p[..., 0] + 14) & (p[..., 2] > p[..., 1] + 2)
-land = spread(p, ~sea)
-# Calm palette: keep hue differences, lift brightness, cut saturation, keep gentle relief.
-lum = land @ np.array([.299, .587, .114], np.float32); wide = box(lum, 24); relief = np.clip((lum - wide) / 255, -.25, .25)
-green = np.clip((land[..., 1] - land[..., 0]) / 24 + .45, 0, 1)[..., None]; dry = np.clip((land[..., 0] - land[..., 2] - 42) / 46, 0, 1)[..., None]; ice = np.clip((lum - 226) / 20, 0, 1)[..., None]
-base = np.array([243, 240, 229.]); tone = base * (1 - green) + np.array([214, 232, 200.]) * green; tone = tone * (1 - dry * .8) + np.array([245, 234, 207.]) * dry * .8; tone = tone * (1 - ice) + np.array([250, 251, 252.]) * ice
-soft = np.stack([box(tone[..., c], 3) for c in range(3)], -1)
-out = np.clip(soft * (1 + relief[..., None] * .62), 0, 255).astype(np.uint8)
-Image.fromarray(out).save(sys.argv[2] + "/land.webp", quality=82, method=6)
-g = spread((p @ np.array([.299, .587, .114], np.float32))[..., None], sea & (v < H * .97))[..., 0]; lo, hi = np.percentile(g[sea], (4, 97))
-n = np.clip((g - lo) / (hi - lo), 0, 1) * 255
-# Outside the globe's outline: fade to the mean, so the map can continue as plain sea.
-inside = (np.abs(raw_lon) <= 180) ; w = np.clip(box(inside.astype(np.float32), 70) * 2 - 1, 0, 1); rows = np.arange(n.shape[0])[:, None]; w = w * np.clip(rows / 90, 0, 1) * np.clip((n.shape[0] - 1 - rows) / 90, 0, 1); n = np.where(inside, n, 100) * w + 100 * (1 - w)
-Image.fromarray(box(n, 2).astype(np.uint8)).resize((2048, n.shape[0] // 2), Image.LANCZOS).save(sys.argv[2] + "/sea.webp", quality=80, method=6)
-print("sea share %.2f" % sea.mean(), out.shape)
+# Hill shading: fine detail of the brightness, without the broad differences of colour.
+lum = spread(grey(p), ~sea); shade = np.clip((box(lum, 1) - soft(lum, 14)) / 255, -.2, .2)
+Image.fromarray(np.clip(128 + shade * 127 / .2, 0, 255).astype(np.uint8), "L").save(sys.argv[2] + "/relief.jpg", quality=84)
+# Ground colour: four calm tones, mixed by how green, dry or icy the land is.
+q, s = p[::4, ::4], sea[::4, ::4]; land = np.stack([spread(q[..., c], ~s) for c in range(3)], -1); L = grey(land)
+green = np.clip((land[..., 1] - land[..., 0]) / 24 + .5, 0, 1); dry = np.clip((land[..., 0] - land[..., 2] - 42) / 46, 0, 1); ice = np.clip((L - 226) / 20, 0, 1)
+green, dry, ice = soft(green, 4)[..., None], soft(dry, 4)[..., None], soft(ice, 2)[..., None]
+lat = 90 - (np.arange(ice.shape[0]) + .5) / ice.shape[0] * 180; ice = np.maximum(ice, (lat < -60)[:, None, None])   # Antarctica is all ice
+tone = np.array([240, 236, 210.]) * (1 - green) + np.array([178, 214, 150.]) * green
+tone = tone * (1 - dry * .85) + np.array([244, 228, 188.]) * dry * .85; tone = tone * (1 - ice) + np.array([253, 254, 255.]) * ice
+Image.fromarray(np.clip(tone, 0, 255).astype(np.uint8)).save(sys.argv[2] + "/ground.webp", quality=92, method=6)
+# Sea: broad depth, and a light rim along the coasts.
+g = spread(grey(q), s); lo, hi = np.percentile(g[s], (4, 97)); depth = soft(np.clip((g - lo) / (hi - lo), 0, 1), 5)
+n = np.clip(depth * .75 + soft((~s).astype(np.float32), 5) * .7, 0, 1) * 255
+Image.fromarray(n.astype(np.uint8)).convert("RGB").save(sys.argv[2] + "/sea.webp", quality=92, method=6)
+print("sea share %.2f" % sea.mean(), p.shape)

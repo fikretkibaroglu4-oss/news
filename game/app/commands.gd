@@ -14,16 +14,17 @@ func _init(main: Main) -> void:
 	var alt_toggle: int = KEY_S | KEY_MASK_CTRL | KEY_MASK_META if mac else KEY_B | KEY_MASK_CTRL
 	table = {
 		"new": ["New Game…", KEY_N | KEY_MASK_CMD_OR_CTRL, true], "open": ["Open…", KEY_O | KEY_MASK_CMD_OR_CTRL, false], "save": ["Save As…", KEY_S | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
-		"undo": ["Undo Decision", KEY_Z | KEY_MASK_CMD_OR_CTRL, true], "end_month": ["End Month", KEY_ENTER | KEY_MASK_CMD_OR_CTRL, true], "find": ["Find Country…", KEY_F | KEY_MASK_CMD_OR_CTRL, true],
+		"undo": ["Undo Decision", KEY_Z | KEY_MASK_CMD_OR_CTRL, true], "end_month": ["End Month", KEY_ENTER | KEY_MASK_CMD_OR_CTRL, true], "find": ["Search…", KEY_F | KEY_MASK_CMD_OR_CTRL, false],
+		"back": ["Back", KEY_BRACKETLEFT | KEY_MASK_CMD_OR_CTRL, false], "proposals": ["Proposals", KEY_6 | KEY_MASK_CMD_OR_CTRL, true],
 		"briefing": ["Briefing", KEY_1 | KEY_MASK_CMD_OR_CTRL, true], "economy": ["Economy", KEY_2 | KEY_MASK_CMD_OR_CTRL, true], "politics": ["Politics", KEY_3 | KEY_MASK_CMD_OR_CTRL, true],
 		"security": ["Security", KEY_4 | KEY_MASK_CMD_OR_CTRL, true], "diplomacy": ["Diplomacy", KEY_5 | KEY_MASK_CMD_OR_CTRL, true],
-		"sidebar": ["Show or Hide Sidebar", alt_toggle, true], "inspector": ["Show or Hide Inspector", KEY_I | KEY_MASK_CMD_OR_CTRL | KEY_MASK_ALT, true],
+		"sidebar": ["Narrow or Widen the Sidebar", alt_toggle, true], "inspector": ["Show or Hide Details", KEY_I | KEY_MASK_CMD_OR_CTRL | KEY_MASK_ALT, true],
 		"zoom_in": ["Zoom In", KEY_EQUAL | KEY_MASK_CMD_OR_CTRL, false], "zoom_out": ["Zoom Out", KEY_MINUS | KEY_MASK_CMD_OR_CTRL, false], "world": ["Show Whole World", KEY_0 | KEY_MASK_CMD_OR_CTRL, false],
 		"home": ["Show Your Country", KEY_H | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
 		"fullscreen": ["Full Screen", KEY_F | KEY_MASK_CTRL | KEY_MASK_META if mac else KEY_F11, false], "settings": ["Settings…", KEY_COMMA | KEY_MASK_CMD_OR_CTRL, false],
 		"about": ["Sources and Licences", 0, false], "quit": ["Quit Statecraft" if mac else "Exit", KEY_Q | KEY_MASK_CMD_OR_CTRL, false],
 	}
-	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["find", "", "briefing", "economy", "politics", "security", "diplomacy"]}
+	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["back", "find", "", "briefing", "proposals", "diplomacy", "", "economy", "politics", "security"]}
 	if NativeMenu.has_feature(NativeMenu.FEATURE_GLOBAL_MENU):
 		var bar := MenuBar.new()
 		for title: String in layout:
@@ -55,7 +56,22 @@ func popup(from: Control) -> void:
 	more.popup(Rect2i(Vector2i(at) - Vector2i(more.size.x, 0), Vector2i.ZERO))
 
 
+## A tooltip that also teaches the shortcut.
+func hint(id: String, title: String) -> String:
+	if not table.has(id) or int(table[id][1]) == 0:
+		return title
+	var e := InputEventKey.new()
+	var key: int = table[id][1]
+	e.keycode = (key & KEY_CODE_MASK) as Key
+	e.command_or_control_autoremap = key & KEY_MASK_CMD_OR_CTRL != 0
+	e.shift_pressed = key & KEY_MASK_SHIFT != 0
+	e.alt_pressed = key & KEY_MASK_ALT != 0
+	return "%s  %s" % [title, e.as_text_keycode()]
+
+
 func can(id: String) -> bool:
+	if id == "back" and app.back.is_empty() and (app.view != "start" or app.view_id == ""):
+		return false
 	if app.has_sheet() and id not in ["quit", "fullscreen"]:
 		return false
 	if app.view == "start" and table[id][2]:

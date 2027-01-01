@@ -97,7 +97,7 @@ static func delta(v: float, unit: String, good_up: int, digits := 1) -> HBoxCont
 
 
 static func section(title: String, accent := false) -> Control:
-	return UI.pad(UI.text(title, "Title2", "accent_text" if accent else "label"), 0, UI.S3, 0, 0)
+	return UI.pad(UI.text(title, "Title2", "accent_text" if accent else "label"), 0, UI.S2, 0, 0)
 
 
 ## Label on the left, value on the right.
@@ -118,11 +118,106 @@ static func card(child: Control) -> PanelContainer:
 
 
 class Card extends PanelContainer:
+	var tight := false
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_THEME_CHANGED and not has_meta("busy"):
 			set_meta("busy", true)
-			add_theme_stylebox_override("panel", UI.box(UI.c("fill"), 14, 14, 12))
+			add_theme_stylebox_override("panel", UI.box(UI.c("surface"), 14, 4 if tight else 16, 4 if tight else 12))
 			remove_meta("busy")
+
+
+## Hairline between things of equal rank.
+class Line extends Control:
+	var upright: bool
+	func _init(upright_ := false) -> void:
+		upright = upright_
+		custom_minimum_size = Vector2(1, 0) if upright else Vector2(0, 1)
+		mouse_filter = MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), UI.c("separator"))
+
+
+## The facts that matter, side by side between two lines: small label, strong value, and the last change.
+static func strip(items: Array) -> Control:
+	var row := UI.hbox(UI.S3)
+	for it: Array in items:
+		if row.get_child_count() > 0:
+			row.add_child(Line.new(true))
+		var value := UI.hbox(3, [UI.text(it[1], "Title3", "label", false)])
+		if it.size() > 2 and absf(float(it[2])) >= 0.05:
+			var up := float(it[2]) > 0.0
+			value.add_child(UI.glyph("arrow-up" if up else "arrow-down", 12, "secondary" if int(it[3]) == 0 else ("good" if up == (int(it[3]) > 0) else "bad")))
+		var cell := UI.vbox(1, [UI.text(it[0], "Caption", "secondary", false), value])
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(cell)
+	return UI.vbox(UI.S3, [Line.new(), row, Line.new()])
+
+
+## Rows in one white card, divided by hairlines.
+static func list(rows: Array) -> Control:
+	var box := UI.vbox(UI.S2 + 1)
+	for i in rows.size():
+		if i > 0:
+			box.add_child(Line.new())
+		box.add_child(rows[i])
+	return card(box)
+
+
+## Rows that can be pressed, in one white card with lines between them.
+static func group(rows: Array) -> Control:
+	var box := UI.vbox(0)
+	for i in rows.size():
+		if i > 0:
+			box.add_child(UI.pad(Line.new(), 12, 0, 12, 0))
+		box.add_child(rows[i])
+	var p := Card.new()
+	p.tight = true
+	p.add_child(box)
+	return p
+
+
+## Square action: icon above its name. Solid blue once chosen.
+class Tile extends Button:
+	var decided := false   ## shows a small tick in the corner
+	func _init(title: String, icon_: String, on := false, grave := false) -> void:
+		theme_type_variation = "Tile"
+		custom_minimum_size = Vector2(0, 56)
+		size_flags_horizontal = SIZE_EXPAND_FILL
+		toggle_mode = true
+		button_pressed = on
+		accessibility_name = title
+		var role := "on_accent" if on else ("bad" if grave else "accent_text")
+		var words := UI.text(title, "Caption", role, false)
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.clip_text = true
+		words.size_flags_horizontal = SIZE_EXPAND_FILL
+		var box := UI.pad(UI.vbox(3, [UI.glyph(icon_, 18, role), words]), 2, 9, 2, 7)
+		box.set_anchors_preset(PRESET_FULL_RECT)
+		box.mouse_filter = MOUSE_FILTER_IGNORE
+		for k in box.get_children():
+			(k as Control).mouse_filter = MOUSE_FILTER_IGNORE
+		words.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(box)
+	func _draw() -> void:
+		if decided:
+			var role := "on_accent" if button_pressed else "accent_text"
+			draw_texture_rect(UI.icon("circle-check", 14), Rect2(size.x - 19, 5, 14, 14), false, UI.c(role))
+
+
+## What a choice is expected to do: name and arrow, coloured by whether that is welcome.
+static func chips(items: Array) -> Control:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("v_separation", 2)
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for it: Array in items:
+		var up := float(it[1]) > 0.0
+		var role := "secondary" if int(it[2]) == 0 else ("good" if up == (int(it[2]) > 0) else "bad")
+		var arrows := UI.hbox(0)
+		for i: int in it[3]:
+			arrows.add_child(UI.glyph("arrow-up" if up else "arrow-down", 11, role))
+		flow.add_child(UI.hbox(2, [UI.text(it[0], "Caption", role, false), arrows]))
+	return flow
 
 
 ## Title that opens and closes its content. Closed unless the person opened it before.

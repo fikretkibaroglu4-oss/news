@@ -57,7 +57,7 @@ func _go() -> void:
 	for id: String in ["FRA", "TUV", "UKR", "PRK", "USA"]:
 		m.start_game(id, 4)
 		await check_screen(m, id + " briefing")
-		for v: Array in [["area", "economy"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["proposals", ""]]:
+		for v: Array in [["area", "economy"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["proposals", ""], ["search", ""]]:
 			m.show_view(v[0], v[1])
 			await check_screen(m, "%s %s %s" % [id, v[0], v[1]])
 		m.show_view("event", m.sim.s["desk"][0]["uid"])
@@ -76,9 +76,18 @@ func _go() -> void:
 	await press(KEY_2, true)
 	ok(m.view == "area", "Ctrl+2 opens Economy")
 	await press(KEY_F, true)
-	ok(m._search.visible, "Ctrl+F opens search")
+	ok(m.view == "search" and root.gui_get_focus_owner() is LineEdit, "Ctrl+F opens search")
+	(m._insp_body.get_child(0) as SearchPanel).find.text = "keny"
+	await press(KEY_ENTER)
+	ok(m.view == "country" and m.view_id == "KEN", "Return opens the first match")
 	await press(KEY_ESCAPE)
-	ok(not m._search.visible, "Esc closes search")
+	ok(m.view == "search", "Esc goes back")
+	m.open_country("DEU")
+	await process_frame
+	Panels.opened_action = "visit"
+	m.refresh()
+	await check_screen(m, "an open action")
+	m.show_view("briefing")
 	await press(KEY_ENTER, true)
 	ok(int(m.sim.s["month"]) == 1, "Ctrl+Return ends the month")
 	await press(KEY_COMMA, true)

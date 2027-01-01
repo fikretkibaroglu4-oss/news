@@ -143,7 +143,8 @@ missing = {"v": None, "status": "missing"}
 NEC = json.loads((OUT / "map.json").read_text())["capitals"]; WBC = raw("wb_countries")["data"]
 def capital(i):
     a = [c["name"] for c in NEC.get(i, [])]; b = WBC.get(i, {}).get("capital", "")
-    if b: return {"v": b, "source": "wbc", "date": raw("wb_countries")["retrieved"][:10], "status": "verified" if any(plain(x) == plain(b) for x in a) else "estimated"}
+    b = {"UKR": "Kyiv", "ALB": "Tirana", "USA": "Washington, D.C.", "YEM": "Sanaa", "VUT": "Port Vila"}.get(i, b)   # the spelling the country uses, as on Natural Earth's map
+    if b: return {"v": b, "source": "wbc", "date": "listed " + raw("wb_countries")["retrieved"][:10], "status": "verified" if any(plain(x) == plain(b) for x in a) else "estimated"}
     return {"v": a[0], "source": "ne", "date": "2022", "status": "estimated"} if a else missing
 
 # --- Organisations, wars, elections ------------------------------------------
@@ -216,7 +217,8 @@ for i in ids:
     pg = last(W["pop_growth"])[0]
     if pg is None: p = I["population"]; pg = (p[2025] / p[2024] - 1) * 100 if 2024 in p and 2025 in p else None
     n = NE[i]
-    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked,
+    at = WBC.get(i, {}).get("at", ["", ""])
+    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": [float(at[0]), float(at[1])]} if at[0] else {}),
                "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), "nuclear": i in nuclear, "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
 def median(get): return statistics.median(v for v in map(get, rows.values()) if v is not None)
 KEYS = {"gdp": "gdp", "pop": "population", "growth": "growth", "inflation": "inflation", "unemployment": "unemployment", "debt": "debt", "balance": "balance", "milex": "milex", "stability": "stability", "integrity": "integrity", "freedom": "freedom"}

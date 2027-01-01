@@ -145,4 +145,4 @@ static func end_war(sim: Sim, a: String, b: String, cause: String) -> void:
 
 static func report_news(sim: Sim, text: String, cause: String, ids: Array, weight: int) -> void:
 	var near: int = 2 if sim.s["player"] in ids else (1 if ids.any(func(i: String) -> bool: return i in sim.data[sim.s["player"]]["neighbors"]) else 0)
-	sim.s["news"].append({"text": text, "cause": cause, "ids": ids, "weight": weight + near})
+	sim.s["news"].append({"text": SimText.tidy(text), "cause": SimText.tidy(cause), "ids": ids, "weight": weight + near})

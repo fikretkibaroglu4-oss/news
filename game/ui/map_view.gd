@@ -1,9 +1,11 @@
 class_name MapView
 extends Control
-## Full-window world map. Geometry is static; only colours, camera and overlays change.
+## The Earth, filling the window. Geometry is static; only colours, camera and overlays change.
 
 signal country_pressed(id: String)
 signal empty_pressed
+
+const START := Vector2(18, 20)      ## what the Earth shows before a country is chosen
 
 var index: Dictionary
 var ids: PackedStringArray
@@ -15,12 +17,14 @@ var insets := Rect2()               ## x/y = left/top chrome, size = right/botto
 var wars: Array = []
 var legend_word := func(_id: String) -> String: return ""
 
-var _cam: Spring                    ## x, y = map centre; z = log2(zoom)
+var _cam: Spring                    ## x = longitude, y = latitude, z = log2(zoom)
+var _globe := Globe.new()
 var _tri_v: Dictionary = {}
 var _tri_i: Dictionary = {}
 var _rings: Dictionary = {}
-var _layer := Node2D.new()
-var _sea := MeshInstance2D.new()
+var _sea := ColorRect.new()
+var _air := ColorRect.new()
+var _spots: Dictionary = {}        ## id -> label position on the sphere
 var _lakes := MeshInstance2D.new()
 var _fill := MeshInstance2D.new()
 var _coast := MeshInstance2D.new()
@@ -37,6 +41,7 @@ var _widths: Dictionary = {}
 var _dragging := false
 var _drag_from := Vector2.ZERO
 var _moved := 0.0
+var _speed := Vector2.ZERO
 var _overlay := Control.new()
 var _tip_font: Font
 
@@ -46,20 +51,21 @@ func _init() -> void:
 	clip_contents = true
 	accessibility_name = "World map"
 	_load()
-	_cam = Spring.new(Vector3(0, -40, log(0.42) / log(2.0)), 0.5)
-	add_child(_layer)
-	for n: MeshInstance2D in [_sea, _fill, _lakes, _coast, _border, _home_outline, _outline]:
-		_layer.add_child(n)
+	_cam = Spring.new(Vector3(START.x - 50.0, START.y, -1.2), 0.6)
+	for n: ColorRect in [_sea, _air]:
+		n.set_anchors_preset(Control.PRESET_FULL_RECT)
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sea)
+	for n: MeshInstance2D in [_fill, _lakes, _coast, _border, _home_outline, _outline]:
+		add_child(n)
+		# The shader places the vertices, so the engine must not cull by their raw positions.
+		RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, Rect2(-1e5, -1e5, 2e5, 2e5))
+	add_child(_air)
 	_palette_tex = ImageTexture.create_from_image(_palette)
-	_fill.material = _shader("res://ui/map_fill.gdshader")
-	(_fill.material as ShaderMaterial).set_shader_parameter("palette", _palette_tex)
-	(_fill.material as ShaderMaterial).set_shader_parameter("land", load("res://assets/map/land.webp"))
-	var water := QuadMesh.new()   # far larger than the world, so the sea never ends
-	water.size = Vector2(40000, 40000)
-	_sea.mesh = water
-	_sea.material = _shader("res://ui/map_sea.gdshader")
-	(_sea.material as ShaderMaterial).set_shader_parameter("floor_map", load("res://assets/map/sea.webp"))
-	_lakes.material = _sea.material
+	_fill.material = _shader("res://ui/map_fill.gdshader", {"palette": _palette_tex, "ground": load("res://assets/map/ground.webp"), "relief": load("res://assets/map/relief.jpg")})
+	_sea.material = _shader("res://ui/map_sea.gdshader", {"floor_map": load("res://assets/map/sea.webp")})
+	_lakes.material = _shader("res://ui/map_lake.gdshader")
+	_air.material = _shader("res://ui/map_air.gdshader")
 	for n: MeshInstance2D in [_coast, _border, _outline, _home_outline]:
 		n.material = _shader("res://ui/map_line.gdshader")
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -68,9 +74,11 @@ func _init() -> void:
 	add_child(_overlay)
 
 
-func _shader(path: String) -> ShaderMaterial:
+func _shader(path: String, textures := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(path)
+	for k: String in textures:
+		m.set_shader_parameter(k, textures[k])
 	return m
 
 
@@ -94,6 +102,7 @@ func _load() -> void:
 		all_uv.append_array(own)
 		for t in tri:
 			all_i.append(t + base)
+		_spots[ids[n]] = Globe.at(Vector2(c["label"][0], c["label"][1]))
 		_tri_v[ids[n]] = v
 		_tri_i[ids[n]] = tri
 		var rings: Array[PackedVector2Array] = []
@@ -151,9 +160,9 @@ func _line_mesh(lines: Array[PackedVector2Array]) -> ArrayMesh:
 		for i in l.size() - 1:
 			var a := l[i]
 			var b := l[i + 1]
-			if a.is_equal_approx(b):
-				continue
-			var side := (b - a).orthogonal().normalized()
+			if a == b or (absf(a.x) > 179.99 and a.x == b.x) or (a.y < -89.99 and b.y < -89.99):
+				continue   # no line where the data is merely cut, at the date line and the South Pole
+			var side := (b - a).normalized()
 			v[k] = a; v[k + 1] = a; v[k + 2] = b; v[k + 3] = b
 			uv[k] = side; uv[k + 1] = side; uv[k + 2] = side; uv[k + 3] = side
 			col[k] = Color(0, 1, 0); col[k + 1] = Color(1, 1, 0); col[k + 2] = Color(0, 0, 0); col[k + 3] = Color(1, 0, 0)
@@ -208,26 +217,36 @@ func set_home(id: String) -> void:
 
 func focus_country(id: String) -> void:
 	var f: Array = index["countries"][id]["frame"]
-	var r := Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1])
+	var mid := Vector2(f[0] + f[2], f[1] + f[3]) * 0.5
+	var extent := Vector2((f[2] - f[0]) * cos(deg_to_rad(mid.y)), f[3] - f[1]) * Globe.DEG
 	var free := size - insets.position - insets.size
-	var z := minf(free.x / maxf(r.size.x, 1.0), free.y / maxf(r.size.y, 1.0)) * 0.42
-	_go(r.get_center(), clampf(z, _min_zoom(), 9.0))
+	_go(mid, clampf(minf(free.x / maxf(extent.x, 1.0), free.y / maxf(extent.y, 1.0)) * 0.42, _world_zoom() * 1.2, 9.0))
 
 
+## The whole Earth, turned to your country.
 func show_world() -> void:
-	# The land is larger than the space beside the card: the Pacific may run under it, New Zealand stays in view.
-	var z := maxf(_min_zoom(), minf((size.x - insets.position.x * 0.45) / 3330.0, size.y / 1500.0))
-	_go(Vector2(1560.0 - (size.x - _view_center().x - 56.0) / z, -40), z)
+	var l: Array = index["countries"][home]["label"] if home != "" else [START.x, START.y / 0.6]
+	_go(Vector2(l[0], l[1] * 0.6), _world_zoom())
+
+
+func zoom() -> float:
+	return exp2(_cam.pos.z)
 
 
 func zoom_by(f: float, at := Vector2.INF) -> void:
-	if at == Vector2.INF:
-		at = _view_center()
-	var z0 := exp2(_cam.target.z)
-	var z1 := clampf(z0 * f, _min_zoom() * 0.9, 40.0)
-	var world := Vector2(_cam.target.x, _cam.target.y) + (at - _view_center()) / z0
-	var c := world - (at - _view_center()) / z1
-	_cam.target = _bounded(Vector3(c.x, c.y, log2(z1)))
+	var z := clampf(exp2(_cam.target.z) * f, _world_zoom() * 0.85, 40.0)
+	var to := Vector3(_cam.target.x, _cam.target.y, log2(z))
+	if at != Vector2.INF:   # the place under the pointer stays under it
+		var g := Globe.new()
+		_aim(g, _cam.target)
+		var before := g.place_at(at)
+		_aim(g, to)
+		var after := g.place_at(at)
+		if before != Vector2.INF and after != Vector2.INF:
+			var move := Vector2(wrapf(before.x - after.x, -180, 180), before.y - after.y)
+			if move.length() < 40.0:
+				to += Vector3(move.x, move.y, 0)
+	_cam.target = _bounded(to)
 	set_process(true)
 
 
@@ -249,21 +268,40 @@ func _view_center() -> Vector2:
 	return insets.position + (size - insets.position - insets.size) * 0.5
 
 
-func _min_zoom() -> float:
-	return maxf(0.18, minf((size.x - insets.position.x - insets.size.x) / 3450.0, size.y / 1620.0))
+## The scale at which the whole Earth fits beside the card.
+func _world_zoom() -> float:
+	var radius := maxf(60.0, minf((size.x - insets.position.x - insets.size.x) * 0.46, size.y * 0.43))
+	var f := maxf(size.y, 1.0) * 1.7
+	return f / ((sqrt(1.0 + pow(f / radius, 2.0)) - 1.0) * Globe.R)
+
+
+func _aim(g: Globe, cam: Vector3) -> void:
+	g.aim(Vector2(cam.x, cam.y), exp2(cam.z), _view_center(), maxf(size.y, 1.0))
 
 
 func _go(at: Vector2, z: float) -> void:
-	_cam.target = _bounded(Vector3(at.x, at.y, log2(z)))
+	# The short way round, from wherever the globe has been spun to.
+	_cam.target = _bounded(Vector3(_cam.pos.x + wrapf(at.x - _cam.pos.x, -180, 180), at.y, log2(z)))
 	set_process(true)
 
 
 func _bounded(t: Vector3) -> Vector3:
-	# The world fills the window where it can: no empty sea above the Arctic or below Antarctica, apart from the toolbar's height.
-	var z := exp2(t.z)
-	var top := -860.0 + (_view_center().y - 70.0) / z
-	var bottom := 860.0 - (size.y - _view_center().y) / z
-	return Vector3(clampf(t.x, -1750, 1750), clampf(t.y, top, bottom) if top < bottom else (top + bottom) * 0.5, t.z)
+	return Vector3(t.x, clampf(t.y, -80, 80), t.z)
+
+
+## Turns the Earth so that the ground follows the pointer.
+func _turn(from: Vector2, to: Vector2) -> void:
+	var a := _globe.place_at(from)
+	var b := _globe.place_at(to)
+	var step := Vector2(wrapf(a.x - b.x, -180, 180), a.y - b.y)
+	if a == Vector2.INF or b == Vector2.INF or absf(step.x) > 12.0 or absf(step.y) > 12.0:
+		step = _degrees(from - to)
+	_cam.jump(_bounded(_cam.pos + Vector3(step.x, step.y, 0)))
+	_place()
+
+
+func _degrees(px: Vector2) -> Vector2:
+	return Vector2(px.x / maxf(cos(deg_to_rad(_cam.pos.y)), 0.35), -px.y) / (zoom() * Globe.DEG)
 
 
 func _process(dt: float) -> void:
@@ -278,31 +316,40 @@ func _process(dt: float) -> void:
 
 
 func _place() -> void:
-	var z := exp2(_cam.pos.z)
-	_layer.scale = Vector2(z, z)
-	_layer.position = _view_center() - Vector2(_cam.pos.x, _cam.pos.y) * z
-	for n: MeshInstance2D in [_coast, _border, _outline, _home_outline]:
-		(n.material as ShaderMaterial).set_shader_parameter("zoom", z)
-	# Outlines thin out with distance so small islands stay islands.
-	var near := clampf(z / 1.2, 0.35, 1.0)
-	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.4 * near)
-	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.8 * near)
+	_aim(_globe, _cam.pos)
+	var z := zoom()
+	var ball := 1.0 - Globe.closeness(z)
+	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _outline, _home_outline, _air]:
+		_globe.send(n.material)
+	for n: CanvasItem in [_sea, _fill, _lakes]:
+		(n.material as ShaderMaterial).set_shader_parameter("ball", ball)
+	_air.visible = z < 3.0 or _globe.place_at(Vector2.ZERO) == Vector2.INF or _globe.place_at(Vector2(size.x, 0)) == Vector2.INF
+	# Lines thin out with distance so small islands stay islands.
+	var near := clampf(z / 2.0, 0.45, 1.0)
+	(_coast.material as ShaderMaterial).set_shader_parameter("width_px", 1.0 * near)
+	(_border.material as ShaderMaterial).set_shader_parameter("width_px", 1.1 * near)
+	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.0 * near)
+	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.3 * near)
 	_overlay.queue_redraw()
 
 
-func to_screen(p: Vector2) -> Vector2:
-	return _layer.position + p * _layer.scale.x
+## Where a place shows in the window, or Vector2.INF when it is over the horizon or too close to it to read.
+func to_screen(place: Vector2) -> Vector2:
+	return _spot(Globe.at(place))
+
+
+func _spot(p: Vector3) -> Vector2:
+	return _globe.project(p) if _globe.facing(p) > 0.24 else Vector2.INF
 
 
 func _restyle() -> void:
-	for spec: Array in [[_coast, "coast", 0.5], [_border, "border", 0.8], [_outline, "accent_text", 1.8], [_home_outline, "accent_text", 1.3]]:
-		var m: ShaderMaterial = (spec[0] as MeshInstance2D).material
-		m.set_shader_parameter("line_color", UI.c(spec[1]))
-		m.set_shader_parameter("width_px", spec[2])
+	for spec: Array in [[_coast, "coast"], [_border, "border"], [_outline, "accent_text"], [_home_outline, "accent_text"]]:
+		((spec[0] as MeshInstance2D).material as ShaderMaterial).set_shader_parameter("line_color", UI.c(spec[1]))
+	for n: CanvasItem in [_sea, _lakes, _air]:
+		for k: String in {_sea: ["deep", "shallow", "sky_top", "sky_low"], _lakes: ["shallow"], _air: ["haze", "glow", "sky_top", "sky_low"]}[n]:
+			(n.material as ShaderMaterial).set_shader_parameter(k, UI.c("sea" if k == "deep" else k))
 	var f: ShaderMaterial = _fill.material
 	f.set_shader_parameter("dark", 1.0 if UI.dark else 0.0)
-	(_sea.material as ShaderMaterial).set_shader_parameter("deep", UI.c("sea"))
-	(_sea.material as ShaderMaterial).set_shader_parameter("shallow", UI.c("shallow"))
 	f.set_shader_parameter("hover_tint", Color(UI.c("label"), 0.07))
 	f.set_shader_parameter("blend", _fade)
 
@@ -310,8 +357,7 @@ func _restyle() -> void:
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_RESIZED:
-			if _cam.target.z < log2(_min_zoom()):
-				_cam.target.z = log2(_min_zoom())
+			_cam.target.z = maxf(_cam.target.z, log2(_world_zoom() * 0.85))
 			set_process(true)
 		NOTIFICATION_THEME_CHANGED:
 			_restyle()
@@ -324,7 +370,7 @@ func _notification(what: int) -> void:
 # --- Overlay: labels, small states, wars ----------------------------------
 
 func _draw_overlay() -> void:
-	var z := _layer.scale.x
+	var z := zoom()
 	var font := UI.font(600)
 	var view := Rect2(Vector2.ZERO, size).grow(40)
 	var used: Array[Rect2] = []
@@ -338,10 +384,10 @@ func _draw_overlay() -> void:
 			order.push_front(id)
 	for id: String in order:
 		var l: Array = index["countries"][id]["label"]
-		var at := to_screen(Vector2(l[0], l[1]))
+		var at := _spot(_spots[id])
 		if not view.has_point(at):
 			continue
-		var r := float(l[2]) * z
+		var r := float(l[2]) * z * _globe.facing(_spots[id])
 		var dot := r < 2.6
 		if (id == home or id == selected) and r < 9.0:
 			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
@@ -366,11 +412,11 @@ func _draw_overlay() -> void:
 	var water := UI.sea_font()
 	for sea: Array in index["seas"]:
 		var rank := int(sea[3])
-		if z < [0.0, 0.62, 1.3, 2.2, 3.0][rank]:
+		if z < [0.0, 1.6, 2.6, 5.0, 8.0][rank]:
 			continue
 		var at := to_screen(Vector2(sea[1], sea[2]))
 		if view.has_point(at):
-			_label(sea[0], at, 0.0, water, clampi(int((15 if rank == 0 else 11) + z * 0.8), 11, 17), UI.c("sea_text"), used, false)
+			_label(sea[0], at, 0.0, water, clampi(int((13 if rank == 0 else 11) + z * 0.5), 11, 15), UI.c("sea_text"), used, false)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
 	if has_focus(true):
@@ -405,6 +451,8 @@ func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color:
 
 func _draw_war(a: String, b: String) -> void:
 	var mid := to_screen(_meeting_point(a, b))
+	if mid == Vector2.INF:
+		return
 	_overlay.draw_circle(mid, 9, UI.c("opaque"), true, -1, true)
 	_overlay.draw_arc(mid, 9, 0, TAU, 32, UI.c("edge"), 1.0, true)
 	_overlay.draw_texture_rect(UI.icon("shield", 11), Rect2(mid - Vector2(5.5, 5.5), Vector2(11, 11)), false, UI.c("secondary"))
@@ -441,19 +489,21 @@ func _meeting_point(a: String, b: String) -> Vector2:
 # --- Input -----------------------------------------------------------------
 
 func country_at(p: Vector2) -> String:
-	var z := _layer.scale.x
+	var z := zoom()
 	var best := ""
 	var best_d := 11.0
 	for id: String in names:   # small states first: a generous target around their dot
 		var l: Array = index["countries"][id]["label"]
 		if float(l[2]) * z < 6.0 and (z > 0.9 or id == selected or id == home):
-			var d := to_screen(Vector2(l[0], l[1])).distance_to(p)
+			var d := _spot(_spots[id]).distance_to(p)
 			if d < best_d:
 				best_d = d
 				best = id
 	if best != "":
 		return best
-	var w := (p - _layer.position) / z
+	var w := _globe.place_at(p)
+	if w == Vector2.INF:
+		return ""
 	for id: String in names:
 		var b: Array = index["countries"][id]["bbox"]
 		if w.x < b[0] or w.y < b[1] or w.x > b[2] or w.y > b[3]:
@@ -487,10 +537,15 @@ func _gui_input(e: InputEvent) -> void:
 			if b.pressed:
 				_dragging = true
 				_moved = 0.0
+				_speed = Vector2.ZERO
 				_cam.target = _cam.pos   # grabbing the map stops any flight at once
 				_cam.vel = Vector3.ZERO
 			else:
 				_dragging = false
+				if _moved >= 5.0 and not UI.reduce_motion:   # a flick keeps turning and comes to rest
+					var flick := _degrees(-_speed * 0.16).limit_length(70.0)
+					_cam.target = _bounded(_cam.pos + Vector3(flick.x, flick.y, 0))
+					set_process(true)
 				if _moved < 5.0 and b.button_index == MOUSE_BUTTON_LEFT:
 					var id := country_at(b.position)
 					if id != "":
@@ -505,15 +560,16 @@ func _gui_input(e: InputEvent) -> void:
 		var m := e as InputEventMouseMotion
 		if _dragging:
 			_moved += m.relative.length()
-			_cam.jump(_bounded(_cam.pos - Vector3(m.relative.x, m.relative.y, 0) / _layer.scale.x))
-			_place()
+			_speed = m.velocity
+			_turn(m.position - m.relative, m.position)
 		else:
 			_set_hover(country_at(m.position))
 	elif e is InputEventMagnifyGesture:
 		zoom_by((e as InputEventMagnifyGesture).factor, (e as InputEventMagnifyGesture).position)
 		accept_event()
 	elif e is InputEventPanGesture:
-		_cam.jump(_bounded(_cam.pos + Vector3(e.delta.x, e.delta.y, 0) * 12.0 / _layer.scale.x))
+		var step := _degrees(e.delta * 12.0)
+		_cam.jump(_bounded(_cam.pos + Vector3(step.x, step.y, 0)))
 		_place()
 		accept_event()
 	elif e is InputEventKey and e.is_pressed():
@@ -539,7 +595,7 @@ func _step_selection(dir: Vector2) -> void:
 		if id == from:
 			continue
 		var l: Array = index["countries"][id]["label"]
-		var d := Vector2(l[0] - a[0], l[1] - a[1])
+		var d := Vector2(wrapf(l[0] - a[0], -180, 180) * cos(deg_to_rad(a[1])), a[1] - l[1])
 		var along := d.dot(dir)
 		if along <= 0.0 or along < absf(d.dot(dir.orthogonal())) * 0.7:
 			continue

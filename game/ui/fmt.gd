@@ -5,6 +5,8 @@ const NAMES := {
 	"growth": "Growth", "inflation": "Inflation", "unemployment": "Unemployment", "balance": "Budget balance", "debt": "Public debt",
 	"approval": "Approval", "stability": "Stability", "integrity": "Integrity", "freedom": "Freedom", "milex": "Defence spending", "gdp": "Economy",
 }
+## Where room is short.
+const SHORT := {"inflation": "Prices", "unemployment": "Jobless", "balance": "Budget", "debt": "Debt", "milex": "Defence"}
 ## +1 when more is better, -1 when less is better, 0 when it depends.
 const GOOD := {"growth": 1, "inflation": -1, "unemployment": -1, "balance": 1, "debt": -1, "approval": 1, "stability": 1, "integrity": 1, "freedom": 1, "milex": 0, "gdp": 1}
 

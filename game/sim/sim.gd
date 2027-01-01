@@ -87,8 +87,9 @@ func me() -> Dictionary:
 	return s["c"][s["player"]]
 
 
+## Name as it stands in a sentence. Sentences pass through SimText.tidy, which puts the capital letter back.
 func country_name(id: String) -> String:
-	return data[id]["name"]
+	return ("the " if id in SimText.WITH_ARTICLE else "") + String(data[id]["name"])
 
 
 static func key(a: String, b: String) -> String:

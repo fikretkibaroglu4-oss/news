@@ -40,6 +40,8 @@ func _go() -> void:
 	var m: Main = load("res://app/main.tscn").instantiate()
 	root.add_child(m)
 	Prefs.values["appearance"] = "light"
+	Prefs.values["sidebar"] = true
+	m._slide["side"].jump(Vector3(1, 0, 0))
 	m._restyle()
 	await shot("01_start")
 	m.open_country("FRA")
@@ -57,6 +59,16 @@ func _go() -> void:
 	await shot("05_briefing")
 	m.open_country("DEU")
 	await shot("06_country")
+	Panels.opened_action = "trade_deal"
+	m.open_country("IND")
+	Panels.opened_action = "trade_deal"
+	m.refresh()
+	await shot("06b_action")
+	m.show_view("search")
+	await shot("14_search")
+	m.show_view("proposals")
+	await shot("15_proposals")
+	m.open_country("DEU")
 	Prefs.values["appearance"] = "dark"
 	m._restyle()
 	await shot("07_country_dark")
@@ -70,6 +82,8 @@ func _go() -> void:
 	m.open_country("ATA")
 	m.map.show_world()
 	await shot("10_antarctica")
+	m.show_view("area", "politics")
+	await shot("16_politics")
 	m.run("inspector")
 	for spec: Array in [["crimea", "UKR"], ["somaliland", "SOM"], ["cyprus", "CYP"]]:
 		m.map.focus_country(spec[1])
@@ -78,7 +92,7 @@ func _go() -> void:
 	m.map.show_world()
 	await shot("13_relations")
 	m.set_map_mode(0)
-	m._slide["side"].target.x = 1.0
+	m.run("sidebar")
 	m.show_view("briefing")
 	await shot("12_sidebar")
 	Sheets.settings(m)

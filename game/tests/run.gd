@@ -231,15 +231,21 @@ func test_diplomacy_reacts() -> void:
 	ok(g.at_war("T04").is_empty(), "war ends")
 
 
-## Equal Earth forward projection (Savric, Patterson, Jenny 2018), central meridian 11E, in map units.
-func project(lon: float, lat: float) -> Vector2:
-	var l := deg_to_rad(wrapf(lon - 11.0, -180.0, 180.0))
-	var t := asin(sqrt(3.0) / 2.0 * sin(deg_to_rad(lat)))
-	var t2 := t * t
-	var t6 := t2 * t2 * t2
-	var x := 2.0 * sqrt(3.0) * l * cos(t) / (3.0 * (1.340264 - 3.0 * 0.081106 * t2 + t6 * (7.0 * 0.000893 + 9.0 * 0.003796 * t2)))
-	var y := t * (1.340264 - 0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2))
-	return Vector2(x, -y) * 637.1
+## The camera: what is drawn at a pixel is what a click on it finds, near and far, straight and leaning.
+func test_globe() -> void:
+	var g := Globe.new()
+	for cam: Array in [[18.0, 20.0, 0.8], [-170.0, -60.0, 0.9], [2.0, 47.0, 6.0], [179.0, -17.0, 30.0]]:
+		g.aim(Vector2(cam[0], cam[1]), cam[2], Vector2(900, 450), 900)
+		ok(g.project(Globe.at(Vector2(cam[0], cam[1]))).distance_to(Vector2(900, 450)) < 0.01, "the target sits in the centre")
+		for px: Vector2 in [Vector2(900, 450), Vector2(820, 300), Vector2(1100, 600)]:
+			var there := g.place_at(px)
+			ok(there != Vector2.INF and g.project(Globe.at(there)).distance_to(px) < 0.5, "pixel %s leads to a place and back" % px)
+		var north := g.project(Globe.at(Vector2(cam[0], cam[1] + 1.0)))
+		var right := g.project(Globe.at(Vector2(cam[0] + 1.0, cam[1])))
+		ok(north.y < 450 and right.x > 900, "north is up and east is right")
+		ok(g.facing(Globe.at(Vector2(cam[0] + 180.0, -cam[1]))) < 0.0, "the far side is hidden")
+	g.aim(Vector2(0, 0), 0.8, Vector2(900, 450), 900)
+	ok(g.place_at(Vector2(5, 5)) == Vector2.INF, "the sky is not a place")
 
 
 func test_map_territories() -> void:
@@ -248,7 +254,7 @@ func test_map_territories() -> void:
 			["Kyrenia district", 33.30, 35.29, "CYP"], ["Famagusta district", 33.80, 35.20, "CYP"], ["South Pole", 0.0, -89.0, "ATA"], ["Pristina", 21.16, 42.66, "XKX"], ["Paris", 2.35, 48.85, "FRA"],
 			["Essequibo", -59.5, 5.1, "GUY"], ["Srinagar", 74.80, 34.10, "IND"], ["Gilgit", 74.31, 35.92, "PAK"], ["Kota Kinabalu area", 116.3, 5.9, "MYS"], ["Arunachal Pradesh", 94.3, 28.1, "IND"], ["Laayoune area", -13.0, 27.0, "ESH"],
 			["Golan Heights", 35.80, 33.0, "SYR"], ["Nuuk area", -50.5, 64.5, "DNK"], ["Kaliningrad", 20.9, 54.7, "RUS"]]:
-		var w := project(spec[1], spec[2])
+		var w := Vector2(spec[1], spec[2])
 		var hit := ""
 		for id: String in m.ids:
 			var v: PackedVector2Array = m._tri_v[id]
