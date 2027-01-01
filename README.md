@@ -13,4 +13,5 @@ World Bank (WDI, WGI, country list), IMF World Economic Outlook October 2026, UN
 Every figure in the game shows its source, date and whether it is verified, estimated or missing.
 
 IPU Parline data is licensed CC BY-NC-SA 4.0, which excludes commercial use. Only election dates and term lengths come from it.
-Replace them before selling the game. Inter is under the SIL Open Font License 1.1, Lucide under ISC, Godot under MIT.
+The game is free, so this is fine; they must be replaced before it is ever sold.
+The election fields in `game/data/countries.json` stay under that same licence. Inter is under the SIL Open Font License 1.1, Lucide under ISC, Godot under MIT.

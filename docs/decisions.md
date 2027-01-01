@@ -33,3 +33,4 @@ One line each, newest last. "Why" in brackets.
 29. Which countries vote for a president (and so which election counts) is a design judgement listed in `build.py`. Invaded countries do not hold elections while the war lasts.
 30. Reforms add up to less and less, and richer economies have less room to grow faster. A government falls when order drops well below what its country is used to, so fragile states are playable.
 31. A country that starts at war starts with figures that already include the war; only changes count. Relations between countries at war are never better than hostile.
+32. Player decision, 1 Jan 2027: the game stays free. IPU election data (CC BY-NC-SA 4.0) is therefore kept, credited in the README and in Sources and Licences.
