@@ -1,0 +1,240 @@
+extends SceneTree
+## godot --headless --path game -s res://tests/run.gd [-- suite ...]
+
+var fails := 0
+var checks := 0
+var label := ""
+var errors := ErrorCounter.new()
+
+
+## Engine and script errors fail the running test; they never pass silently.
+class ErrorCounter extends Logger:
+	var count := 0
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor: bool, type: int, _trace: Array[ScriptBacktrace]) -> void:
+		if type != ERROR_TYPE_WARNING:
+			count += 1
+
+
+func _init() -> void:
+	OS.add_logger(errors)
+	var only := OS.get_cmdline_user_args()
+	for m: Dictionary in get_script().get_script_method_list():
+		var n: String = m["name"]
+		if n.begins_with("test_") and (only.is_empty() or only.has(n.trim_prefix("test_"))):
+			label = n
+			var t := Time.get_ticks_msec()
+			var before := fails
+			var errors_before := errors.count
+			call(n)
+			fails += errors.count - errors_before
+			print("%s %s (%d ms)" % ["PASS" if fails == before else "FAIL", n, Time.get_ticks_msec() - t])
+	print("%d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		if fails < 25:
+			print("  ✗ %s: %s" % [label, what])
+
+
+func sim(player := "T04", seed_value := 11) -> Sim:
+	var g := Sim.new(Fixture.countries(), Fixture.content())
+	g.new_game(player, seed_value)
+	return g
+
+
+## A simple seeded player: uses decisions at random, like a curious person clicking.
+func play(g: Sim, months: int, r: RandomNumberGenerator) -> void:
+	for i in months:
+		if not g.s["over"].is_empty():
+			g.continue_as_successor()
+		for e: Dictionary in g.s["desk"]:
+			if r.randf() < 0.8:
+				g.choose({"kind": "event", "id": e["uid"], "option": r.randi() % g.content["events"][e["id"]]["options"].size()})
+		if r.randf() < 0.7 and not g.s["agenda"].is_empty():
+			g.choose({"kind": "policy", "id": g.s["agenda"][r.randi() % g.s["agenda"].size()]})
+		if r.randf() < 0.4:
+			var ids: Array = g.data.keys()
+			var acts: Array = g.content["actions"].keys()
+			var t: String = ids[r.randi() % ids.size()]
+			if t != g.s["player"]:
+				g.choose({"kind": "action", "id": acts[r.randi() % acts.size()], "target": t})
+		g.end_month()
+
+
+## Canonical text of a game state: numbers pass through JSON so 3 and 3.0 compare equal.
+func canon(g: Sim) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(g.snapshot(), "", true, true)), "", true, true)
+
+
+func rng(v: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = v
+	return r
+
+
+func test_determinism_and_saves() -> void:
+	var path := "user://test_save.json"
+	for k in 4:
+		var a := sim("T%02d" % (k * 5), 100 + k)
+		var b := sim("T%02d" % (k * 5), 100 + k)
+		play(a, 18, rng(k))
+		play(b, 18, rng(k))
+		ok(canon(a) == canon(b), "same seed, same world")
+		ok(Saves.write(path, a.snapshot(), {"name": "t"}) == OK, "save writes")
+		var loaded := Saves.read(path)
+		var c := Sim.new(Fixture.countries(), Fixture.content())
+		c.restore(loaded["state"])
+		play(a, 24, rng(50 + k))
+		play(c, 24, rng(50 + k))
+		ok(canon(a) == canon(c), "a loaded game continues exactly like the original")
+	var other := sim("T00", 101)
+	play(other, 18, rng(0))
+	var first := sim("T00", 100)
+	play(first, 18, rng(0))
+	ok(JSON.stringify(other.snapshot()) != JSON.stringify(first.snapshot()), "different seeds differ")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{broken")
+	f.close()
+	ok(Saves.read(path).has("error"), "corrupt save is refused")
+	Saves.write(path, first.snapshot(), {})
+	var bytes := FileAccess.get_file_as_bytes(path)
+	bytes[bytes.size() - 9] ^= 255
+	f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(bytes)
+	f.close()
+	ok("damaged" in String(Saves.read(path).get("error", "")), "a flipped byte is detected")
+	f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"magic": Saves.MAGIC, "version": 999, "state": {}, "meta": {}}))
+	f.close()
+	ok("newer" in String(Saves.read(path).get("error", "")), "future save is refused with a reason")
+	DirAccess.remove_absolute(path)
+
+
+func test_every_change_has_causes() -> void:
+	for k in 6:
+		var g := sim("T%02d" % (k * 4), k)
+		var r := rng(k)
+		for i in 40:
+			play(g, 1, r)
+			if g.s["report"].has("election") or not g.s["over"].is_empty():
+				continue
+			for m: String in ["growth", "inflation", "unemployment", "balance", "approval", "stability", "integrity", "freedom", "milex", "debt", "gdp"]:
+				var total := 0.0
+				for v: float in g.s["report"]["causes"].get(m, {}).values():
+					total += v
+				var moved: float = g.s["report"]["after"][m] - g.s["report"]["before"][m]
+				ok(absf(total - moved) < 0.001 + absf(moved) * 0.02, "%s moved %.4f but causes explain %.4f" % [m, moved, total])
+
+
+func test_long_runs_stay_sane() -> void:
+	for k in 5:
+		var g := sim("T%02d" % (k * 3 + 1), 900 + k)
+		play(g, 180, rng(k))
+		for id: String in g.s["c"]:
+			for m: String in g.s["c"][id]:
+				var v := float(g.s["c"][id][m])
+				ok(is_finite(v), "%s %s finite" % [id, m])
+				if Sim.METRICS.has(m):
+					ok(v >= Sim.METRICS[m][1] - 0.001 and v <= Sim.METRICS[m][2] + 0.001, "%s %s in range" % [id, m])
+		ok(g.s["mods"].size() < 1500, "modifiers expire (%d)" % g.s["mods"].size())
+
+
+func test_three_decisions() -> void:
+	var g := sim()
+	for p: String in g.s["agenda"]:
+		g.choose({"kind": "policy", "id": p})
+	ok(g.s["agenda"].size() >= 4, "agenda offers a choice")
+	ok(g.s["chosen"].size() == 3, "never more than three decisions")
+	ok(g.why_not({"kind": "event", "id": g.s["desk"][0]["uid"], "option": 0}) != "", "a fourth is refused with a reason")
+	g.unchoose(0)
+	ok(g.choose({"kind": "event", "id": g.s["desk"][0]["uid"], "option": 0}) == "", "undoing frees a decision")
+	g.end_month()
+	ok(g.s["chosen"].is_empty() and int(g.s["month"]) == 1, "next month starts fresh")
+
+
+func test_first_month_has_decisions() -> void:
+	for id: String in Fixture.countries():
+		ok(sim(id, 5).s["desk"].size() >= 1, "%s has something on the desk in January 2026" % id)
+
+
+func test_all_content_runs() -> void:
+	var base := Fixture.countries()
+	var c := Fixture.content()
+	for eid: String in c["events"]:
+		var n: int = c["events"][eid]["options"].size()
+		for o in n + 1:
+			for tries in 3:
+				var g := Sim.new(base, c)
+				g.new_game("T07", o * 10 + tries)
+				g.s["desk"] = []
+				g._put_on_desk(eid, {"other": "T08"})
+				var e: Dictionary = g.s["desk"][0]
+				ok(not ("{" in String(e["title"]) + String(e["text"]) + String(e["why"])), "%s text is filled" % eid)
+				if o < n:
+					ok(g.choose({"kind": "event", "id": e["uid"], "option": o}) == "", "%s option %d is choosable" % [eid, o])
+				g.end_month()
+				for line: Dictionary in g.s["report"]["outcomes"]:
+					ok(not ("{" in String(line["title"]) + String(line["text"])), "%s outcome is filled" % eid)
+	for pid: String in c["policies"]:
+		var g := Sim.new(base, c)
+		g.new_game("T04", 3)
+		g.s["agenda"] = [pid]
+		ok(g.choose({"kind": "policy", "id": pid}) == "", "%s is choosable" % pid)
+		g.end_month()
+	for aid: String in c["actions"]:
+		for tries in 4:
+			var g := Sim.new(base, c)
+			g.new_game("T04", tries)
+			g._resolve_action(aid, "T05")
+			ok(not g.s["report"].get("outcomes", []).is_empty(), "%s resolves" % aid)
+
+
+## Same seed with and without an act; the difference must point the way the text says.
+func effect_of(policy: String, metric: String, months: int) -> float:
+	var total := 0.0
+	for k in 6:
+		var a := sim("T04", 40 + k)
+		var b := sim("T04", 40 + k)
+		a._index_mods()
+		a._apply(a.content["policies"][policy]["effects"].filter(func(e: Dictionary) -> bool: return not e.has("event")), "T04", {}, policy)
+		for i in months:
+			for g: Sim in [a, b]:
+				if g.s["over"].is_empty():
+					g.end_month()
+		total += float(a.me()[metric]) - float(b.me()[metric])
+	return total / 6.0
+
+
+func test_policies_do_what_they_say() -> void:
+	ok(effect_of("tighten_money", "inflation", 12) < -0.8, "hard money lowers inflation")
+	ok(effect_of("tighten_money", "unemployment", 12) > 0.05, "hard money costs jobs")
+	ok(effect_of("stimulus", "growth", 8) > 0.5, "stimulus raises growth")
+	var debt_cost := effect_of("stimulus", "debt", 14)
+	ok(debt_cost > 0.3, "stimulus raises debt (%.2f)" % debt_cost)
+	ok(effect_of("spending_cuts", "debt", 20) < -0.5, "cuts lower debt")
+	ok(effect_of("anti_corruption", "integrity", 20) > 4.0, "the anti-corruption office raises integrity")
+	ok(effect_of("health", "approval", 10) > 1.0, "health care is popular")
+
+
+func test_diplomacy_reacts() -> void:
+	var g := sim("T04", 9)
+	var r0 := g.rel("T04", "T05")
+	g._resolve_action("sanctions", "T05")
+	ok(g.rel("T04", "T05") < r0 - 20.0, "sanctions sour relations")
+	ok(g.sanctions_by("T04", "T05") == "T04" and g._sanction_load("T05") > 0.0 and g._sanction_load("T04") > 0.0, "sanctions cost both sides")
+	g._resolve_action("lift_sanctions", "T05")
+	ok(g.sanctions_by("T04", "T05") == "", "sanctions can be lifted")
+	var strong := 0.0
+	var weak := 0.0
+	for id: String in g.data:
+		if id != "T04":
+			if float(g.s["c"][id]["gdp"]) > strong: strong = float(g.s["c"][id]["gdp"])
+	ok(strong > weak, "fixture has large economies")
+	g._start_war("T04", "T05", "test")
+	ok("T05" in g.at_war("T04"), "war starts")
+	g._end_war("T04", "T05", "test")
+	ok(g.at_war("T04").is_empty(), "war ends")

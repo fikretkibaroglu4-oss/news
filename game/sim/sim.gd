@@ -53,9 +53,10 @@ func new_game(player: String, seed_value: int) -> void:
 		s["b"][id] = b
 	for w: Dictionary in content.get("wars", []):
 		if data.has(w["a"]) and data.has(w["b"]):
-			s["wars"].append({"a": w["a"], "b": w["b"], "months": int(w.get("months", 1)), "intensity": float(w.get("intensity", 0.5))})
+			s["wars"].append({"a": w["a"], "b": w["b"], "months": int(w.get("months", 1)), "front": 0.0})
 			_shift_rel(w["a"], w["b"], -60.0)
 	s["goals"] = _make_goals()
+	_open_report()
 	_prepare_month()
 
 
@@ -191,7 +192,7 @@ func why_not(p: Dictionary) -> String:
 				return "Relations are too good for this."
 			for cond: Array in a.get("when", []):
 				if not _pair_test(cond, p["target"]):
-					return String(cond[2]) if cond.size() > 2 else "Not possible now."
+					return String(cond[-1])
 	return ""
 
 
@@ -252,9 +253,7 @@ static func chance_word(p: float) -> String:
 func end_month() -> Dictionary:
 	assert(s["over"].is_empty())
 	var pid: String = s["player"]
-	var before := me().duplicate()
-	s["report"] = {"month": s["month"], "outcomes": [], "causes": {}, "before": before}
-	s["news"] = []
+	_open_report()
 	for p: Dictionary in s["chosen"]:
 		_resolve(p)
 	for e: Dictionary in s["desk"]:
@@ -265,7 +264,7 @@ func end_month() -> Dictionary:
 				_apply(ev["ignored"].get("effects", []), pid, e["vars"], "Left unanswered: " + String(e["title"]))
 	_world_step()
 	_index_mods()
-	for id: String in s["c"]:
+	for id: String in data:
 		_country_step(id)
 	_age_mods()
 	_fade_relations()
@@ -279,6 +278,11 @@ func end_month() -> Dictionary:
 	if s["over"].is_empty():
 		_prepare_month()
 	return s["report"]
+
+
+func _open_report() -> void:
+	s["report"] = {"month": s["month"], "outcomes": [], "causes": {}, "before": me().duplicate()}
+	s["news"] = []
 
 
 func _history_row() -> Dictionary:
@@ -389,6 +393,19 @@ func _apply(effects: Array, id: String, vars: Dictionary, cause: String) -> void
 			_start_war(id, vars["other"], cause)
 		elif e.has("peace"):
 			_end_war(id, vars["other"], cause)
+		elif e.has("mediate"):
+			for foe: String in at_war(vars["other"]):
+				_end_war(vars["other"], foe, cause)
+		elif e.has("front"):
+			for w: Dictionary in s["wars"]:
+				if key(w["a"], w["b"]) == key(id, vars["other"]):
+					w["front"] = float(w["front"]) + float(e["front"]) * (1.0 if w["a"] == id else -1.0)
+		elif e.has("bystanders"):
+			_bystanders(id, vars["other"], float(e["bystanders"]), cause)
+		elif e.has("everyone"):
+			for o: String in data:
+				if o != id:
+					_shift_rel(id, o, float(e["everyone"]))
 		else:
 			push_error("Unknown effect %s" % e)
 
@@ -570,7 +587,13 @@ func _world_step() -> void:
 	for war: Dictionary in s["wars"].duplicate():
 		war["months"] = int(war["months"]) + 1
 		var mine: bool = war["a"] == s["player"] or war["b"] == s["player"]
-		if not mine and rng.randf() < 0.012 + 0.0006 * float(war["months"]):
+		var a_str := _war_strength(war["a"], war["b"])
+		var b_str := _war_strength(war["b"], war["a"])
+		war["front"] = float(war["front"]) * 0.97 + (a_str / maxf(1e-9, a_str + b_str) - 0.5) * 0.10 + rng.randfn(0.0, 0.03)
+		if absf(float(war["front"])) >= 1.0:
+			var won: bool = float(war["front"]) > 0.0
+			_settle_war(war["a"] if won else war["b"], war["b"] if won else war["a"])
+		elif not mine and rng.randf() < 0.012 + 0.0006 * float(war["months"]):
 			_end_war(war["a"], war["b"], "Exhaustion on both sides")
 	_foreign_moves()
 
@@ -640,7 +663,7 @@ func _disaster(id: String) -> void:
 func _start_war(a: String, b: String, cause: String) -> void:
 	if b in at_war(a):
 		return
-	s["wars"].append({"a": a, "b": b, "months": 0, "intensity": 0.5})
+	s["wars"].append({"a": a, "b": b, "months": 0, "front": 0.0})
 	_shift_rel(a, b, -70.0)
 	s["world"]["tension"] = float(s["world"]["tension"]) + 1.0
 	if float(data[a]["energy_exports"]) > 5.0 or float(data[b]["energy_exports"]) > 5.0:
@@ -649,6 +672,26 @@ func _start_war(a: String, b: String, cause: String) -> void:
 	for id: String in data:
 		if id != a and id != b and allied(id, b):
 			_shift_rel(id, a, -25.0)
+
+
+## Own forces plus a share of what allies send to the side that did not start the war.
+func _war_strength(id: String, foe: String) -> float:
+	var v := military(id)
+	for w: Dictionary in s["wars"]:
+		if w["b"] == id and w["a"] == foe:
+			for ally: String in data:
+				if ally != id and ally != foe and (allied(id, ally) or rel(id, ally) > 30.0):
+					v += military(ally) * 0.12
+	return v
+
+
+func _settle_war(winner: String, loser: String) -> void:
+	_bump(winner, "approval", 9.0, "Victory over " + country_name(loser))
+	_bump(loser, "approval", -18.0, "Defeat by " + country_name(winner))
+	_bump(loser, "stability", -14.0, "Defeat by " + country_name(winner))
+	s["mods"].append({"c": loser, "m": "growth", "v": -3.0, "left": 18, "lag": 0, "cause": "War damage"})
+	s["mods"].append({"c": loser, "m": "balance", "v": -2.0, "left": 24, "lag": 0, "cause": "War reparations"})
+	_end_war(winner, loser, "%s can no longer hold the line" % country_name(loser))
 
 
 func _end_war(a: String, b: String, cause: String) -> void:
@@ -886,6 +929,7 @@ func _pair_test(c: Array, other: String) -> bool:
 		"war": return (other in at_war(pid)) == bool(c[1])
 		"neighbor": return (other in data[pid]["neighbors"]) == bool(c[1])
 		"not_allied": return not allied(pid, other)
+		"at_war": return not at_war(other).is_empty()
 		"other_flag": return s["flags"].has(String(c[1]) + ":" + other)
 	push_error("Unknown pair test %s" % c)
 	return false
