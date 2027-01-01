@@ -1,0 +1,10 @@
+1500 random offers between random states: {'yes': 364, 'counter': 669, 'something else': 132, 'no': 335} | signed against own interest: 0 | refused although some small swap would have pleased both: 268
+USA offers a power plant for a base, 195 answers: {'yes': 75, 'counter: we: visas 0.1': 33, 'no': 29, 'counter: we: no tariffs': 24, 'counter: we: no tariffs; we: visas 0.1': 9, 'counter: we: gas at a fixed price 2': 6, 'counter: we: loan 3': 5, 'counter: we: arms 1': 5} different answers: 15
+KEN to ETH, trust 0.9: we: no tariffs; they: gas at a fixed price 1 -> counter they: gas at a fixed price 1; we: joint patrols  worth to us +0.18, to them +0.55
+KEN to ETH, trust 0.4: we: no tariffs; they: gas at a fixed price 1 -> something else we: power plant 1; they: joint patrols  worth to us +0.51, to them +1.04
+DEU to NGA, trust 0.9: we: visas 0.03; they: joint patrols -> counter we: visas 0.1; they: joint patrols  worth to us +0.23, to them +0.48
+DEU to NGA, trust 0.4: we: visas 0.03; they: joint patrols -> counter we: visas 0.1; they: joint patrols  worth to us +0.23, to them +0.48
+TUR to GRC, trust 0.9: we: no tariffs; they: soldiers' base -> something else we: loan 3; they: joint patrols  worth to us +0.78, to them +0.37
+TUR to GRC, trust 0.4: we: no tariffs; they: soldiers' base -> something else we: loan 3; they: joint patrols  worth to us +0.75, to them +0.37
+CHN to LAO, trust 0.9: we: loan 3; they: soldiers' base -> yes  worth to us +0.82, to them +2.78
+CHN to LAO, trust 0.4: we: loan 3; they: soldiers' base -> yes  worth to us +0.82, to them +2.78

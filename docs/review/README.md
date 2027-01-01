@@ -6,7 +6,7 @@ For the owner's decision. Nothing of this is in the game; no branch was merged; 
 AI_SHORT
 - **Simulation: new core, same shell.** Repairing the old one cannot work, because every event, policy and foreign government is written as "this figure, that much, so many months". Map, look, data tools, saves and tests stay.
 - **One chain for all 196 countries**: a law in force → money, staff, rules → services → how people live → money, opinion, politics → governments. Nothing may skip a step.
-- **It was tried**, in a throwaway prototype outside the game: problems matter, laws cost and help differently in each country, repeating changes nothing, neglect hurts years later, governments choose differently, a month takes about 30 ms, no artificial limits are needed.
+- **It was tried**, in throwaway prototypes outside the game: problems matter, laws cost and help differently in each country, repeating changes nothing, neglect hurts years later, governments choose differently, a month takes about 30 ms, no artificial limits are needed.
 - **It is not realistic yet.** Started in 2000, it explains 10% of how differently countries really developed until 2018; a plain rule explains 13%, both together 17%. The game can be consistent and instructive, not a forecast.
 
 | Read | For |
@@ -31,9 +31,9 @@ AI_SHORT
 |---|---|---|
 | Judge earlier findings independently | findings | done; numbers of F3–F5, F14 checked in code, not all run again |
 | Repair, rewrite or rebuild; keep, change, remove | architecture §1 | done |
-| Economy, society, politics, elections, governments, diplomacy, military, organisations, events | architecture §5–8 | economy, conditions, opinion, elections, governments: designed and partly tried. **Diplomacy, organisations, war, states without elections, situations: designed only** |
+| Economy, society, politics, elections, governments, diplomacy, military, organisations, events | architecture §5–8 | economy, conditions, opinion, elections, governments: designed and partly tried. **Organisations, war, states without elections, situations: designed only.** Talks: small trial |
 | Data, ownership, interfaces, policy execution | architecture §3, 4, 9 | done; counting tried in 163 countries |
-| Gameplay examples | architecture §10 | seven from runs, one (talks) only on paper |
+| Gameplay examples | architecture §10 | all from runs |
 | Models, reasoning, quantisation, clarification, negotiation | ai | done for models that could fit; see limits there |
 | Memory and speed | ai §5, architecture §11 | measured on Linux without graphics card, game and model together. **Windows, macOS and a really weak PC: not tested** |
 | Interface and use | architecture §13 | from screenshots and code; no test with players |
