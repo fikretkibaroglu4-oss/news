@@ -5,8 +5,8 @@ Work on branch `claude/funny-darwin-ttd27g`. The plan is [alpha-1.1-plan.md](alp
 | Stage | State |
 |---|---|
 | 0 Map: names, levels of detail | Done |
-| 1 Economy | Done, balance still to be tuned |
-| 2 Politics, voters, real people | Next |
+| 1 Economy | Committed, but not good enough: see [simulation-audit.md](simulation-audit.md) |
+| 2 Politics, voters, real people | Half built, waits for the audit |
 | 4 Situations and rhythm | Open |
 | 5 Treaties, organisations, war | Open |
 | 6 Play, tuning, cheating bots | Open |
