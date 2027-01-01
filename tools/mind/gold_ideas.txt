@@ -1,0 +1,31 @@
+# A goal without a means, in a country || three measures a government could take, in the same form as laws
+Kenya || our villages are dying || spend | what: a paved road and a bus to every village // pay | who: young families who move to a village | what: building land // spend | what: a clinic for every ten villages
+Germany || people dont trust the police any more || require | who: police officers | what: wear a number // spend | what: an independent office for complaints against the police // require | what: police officers live in the district they patrol
+India || I want to be remembered as the one who ended hunger || pay | who: every poor household | what: rice and lentils // pay | who: all pupils | what: lunch // spend | what: grain stores that do not rot
+Brazil || too many kids leave school without being able to read || pay | who: mothers whose children attend school | what: a monthly payment // spend | what: a second teacher in the first two years // spend | what: a library bus for the countryside
+France || Make the country great for inventors || untax | who: young firms | what: company tax | end: three years // spend | what: workshops with machines open to everyone // require | what: a patent within three months
+Italy || it takes far too long to get a building permit || allow | what: build if the office has not answered within 60 days // spend | what: one counter for all permits // ban | what: paper forms
+Poland || nobody wants to work in care || require | what: a higher minimum wage in care homes // pay | who: people who train as carers | what: a wage during training // allow | who: carers from abroad | what: work here at once
+Thailand || the capital is choking on traffic || tax | what: cars in the city centre // spend | what: two more metro lines // require | who: public offices | what: start at different hours
+Portugal || our best people emigrate || untax | who: people who come back | what: half of their income tax | end: five years // spend | what: research jobs for young doctors // pay | who: graduates who stay five years | what: write off their student loans
+South Korea || I'd like people to have more children || spend | what: a place in a nursery for every child // pay | who: families | what: a flat with room for children // require | who: employers | what: no overtime for parents of small children
+Latvia || make us independent of foreign gas || pay | who: home owners | what: heat pumps // spend | what: wind parks at sea // spend | what: a cable to the neighbours
+Spain || something against the heat in the cities || spend | what: trees and fountains in every square // require | what: white roofs on public buildings // ban | what: work outdoors in the afternoon | if: it is very hot
+Japan || get the economy going || pay | who: small firms | what: half the cost of new machines // spend | what: repair bridges and water pipes // untax | what: low wages
+Mexico || there must be less violence against women || spend | what: shelters in every city // require | who: the police | what: act on the first report // require | who: violent men | what: an ankle bracelet
+Egypt || bread has become too expensive || cap | what: bread | who: bakers who get cheap flour // spend | what: buy wheat early for a whole year // pay | who: poor households | what: bread cards
+Nigeria || young men join the gangs because there is nothing else || spend | what: paid work on roads and schools // pay | who: young men who finish a trade course | what: tools // allow | who: gang members who give up their gun | what: no prison
+Iceland || the wild salmon disappears || ban | what: salmon farms in open water // spend | what: remove old dams // cap | what: fishing licences
+Ukraine || veterans sit at home and drink || spend | what: a house in every town run by veterans // pay | who: firms that hire veterans | what: part of the wage // pay | who: veterans and their families | what: therapy
+Haiti || nobody can walk safely at night || spend | what: street lights // spend | what: train a police force that is paid on time // pay | who: people who hand in a gun | sum: cash
+Norway || we depend too much on oil || spend | what: research on batteries and sea wind // require | who: the oil fund | what: invest in industry at home // tax | what: new oil fields
+Peru || the rivers are full of mercury from the gold diggers || ban | what: mercury // pay | who: gold diggers | what: machines that work without mercury // spend | what: patrol boats on the rivers
+Greece || the islands are empty in winter || untax | who: shops that stay open in winter | what: company tax // spend | what: a ferry every day all year // spend | what: boarding schools on the islands
+Bangladesh || the coast floods every year || spend | what: higher dykes with trees on them // pay | who: families in the worst places | what: a house further inland // spend | what: shelters on stilts
+United States || medicine costs too much || cap | what: the price of common medicines // allow | what: import medicine from Canada // spend | what: a public company that makes insulin
+China || young people work themselves to death || ban | what: more than 48 hours of work a week // require | who: companies | what: pay double for overtime // spend | what: inspectors who visit at night
+Chile || the north has no water || spend | what: desalination with solar power // require | who: mines | what: use sea water // tax | what: water for lawns
+Ghana || cocoa farmers stay poor although chocolate is expensive || spend | what: chocolate factories at home // require | who: buyers | what: a minimum price for cocoa // pay | who: farmers | what: new trees
+Sweden || the suburbs have given up on us || spend | what: the best schools in the poorest suburbs // spend | what: a town hall office in every suburb // require | who: ministers | what: hold a meeting there every month
+Turkey || the next earthquake will bury us || probe | what: every building older than 1999 // pay | who: owners | what: half the cost of stronger walls // ban | what: new towers near the fault
+Canada || the forests burn every summer || spend | what: a permanent fire brigade for forests // spend | what: clear dry wood near towns // ban | what: open fires in summer

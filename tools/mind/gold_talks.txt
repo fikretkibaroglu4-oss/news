@@ -1,0 +1,95 @@
+[talks]
+Ethiopia | nothing | We are listening. | 300 tractors now, and in return you reserve a tenth of your coffee for us for ten years || propose\nwe: money | what: 300 tractors\nthey: supply | what: coffee | sum: a tenth | end: ten years
+Italy | nothing | We are listening. | Let us run the rescue at sea together, one ship from you, one from us || propose\nwe: troops | what: one ship for the rescue at sea\nthey: troops | what: one ship for the rescue at sea
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | Farmers will lose their income. | We buy whatever they plant instead, at a fair price, for the first five years || propose\nwe: money | sum: 50 million dollars\nwe: money | what: buy whatever they plant instead | end: five years\nthey: end | what: coca farms
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | how about 65 || propose\nwe: money | sum: 65 million dollars\nthey: end | what: coca farms
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | 80 it is, but I want to see results within a year || propose\nwe: money | sum: 80 million dollars | only: results within a year\nthey: end | what: coca farms
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | You'll get what you ask for. || accept\n=
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | Why 80? || ask | what: why 80\n=
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | 50 is my last word || refuse\n=
+Colombia | we: money | sum: 50 million dollars\nthey: end | what: coca farms | We need 80 million. | Then I put the 50 million into our own border police. || threaten | what: put the 50 million into our own border police\n=
+Zambia | nothing | We are listening. | We'd cancel your debt with us, all of it, if you let our company mine cobalt under your rules || propose\nwe: forgive | sum: all\nthey: allow | what: our company mines cobalt under your rules
+Netherlands | nothing | We are listening. | I need your pumps and your people, my delta is under water. I will not forget it. || propose\nthey: money | what: pumps and people
+Netherlands | nothing | You have not voted with us once. | That was my predecessor. || argue | why: ties | what: that was my predecessor\n=
+Azerbaijan | they: supply | what: gas | sum: 2 billion cubic metres | The pipeline is full. | we'll pay for a second one || propose\nwe: spend | what: a second pipeline\nthey: supply | what: gas | sum: 2 billion cubic metres
+Azerbaijan | they: supply | what: gas | The pipeline is full. | Then sell less to them and more to us. They can't even pay you. || argue | why: gain | what: they can't even pay you\n=
+Belarus | nothing | We are listening. | Hold free elections, let observers in, and the day after the sanctions are gone || propose\nthey: reform | what: free elections\nthey: allow | what: observers\nwe: unsanction | start: the day after
+Belarus | they: reform | what: free elections\nwe: unsanction | Our elections are our business. | start with the prisoners then. 1,200 people, out by Easter || propose\nthey: prisoners | what: 1,200 people | start: Easter\nwe: unsanction
+Malta | nothing | We are listening. | stop selling passports to crooks || propose\nthey: end | what: selling passports to crooks
+South Korea | nothing | We are listening. | I'd like to buy 200 of your howitzers, with the workshop to repair them here || propose\nthey: arms | what: 200 howitzers\nthey: research | what: the workshop to repair them here
+South Korea | they: arms | what: 200 howitzers | Delivery takes three years. | We don't have three years. The front is 40 kilometres from my capital. || argue | why: need | what: the front is 40 kilometres from my capital\n=
+South Korea | they: arms | what: 200 howitzers | We ask 4 billion dollars. | 2 billion in cash and the rest in wheat over ten years || propose\nwe: money | sum: 2 billion dollars\nwe: supply | what: wheat | end: ten years\nthey: arms | what: 200 howitzers
+Uruguay | we: trade | what: beef\nthey: trade | what: machines | We agree if it is reviewed after five years. | No objection. || accept\n=
+Uruguay | we: trade | what: beef\nthey: trade | what: machines | We agree if it is reviewed after five years. | after three || propose\nwe: trade | what: beef | only: reviewed after three years\nthey: trade | what: machines | only: reviewed after three years
+Bangladesh | nothing | We are listening. | Our shops will pay more for your shirts if no child sews them || propose\nwe: money | what: pay more for your shirts | only: no child sews them\nthey: end | what: children who sew shirts
+Bangladesh | nothing | We are listening. | I was in Dhaka as a student, best years of my life || greet\n=
+Finland | nothing | We are listening. | If anyone attacks you, we come. If anyone attacks us, you come. || propose\nwe: protect\nthey: protect
+Finland | we: protect\nthey: protect | What about nuclear weapons? | None on your soil, ever || propose\nwe: protect\nthey: protect\nwe: end | what: nuclear weapons on your soil
+Finland | we: protect\nthey: protect | We would rather train together first. | ok, training first, the rest next year || propose\nwe: troops | what: training\nthey: troops | what: training\nwe: protect | start: next year\nthey: protect | start: next year
+Tunisia | we: money | sum: 120 million dollars\nthey: end | what: boats with migrants | You treat us like border guards. | You're right, I put that badly. Let's talk about work permits as well: 10,000 a year. || propose\nwe: money | sum: 120 million dollars\nwe: visas | what: work permits | sum: 10,000 a year\nthey: end | what: boats with migrants
+Kazakhstan | nothing | We are listening. | uranium. how much can you deliver and what does it cost || ask | what: how much uranium they can deliver and what it costs\n=
+Kazakhstan | they: supply | what: uranium | We want a power plant for it. | you get the plant, we get the uranium for its whole life || propose\nwe: spend | what: a power plant\nthey: supply | what: uranium | end: the whole life of the power plant
+Lebanon | we: loan | sum: 700 million dollars | We cannot repay it. | then take it as a gift, but an auditor of ours sits in your central bank || propose\nwe: money | sum: 700 million dollars\nthey: allow | what: an auditor of ours sits in your central bank
+Argentina | nothing | We are listening. | The islands are ours and that is not up for discussion today. Fish is. || propose\nthey: allow | what: fish
+Argentina | they: allow | what: our boats fish in your waters | For a fee. | 80 dollars a ton, and we throw in a research ship || propose\nwe: money | sum: 80 dollars a ton\nwe: research | what: a research ship\nthey: allow | what: our boats fish in your waters
+Philippines | nothing | We are listening. | A cable from your island to ours, costs shared fifty-fifty, finished in 2029 || propose\nwe: spend | what: a cable from your island to ours | sum: half | end: 2029\nthey: spend | what: a cable from your island to ours | sum: half | end: 2029
+Philippines | we: protect | They have threatened us again. | One more ship in your waters and our fleet sails. You can tell them that. || propose\nwe: protect | if: one more ship in your waters
+New Zealand | nothing | We are listening. | i'd love to see the all blacks play here. bring your trade minister along || greet\n=
+Saudi Arabia | nothing | We are listening. | Pump half a million barrels more a day until winter is over, and nobody here will mention the trials || propose\nthey: supply | what: oil | sum: half a million barrels more a day | end: winter is over\nwe: backing | what: nobody here will mention the trials
+Saudi Arabia | they: supply | what: oil | sum: half a million barrels more a day | We need something in writing. | You'll have a letter tonight. || accept\n=
+Myanmar | nothing | We are listening. | You burn villages. Talk to me again when that has stopped. || leave\n=
+Myanmar | nothing | We are listening. | Every village you burn costs you one of your generals' bank accounts || threaten | what: generals' bank accounts\nthey: end | what: burning villages
+Portugal | we: research | what: ocean science | And what do you want? | Nothing. Consider it a gift. || propose\nwe: research | what: ocean science
+Portugal | we: research | what: ocean science\nthey: supply | what: cork | Our cork is sold out until 2028. | From 2028 then || propose\nwe: research | what: ocean science\nthey: supply | what: cork | start: 2028
+Bolivia | they: supply | what: lithium | Foreigners took our silver and left us the holes. | I know. That's why 60 percent of the company would belong to you. || propose\nthey: supply | what: lithium | only: 60 percent of the company would belong to you
+Bolivia | they: supply | what: lithium | Foreigners took our silver and left us the holes. | We were a colony ourselves. We would never do that to you. || argue | why: ties | what: we were a colony ourselves\n=
+Greece | we: money | sum: 30 million dollars\nthey: backing | what: our seat in the council | It is too little. | What if we return the marbles || propose\nwe: money | sum: 30 million dollars\nwe: money | what: return the marbles\nthey: backing | what: our seat in the council
+Greece | we: money | sum: 30 million dollars\nthey: backing | what: our seat in the council | It is too little. | keep the money, I return the marbles instead || propose\nwe: money | what: return the marbles\nthey: backing | what: our seat in the council
+Somalia | nothing | We are listening. | Our fishermen stay out of your waters, your pirates stay away from our ships || propose\nwe: end | what: our fishermen in your waters\nthey: end | what: your pirates near our ships
+Rwanda | nothing | We are listening. | Get your soldiers out of the neighbour's provinces within ninety days. We will help with the transport, and with words if you need them. || propose\nthey: leave | what: soldiers out of the neighbour's provinces | start: within ninety days\nwe: money | what: help with the transport
+Rwanda | they: leave | what: soldiers | There are armed groups on the other side. | A joint force could deal with them. 2,000 men, half yours half ours. || propose\nthey: leave | what: soldiers\nwe: troops | what: a joint force | sum: half of 2,000 men\nthey: troops | what: a joint force | sum: half of 2,000 men
+Croatia | we: trade | what: ships | We would rather talk about the border in the bay. | Let a court decide that, we both accept the verdict || propose\nwe: trade | what: ships\nwe: reform | what: accept the verdict of a court on the border in the bay\nthey: reform | what: accept the verdict of a court on the border in the bay
+Croatia | we: trade | what: ships | We would rather talk about the border in the bay. | not today || refuse\n=
+Oman | nothing | We are listening. | You talk to everyone. Could you carry a message to Tehran for me? || propose\nthey: backing | what: carry a message to Tehran
+Venezuela | they: reform | what: free elections\nwe: unsanction | Lift half now and we set a date. | Set the date first, and half are gone the same day || propose\nthey: reform | what: set a date for free elections\nwe: unsanction | sum: half | start: the same day
+Venezuela | they: reform | what: free elections\nwe: unsanction | Lift half now and we set a date. | A third now || propose\nthey: reform | what: free elections\nwe: unsanction | sum: a third | start: now
+Ireland | they: reform | what: higher taxes for tech firms | They would leave us. | and go where? we all raise them together || argue | why: gain | what: we all raise them together\n=
+Mongolia | nothing | We are listening. | hmm || unclear\n=
+Mongolia | we: trade | what: wool\nthey: supply | what: copper | We agree. | wonderful, let us sign || accept\n=
+Mongolia | we: trade | what: wool\nthey: supply | what: copper | We agree. | Actually, I've changed my mind about the wool. || propose\nthey: supply | what: copper
+Czechia | we: arms | what: rifles\nthey: money | sum: 90 million dollars | Make it 70 and we have a deal. | no way. 90, and ammunition on top || propose\nwe: arms | what: rifles\nwe: arms | what: ammunition\nthey: money | sum: 90 million dollars
+Czechia | we: arms | what: rifles\nthey: money | sum: 90 million dollars | Make it 70 and we have a deal. | Meet in the middle || propose\nwe: arms | what: rifles\nthey: money | sum: the middle of 90 and 70 million dollars
+Czechia | we: arms | what: rifles\nthey: money | sum: 90 million dollars | Make it 70 and we have a deal. | 70, if you take twice as many || propose\nwe: arms | what: rifles | sum: twice as many\nthey: money | sum: 70 million dollars
+Syria | nothing | We are listening. | First tell me who I am talking to. Who controls the north? || ask | what: who controls the north\n=
+Syria | they: visas | what: take back refugees | Where should they live? | We rebuild 20,000 homes, you guarantee nobody is arrested on arrival || propose\nwe: spend | what: rebuild 20,000 homes\nthey: visas | what: take back refugees\nthey: reform | what: nobody is arrested on arrival
+Latvia | nothing | We are listening. | do it || unclear\n=
+Latvia | we: troops | what: a battalion | For how long? | As long as you need them || propose\nwe: troops | what: a battalion | end: as long as you need them
+Latvia | we: troops | what: a battalion | For how long? | That depends on Moscow, not on me. || refuse\n=
+Uganda | we: money | sum: 60 million dollars\nthey: reform | what: repeal the law against gay people | This is our culture. | Fine, then the money goes to the hospitals directly and not to you || propose\nwe: money | sum: 60 million dollars | only: to the hospitals directly\nthey: reform | what: repeal the law against gay people
+Uganda | we: money | sum: 60 million dollars\nthey: reform | what: repeal the law against gay people | This is our culture. | People are in prison for who they love. No money without that. || refuse\n=
+Australia | nothing | We are listening. | I give you sunshine, you give me rain || unsure | ask: What do you mean by sunshine and rain?\n=
+Australia | nothing | We are listening. | Free movement for everyone under 30, both ways || propose\nwe: visas | what: free movement for everyone under 30\nthey: visas | what: free movement for everyone under 30
+Australia | we: visas\nthey: visas | Young people, yes. Retirees, no. | agreed, nobody over 35 || propose\nwe: visas | only: nobody over 35\nthey: visas | only: nobody over 35
+Nicaragua | nothing | We are listening. | I want peace and I want war reparations of 2 billion and I want nothing from you || unsure | ask: Do you want reparations of 2 billion, or nothing?\n=
+North Korea | nothing | We are listening. | freeze the missile tests for a year and we send rice, 200,000 tons. break it once and the ships turn around || propose\nthey: end | what: missile tests | end: a year\nwe: supply | what: rice | sum: 200,000 tons | only: no break of the freeze
+North Korea | they: end | what: missile tests | We feel threatened by your exercises. | We could stop those as well || propose\nwe: end | what: our exercises\nthey: end | what: missile tests
+Panama | nothing | We are listening. | Halve the canal fee for our ships. In exchange we recommend you to every shipping line we have. || propose\nthey: untax | what: the canal fee for our ships | sum: half\nwe: backing | what: recommend you to every shipping line we have
+the Peasants' Union | nothing | We are listening. | Drop your no to the trade treaty and you write the chapter on milk yourselves || propose\nthey: vote | what: the trade treaty\nwe: allow | what: write the chapter on milk
+the Peasants' Union | we: allow | what: write the chapter on milk\nthey: vote | what: the trade treaty | Meat as well. | ok meat too || propose\nwe: allow | what: write the chapter on milk and meat\nthey: vote | what: the trade treaty
+the Democratic Front | nothing | We are listening. | Join us. Three ministries, you choose two of them. || propose\nthey: join\nwe: post | what: three ministries, you choose two of them
+the Democratic Front | they: join\nwe: post | what: two ministries | And a vote on gay marriage within a year. | You'll get the vote, but free, no party line || propose\nthey: join\nwe: post | what: two ministries\nwe: allow | what: a free vote on gay marriage | start: within a year
+the Democratic Front | they: join\nwe: post | what: two ministries | We have never governed with you. | Somebody has to keep the extremists out, and there are only the two of us || argue | why: threat | what: somebody has to keep the extremists out\n=
+the Islanders | nothing | We are listening. | What would it cost me to get your four votes? || ask | what: what your four votes cost\n=
+the Islanders | nothing | We want a ferry, every day, also in winter. | every day in summer, three times a week in winter || propose\nwe: spend | what: a ferry every day in summer and three times a week in winter
+the Islanders | we: spend | what: a ferry\nthey: vote | what: the budget | Agreed. | Splendid. || accept\n=
+the National Party | nothing | We are listening. | I know about the money from abroad. Vote with us or the public will know too. || threaten | what: the public will know about the money from abroad\nthey: vote
+the National Party | nothing | We are listening. | never. I'd rather lose || leave\n=
+the Social Democrats | they: vote | what: the pension law | Pensions must not fall for anyone under 1,000 a month. | Put that in, word for word || accept\n=
+the Social Democrats | they: vote | what: the pension law | Pensions must not fall for anyone under 1,000 a month. | 900 || propose\nthey: vote | what: the pension law\nwe: require | what: pensions must not fall | only: for anyone under 900 a month
+your education minister | nothing | I want to abolish grades until class six. | Try it in one region first, for two years, and I back you || propose\nwe: allow | what: abolish grades until class six in one region | end: two years\nwe: speak | what: back you
+your education minister | nothing | I want to abolish grades until class six. | no || refuse\n=
+your foreign minister | nothing | The ambassador is waiting for an answer. | let him wait || refuse\n=
+your foreign minister | nothing | You overruled me in public. | If you go now, the talks collapse and nobody else can lead them. || argue | why: need | what: nobody else can lead the talks\n=
+your economy minister | they: stay | Only if the spending cuts go through. | They will, all but the cuts to schools || propose\nthey: stay\nwe: save | what: spending | except: schools
+your justice minister | nothing | We are listening. | I need you to drop the case against my brother || propose\nthey: end | what: the case against my brother
+your army chief | nothing | We are listening. | stand the troops down and nobody will be charged || propose\nthey: end | what: stand the troops down\nwe: allow | what: nobody will be charged

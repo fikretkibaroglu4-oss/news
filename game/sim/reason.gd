@@ -53,6 +53,7 @@ static func chance_of(sim: Sim, p: Dictionary) -> float:
 		"lever": return SimLevers.chance(sim, p["id"])
 		"policy": return sim.pass_chance(p["id"])
 		"own": return SimOwn.chance(sim, p)
+		"made": return SimMade.chance(sim, p["acts"]) if p.get("way", "") != "end" else 1.0   # player-written
 		"event":
 			var e := sim.desk_item(p["id"])
 			return 1.0 if e.is_empty() else float(sim.content["events"][e["id"]]["options"][int(p["option"])].get("chance", 1.0))

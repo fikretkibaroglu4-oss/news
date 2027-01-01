@@ -1,0 +1,126 @@
+# What something belongs to, and how much of it there is. Written by hand; the sizes are rough on purpose.
+# people: group of society.json | all (over 70% of the population), half, many (8-30%), some (2-8%), few (0.3-2%), rare (0.02-0.3%), handful
+# things: subject of society.json | huge (over 3% of the economy), large, medium (0.05-0.5%), small, tiny, none (nothing is sold)
+[people]
+everyone|all: people, citizens, every taxpayer, everybody who lives here, each inhabitant
+families|many: families with two children, couples with a baby on the way, parents who work, foster families=rare, families with five children or more=few, parents of twins=rare, grandparents who raise their grandchildren=few, adoptive parents=rare
+children|many: every child under 12, primary school pupils, kids in kindergarten=some, children in orphanages=rare, school leavers=few, every newborn=few, children with asthma=few, pupils who cannot swim=some
+single_parents|some: single mothers, fathers who raise children alone=few, divorced mothers=few
+mothers|few: pregnant women, women who have just given birth, mothers of premature babies=rare
+students|some: university students, medical students=rare, students from poor families=few, exchange students=rare, doctoral students=rare, law students=rare, the best hundred graduates=handful
+apprentices|few: trainees, apprentice bakers=rare, apprentices in the building trade=rare, young people in vocational schools=some
+young|many: teenagers, people under 30, sixteen year olds=few, young couples=some, first time voters=few, young people without a job=some, skaters=few
+pensioners|many: old people, people over 65, people over 90=few, widows=some, widowers=few, retired teachers=few, pensioners who still work=few, women over 60, people in nursing homes=few
+poor|many: poor households, families below the poverty line, people who depend on food banks=some, slum dwellers=some, people who cannot pay their heating=some, the poorest tenth, families in the shanty towns=some
+unemployed|some: people without work, those who have been jobless for over a year=few, laid off steel workers=rare, graduates who cannot find a job=few, people looking for work
+workers|half: workers, people with a job, night shift workers=some, factory workers=many, construction workers=some, warehouse workers=few, seasonal workers=few, steel workers=rare, dockers=rare, miners=rare, sailors=rare, pilots=rare, truck drivers=few, bakers=rare, hairdressers=few, mechanics=few, electricians=few, waiters=few, security guards=few, lighthouse keepers=handful, divers=handful, engineers=few, programmers=few, postmen=rare, tailors=rare
+low_paid|many: people on the minimum wage, cleaners=few, cashiers=few, supermarket staff=few, delivery riders=few, domestic workers=few, garbage collectors=rare, kitchen helpers=few
+middle|half: the middle class, people with average incomes, skilled workers=many, office workers=many
+rich|few: millionaires, billionaires=handful, heirs of large fortunes=rare, bank directors=rare, bosses of listed companies=handful, owners of yachts=rare, people who earn more than a million=rare, football stars=handful, people with a second villa=rare, the top one percent
+disabled|some: people with disabilities, blind people=few, deaf people=few, wheelchair users=few, children with autism=few, people with dementia=few, amputees=rare
+sick|some: the chronically ill, cancer patients=few, diabetics, people with rare diseases=few, people with HIV=few, people who care for a sick relative, patients on a waiting list=few, blood donors=few, drug addicts=few, people with depression, kidney patients=rare
+homeless|rare: people who sleep on the street, homeless teenagers=rare, people in emergency shelters=rare
+veterans|few: former soldiers, war invalids=rare, families of fallen soldiers=rare, veterans of the last war
+soldiers|few: soldiers, reservists, submarine crews=handful, fighter pilots=handful, officers of the army=rare, recruits=rare
+teachers|few: teachers, kindergarten staff, professors=rare, music teachers=rare, village teachers=rare, school principals=rare, teaching assistants=rare
+nurses|few: nurses, doctors, midwives=rare, surgeons=rare, village doctors=rare, paramedics=rare, dentists=rare, psychologists=rare, pharmacists=rare, people who work in intensive care=rare
+police_officers|few: policemen, firefighters=rare, volunteer fire brigades, mountain rescuers=handful, prison guards=rare, border guards=rare, detectives=rare
+officials|some: civil servants, public employees, tax inspectors=rare, diplomats=handful, judges=rare, customs officers=rare, mayors=rare, state secretaries=handful
+politicians|rare: members of parliament=handful, ministers=handful, former presidents=handful, city councillors, party leaders=handful, lobbyists=rare
+farmers|some: farmers, dairy farmers=rare, rice farmers, wine growers=rare, fishermen=few, beekeepers=rare, shepherds=rare, organic farmers=rare, coffee growers=few, cattle breeders=few, large landowners=rare, forest owners=few
+small_firms|some: small businesses, cafes=few, bookshops=rare, craftsmen, market traders=few, butchers=rare, taxi owners=few, founders of start ups=rare, street vendors=few, village shops=rare, family hotels=rare, freelancers, flower shops=rare
+firms|some: companies, exporters=few, car makers=handful, airlines=handful, supermarkets=rare, oil companies=handful, arms makers=handful, tech giants=handful, shipping lines=handful, pharmaceutical companies=handful, private hospitals=rare, mobile phone companies=handful, energy suppliers=handful, builders=few, factories that run at night=rare
+banks|handful: banks, insurers, hedge funds, savings banks=rare, credit card companies, pension funds
+landlords|many: home owners, landlords=some, big property companies=handful, people who rent out holiday flats=few, owners of old houses=some, owners of empty flats=few
+tenants|many: tenants, people who rent a room=some, families in council flats=some, tenants facing eviction=few
+commuters|many: commuters, people who take the bus, people who travel more than an hour to work=some, cyclists, rail passengers, ferry passengers=few
+drivers|half: drivers, car owners, motorcyclists=some, taxi drivers=few, owners of old diesel cars=many, people with a parking fine=few, lorry drivers from abroad=rare
+migrants|many: immigrants, foreign nurses=rare, foreign workers=some, people without papers=few, skilled immigrants=few, children of immigrants=some, newcomers=few
+refugees|few: refugees, asylum seekers=rare, unaccompanied refugee children=handful, refugees from the neighbouring war, people in refugee camps
+minorities|many: ethnic minorities, indigenous people=few, nomads=rare, gay couples=few, transgender people=few, religious minorities=some, speakers of a small language=few
+women|half: women, women over 40=many, women who start a business=few, women in leading jobs=few, victims of domestic violence=few, girls who leave school early=few
+men|half: men, young men=many, fathers=many, bachelors=many
+rural|many: villagers, people in the mountains=some, islanders=few, people in the border region=few, people who live near the airport=few, people in the desert=few, the people of the north=many
+artists|rare: artists, musicians, actors, street musicians, film makers, circus performers=handful, painters, orchestras=handful, authors
+journalists|rare: journalists, reporters, bloggers=few, local newspapers=handful, whistleblowers=handful
+prisoners|rare: prisoners, people on parole, juvenile offenders, political prisoners=handful, lifers=handful, former prisoners=few
+[things]
+health|large: hospital beds=medium, dentist visits=medium, glasses=medium, hearing aids=small, eye tests=small, ambulances=small, birth centres=small, blood tests=medium, rehab clinics=medium, emergency rooms=medium, hospices=small, wheelchairs=small, massage=small, cosmetic surgery=small, mosquito nets=tiny
+medicine|large: antibiotics=small, painkillers=medium, flu shots=small, malaria pills=tiny, insulin=small, hormone treatment=tiny, homeopathy=small, medical patents=small, condoms=tiny
+schools|large: school books=small, school buildings=medium, exams=none, homework=none, boarding schools=small, private schools=medium, school trips=small, class sizes=medium, music lessons=small, school uniforms=small, sex education=none, grades=none, school toilets=small
+universities|large: lecture halls=small, tuition=medium, medical schools=small, student visas=small, doctoral degrees=small, exchange years=small
+training|medium: driving licences=small, apprenticeships, first aid courses=tiny, evening classes=small, cooking courses=tiny, language schools=small, training centres
+childcare|medium: nurseries, babysitting=small, playgroups=small, kindergarten fees, day care for toddlers
+school_meals|small: lunch in schools, breakfast for pupils, school canteens, fruit in schools=tiny, milk for pupils=tiny
+housing|huge: flats for teachers=medium, prefabricated houses=small, student halls=small, building permits=small, building land=large, council flats=medium, tiny houses=tiny, slums=small, house building=large, lifts in old buildings=small, insulation of houses=medium
+rent|large: rents in the capital, evictions=none, rental deposits=medium, rent contracts=none, shop rents=large
+empty_homes|medium: weekend houses, villas nobody lives in=small, holiday apartments, empty office towers, ghost towns=small, abandoned farms=small
+land|large: inheritance above two million=medium, farmland, building plots, beaches owned by hotels=small, castles=tiny, private islands=tiny, private forests=small
+wealth|huge: fortunes over ten million=large, family trusts=medium, money in secret accounts=medium, gold bars=small
+public_transport|medium: trams=small, night buses=small, cable cars=tiny, ferries=small, monthly tickets, railway stations, sleeper trains=tiny, high speed rail, underground lines, bus drivers' training=tiny, ticket machines=tiny
+roads|medium: motorway tolls, road signs=tiny, roundabouts=tiny, ring roads, mountain passes=small, pedestrian zones=small, street lights=small, speed limits=none, traffic lights=tiny, snow ploughs=tiny
+cycling|small: bike paths, cargo bikes=tiny, helmets for cyclists=tiny, bike parking at stations=tiny, bike sharing=tiny, scooters
+cars|large: sport utility vehicles, parking spaces=medium, old cars=medium, company cars=medium, car washes=small, driving in the city centre=none, motorcycles=medium, limousines=tiny, tyres=small, pickup trucks=medium, caravans=small
+electric_cars|medium: charging points=small, electric buses=small, car batteries=medium, electric vans=small, electric motorbikes=small
+fuel|large: diesel, petrol, heating oil=medium, petrol stations=medium, fuel for fishing boats=small, kerosene lamps=tiny, petrol cans=tiny
+flights|medium: domestic flights=small, helicopters=tiny, airport fees=small, flights under 500 km=small, night flights=small, business class tickets=small, hot air balloons=tiny, airports
+electricity|large: power bills, street lighting=small, power cables=medium, gas heaters=small, air conditioning=medium, blackouts=none, generators=small, dams for electricity=medium, smart meters=small, heating in winter
+renewables|medium: windmills, solar roofs, heat pumps, tidal power=tiny, biogas plants=small, batteries for homes=small, insulation=medium, wood pellets=small, wind parks at sea
+nuclear_plants|medium: reactors, nuclear waste=small, uranium=small, old reactors, fusion research=tiny
+coal|medium: coal mines, coal fired power stations, lignite pits=small, peat=tiny, coal stoves=tiny
+oil|large: oil wells, fracking, gas pipelines=medium, offshore drilling, refineries, oil exports, gas storage=medium, tar sands=small
+mining|medium: copper mines, sand mining=small, gold panning=tiny, diamond mines=small, deep sea mining=tiny, salt mines=tiny, lithium, cobalt=small, quarries=small
+pollution|large: exhaust fumes, chimneys without filters=small, noise at night=none, leaf blowers=tiny, fireworks=small, wood stoves=small, chemical waste=small, methane, garden fires=tiny, wet wipes=tiny, glyphosate=small, microplastics=tiny, carbon emissions
+plastic|medium: plastic straws=tiny, balloons=tiny, coffee capsules=small, packaging, plastic bags=small, plastic toys=small, disposable cutlery=tiny, bottled water=medium, coffee cups=small, cling film=tiny
+recycling|medium: waste incinerators=small, old clothes=small, returnable bottles=small, rubbish collection, e-waste=small, compost=tiny, landfill sites=small, broken appliances=small
+forests|medium: trees in cities=small, logging, national parks=small, hedges=tiny, wolves=none, whales=none, moors=tiny, coral reefs=tiny, mangroves=tiny, flower meadows=tiny, lakes=small, bees=tiny, palm oil=small, tropical wood=small
+water|medium: wells=small, public fountains=tiny, sewers, water pipes, swimming pools in gardens=small, rainwater tanks=small, toilets in villages=small, water bills, desalination plants=small
+food|huge: rice, bread=medium, baby food=small, eggs=medium, organic food=medium, cooking oil=medium, food thrown away by shops=small, meat=large, fish=medium, street food=medium, restaurants=large, spices=small, cheese=medium, honey=tiny, lab grown meat=tiny, foie gras=tiny
+sugar|medium: lemonade, energy drinks=small, chocolate=medium, chips=small, ice cream=small, candy at the checkout=tiny, burgers=medium, sweet breakfast cereals=small
+alcohol|medium: beer, whisky=small, wine, bars=medium, happy hours=tiny, drinking in parks=none, home distilling=tiny, alcohol ads=tiny, nightclubs=small
+tobacco|medium: cigars=tiny, vapes=small, smoking on balconies=none, chewing tobacco=tiny, smoking in cars=none, water pipes for smoking=tiny
+cannabis|small: marijuana, coffee shops that sell weed, hashish, cannabis clubs=tiny
+drugs|small: cocaine, heroin, needle exchange=tiny, drug tests at festivals=tiny, rooms for addicts=tiny, ecstasy=tiny, laughing gas=tiny
+gambling|medium: casinos=small, online poker=small, lottery tickets, betting shops=small, slot machines, horse racing=small, loot boxes in games=tiny, bingo=tiny, cockfights=tiny
+luxury|medium: diamonds=small, yachts=small, caviar=tiny, perfume=small, handbags=small, champagne=small, fur coats=tiny, private jets=small, gold watches=small, silk=tiny, art auctions=small, limousines=tiny
+smartphones|none: phones in class, tablets in primary school, mobile phones during lessons, smart watches in exams
+social_media|medium: video apps, dating apps=small, influencers=small, comments under articles=none, deepfakes=none, anonymous accounts=none, online hate=none, filters on photos=none, advertising to children online=small
+internet|large: broadband, mobile data, satellite internet=small, wifi on trains=tiny, phone contracts, fibre cables=medium, call centres=small, internet cafes=tiny
+tech|large: data centres=medium, facial recognition=small, self driving cars=small, chatbots=small, delivery robots=tiny, video games=medium, drones for parcels=tiny, chip design=medium, 3d printers=tiny, search engines=medium
+research|medium: laboratories, telescopes=tiny, moon missions=small, vaccine research=small, polar stations=tiny, stem cells=tiny, archaeology=tiny, patents=small
+press|medium: newspapers, news sites=small, public television, podcasts=tiny, local radio=small, television licences=medium, fake news=none, press passes=none
+protests|none: demonstrations, road blocks, sit-ins, strikes in hospitals, flag burning, petitions, strike pay
+unions|none: trade unions, works councils, strike funds=tiny, collective agreements
+religion|small: churches, minarets=tiny, headscarves at school=none, prayer rooms=tiny, church bells=none, circumcision=none, sects=tiny, religious schools, pilgrimages
+abortion|none: abortions, the abortion pill, clinics that end pregnancies=tiny, surrogate mothers=tiny, egg donation=tiny
+gay_marriage|none: same sex marriage, adoption by gay couples, conversion therapy, civil partnerships, third gender in passports
+death_penalty|none: capital punishment, executions, life sentences, public floggings
+guns|small: pistols, hunting rifles, air guns=tiny, knives in public=none, gun shops, shooting clubs=tiny, crossbows=tiny, pepper spray=tiny
+police|medium: patrol cars=small, tasers=tiny, police horses=tiny, stop and search=none, emergency calls=tiny, street cameras=small, dna databases=tiny, neighbourhood watch=none, private security firms=medium
+courts|medium: lawyers' fees, trials=small, jury duty=none, bail=small, small claims=small, legal aid=small, appeals=none
+prisons|small: prison cells, ankle bracelets=tiny, parole=none, prison kitchens=tiny, solitary confinement=none, private prisons, youth detention
+corruption|none: bribes, offshore accounts=medium, tax fraud, shell companies, jobs for relatives, money in envelopes, missing invoices
+lobbying|tiny: party donations, second jobs of politicians, dinners with lobbyists, secret meetings with companies=none, campaign ads=small, gifts to officials, revolving doors=none
+army|large: howitzers=small, barracks=small, fighter jets=medium, submarines=medium, military parades=tiny, landmines=tiny, conscription=none, cluster bombs=tiny, military music=tiny, arms exports=medium, helmets=tiny
+borders|small: border fences, passport checks=tiny, customs, smuggling=medium, watchtowers=tiny, border crossings, drones at the border=tiny
+cyber|small: hackers, computer viruses, passwords in offices=none, ransomware, firewalls, encryption=tiny
+immigration|none: work permits, citizenship tests, golden passports=small, family reunification, deportations=tiny, dual citizenship, border queues
+integration|small: shelters, courses for newcomers, refugee camps, interpreters=tiny, mentors for immigrants=tiny
+elections|none: early elections, voting machines=tiny, ballot papers=tiny, postal votes, term limits, referendums=tiny, the voting age, opinion polls=tiny, electoral districts, television debates
+culture|medium: museums, libraries=small, operas=small, street festivals=small, cinemas=small, statues=tiny, folk dances=tiny, bookshops=small, old castles=small, concert tickets=small, comic books=tiny, film schools=tiny, graffiti=tiny, carnival=small
+sport|medium: football clubs, swimming lessons=small, stadiums, ski lifts=small, doping=none, the olympic games=medium, chess clubs=tiny, gyms=small, marathons=tiny, golf courses=small, skate parks=tiny, bullfights=tiny
+tourism|large: hotels, cruise ships=small, package tours=medium, souvenir shops=small, campsites=small, beach chairs=tiny, safaris=small, tour guides=small, hostels=small, airport hotels=small, selfie sticks=tiny
+farming|large: fertiliser=medium, tractors=medium, greenhouses=small, milk quotas=medium, wine growing=medium, fish farms=small, genetically modified crops=medium, pesticides=small, harvest helpers=small, village markets=small, tea plantations=small, cut flowers=small
+animals|small: circus lions=tiny, fur farms=tiny, dogs=medium, stray cats=tiny, horse carriages=tiny, hunting trips=tiny, live animal transport, zoos, puppies sold online=tiny, animal shelters=tiny, battery hens, exotic pets=tiny, whaling=tiny, crocodiles as pets=tiny
+disasters|small: sandbags=tiny, sirens=tiny, flood walls, fire engines, avalanche fences=tiny, evacuation plans=none, earthquake proof schools=medium, emergency stocks, lifeboats=tiny
+factories|huge: steel mills=medium, shipyards=medium, textile factories=medium, toy factories=small, car plants=large, chemical plants=large, paper mills=small, breweries=small, furniture makers=medium, chip factories=medium, night shifts in factories=none
+small_trade|large: corner shops=medium, shopping on Sundays=none, hair salons=medium, flea markets=tiny, shopping malls=large, kiosks=small, online shops=large, bakeries=medium, city centres=medium, food trucks=small, opening hours=none, vending machines=small
+banking|large: credit cards=medium, bank fees=medium, bitcoin=small, share buybacks=medium, cash machines=small, cash payments=none, high frequency trading=small, dividends, tax havens=medium, bonuses for bankers=medium, pension funds=medium, bank secrecy=none
+profits|large: windfall profits, monopolies, profits of energy companies=medium, war profits=small, profits sent abroad=medium
+high_pay|medium: salaries above a million, bonuses for managers, golden handshakes=small, pay of football players=small, severance for bosses=tiny
+working_time|none: overtime, the 35 hour week, sunday work, paternity leave=medium, naps at work, unpaid overtime, public holidays, emails after work, breaks for factory workers, sabbaticals, carnival monday
+wages|huge: the minimum wage, tips=small, internships without pay=small, equal pay for women=large, christmas bonuses=medium, piecework=small, pay slips=none, wages in care homes=medium
+loans|large: payday loans=small, mortgages, loan sharks=small, student debt=medium, bankruptcy=none, buying on credit=medium, interest on overdrafts=small, pawn shops=tiny
+funerals|medium: funerals, weddings=medium, birth certificates=tiny, graves=small, divorces=small, baby showers=tiny, cremations=small, child marriage=none
+public_offices|medium: tax forms=none, official cars=tiny, ministries, government advertising=small, state receptions=tiny, statistics offices=tiny, queues at the town hall=none, rubber stamps=tiny, paper files=tiny, consultants for ministries=small, public holidays for officials=none, embassies=small, the senate=tiny
+aid|small: food parcels for refugees abroad=tiny, development projects, wells in poor countries=tiny, disaster relief abroad=tiny, debt relief for poor countries, peace missions, foreign aid

@@ -1,0 +1,50 @@
+[events]
+Locusts have reached the grain belt. | Planes to spray tonight, and every farmer who loses a field gets seed for the next season || spend | what: planes to spray | start: tonight\npay | who: every farmer who loses a field | what: seed for the next season
+Locusts have reached the grain belt. | can we eat them? || question
+Locusts have reached the grain belt. | Pay people a dollar for each kilo they catch || pay | who: people | what: each kilo they catch | sum: a dollar
+Two villages fight over a well. | Dig a second one and let the elders of both decide who draws when || spend | what: a second well\nallow | who: the elders of both | what: decide who draws when
+Two villages fight over a well. | I go there myself and we eat together || talk | who: two villages | what: eat together
+Two villages fight over a well. | close it until they agree || ban | what: the well | end: they agree
+Judges are on strike for higher pay. | They get the raise when the backlog is down by half || pay | who: judges | what: the raise | if: the backlog is down by half
+Judges are on strike for higher pay. | who pays judges in our country anyway? || question
+Judges are on strike for higher pay. | Replace them || force | who: judges | what: replace them
+A hacker group has published the health records of two million people. | Warn all of them by letter, and offer the hackers a job if they tell us how they got in || speak | who: two million people | what: warn all of them by letter\npay | who: the hackers | what: a job | only: if they tell us how they got in
+A hacker group has published the health records of two million people. | the company that lost the data pays each of them 100 dollars || require | who: the company that lost the data | what: pay each of them | sum: 100 dollars
+Neo-Nazis plan a march through the old Jewish quarter. | Move them to the industrial park, and I will stand in front of the synagogue || force | who: Neo-Nazis | what: move them to the industrial park\nspeak | what: stand in front of the synagogue
+Neo-Nazis plan a march through the old Jewish quarter. | For every metre they walk we give ten dollars to the museum of the Holocaust || spend | what: the museum of the Holocaust | sum: ten dollars for every metre they walk
+The harbour workers refuse to load weapons for a foreign war. | I agree with them. No weapons leave this port. || ban | what: weapons leave this port
+The harbour workers refuse to load weapons for a foreign war. | let the navy load them || force | who: the navy | what: load them
+The harbour workers refuse to load weapons for a foreign war. | hear them out but the contract stands || talk | who: the harbour workers
+A whale has stranded in front of the capital. Thousands come to look. | tow it out at high tide with two tugs and make the beach off limits until then || spend | what: tow it out with two tugs | start: high tide\nban | what: the beach | end: high tide
+Three hundred miners are trapped by a strike at the lift. | Open the lift by force if nobody has moved by six || force | what: open the lift | if: nobody has moved by six
+The president of a neighbour has died. | A day of mourning here too, flags at half mast, and I go to the funeral || speak | what: a day of mourning, flags at half mast\ntalk | what: go to the funeral
+The lottery was rigged by its own director. | Everyone gets the money for their tickets back from his property || pay | who: everyone | what: the money for their tickets | fund: sale of his property
+The lottery was rigged by its own director. | find out who else knew || probe | what: who else knew
+The lottery was rigged by its own director. | do nothing until the trial || wait
+An influencer calls for a tax boycott. | invite her to draft a budget with us, on camera || talk | who: an influencer | what: draft a budget with us on camera
+An influencer calls for a tax boycott. | Show on every tax bill what the money is used for || require | what: show on every tax bill what the money is used for
+Ten thousand refugees wait at the eastern border. | Let in the families and the sick. Everyone else gets tents, food and an answer within two weeks. || allow | who: the families and the sick | what: let in\nspend | what: tents and food | who: everyone else\nrequire | what: an answer within two weeks
+Ten thousand refugees wait at the eastern border. | Not one. || ban | what: let in refugees
+Ten thousand refugees wait at the eastern border. | every town takes four || require | who: every town | what: take four refugees
+Ten thousand refugees wait at the eastern border. | ask the neighbours to share them || talk | who: the neighbours | what: share the refugees
+The tap water in the second city is brown. | Water trucks at every corner by tomorrow. And the mayor drinks a glass of it in public. || spend | what: water trucks at every corner | start: tomorrow\nrequire | who: the mayor | what: drink a glass of it in public
+The tap water in the second city is brown. | is it dangerous || question
+Ultras storm the pitch after a lost final. | The next five games are played without spectators || ban | what: spectators | end: the next five games
+A rocket of ours fell on a neighbour's field. | We apologise, pay the farmer three times the value, and give up tests near the border || speak | what: we apologise\npay | who: the farmer | sum: three times the value\nban | what: tests near the border
+Teachers teach under trees after the storm. | borrow the army's tents, and pay the builders a bonus for every school that opens before June || spend | what: the army's tents\npay | who: the builders | what: a bonus for every school that opens before June
+A general says in an interview that the government is weak. | Promote him to the smallest island we have || force | who: a general | what: promote him to the smallest island
+A general says in an interview that the government is weak. | he's entitled to his opinion || wait
+A general says in an interview that the government is weak. | Fire him. Quietly. || force | who: a general | what: fire him
+Farm hands from abroad live in containers without water. | inspect every farm within a month, close the worst || probe | what: every farm | start: within a month\nban | what: the worst farms
+The biggest newspaper is about to go bankrupt. | Its readers can buy it: for every dollar they put in the state lends one || pay | who: readers | what: buy the newspaper | sum: for every dollar they put in the state lends one
+The biggest newspaper is about to go bankrupt. | good riddance || wait
+A heat wave has killed 400 old people. | Postmen ring at every door where somebody over 75 lives alone || require | who: postmen | what: ring at every door | only: where somebody over 75 lives alone
+A heat wave has killed 400 old people. | cooling rooms in libraries and churches, free taxis to get there || spend | what: cooling rooms in libraries and churches\npay | what: taxis to get there
+A heat wave has killed 400 old people. | make it cooler || impossible | what: make it cooler
+Shops are hoarding sugar. | sell them out or sell it for them, they have 48 hours || force | who: shops | what: sell the sugar | if: 48 hours
+The city of artists refuses the new language law. | Exempt them for three years and see what happens || allow | who: the city of artists | what: exempt from the new language law | end: three years
+An old bridge has collapsed in the capital. | all bridges older than 60 years are checked this month, and the company that did the last check is barred from state contracts || probe | what: all bridges older than 60 years | start: this month\nban | who: the company that did the last check | what: state contracts
+An old bridge has collapsed in the capital. | I want the names || probe | what: the names
+Hundreds of taxi drivers block the airport. | tow them || force | who: taxi drivers | what: tow them
+Hundreds of taxi drivers block the airport. | make the trains to the airport run all night and wait them out || spend | what: trains to the airport run all night\nwait
+A child has been sentenced to prison for a joke about the police. | Pardon the child today and change that law || allow | who: a child | what: pardon | start: today\nban | what: prison for a joke about the police

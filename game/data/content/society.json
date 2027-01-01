@@ -1,7 +1,7 @@
 {
 "groups": {
 "everyone": {"name": "everyone", "words": ["everybody", "every citizen", "all citizens", "citizens", "people", "the public", "every person", "every adult", "all adults", "adults", "residents", "every resident", "population"], "share": 100.0, "need": 0.3, "work": 0.0},
-"families": {"name": "families with children", "words": ["families", "family", "parents", "households with children", "mothers and fathers", "young families", "every family", "large families", "couples with children"], "share": 38.0, "need": 0.5, "work": 0.0},
+"families": {"name": "families", "words": ["families", "family", "parents", "households with children", "mothers and fathers", "young families", "every family", "large families", "couples with children"], "share": 38.0, "need": 0.5, "work": 0.0},
 "children": {"name": "children", "words": ["children", "kids", "every child", "child", "babies", "newborns", "toddlers", "infants", "pupils", "schoolchildren"], "share": 22.0, "need": 0.6, "work": 0.0},
 "single_parents": {"name": "single parents", "words": ["single parents", "single mothers", "single fathers", "lone parents"], "share": 4.0, "need": 0.9, "work": 0.1},
 "mothers": {"name": "mothers and expectant mothers", "words": ["mothers", "pregnant women", "new mothers", "expectant mothers", "new parents"], "share": 3.0, "need": 0.7, "work": 0.0},
@@ -41,7 +41,8 @@
 "rural": {"name": "people in the countryside", "words": ["rural areas", "villages", "villagers", "the countryside", "people in the countryside", "rural residents", "remote regions"], "share": 25.0, "need": 0.5, "work": 0.0},
 "artists": {"name": "artists", "words": ["artists", "musicians", "theatres", "writers"], "share": 0.5, "need": 0.5, "work": 0.0},
 "journalists": {"name": "journalists", "words": ["journalists", "reporters", "the press"], "share": 0.1, "need": 0.2, "work": 0.0},
-"prisoners": {"name": "prisoners", "words": ["prisoners", "inmates", "convicts"], "share": 0.2, "need": 0.3, "work": 0.0}
+"prisoners": {"name": "prisoners", "words": ["prisoners", "inmates", "convicts"], "share": 0.2, "need": 0.3, "work": 0.0},
+"believers": {"name": "believers", "words": ["believers", "religious people", "churchgoers", "the faithful", "clergy", "priests", "imams"], "share": 45.0, "need": 0.2, "work": 0.0}
 },
 "things": {
 "health": {"name": "health care", "words": ["health care", "healthcare", "hospitals", "hospital", "clinics", "doctors visits", "medical care", "mental health", "therapy", "ambulances", "operations", "cancer screening", "dental care", "dentists"], "base": 0.0, "spend": [["approval", 4.0], ["stability", 1.0], ["growth", 0.15, 12]], "ban": [], "liked": -1.0, "problem": "health"},

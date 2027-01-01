@@ -1,0 +1,27 @@
+[context]
+# What is in force and what is going on || message || acts. repeal: end a law. change: another form of a law, then the field that changes.
+In force: Free buses for pensioners. || end that bus thing || repeal | what: free buses for pensioners
+In force: Free buses for pensioners; Tax on cars. || stop the buses but keep the other one || repeal | what: free buses for pensioners
+In force: Free buses for pensioners. || students too || change | what: free buses for pensioners | who: pensioners and students
+In force: Limit on rents since March 2027. || nobody builds any more since we froze the rents. undo it || repeal | what: limit on rents
+In force: Limit on rents since March 2027. || nobody builds any more since we froze the rents. new houses should be free of it || change | what: limit on rents | except: new houses
+In force: Ban on fireworks. || Just for New Year's Eve, let them have their fun || change | what: ban on fireworks | except: New Year's Eve
+In force: 80 dollars a month for widows. || with these prices that's nothing. 120 || change | what: 80 dollars a month for widows | sum: 120 dollars a month
+In force: 80 dollars a month for widows. || we can't afford the widows any more || repeal | what: 80 dollars a month for widows
+In force: Tax on hotels; Tax on flights. || the tourists stay away, the taxes have to go || repeal | what: tax on hotels\nrepeal | what: tax on flights
+In force: Tax on hotels. || is that why the tourists stay away? || question
+In force: Curfew in the north. || The north has been calm for weeks. Let people go out at night again. || repeal | what: curfew in the north
+In force: Curfew in the north. || two more weeks || change | what: curfew in the north | end: two more weeks
+In force: Curfew in the north. || the south needs one as well || require | who: the south | what: a curfew
+In force: nothing. || undo my last law || unsure | ask: No law of yours is in force. What do you want to change?
+In force: nothing. || End the rent limit || unsure | ask: There is no rent limit. Do you mean something else?
+In force: Free lunches in schools; Free books in schools. || stop the free stuff in schools, except the books || repeal | what: free lunches in schools
+In force: Free lunches in schools. || the food is awful, let parents cook it || change | what: free lunches in schools | who: parents cook it
+In force: Salary limit for bankers. || My bankers are leaving for Zurich. Loosen the thing a bit, maybe double the limit || change | what: salary limit for bankers | sum: double
+In force: Salary limit for bankers. || the same for football players || cap | who: football players | what: salaries
+In force: Duty to install solar roofs. || people on small pensions can't pay for that || change | what: duty to install solar roofs | except: people on small pensions
+In force: Duty to install solar roofs. || then we pay it for the poor ones || pay | who: the poor ones | what: solar roofs
+In force: Soldiers help with the harvest. || harvest is over, send them back to their barracks || repeal | what: soldiers help with the harvest
+In force: Tax on sugar. Farmers protest against cheap imports of sugar. || two birds, one stone: make that tax apply to foreign sugar only || change | what: tax on sugar | only: foreign sugar
+In force: Ban on night flights. The airport threatens to close. || one hour later, nothing more || change | what: ban on night flights | start: one hour later
+In force: Petrol vouchers for commuters. Oil is cheap again. || they don't need those any more || repeal | what: petrol vouchers for commuters

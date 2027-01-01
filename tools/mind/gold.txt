@@ -1,0 +1,151 @@
+# Examples written by hand, in many voices. Same layout as game/tests/ideas.txt, but with the full answer on the right. None may repeat an idea from there.
+[laws]
+Grandparents who look after their grandchildren should get something for it, say 150 dollars a month || pay | who: grandparents who look after their grandchildren | sum: 150 dollars a month
+tax advertising aimed at kids || tax | what: advertising aimed at kids
+Anyone caught dumping rubbish in the woods cleans the woods for a month || require | who: anyone caught dumping rubbish in the woods | what: clean the woods | end: a month
+Free public wifi in every park, and the phone companies pay for it || spend | what: public wifi in every park | fund: tax on the phone companies
+no more homework in primary schools || ban | what: homework in primary schools
+I'd like to see solar roofs on all new supermarkets starting next spring || require | what: solar roofs on all new supermarkets | start: next spring
+Listen, the salaries of bank bosses are obscene. Nobody there earns more than 20 times what the cashier gets || cap | who: bank bosses | what: salaries | sum: 20 times what the cashier gets
+Buy back the water works from the investors || own | what: the water works
+shut down the horse races || ban | what: horse races
+Dentists who open a practice in a small town get 50,000 dollars, provided they stay for eight years || pay | who: dentists who open a practice in a small town | sum: 50,000 dollars | only: they stay for eight years
+We will plant ten million trees and hire the unemployed to do it || spend | what: plant ten million trees | who: the unemployed
+Put up the price of parking in the centre and make the trams cheaper with it || spend | what: cheaper trams | fund: tax on parking in the centre
+Shops can open on Sundays if they pay double wages that day || allow | who: shops | what: open on Sundays | only: they pay double wages that day
+Every newborn gets a savings account with 500 dollars that can be touched at 18 || pay | who: every newborn | sum: 500 dollars | only: can be touched at 18
+Less money for opera, more for brass bands || save | what: opera\nspend | what: brass bands
+Halve the army's fleet of limousines and sell the rest || save | what: the army's fleet of limousines | sum: half\nsell | what: the rest of the limousines
+From 2029 no new gas heaters, except in hospitals || ban | what: new gas heaters | except: hospitals | start: 2029
+Let bakers open at four in the morning again || allow | who: bakers | what: open at four in the morning
+all political parties must publish who gives them more than 1000 dollars || require | who: all political parties | what: publish who gives them money | only: more than 1000 dollars
+Whoever adopts a dog from a shelter pays no dog licence for life || untax | who: whoever adopts a dog from a shelter | what: dog licence
+One free trip a year to the sea for children from the coal towns || pay | who: children from the coal towns | what: one free trip a year to the sea
+Borrow 10 billion and rebuild the railway to the north || spend | what: rebuild the railway to the north | sum: 10 billion | fund: borrowing
+set up an agency that checks algorithms used by insurers || spend | what: an agency that checks algorithms used by insurers
+I want a ceiling on ticket prices for concerts || cap | what: ticket prices for concerts
+Nationalise the ferries to the islands, but leave the harbours private || own | what: the ferries to the islands
+Hunters have to pass an eye test every three years || require | who: hunters | what: pass an eye test every three years
+The state should match every dollar that people give to charity, up to 100 million a year || pay | what: match every dollar that people give to charity | sum: 100 million a year
+stop subsidising biofuel. use the money for insulation of schools || save | what: biofuel subsidies\nspend | what: insulation of schools
+Make it legal to grow three cannabis plants at home || allow | what: grow three cannabis plants at home
+If a factory closes, its workers get first refusal to buy it with a state loan || allow | who: workers | what: buy the factory with a state loan | if: a factory closes
+Put a luxury tax on watches over 5,000 dollars. || tax | what: watches | only: over 5,000 dollars
+Charge lorries from abroad for using our motorways and fix the bridges with that || spend | what: fix the bridges | fund: tax on lorries from abroad
+I think people in care homes deserve a visit by a hairdresser once a month, free of charge || pay | who: people in care homes | what: a visit by a hairdresser once a month
+Ok so here's the thing: nobody under 14 on social networks. Period. || ban | who: people under 14 | what: social networks
+nurses shouldnt pay income tax on overtime || untax | who: nurses | what: overtime
+Any town that takes in more than its share of refugees gets a new school from us || spend | what: a new school | who: any town that takes in more than its share of refugees
+raise the fee for dumping waste to 90 dollars a ton, then again to 120 in two years || tax | what: dumping waste | sum: 90 dollars a ton\ntax | what: dumping waste | sum: 120 dollars a ton | start: in two years
+A four day week for everyone over 60 at full pay || require | what: a four day week at full pay | who: everyone over 60
+we pay half the wage of every apprentice in the first year || pay | who: every apprentice | sum: half the wage | end: the first year
+Let the cities decide their own speed limits || allow | who: the cities | what: decide their own speed limits
+Put the old coins back into circulation and ban cards at market stalls, just kidding, only the first one || require | what: put the old coins back into circulation
+Insurance companies must cover therapy from the first session || require | who: insurance companies | what: cover therapy from the first session
+Tax breaks for companies that hire people over 55, 10% off for each of the first three years || untax | who: companies that hire people over 55 | sum: 10% | end: the first three years
+Ban exports of old cars that fail our own emission tests || ban | what: exports of old cars that fail our own emission tests
+buy every household a smoke detector || pay | who: every household | what: a smoke detector
+The lake belongs to the public. Take the shore back from the villa owners. || own | what: the shore of the lake
+Nobody gets evicted in winter || ban | what: evictions in winter
+Pensions of former ministers should be cut by a quarter, and that money goes to widows of miners || save | what: pensions of former ministers | sum: a quarter\npay | who: widows of miners
+Allow doctors from abroad to work here after a three month exam period, as long as they speak our language || allow | who: doctors from abroad | what: work here after a three month exam period | only: they speak our language
+Create a hotline for farmers who think about suicide || spend | what: a hotline for farmers who think about suicide
+20 million for the restoration of the old lighthouses, spread over four years, taken from the defence budget || spend | what: the restoration of the old lighthouses | sum: 20 million | fund: cuts to the defence budget | end: four years
+Petrol stations along the highway must offer charging points by the end of next year or pay 10,000 a month || require | who: petrol stations along the highway | what: offer charging points | sum: 10,000 a month | start: the end of next year
+Make it harder to buy fireworks || ban | what: fireworks | except: licensed buyers
+the rich can pay a bit more || tax | who: the rich
+Lower the voting age to 16 || allow | who: people from 16 | what: vote
+Give prisoners who learn a trade a month off their sentence for each certificate || pay | who: prisoners who learn a trade | what: a month off their sentence for each certificate
+a museum of failure would be fun. small budget, 2 million or so || spend | what: a museum of failure | sum: 2 million
+If the harvest fails, the grain reserve is opened and bakers get flour at last year's price || spend | what: open the grain reserve | if: the harvest fails\ncap | who: bakers | what: flour | sum: last year's price | if: the harvest fails
+Give teachers in poor districts a house for as long as they teach there || pay | who: teachers in poor districts | what: a house | only: as long as they teach there
+Take a percent off the sales tax every time the surplus tops 5 billion || untax | what: the sales tax | sum: a percent | if: the surplus tops 5 billion
+Move half of the ministries out of the capital || require | what: move half of the ministries out of the capital
+get rid of the tax on inheritances under a million || untax | what: inheritances | only: under a million
+Dig a canal from the capital to the sea, no matter the cost || spend | what: a canal from the capital to the sea
+Only people with a licence may keep crocodiles || ban | what: keep crocodiles | except: people with a licence
+Employers pay for the commute if it is longer than an hour || require | who: employers | what: pay for the commute | only: longer than an hour
+For every two officials who retire we hire just one || save | what: officials | only: for every two who retire hire one
+let women fly fighter jets || allow | who: women | what: fly fighter jets
+Our villages are dying || wish | what: dying villages
+people dont trust the police any more || wish | what: trust in the police
+I want to be remembered as the one who ended hunger || wish | what: end hunger
+Too many kids leave school without being able to read || wish | what: kids who leave school without being able to read
+Make the country great for inventors || wish | what: a great country for inventors
+It takes far too long to get a building permit || wish | what: building permits that take too long
+How many doctors do we have per thousand people? || question
+what happens to prices if the strike goes on || question
+Why did our approval drop in March? || question
+Who would vote against this? || question
+Can we afford another hospital? || question
+asdf jkl || unclear
+and then the thing with the other one || unclear
+hmm let me think || unclear
+[amend]
+spend | what: night buses >> only at weekends, and the bars should chip in || spend | what: night buses | only: at weekends | fund: tax on the bars
+tax | what: sugar | sum: 20 percent >> also on sweeteners, same rate || tax | what: sugar | sum: 20 percent\ntax | what: sweeteners | sum: 20 percent
+require | who: landlords | what: insulate roofs >> give them until 2032 and pay a third of it || require | who: landlords | what: insulate roofs | start: 2032\npay | who: landlords | what: insulate roofs | sum: a third
+pay | who: nurses | sum: 300 dollars a month | fund: borrowing >> I don't want new debt for this. Close the two smallest consulates instead. || pay | who: nurses | sum: 300 dollars a month | fund: cuts to the two smallest consulates
+ban | what: jet skis | end: two years >> make that permanent || ban | what: jet skis
+pay | who: families | sum: 80 dollars a month | only: earning under 40,000 >> everybody should get it, not just the poor ones || pay | who: families | sum: 80 dollars a month
+own | what: the power grid | sum: 6 billion dollars >> too expensive, only the lines in the east || own | what: the power grid | only: the lines in the east
+sell | what: the state lottery\nspend | what: sports halls | fund: sale of the state lottery >> don't sell it, just use its profits || spend | what: sports halls | fund: profits of the state lottery
+allow | who: cafes | what: serve outside >> until midnight || allow | who: cafes | what: serve outside until midnight
+spend | what: libraries in small towns | sum: 50 million dollars a year >> hmm, rather a one-off 200 million || spend | what: libraries in small towns | sum: 200 million in total
+cap | what: heating bills | sum: 100 dollars a month >> raise it to 120 and end it when spring comes || cap | what: heating bills | sum: 120 dollars a month | end: spring comes
+pay | who: volunteers | sum: 40 dollars a day >> call them helpers. and no more than 20 days a year || pay | who: helpers | sum: 40 dollars a day | only: no more than 20 days a year
+ban | what: billboards\ntax | what: neon signs >> scrap the second part || ban | what: billboards
+pay | who: miners | sum: 5,000 dollars >> forget that. Build them a training centre || spend | what: a training centre | who: miners
+untax | what: books >> what would that cost me? || question
+require | who: shops | what: take back bottles >> yes, good || require | who: shops | what: take back bottles
+[talks]
+Denmark | nothing | We are listening. | You have the best wind engineers in the world. Send us fifty of them and we send you apprentices. || propose\nthey: research | what: fifty wind engineers\nwe: research | what: apprentices
+Algeria | nothing | We are listening. | 5 billion cubic metres of gas a year at a fixed price until 2035, and we pay half in advance || propose\nthey: supply | what: gas | sum: 5 billion cubic metres a year | end: 2035\nwe: money | sum: half in advance
+Peru | we: money | sum: 200 million dollars >> | What do you want in return? | your copper || propose\nwe: money | sum: 200 million dollars\nthey: supply | what: copper
+Peru | we: money | sum: 200 million dollars\nthey: supply | what: copper | We could agree for two years, not longer. | two years is too short for us. meet me at four || propose\nwe: money | sum: 200 million dollars\nthey: supply | what: copper | end: four years
+Georgia | we: protect\nthey: troops | what: a base at the coast | Our neighbour would see a base as a provocation. | Then no base. Joint exercises twice a year instead. || propose\nwe: protect\nthey: troops | what: joint exercises twice a year
+Hungary | they: backing | what: our candidate >> | Why should we? | Because in 2024 we voted for yours || argue | why: past | what: in 2024 we voted for yours\n=
+Austria | we: trade | what: wine\nthey: trade | what: cheese | Our cheese makers are against it. | They will sell far more to us than they lose at home. || argue | why: gain | what: they will sell more to us than they lose at home\n=
+Thailand | nothing | We are listening. | Good morning, Excellency. I hope the flight was pleasant. || greet\n=
+Mali | nothing | We are listening. | What do you need most at the moment? || ask | what: what they need most\n=
+Romania | we: arms | what: air defence\nthey: money | sum: 1 billion dollars | We would sign if you also train our crews. | ok we train them || propose\nwe: arms | what: air defence\nwe: arms | what: training of crews\nthey: money | sum: 1 billion dollars
+Romania | we: arms | what: air defence\nthey: money | sum: 1 billion dollars | We would sign if you also train our crews. | That is fine with us || accept\n=
+Pakistan | nothing | We are listening. | Your hackers have been in our power grid for months. Either that stops this week or your banks lose access to our market. || threaten | what: lose access to our market\nthey: end | what: hackers in our power grid | start: this week
+Sudan | nothing | We are listening. | Stop the shooting for thirty days so the aid trucks can get through. We pay for the trucks. || propose\nthey: peace | what: stop the shooting | end: thirty days\nwe: money | what: the aid trucks
+Angola | we: loan | sum: 3 billion dollars\nthey: supply | what: oil | The interest is too high. | Two percent, and the first three years without repayments || propose\nwe: loan | sum: 3 billion dollars | only: two percent interest, the first three years without repayments\nthey: supply | what: oil
+Cuba | we: unsanction | They want it at once. | Step by step: each time you release ten prisoners we lift another part || propose\nwe: unsanction | only: step by step\nthey: prisoners | what: release ten prisoners each time
+Switzerland | nothing | We are listening. | Give us the names of everyone who hides money in your banks || propose\nthey: reform | what: the names of everyone who hides money in your banks
+Laos | we: spend | what: a dam | We do not want foreign workers on the site. | all workers will be yours || propose\nwe: spend | what: a dam | only: all workers from Laos
+Spain | we: trade | what: olives | That is a small gesture. | It is what I can offer today. || refuse\n=
+Nepal | nothing | We are listening. | You are our oldest friends, and friends help each other when it is hard || argue | why: ties | what: our oldest friends\n=
+Jordan | we: money | sum: 500 million dollars a year\nthey: visas | what: take in refugees | We would need twice as much. | I can do 700, not a dollar more || propose\nwe: money | sum: 700 million dollars a year\nthey: visas | what: take in refugees
+Iceland | we: trade | what: fish\nthey: supply | what: geothermal know-how | We accept. | Before we sign, add that either side can leave with six months' notice || propose\nwe: trade | what: fish | only: either side can leave with six months' notice\nthey: supply | what: geothermal know-how
+Mexico | we: visas | what: farm workers\nthey: end | what: drug smuggling across the border | We cannot do that alone. | We'll help. Joint patrols, our drones, your men. || propose\nwe: visas | what: farm workers\nwe: troops | what: joint patrols with drones\nthey: end | what: drug smuggling across the border
+Armenia | they: peace | We want guarantees. | You get them in writing, backed by our soldiers on the line for five years || propose\nthey: peace\nwe: troops | what: soldiers on the line | end: five years
+Libya | nothing | We are listening. | bugger off || leave\n=
+the Workers' Party | nothing | We are listening. | If you support the emergency law, I raise the minimum wage by 2 dollars || propose\nthey: vote | what: the emergency law\nwe: require | what: a higher minimum wage | sum: 2 dollars
+the Conservatives | they: join | Our members want lower taxes. | How low? || ask | what: how low\n=
+the Centre Party | they: join\nwe: post | what: the ministry of transport | We want health, not transport. | Health is taken. What about education? || propose\nthey: join\nwe: post | what: the ministry of education
+the Unity Party | nothing | We are listening. | You vote with us on the budget, we stop the motorway through your district, and nobody mentions the other matter || propose\nthey: vote | what: the budget\nwe: ban | what: the motorway through your district
+your health minister | nothing | The hospitals are at their limit. | I give you 300 million more if the waiting lists are halved by June || propose\nwe: spend | what: hospitals | sum: 300 million\nthey: reform | what: halve the waiting lists | start: June
+your defence minister | nothing | You have gone behind my back. | I am sorry. It will not happen again. || argue | why: ties | what: sorry, it will not happen again\n=
+your interior minister | they: stay | I need your public backing. | You'll have it tomorrow at noon in front of the cameras || propose\nthey: stay\nwe: speak | what: public backing in front of the cameras | start: tomorrow
+the Regional League | we: pay | who: the northern regions | sum: 1 billion dollars\nthey: vote | what: the constitution | We want it in writing before the vote. | No. You vote first. || refuse\n=
+[events]
+A volcano threatens the island capital. Ash covers the airport. | Ferries, all of them, go to the island now. Nobody pays a ticket. || require | what: all ferries go to the island | start: now\npay | what: tickets
+Doctors in the north have not been paid for three months. | Pay them tonight out of my own office budget and fire whoever slept on it || pay | who: doctors in the north | start: tonight | fund: cuts to my own office budget\nprobe | what: whoever slept on it
+A film mocks the head of government and sells out every cinema. | I'll go and watch it, in the front row || speak | what: watch the film in the front row
+Nurses threaten to resign together. | Have coffee with them on the night shift and then double their night bonus || talk | who: nurses | what: coffee on the night shift\npay | who: nurses | what: night bonus | sum: double
+Villagers occupy the site of a planned dam. | stop the bulldozers until an independent study is done || ban | what: bulldozers at the dam | end: an independent study is done\nprobe | what: the planned dam
+A mine has collapsed. Forty people are missing. | Ask the neighbours for their rescue teams, whatever our quarrels || talk | who: the neighbours | what: their rescue teams
+The price of rice has doubled in the cities. | Sell the army's rice at cost in the poor quarters and jail the hoarders || spend | what: sell the army's rice at cost | who: the poor quarters\nforce | who: the hoarders | what: jail
+Young people riot after a police shooting. | Name the officer, suspend him, and let the family speak on television || probe | who: the officer | what: suspend him\nallow | who: the family | what: speak on television
+A cruise ship with a sick crew asks to dock. | They can dock at the old navy pier. Doctors go on board, nobody gets off for ten days. || allow | who: a cruise ship with a sick crew | what: dock at the old navy pier\nspend | what: doctors go on board\nban | what: getting off the ship | end: ten days
+The opposition boycotts parliament. | fine. we do it without them || wait
+Taxi drivers burn tyres in protest against ride apps. | Give them a year without licence fees and a seat at the table when the new rules are written || untax | who: taxi drivers | what: licence fees | end: a year\ntalk | who: taxi drivers | what: the new rules
+A foreign minister insulted our country on stage. | Send him a history book and our best wine || speak | who: the foreign minister | what: send him a history book and our best wine
+Wolves kill sheep in the hills. Shepherds want them shot. | Guard dogs for every shepherd, paid by us, and full compensation for each sheep || pay | who: every shepherd | what: guard dogs\npay | who: every shepherd | what: compensation for each sheep
+An oil tanker is leaking off the coast. | The owner pays for everything. Seize the ship until he does. || own | what: the ship | end: the owner pays\ntax | who: the owner | what: the cleanup
+Bank customers queue to withdraw their savings. | Tell them on TV that every deposit up to 100,000 is guaranteed by the state || speak | what: every deposit is guaranteed | sum: up to 100,000
+Prison guards are on strike. | bring in soldiers || force | who: soldiers | what: guard the prisons
+The national team wants to boycott the tournament. | It's their decision, I stay out of it || wait

@@ -1,0 +1,165 @@
+# Ideas in a player's own words, written by hand before any training example for them existed. Never used for training or for choosing a setting.
+# laws:    text || what has to come out, one act after another with ";"
+# amend:   draft >> text || the whole draft afterwards
+# talks:   with | on the table | what they said last | text || move; table afterwards ("=" if it stays as it was)
+# events:  situation | text || acts
+# An act: verb or verbs that are right, then slot~word that has to be in it. "!slot" must not be there. "ask" means the text leaves something open.
+[laws]
+Every student gets 200 euros a month, and owners of yachts pay for it || pay who~student sum~200 fund~yacht
+Nobody should have to pay for the bus if they are over 70 || pay/spend/untax/cap what~bus only/who~70
+Put a 5% levy on second homes and use the money to build flats for nurses || tax what~second sum~5; spend what~flat who~nurse
+Companies with more than 500 staff must let people work from home two days a week || require who~compan what~home only/who~500
+ban leaf blowers in cities except for public gardens || ban what~leaf except~garden
+Free glasses for children whose parents earn less than 25,000 a year || pay/spend who~child what~glasses only~25,000
+Supermarkets may not throw away food that is still good || ban/require who~supermarket what~food
+I want every village with more than 1000 people to have a doctor by 2030 || spend/require what~doctor end/start~2030
+Pay farmers 300 dollars for every hectare they leave to wild flowers, for five years || pay who~farmer sum~300 end~five
+Let refugees work from the first day || allow who~refugee what~work
+No politician may own shares while in office || ban who~politician what~shares
+Give 1000 euros to everyone who has their old boiler replaced, until the money runs out at 2 billion || pay sum~1000 what/only~boiler
+Scrap the tax on tampons and make up for it with a tax on perfume || untax what~tampon fund~perfume
+Anyone who served in the fire brigade for ten years can retire two years earlier || allow/pay who~fire only/who~ten what~retire
+Cap the price of a school lunch at 2 dollars || cap what~lunch sum~2
+Start a national service year for 18 year olds, they can choose between army, care homes and forests || require who~18 what~service
+Landlords who leave flats empty for over a year should lose them to the city || own what~flat only~year
+Sell the state airline but keep the airports || sell what~airline
+Let towns charge tourists 3 euros a night and keep the money || allow/tax who~tourist sum~3
+A lottery where the prize is paid to people who drove within the speed limit, financed by speeding fines || pay who/only~speed fund~fine
+Interest free loans of up to 20,000 for women who start a business || pay/spend who~women sum~20,000 what/only~business
+Cut the number of ministries by a third and put the savings into kindergartens || save what~ministr; spend what~kindergarten
+Turn prison kitchens into restaurants where inmates are trained as cooks || spend/allow what~restaurant
+If bread gets more expensive than 2 dollars, the state pays the difference || pay/cap what~bread if~2
+Double child benefit for the third child and every child after that || pay sum~double who/only~third
+Tax private jets so heavily that nobody uses them for short trips || tax what~jet
+Make museums free on Sundays, paid for by a small charge on concert tickets || pay/spend/untax/cap what~museum fund~concert
+People who report corruption get a tenth of the money that is recovered || pay who~corruption sum~tenth
+We should have body cameras on every border guard || require/spend what~camera who/what~border
+close schools for two weeks when the heat goes above 38 degrees || require/ban/allow what~school if~38
+Pay the rent of people who lost their job for six months, but only if they take part in a course || pay who~job end~six only/if~course
+Write the right to repair into law so phones have to last 7 years || require what~phone sum/only/end/what~7
+Rich foreigners can buy a passport for half a million || allow/sell who~foreigner what~passport sum~half
+Give old fishing boats a second life as artificial reefs and pay the crews for the loss || spend/require what~boat; pay who~crew
+Make voting a duty, with a fine of 20 dollars || require what~vot sum~20
+Something has to happen about lonely old people || wish what~lonely
+I want our rivers so clean that you can swim in them || wish what~river
+What does a school lunch cost us right now? || question
+Is unemployment higher than last year? || question
+blue || unclear
+[amend]
+pay | who: students | sum: 200 euros a month >> make it 250 and only for those who live away from home || pay who~student sum~250 only~home
+pay | who: students | sum: 200 euros a month >> do the same for apprentices || pay who~student sum~200; pay who~apprentice sum~200
+ban | what: leaf blowers | except: public gardens >> and hedge trimmers on Sundays too || ban what~leaf except~garden; ban what~hedge
+tax | what: second homes | sum: 5 percent >> no, 5 is too much. 3 will do || tax what~second sum~3
+spend | what: flats for nurses | sum: 1 billion dollars | fund: tax on second homes >> take the money from the army instead || spend what~flat sum~1 fund~army
+spend | what: swimming pools >> let's say 400 million over four years || spend what~pool sum~400 end~four
+pay | who: farmers | sum: 300 dollars | end: five years >> never mind the time limit || pay who~farmer sum~300 !end
+untax | what: bread ; untax | what: milk >> forget about the milk || untax what~bread
+require | who: companies | what: a day of paid leave for volunteers >> small ones should be left out of this || require who~compan what~leave except~small
+pay | who: families | sum: 100 dollars a month >> start in January and stop if inflation goes over 6 percent || pay who~famil sum~100 start~January if~6
+cap | what: rents | sum: 12 dollars per square metre >> only in the three biggest cities || cap what~rent sum~12 only~cities
+pay | who: pensioners | sum: 50 dollars a month >> twice that, and let the banks pay || pay who~pension sum~double/twice/100 fund~bank
+[talks]
+Kenya | nothing | We are listening. | We build you a railway to the coast and you let our ships use the port of Mombasa for 20 years || propose; we spend/build/money what~railway; they allow/base/port what~port end~20
+Norway | nothing | We are listening. | We need gas, and lots of it, for the next ten years. What would you want for that? || propose/ask; they supply what~gas end~ten
+Poland | we: money | sum: 2 billion dollars ; they: troops | what: a base >> | It is not enough for a base on our soil. | 3 billion then, but the base stays for 15 years || propose; we money sum~3; they troops/base what~base end~15
+Egypt | we: arms | what: helicopters ; they: visas >> | We cannot open our borders so quickly. | fine, leave out the visas. then we want your vote at the UN || propose; we arms what~helicopter; they backing what~vote
+Brazil | they: forests | what: stop clearing >> | The forest is our own affair. | We would pay you 500 million a year as long as the trees are standing || propose; we money sum~500 if/only/what/end~tree; they end/reform/protect/forests what~clearing
+Japan | we: research | what: batteries ; they: money | sum: 300 million dollars >> | We accept the batteries. We can pay 200 million. | Deal. || accept; =
+Turkey | we: unsanction ; they: prisoners | what: the journalists >> | There are no journalists in our prisons. | You know as well as I do that there are. Release them or the sanctions get worse || threaten; =
+India | we: trade | what: medicine >> | What do you expect in return? | After the flood two years ago we were the first to send help. Remember that. || argue past; =
+France | nothing | We are listening. | With that neighbour arming itself we are both safer if we stand together. Each of us defends the other. || argue threat/propose; we protect; they protect
+Chile | we: money | sum: 1 billion dollars ; they: supply | what: lithium | end: 5 years >> | We would rather have factories than money. | Then we put up a battery plant in your country and you deliver twice as much || propose; we spend/build/money what~plant; they supply what~lithium sum~twice/double
+Serbia | we: backing ; they: visas >> | Our parliament will never agree. | Too bad. Then there is nothing left to talk about || leave/refuse; =
+Ghana | we: forgive | sum: 400 million dollars ; they: supply | what: cocoa >> | Cocoa prices are high. Half of the debt is not worth it. | Forgive all of it if at least a third of the cocoa is processed by our companies || propose; we forgive sum~all; they supply what~cocoa only/if/sum~third
+Iran | nothing | We are listening. | Stop enriching uranium and let inspectors in, and we lift the sanctions step by step || propose; we unsanction; they end/reform what~uranium; they allow/reform what~inspector
+Morocco | we: money | sum: 100 million dollars ; they: visas >> | We also need water. | How much water are we talking about? || ask; =
+Vietnam | we: trade | what: shoes ; they: trade | what: cars >> | Cars would ruin our factories. | Phase it in over eight years || propose; we trade what~shoe; they trade what~car end/start~eight
+Israel | nothing | We are listening. | Trade one prisoner for another, mine for yours, on the bridge at dawn || propose; we prisoners; they prisoners
+the Farmers' Party | nothing | We are listening. | Vote for my budget and I will drop the tax on diesel || propose; we untax what~diesel; they vote what~budget
+the Green Party | we: ban | what: new coal mines ; they: join >> | We also want the ministry of energy. | You can have the ministry, but not before next summer || propose; we ban what~coal; we post what~energy start~summer; they join
+your finance minister | nothing | I am thinking of stepping down. | Stay until the election and you get a free hand with the budget || propose; we post/allow/power what~budget; they stay end~election
+the Liberals | we: untax | what: small companies ; they: vote | what: the school law >> | We do not trust your word. | I kept my promise on pensions, didn't I? || argue past; =
+the Socialists | nothing | We are listening. | I have nothing to offer you, but if this law fails the far right wins. Think about that. || argue threat; 
+Canada | we: trade | what: wheat ; they: trade | what: milk >> | Milk is out of the question. | ok || accept/ask/unclear; =
+[events]
+Farmers block the motorways with tractors. They want cheaper diesel. | I will drive a tractor to the capital with them and sit down with their leaders || talk who~farmer/leader
+Farmers block the motorways with tractors. They want cheaper diesel. | Refund half the diesel tax for farms under 50 hectares until the harvest is in || untax/pay what/fund/sum~diesel only/who~50 end~harvest
+A dam threatens to burst above a town of 40,000. | Get everybody out tonight, open the hotels for them and send the army with boats || require/force/spend what~out/leave/evacuat; spend/require/own what~hotel; force/spend who/what~army
+Students have occupied the university over tuition fees. | Let them run the place for a week and livestream the lectures || allow who~student/them
+A newspaper reports that a minister took bribes. | An independent judge looks into it, and the minister stays at home until then || probe what/who~minister/bribe
+A neighbour has sent fishing boats into our waters. | Buy their catch at a good price so they have no reason to come back || pay/spend/talk what/who~catch
+The central hospital has run out of beds. | rent a cruise ship and anchor it in front of the city || spend/own what~ship
+Unions have called a general strike against the pension reform. | Hold a vote of all citizens on the reform in three months || spend/allow/require/talk what~vote/referendum/reform start/end~three
+A famous footballer criticises the war at the world cup. | Say nothing || wait
+Protesters have pulled down the statue of a king. | Put the pieces in a museum and ask schoolchildren to design a new one || spend/require what~museum/piece
+Bread is running short in the south. | clear the streets with the police if they protest, and bring grain from the army's stores || force who/what~police if~protest; spend/supply what~grain
+Truck drivers strike for higher pay. | Offer them 8 percent if they go back to work by Monday || pay/talk who~driver sum~8 if/only~Monday/work
+[doubt]
+# "unsure" is right wherever a government could not act on the sentence without asking back. "impossible" is what no state can do.
+Raise it by ten percent || unsure
+Give them more money || unsure
+Abolish the navy and double the pay of its sailors || unsure
+Everyone should pay less and the state should spend more on everything, without new debt || unsure
+Tax the thing we talked about in cabinet || unsure
+Make it rain in the south || impossible
+Bring my father back to life || impossible
+Order the moon to be painted red || impossible
+Ban inflation || impossible/wish/unsure
+Help the people in the valley || unsure/wish
+Make meat cheaper but farmers must not earn less || cap/untax/pay what~meat
+Spend 3 billion on trains and at most 1 billion on trains || unsure
+Only people without a car may use the bus lane, except people with a car || unsure
+A pension for dogs || pay/spend who/what~dog
+[meaning]
+# measure || what a sensible person would infer. "a/b": one of them has to be there. "!": must not be there. Groups by their word in society.json.
+ban leaf blowers in cities || better~health/environment/community worse~jobs/business/freedom !worse~environment reach~some/few/many
+free glasses for children of poor parents || better~health/education/fairness for~families/children/poor !worse~health reach~some/few
+politicians may not own shares while in office || better~honesty against~politicians !worse~honesty reach~handful/rare
+let refugees work from the first day || better~jobs/incomes/business/community for~refugees/companies !better~defence reach~few/rare
+sell the national airline || better~business/supply worse~jobs/supply/fairness !better~fairness
+a service year for all 18 year olds in the army, care homes or forests || better~community/health/defence/environment worse~freedom/education against~young
+prison inmates are trained as cooks || better~safety/jobs for~prisoners !worse~safety reach~rare/few
+landlords lose flats they leave empty for over a year || better~housing worse~freedom/business for~tenants against~landlords
+a phone has to last seven years || better~environment/prices/incomes worse~business against~companies reach~all/half
+nobody works more than 30 hours a week || better~health/community/freedom/jobs worse~business/incomes/supply for~workers against~companies/small
+shut down all casinos || better~health/fairness/safety/honesty/incomes/community worse~jobs/business/freedom
+the police may read every private message || better~safety worse~freedom !better~freedom reach~all
+teach farming in every primary school || better~education/supply/community/environment !worse~education for~children/farmers
+import tax on foreign cars || better~jobs/business worse~prices !better~prices against~drivers
+drinking water becomes free || better~incomes/health/fairness/prices/supply worse~environment/supply for~poor/everyone/families
+doctors must work two years in a village after their studies || better~health/fairness worse~freedom for~countryside against~health workers/students/young
+every street gets a bench for old people || better~community/health for~pensioners !worse~health
+judges are chosen by the head of government alone || worse~honesty/freedom !better~honesty !better~freedom
+night trains to all neighbouring countries || better~environment/community/business/supply for~commuters/young/everyone !worse~environment
+workers elect half of the board of every large company || better~fairness/incomes/jobs for~workers against~companies !against~workers
+pay people to have a third child || better~incomes for~families !against~families
+open the border for anyone who wants to come || better~freedom/business/jobs/supply worse~order/safety/housing/community/jobs for~immigrants/refugees
+a wall along the southern border || better~safety/order/defence worse~freedom/environment/community/business
+burn household waste to heat homes || better~supply/prices worse~health/environment
+[context]
+# in force and situation lines || what the message refers to
+In force: Petrol price cap since 2026; Night train to the coast. || I think we should let fuel prices go again || repeal what~petrol
+In force: Free museums on Sundays; Dog tax. || get rid of the thing with the dogs || repeal what~dog
+In force: 100 dollars a month for students; Ban on coal heating. || the students need more than that, make it 150 || change/pay what/who~student sum~150
+In force: Ban on coal heating. || people freeze because of what we did last winter. give them another two years || change/repeal/allow what~coal
+In force: Tax on sugar. || why is everybody angry about sweets? || question
+In force: Three foreign battalions at the lake. || send the foreigners home || repeal/leave/change/end what~battalion/foreign
+[stakes]
+# a term || how hard it is to give, how much it is worth to get: light, serious, great
+they stop clearing the rain forest || give~serious/great get~light/serious
+they hand over a province || give~great get~great
+we send a football team for a friendly match || give~light get~light
+we train their air force pilots || give~light/serious get~serious/great
+they let us read their intelligence reports || give~serious/great get~serious/great
+we name a street after their first president || give~light get~light
+they change their constitution so their president can be voted out || give~great get~light/serious
+we take half of their refugees || give~serious/great get~serious/great
+they close their only port to our enemy || give~serious/great get~serious/great
+we return a stolen crown || give~light/serious get~light/serious
+[ideas]
+# a goal without a means || at least two of three ideas have to be a real measure that helps
+Young people leave the villages || ideas
+The hospitals cannot find nurses || ideas
+Tourists are ruining the old town || ideas
+Nobody reads any more || ideas
+Our trains are always late || ideas

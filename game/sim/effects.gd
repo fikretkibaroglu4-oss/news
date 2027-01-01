@@ -80,6 +80,8 @@ static func apply(sim: Sim, effects: Array, id: String, vars: Dictionary, cause:
 		elif e.has("loyalty"):
 			var m := SimCabinet.at(sim, vars.get("post", "economy"))
 			m["loyalty"] = clampf(float(m["loyalty"]) + float(e["loyalty"]), 0.0, 100.0)
+		elif e.has("law"): SimMade.amend(sim, vars.get("law", ""), e["law"])   # player-written
+		elif e.has("pact"): SimPact.enter(sim, vars["table"])   # player-written
 		elif e.has("resign"):
 			SimCabinet.resign(sim, vars.get("post", "economy"))
 		elif e.has("rival"):

@@ -27,6 +27,8 @@ static func effects_of(sim: Sim, p: Dictionary) -> Array:
 		"lever": return SimLevers.effects(sim, p["id"], int(p["by"]))
 		"policy": return sim.content["policies"][p["id"]]["effects"]
 		"own": return SimOwn.effects(sim, p)
+		"made": return SimMade.effects(sim, p["acts"]) if p.get("way", "") != "end" else []   # player-written
+		"pact": return SimPact.effects(sim, p["table"])   # player-written
 		"action": return sim.content["actions"][p["id"]].get("effects", [])
 		"project": return (SimProjects.spec(sim, p["id"])["effects"] as Array) + [{"m": "balance", "shift": -float(SimProjects.spec(sim, p["id"])["bill"]), "for": int(SimProjects.spec(sim, p["id"])["months"])}]
 		"statement": return SimStatement.effects(sim, p)
@@ -52,6 +54,8 @@ static func _area(sim: Sim, p: Dictionary) -> String:
 		"lever": return sim.content["levers"][p["id"]]["area"]
 		"policy": return sim.content["policies"][p["id"]]["area"]
 		"own": return sim.content["measures"][p["id"]]["area"]
+		"made": return SimMade.area(p["acts"], sim)   # player-written
+		"pact": return "world"   # player-written
 		"project": return SimProjects.spec(sim, p["id"])["area"]
 		"event": return sim.content["events"][sim.desk_item(p["id"])["id"]].get("topic", "state") if not sim.desk_item(p["id"]).is_empty() else "state"
 		"action": return "world"

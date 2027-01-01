@@ -299,6 +299,8 @@ func why_not(p: Dictionary) -> String:
 			return SimParliament.why_not(self, int(p["id"]))
 		"own":
 			return SimOwn.why_not(self, p)
+		"made": return SimMade.why_not(self, p)   # player-written
+		"pact": return SimPact.why_not(self, p)   # player-written
 		"statement":
 			return SimStatement.why_not(self, p)
 		"rival":
@@ -407,6 +409,8 @@ func end_month() -> Dictionary:
 				if (e["vars"] as Dictionary).has("other"): SimMemory.tie(self, e["vars"]["other"], e["id"], "No answer", ev["ignored"].get("effects", []), false)
 	SimDelegation.step(self)
 	SimStatement.step(self)
+	SimMade.step(self)   # player-written
+	SimPact.step(self)   # player-written
 	SimProjects.step(self)
 	SimWorld.step(self)
 	SimEffects.index_mods(self)
@@ -485,6 +489,8 @@ func _resolve(p: Dictionary) -> void:
 			SimParliament.seek(self, int(p["id"]))
 		"own":
 			SimOwn.resolve(self, p)
+		"made": SimMade.resolve(self, p)   # player-written
+		"pact": SimPact.sign(self, p)   # player-written
 		"statement":
 			SimStatement.resolve(self, p)
 		"rival":

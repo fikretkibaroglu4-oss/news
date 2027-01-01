@@ -1,0 +1,129 @@
+# What follows from a measure nobody prepared. Written by hand: measure || why | reach | felt | better | worse | for | against
+# reach: all, half, many, some, few, rare, handful (how many people it touches directly). felt: strongly, somewhat, hardly.
+# better and worse: incomes jobs prices business health education housing safety order freedom fairness honesty environment defence community supply
+# ("prices" better means cheaper, "supply" is energy, water, food and transport.) for and against: groups of society.json.
+Grandparents who look after their grandchildren get 150 dollars a month || Grandparents are paid for work they do anyway, and parents find it easier to take a job | some | somewhat | incomes, jobs, community | - | pensioners, families | -
+tax advertising aimed at children || Children see fewer ads for sweets and toys, while broadcasters and toy makers earn less | many | hardly | health | business | families | companies
+Free public wifi in every park, paid by the phone companies || Everyone can get online outdoors, and phone companies sell fewer contracts | many | somewhat | education, community | business | young people, students | companies
+no homework in primary schools || Children have free afternoons, but those who need practice fall behind | many | strongly | community, health | education | children | teachers
+solar roofs on all new supermarkets || More clean power from roofs that were empty, at some cost to the chains | few | hardly | environment, supply | business | - | companies
+Bank bosses may earn at most 20 times what a cashier earns || The gap in pay shrinks where people resent it most, and some bankers move abroad | handful | somewhat | fairness | business | workers | banks, people on very high incomes
+Buy back the water works from private owners || The public decides on the price of water again, and the state has to run it well | all | somewhat | prices, fairness, supply | business | everyone | companies
+shut down the horse races || Animals are spared, while stables and betting shops lose their income | few | hardly | honesty | jobs, community | - | small businesses
+50,000 dollars for dentists who open a practice in a small town || People in small towns no longer travel hours to a dentist | few | somewhat | health, fairness | - | people in the countryside, health workers | -
+Plant ten million trees with the help of the unemployed || People without work earn something, and the country gets shade and timber | some | somewhat | environment, jobs | - | unemployed people, people in the countryside | -
+Shops may open on Sundays if they pay double wages || Shopping gets easier and staff can earn more, but small shops cannot keep up and families lose a common day | half | somewhat | freedom, incomes, business | community | low-paid workers, companies | small businesses, believers
+A savings account of 500 dollars for every newborn || Every child starts adult life with something, whatever the parents have | few | somewhat | fairness, incomes | - | families | -
+No new gas heaters from 2029 || Homes slowly stop burning gas, but a new heater costs owners more | half | strongly | environment, supply | prices, freedom | - | landlords
+All parties must publish their large donors || Everyone can see who pays for politics, and hidden favours get harder | all | hardly | honesty | - | journalists, everyone | politicians, companies
+One free trip a year to the sea for children from coal towns || Children who never leave their town see something else | few | somewhat | community, fairness | - | children, people on low incomes | -
+An agency that checks the algorithms of insurers || People are no longer turned down by a program without a reason | many | hardly | fairness, freedom | business | everyone | banks
+a ceiling on ticket prices for concerts || More people can afford a concert, but fewer big acts come | some | somewhat | prices, community | business | young people | artists
+Hunters pass an eye test every three years || Fewer accidents in the woods | few | hardly | safety | - | people in the countryside | -
+Three cannabis plants at home are legal || Small growers are no longer criminals, dealers lose customers, and some people smoke more | some | somewhat | freedom, safety | health | young people | -
+Workers may buy their factory with a state loan if it closes || Towns keep their employer, though some of these firms will fail again | few | somewhat | jobs, fairness | - | workers | -
+Nobody under 14 on social networks || Children sleep better and are bullied less, but the ban is easy to get round | some | strongly | health, education | freedom | families, teachers | companies, children
+90 dollars for each ton of waste that is dumped || Dumping becomes expensive, so firms sort and recycle, and a few tip it in the woods | some | hardly | environment | business | - | companies
+A four day week at full pay for everyone over 60 || Older workers stay healthy and stay in work, and firms pay more for each hour | some | strongly | health, community | business, supply | pensioners, workers | companies
+Every town that takes in refugees gets a new school || Towns have a reason to say yes, and everyone's children gain from it | few | somewhat | education, community, housing | - | refugees, families | -
+Nobody is evicted in winter || Nobody ends up on the street in the cold, and landlords carry the unpaid rent | few | strongly | housing, health, fairness | business | tenants, homeless people | landlords
+Cars that fail our emission tests may not be exported || Poorer countries stop getting our dirtiest cars, and dealers lose a market | few | hardly | environment | business | - | small businesses
+Doctors from abroad may work here after an exam || Waiting times get shorter, though their own countries miss them | many | somewhat | health, supply | - | sick people and their carers, immigrants | health workers
+The voting age is lowered to 16 || Young people have a say, and parties start to care about them | few | somewhat | freedom, community | - | young people | -
+Prisoners get a month off for each trade certificate || Prisoners leave with a skill and find work, so fewer come back | rare | hardly | safety, jobs | - | prisoners | police officers
+The grain reserve is opened when the harvest fails || Bread stays affordable in a bad year and nobody has to hoard | all | strongly | prices, supply, order | - | people on low incomes, everyone | farmers
+Free houses for teachers in poor districts || Good teachers stay where they are needed most | few | somewhat | education, fairness | - | teachers, children | -
+Move half of the ministries out of the capital || Other cities gain jobs, rents in the capital ease, and officials have to move | some | somewhat | fairness, housing, jobs | freedom | people in the countryside | public employees
+Employers pay for commutes longer than an hour || Workers keep more of their wage, and firms prefer people who live near | some | somewhat | incomes | business, jobs | commuters, workers | companies
+Trains are free for everyone under 25 || Young people travel and drive less, and trains get crowded | many | strongly | incomes, environment, freedom | supply | young people, students | -
+A break every two hours in the heat for farm workers || Fewer workers collapse in the fields, and the harvest takes longer | some | strongly | health, safety | business | farmers, workers | companies
+Pharmacies may prescribe antibiotics || Sick people get help faster, but the drugs are used too often and stop working | many | somewhat | health, supply | health | sick people and their carers | health workers
+No lorries through villages at night || Villagers sleep, and goods arrive later and cost a little more | some | somewhat | health, community | prices, business | people in the countryside | drivers
+A tenth of the oil income goes into a fund for the grandchildren || The country saves for the day the oil runs out, and has less to spend now | all | hardly | fairness | - | children, young people | -
+Foreign investors need approval to buy ports and power lines || Nobody abroad can switch off our lights, and some investors stay away | all | hardly | defence, supply | business | - | companies
+Every new home has a shelter in the cellar || People are safer in a war, and every new flat costs more | many | somewhat | defence, safety | housing, prices | - | companies, tenants
+100 citizens drawn by lot decide where the airport goes || People accept a decision they made themselves, even if it takes longer | many | hardly | honesty, community, order | - | everyone | politicians
+Students repay loans only once they earn enough || Children of poor parents dare to study | some | strongly | education, fairness | - | students, people on low incomes | banks
+Cash payments above 3,000 dollars are banned || Money from crime is harder to hide, and honest people lose some privacy | some | hardly | honesty, safety | freedom | police officers | small businesses
+Electricity costs half at night || Factories and washing machines run at night, and the grid is used more evenly | all | somewhat | prices, supply | - | companies, families | -
+A climate charge on beef || People eat less beef, which helps the climate and hits cattle farmers and poorer buyers | half | strongly | environment, health | prices, incomes | - | farmers, people on low incomes
+Fathers get three months of leave of their own || Fathers see more of their children, and women lose fewer chances at work | few | strongly | community, fairness | business | families, women | small businesses
+One person may own at most ten flats || Big landlords have to sell, more people can buy, and fewer new flats are built for rent | rare | somewhat | fairness, housing | housing, business, freedom | tenants, young people | landlords
+Bring wolves back to the mountains || Forests recover because deer move on, and shepherds lose sheep | few | somewhat | environment | safety, incomes | - | farmers, people in the countryside
+Ministers fly economy || It saves little, but people see that the rules are the same for all | handful | hardly | fairness, honesty | - | everyone | politicians
+The army may never be used against our own people || A government can no longer shoot its way out of a crisis | all | hardly | freedom, order | - | everyone | soldiers
+Delivery apps have to employ their riders || Riders get sick pay and a fixed wage, deliveries cost more and some riders lose the job | few | strongly | fairness, incomes, health | prices, jobs, business | low-paid workers | companies
+Two old rules go for each new one || Firms spend less time on forms, and now and then a useful rule is lost | all | hardly | business | safety | companies, small businesses | public employees
+Farmers may not burn stubble any more || The air in the cities clears in autumn, and farmers need other machines | some | somewhat | health, environment | business | everyone | farmers
+Insurance against drought for small farmers || A bad year no longer costs a family its farm | some | strongly | incomes, supply | - | farmers | -
+A reward of a million for a vaccine against malaria || Laboratories work on something that saves lives but never paid | handful | hardly | health, education | - | health workers | -
+Build a city for a million people in the desert || It gives builders work for decades, needs enormous amounts of water and money, and may stay empty | many | somewhat | jobs, housing, business | environment, supply | workers, companies | minorities
+Bring all troops home from missions abroad || Soldiers' families are relieved, and allies wonder whether they can count on us | few | somewhat | community | defence | soldiers, families | soldiers
+Nobody over 75 may sit in parliament || Parliament gets younger, and voters are told whom they may not choose | handful | somewhat | community | freedom, fairness | young people | pensioners, politicians
+Moving costs are paid for families who leave the capital for a small town || Small towns get children and customers again, and the capital has more free flats | few | somewhat | housing, community, fairness | - | families, people in the countryside | -
+School fees are scrapped for girls || Girls stay in school longer, marry later and earn more | some | strongly | education, fairness, health | - | women, families | -
+Every church, mosque and temple opens its books || People see where the donations go, and believers feel suspected | many | somewhat | honesty | freedom, community | journalists | believers
+Food stamps for poor households || Poor children eat properly, and village shops sell more | many | strongly | health, fairness, incomes | - | people on low incomes, children | -
+Land is given back to indigenous villages || An old wrong is put right, and today's owners have to go | few | strongly | fairness, community, environment | order, business | minorities | farmers, companies
+Sixteen year olds may drive tractors || Farms get help from their own children, and there will be more accidents | few | hardly | supply, freedom | safety | farmers, young people | -
+Every law expires after ten years || Old laws have to prove they are useful, and firms never know what will last | all | hardly | honesty | business, order | - | public employees
+Gasoline is rationed to 40 litres a month || Everyone gets some fuel in the shortage, a black market grows, and people in the country suffer most | half | strongly | supply, fairness | freedom, business, honesty | people on low incomes | drivers, people in the countryside
+Write off debts under 1,000 dollars || Many poor families can breathe again, and lenders become careful | some | strongly | incomes, fairness | business | people on low incomes | banks
+Robots that replace workers are taxed like workers || Workers keep their jobs for longer, and factories invest elsewhere | few | somewhat | jobs, fairness | business | workers | companies
+Free legal advice in every town hall || People without money learn what they are entitled to | many | hardly | fairness, honesty | - | people on low incomes, tenants | -
+No ads for loans on television || Fewer families slip into debt | some | hardly | incomes | business | people on low incomes | banks
+A third of council seats are reserved for women || Women decide on matters that men overlooked, and some men feel passed over | half | somewhat | fairness, community | freedom | women | men
+Hospitals publish their infection rates || Hospitals wash their hands more carefully because everyone can compare | many | hardly | health, honesty | - | sick people and their carers | health workers
+Former politicians may not lobby for two years || Ministers stop doing favours for their next employer | handful | hardly | honesty | - | everyone | politicians, companies
+Electric stoves for homes that cook with wood || Women and children breathe less smoke, forests are spared, and the grid has to carry it | many | strongly | health, environment | supply | women, people on low incomes | -
+The sales tax on repairs is abolished || Repairing pays off again and less is thrown away | all | hardly | environment, prices, jobs | - | small businesses | companies
+The senate is abolished || Laws pass faster with one check less on the government | handful | somewhat | business | freedom, honesty | - | politicians, people in the countryside
+Only electric taxis in big cities after 2031 || The air in the cities gets better, and drivers have to buy a new car | few | somewhat | health, environment | prices, incomes | everyone | drivers, small businesses
+The internet is switched off during demonstrations || Protesters cannot organise and nobody can show what happens to them | all | strongly | - | freedom, business, honesty, order | police officers | everyone, journalists
+Strikes are forbidden in hospitals || Patients are always cared for, and nurses lose the one thing that made anyone listen | few | somewhat | health, supply | freedom, fairness | sick people and their carers | health workers
+Lessons only in the national language || Newcomers learn it faster, and minorities feel pushed aside | many | strongly | education | freedom, community, fairness | - | minorities, immigrants
+A tax of 50 percent on inheritances above ten million || Less wealth stays in the same few families, and some of them leave | rare | somewhat | fairness | business, freedom | - | people on very high incomes
+Retirement at 60 for everyone || People get more good years, while fewer workers pay for more pensions | many | strongly | health, freedom | supply, business | workers, pensioners | young people, companies
+Retirement only at 70 || The pension system stays affordable, and people in hard jobs wear out first | half | strongly | business, supply | health, freedom, fairness | young people | workers
+Every household gets a hen || Poor families have eggs, and somebody has to clean up | all | somewhat | supply, community | health | people on low incomes, people in the countryside | -
+Close half of the airports || Fewer planes and less noise, longer journeys, and many jobs gone | some | strongly | environment, health | jobs, business, supply | - | workers, companies
+Legalise brothels || Women there can go to the police, and trafficking becomes harder to spot | few | somewhat | health, freedom, safety | safety | women | believers
+Ban the burqa || Some call it liberation, and the women concerned stay at home | rare | strongly | - | freedom, community, order | - | believers, minorities
+Corporal punishment returns to schools || Children are afraid instead of curious | many | strongly | - | education, health, freedom | - | children, families
+Every citizen carries a card with all health data || Doctors see at once what a patient has, and so may others | all | somewhat | health, supply | freedom | health workers | -
+Cameras with face recognition at every corner || Thieves are caught sooner, and nobody walks unseen any more | all | strongly | safety | freedom | police officers | journalists, minorities
+Sell weapons to both sides of a war || Arms makers earn well, and nobody trusts us afterwards | handful | somewhat | business, jobs | honesty, defence | companies | -
+Military service for women as well || The army can choose from twice as many, and women carry the same duty as men | many | strongly | defence, fairness | freedom | soldiers, men | women, young people
+Guards on every school bus || Parents feel safer, though little ever happened there | many | somewhat | safety, jobs | - | families | -
+Cheap flats for nurses next to the hospital || Hospitals find staff again | rare | somewhat | health, housing | - | health workers, sick people and their carers | -
+The state prints money to pay its debts || Debts are paid on paper, and savings and wages lose their worth | all | strongly | - | prices, incomes, business, order | - | everyone, pensioners
+Interest free loans for women who start a business || More women earn their own money, and some loans are never repaid | few | somewhat | business, jobs, fairness | - | women, small businesses | banks
+Ban imports of cheap clothes || Local tailors sell again, and poor families pay more for a shirt | all | strongly | jobs, environment | prices, incomes | workers, small businesses | people on low incomes
+A month without cars in the city centre || People hear the birds and shops fear for their customers | many | strongly | health, environment, community | freedom, business | families | drivers, small businesses
+An app where citizens vote on part of the city budget || People see their own idea built, mostly those who have a phone and time | many | hardly | community, honesty, freedom | - | young people, everyone | politicians
+Amnesty for people who paid no taxes if they pay now || Money comes in at once, and the honest feel like fools | few | somewhat | business | fairness, honesty | people on very high incomes | workers
+Medicines are made by a state company || Cheap medicines are always there, and new ones come from elsewhere | many | somewhat | prices, health, supply | business | sick people and their carers | companies
+Fine people who do not vote || Nearly everyone votes, and some just to avoid the fine | all | somewhat | community | freedom | - | young people
+Fees for every visit to the doctor || Waiting rooms get emptier, and the poor come too late | all | strongly | supply | health, fairness, incomes | - | people on low incomes, sick people and their carers
+Half the army works on flood walls || The walls are finished sooner, and the border is thinly guarded | few | somewhat | safety, housing | defence | people in the countryside | soldiers
+Schools teach how to spot fake news || Lies spread less easily in a few years | many | hardly | education, honesty | - | teachers, journalists | -
+Journalists need a licence from the state || Who annoys the government loses the licence | rare | strongly | - | freedom, honesty | - | journalists, everyone
+Every village gets a shop run by the state || Old people can buy bread without a car, and private shops cannot compete | many | strongly | supply, community, fairness | business | people in the countryside, pensioners | small businesses
+Ban hunting || Animals are left alone, and boar eat the crops | few | somewhat | environment | freedom, supply | - | people in the countryside, farmers
+Football stadiums pay for their own police || Clubs spend more on order, and tickets get dearer | some | hardly | fairness, safety | prices | police officers | companies
+Make the ID card free || It is a small thing that helps those who have least | all | hardly | fairness, incomes | - | people on low incomes | -
+Rent of state land to foreign farmers for 50 years || Money and machines come in, and local farmers lose grazing land | some | strongly | business, supply | fairness, order, environment | companies | farmers, people in the countryside
+Nationalise all banks || The state decides who gets credit, and savers run to take their money out | half | strongly | fairness | business, freedom, order | - | banks, companies
+Flat tax of 15 percent for all || High earners gain most, filling in the form gets easy, and the state has less to give | half | strongly | business, incomes | fairness | people on very high incomes, companies | people on low incomes
+A curfew for teenagers at ten || Streets are quieter and teenagers resent it | some | strongly | order, safety | freedom | pensioners | young people
+Every school gets a garden and a cook || Children eat well and know where a carrot comes from | many | somewhat | health, education, community | - | children, families | -
+Insects as food in the army || It is cheap and the soldiers hate it | few | somewhat | environment, supply | community | - | soldiers
+Mine the sea bed for metals || New metals for batteries, and damage nobody can repair | handful | hardly | business, supply | environment | companies | farmers
+Recognise the neighbour's medical degrees || Nurses can work on both sides of the border | few | hardly | health, freedom, supply | - | health workers, immigrants | -
+Put unused churches at the disposal of homeless people || Empty buildings give shelter, and some believers object | rare | somewhat | housing, community, health | - | homeless people | believers
+Charge people who were rescued in the mountains || Hikers take more care, and a few do not call for help | rare | hardly | safety, fairness | safety | - | -
+Triple the pay of judges || Judges have less reason to take bribes, and teachers ask why not them | rare | hardly | honesty | fairness | - | teachers, public employees
+Ban dogs from playgrounds || Children play in clean sand | many | hardly | health, safety | freedom | families | -
+Free contraception || Fewer unwanted pregnancies and fewer infections | half | somewhat | health, freedom, fairness | - | women, young people | believers
+A public holiday for every religion || Everyone's feast counts, and firms lose working days | all | somewhat | community, freedom, fairness | business | believers, minorities, workers | companies
+Let cities go bankrupt || Lenders look more closely, and a broke city closes its pools and libraries | some | strongly | honesty | community, supply, order | - | public employees, everyone

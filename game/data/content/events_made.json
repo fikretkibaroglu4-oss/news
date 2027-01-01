@@ -1,0 +1,29 @@
+{
+"law_protest": {"topic": "state", "chained": true, "title": "Protests against “{law}”", "text": "The {group} are on the streets in several cities. They want the law withdrawn.", "why": "", "options": [
+ {"label": "Repeal the law", "hint": "Ends the protest. Those the law was for will not forget it.", "result": "The law is withdrawn and the crowds went home.", "effects": [{"law": "end"}, {"m": "stability", "now": 1}]},
+ {"label": "Meet them half way", "hint": "The law stays, a quarter smaller.", "result": "A milder form of the law takes effect.", "effects": [{"law": "trim"}, {"m": "stability", "now": 1}, {"m": "approval", "now": 0.5}]},
+ {"label": "Stand by the law", "hint": "Firm. The protest may last.", "result": "The government did not move. The protests became smaller week by week.", "effects": [{"m": "stability", "now": -1}], "chance": 0.6, "else": {"result": "The protests spread to other groups.", "effects": [{"m": "stability", "now": -3}, {"m": "approval", "now": -2}]}}],
+ "ignored": {"result": "Nobody from the government came. The protests spread.", "effects": [{"m": "stability", "now": -2.5}, {"m": "approval", "now": -1.5}]}},
+"law_more": {"topic": "society", "chained": true, "title": "They ask for more than “{law}” gives", "text": "The {group} say the law has helped, and that it no longer goes far enough.", "why": "", "options": [
+ {"label": "Extend it by a quarter", "hint": "Costs a quarter more.", "result": "The law now gives a quarter more.", "effects": [{"law": "grow"}, {"m": "approval", "now": 1}]},
+ {"label": "Keep it as it is", "hint": "Some disappointment.", "result": "The law stays as it was written.", "effects": [{"m": "approval", "now": -0.8}]}],
+ "ignored": {"result": "They got no answer.", "effects": [{"m": "approval", "now": -1}]}},
+"law_costly": {"topic": "economy", "chained": true, "title": "“{law}” costs more than planned", "text": "The ministry expects to be a fifth over its estimate by the end of the year.", "why": "", "options": [
+ {"label": "Pay the difference", "hint": "The law works on. The deficit grows a little.", "result": "The budget was raised.", "effects": [{"m": "balance", "shift": -0.15, "for": 12}]},
+ {"label": "Cut it back by a quarter", "hint": "Keeps to the budget. Some lose what they had.", "result": "The law was trimmed to fit its budget.", "effects": [{"law": "trim"}, {"m": "approval", "now": -1}]},
+ {"label": "End the law", "hint": "Saves the money and costs trust.", "result": "The law was repealed.", "effects": [{"law": "end"}]}],
+ "ignored": {"result": "The bills were paid out of reserves.", "effects": [{"m": "balance", "shift": -0.2, "for": 12}]}},
+"law_dry": {"topic": "economy", "chained": true, "title": "The money for “{law}” is drying up", "text": "Less comes in from the tax that pays for it, as people find ways round it.", "why": "", "options": [
+ {"label": "Pay for it from the budget", "hint": "The law is safe. The deficit grows.", "result": "The law is now paid from the general budget.", "effects": [{"law": "gone"}]},
+ {"label": "Send more tax inspectors", "hint": "May bring the money back.", "result": "The inspectors brought most of it back.", "effects": [{"m": "integrity", "now": 0.6}], "chance": 0.6, "else": {"result": "The inspectors found little.", "effects": [{"law": "gone"}]}},
+ {"label": "Cut the law back by a quarter", "hint": "Fits the money there is.", "result": "The law was trimmed.", "effects": [{"law": "trim"}]}],
+ "ignored": {"result": "The gap was filled with new debt.", "effects": [{"law": "gone"}]}},
+"law_copied": {"topic": "world", "chained": true, "title": "Other countries look at “{law}”", "text": "Delegations from three governments have asked to see how the law works.", "why": "", "options": [
+ {"label": "Invite them", "hint": "Good for your standing abroad.", "result": "The visitors left impressed, and the papers at home noticed.", "effects": [{"everyone": 1.5}, {"m": "approval", "now": 1}]},
+ {"label": "Leave it to the ministry", "hint": "Nothing lost.", "result": "The ministry sent a report.", "effects": [{"m": "approval", "now": 0.2}]}],
+ "ignored": {"result": "The requests were not answered.", "effects": []}},
+"pact_proposal": {"topic": "world", "chained": true, "title": "{other} proposes an agreement", "text": "{terms}", "why": "", "options": [
+ {"label": "Accept the agreement", "hint": "Takes effect this month.", "result": "The agreement with {other} was signed in {capital}.", "effects": [{"pact": "enter"}]},
+ {"label": "Decline", "hint": "Some disappointment in {other_capital}.", "result": "{other} regretted your answer.", "effects": [{"rel": -3}]}],
+ "ignored": {"result": "{other} withdrew its proposal.", "effects": [{"rel": -4}]}}
+}

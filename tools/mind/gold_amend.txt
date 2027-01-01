@@ -1,0 +1,69 @@
+[amend]
+pay | who: widows | sum: 90 dollars a month >> widowers too please || pay | who: widows and widowers | sum: 90 dollars a month
+pay | who: widows | sum: 90 dollars a month >> 90 is an insult, make that 140 || pay | who: widows | sum: 140 dollars a month
+pay | who: midwives | sum: 2,000 dollars >> every year, not once || pay | who: midwives | sum: 2,000 dollars a year
+tax | what: plastic toys | sum: 10 percent >> start with 5 and go to 10 next year || tax | what: plastic toys | sum: 5 percent\ntax | what: plastic toys | sum: 10 percent | start: next year
+spend | what: a tunnel under the bay | sum: 3 billion dollars >> private investors should carry half || spend | what: a tunnel under the bay | sum: half of 3 billion dollars
+spend | what: a tunnel under the bay | sum: 3 billion dollars >> over how many years is that? || question
+spend | what: a tunnel under the bay | sum: 3 billion dollars >> and a cycle path on top || spend | what: a tunnel under the bay | sum: 3 billion dollars\nspend | what: a cycle path on top of the tunnel under the bay
+ban | what: lead shot >> hunters get a year to change || ban | what: lead shot | start: in a year
+ban | what: lead shot >> isn't that banned already? || question
+ban | what: night flights | except: mail >> no exceptions. || ban | what: night flights
+ban | what: night flights | except: mail >> and rescue helicopters || ban | what: night flights | except: mail and rescue helicopters
+ban | what: night flights >> what I mean is between midnight and five || ban | what: flights between midnight and five
+require | who: shops | what: take cash >> only shops with more than ten employees || require | who: shops | what: take cash | only: with more than ten employees
+require | who: shops | what: take cash >> banks as well || require | who: shops and banks | what: take cash
+require | who: shops | what: take cash >> otherwise a fine of 500 || require | who: shops | what: take cash | sum: 500
+allow | who: pharmacists | what: give vaccinations >> and vets lol, no seriously, only pharmacists with a course || allow | who: pharmacists | what: give vaccinations | only: with a course
+cap | what: taxi fares | sum: 3 dollars a kilometre >> not on public holidays || cap | what: taxi fares | sum: 3 dollars a kilometre | except: public holidays
+cap | what: taxi fares | sum: 3 dollars a kilometre >> the other way round: nobody may charge LESS than that || require | what: taxi fares of at least | sum: 3 dollars a kilometre
+own | what: the salt mines >> only 51 percent || own | what: the salt mines | sum: 51 percent
+sell | what: the old ministry >> not below 30 million || sell | what: the old ministry | sum: not below 30 million
+sell | what: the old ministry >> rent it out instead || allow | what: rent out the old ministry
+save | what: ministry travel | sum: half >> less drastic, a quarter || save | what: ministry travel | sum: a quarter
+save | what: ministry travel | sum: half >> and give it to the orphanages || save | what: ministry travel | sum: half\nspend | what: the orphanages | fund: cuts to ministry travel
+pay | who: tenants | sum: 70 dollars a month\ncap | what: rents >> one of the two is enough, drop the payment || cap | what: rents
+pay | who: tenants | sum: 70 dollars a month\ncap | what: rents >> limit both to three years || pay | who: tenants | sum: 70 dollars a month | end: three years\ncap | what: rents | end: three years
+pay | who: tenants | sum: 70 dollars a month\ncap | what: rents >> swap it: cap first, and the money only if that fails || cap | what: rents\npay | who: tenants | sum: 70 dollars a month | if: the cap fails
+untax | what: baby food | fund: tax on champagne >> champagne won't bring in enough. add caviar and cigars || untax | what: baby food | fund: tax on champagne, caviar and cigars
+untax | what: baby food >> where do we get the money? || question
+untax | what: baby food >> cuts in the defence ministry will pay for it || untax | what: baby food | fund: cuts to the defence ministry
+untax | what: baby food >> diapers, too || untax | what: baby food and diapers
+spend | what: sea walls | fund: borrowing >> no || unsure | ask: No to the sea walls, or only to borrowing for them?
+spend | what: sea walls | fund: borrowing >> no debt! || spend | what: sea walls
+spend | what: sea walls | sum: 1 billion dollars >> half now, half in 2029 || spend | what: sea walls | sum: half of 1 billion dollars\nspend | what: sea walls | sum: half of 1 billion dollars | start: 2029
+spend | what: sea walls | sum: 1 billion dollars >> the cities pay a fifth || spend | what: sea walls | sum: 1 billion dollars | fund: the cities pay a fifth
+pay | who: veterans | what: therapy | end: 2028 >> why would it end? they need it for life || pay | who: veterans | what: therapy
+pay | who: veterans | what: therapy >> this also goes for their kids || pay | who: veterans and their kids | what: therapy
+pay | who: farmers | sum: 200 dollars per cow >> at most 30 cows each || pay | who: farmers | sum: 200 dollars per cow | only: at most 30 cows each
+pay | who: farmers | sum: 200 dollars per cow >> per goat, sorry || pay | who: farmers | sum: 200 dollars per goat
+pay | who: farmers | sum: 200 dollars per cow >> the ones in the drought areas first || pay | who: farmers in the drought areas | sum: 200 dollars per cow
+tax | what: crypto profits | sum: 30 percent >> exempt the first thousand || tax | what: crypto profits | sum: 30 percent | except: the first thousand
+tax | what: crypto profits | sum: 30 percent >> I'd rather ban it altogether || ban | what: crypto
+tax | what: crypto profits | sum: 30 percent >> spend that on cyber police || tax | what: crypto profits | sum: 30 percent\nspend | what: cyber police | fund: tax on crypto profits
+spend | what: 40 kindergartens\nspend | what: a stadium >> kindergartens matter more. 60, and leave the stadium for later || spend | what: 60 kindergartens
+spend | what: 40 kindergartens >> open them until eight in the evening || spend | what: 40 kindergartens open until eight in the evening
+spend | what: 40 kindergartens >> where's the catch? || question
+spend | what: 40 kindergartens >> in the poorest districts, please, and free of charge for siblings || spend | what: 40 kindergartens in the poorest districts\npay | who: siblings | what: kindergartens
+allow | who: women | what: work night shifts >> that was clumsy. everyone may || allow | who: everyone | what: work night shifts
+require | who: car makers | what: a ten year warranty >> too long for small makers. five for them || require | who: car makers | what: a ten year warranty\nrequire | who: small car makers | what: a five year warranty
+require | who: car makers | what: a ten year warranty >> start over. I want a tax on big cars || tax | what: big cars
+require | who: car makers | what: a ten year warranty >> perfect || require | who: car makers | what: a ten year warranty
+pay | who: parents | what: a cot >> if they want one || pay | who: parents | what: a cot | only: if they want one
+pay | who: parents | what: a cot >> add a pram and a book || pay | who: parents | what: a cot, a pram and a book
+pay | who: students | what: rent | sum: 180 dollars a month >> but stop paying when they fail twice || pay | who: students | what: rent | sum: 180 dollars a month | end: they fail twice
+pay | who: students | what: rent | sum: 180 dollars a month >> a little less || pay | who: students | what: rent | sum: a little less than 180 dollars a month
+pay | who: students | what: rent | sum: 180 dollars a month >> for the capital 250 || pay | who: students | what: rent | sum: 180 dollars a month\npay | who: students in the capital | what: rent | sum: 250 dollars a month
+ban | what: private security firms >> wait, hospitals need them || ban | what: private security firms | except: hospitals
+ban | what: private security firms >> what would they do all day then? || question
+ban | what: private security firms >> and hire their people into the police || ban | what: private security firms\nspend | what: hire their people into the police
+spend | what: a dam | if: lenders agree >> forget the lenders, we do it anyway || spend | what: a dam
+spend | what: a dam >> only after the villages have been asked || spend | what: a dam | only: after the villages have been asked
+pay | who: truckers | sum: 400 dollars | end: six months >> extend it by another six || pay | who: truckers | sum: 400 dollars | end: twelve months
+pay | who: truckers | sum: 400 dollars | end: six months >> what about bus drivers? || question
+pay | who: truckers | sum: 400 dollars | end: six months >> bus drivers should have it as well || pay | who: truckers and bus drivers | sum: 400 dollars | end: six months
+tax | what: flights >> what do you think of this? || question
+tax | what: flights >> short ones, under 500 km || tax | what: flights under 500 km
+tax | what: flights >> 20 dollars each || tax | what: flights | sum: 20 dollars each
+tax | what: flights >> trains should get cheaper with that money || spend | what: cheaper trains | fund: tax on flights
+tax | what: flights >> blah || unclear

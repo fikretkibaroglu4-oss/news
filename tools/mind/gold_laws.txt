@@ -1,0 +1,209 @@
+[laws]
+bro just make trains free for everyone under 25 || pay | who: everyone under 25 | what: trains
+we need like 500 new ambulances asap || spend | what: 500 new ambulances
+Farm workers must get a break every two hours once it is hotter than 32 degrees || require | who: farm workers | what: a break every two hours | if: it is hotter than 32 degrees
+Take 400 million out of road building and put it into flood walls along the river || save | what: road building | sum: 400 million\nspend | what: flood walls along the river | sum: 400 million
+Whoever employs somebody without a contract pays a fine of three yearly wages || ban | what: employ somebody without a contract | sum: three yearly wages
+Pharmacies can prescribe antibiotics themselves for simple infections || allow | who: pharmacies | what: prescribe antibiotics themselves | only: simple infections
+I want each region to get back at least 60 percent of the taxes it pays || require | who: each region | what: get back the taxes it pays | sum: at least 60 percent
+Close tax loopholes for trusts and use what comes in to lower the price of insulin || cap | what: the price of insulin | fund: tax on trusts
+People on disability benefits may earn up to 800 a month without losing anything || allow | who: people on disability benefits | what: earn without losing anything | sum: up to 800 a month
+Triple the fee for second passports || tax | what: second passports | sum: triple
+A wage subsidy of 40% for companies that take on former prisoners, for the first 18 months || pay | who: companies that take on former prisoners | what: a wage subsidy | sum: 40% | end: the first 18 months
+Let widows keep the full pension of their husband || pay | who: widows | what: the full pension of their husband
+No lorry traffic through villages at night, except for milk and medicine || ban | what: lorry traffic through villages at night | except: milk and medicine
+if a company pays its boss more than 50 times the average worker, it loses all state contracts || ban | what: state contracts | only: companies that pay the boss more than 50 times the average worker
+Every household can claim one energy check a year, we cover the first 200 || pay | who: every household | what: one energy check a year | sum: the first 200
+get the tanks out of storage and repair them, max 900 million || spend | what: repair the tanks in storage | sum: max 900 million
+Set aside a tenth of oil income for a fund our grandchildren can use from 2060 || spend | what: a fund for our grandchildren | sum: a tenth of oil income | only: from 2060
+Rewild the old coal pits || spend | what: rewild the old coal pits
+We sell the gold reserve, half of it, and pay off debt with the money || sell | what: the gold reserve | sum: half\nspend | what: pay off debt | fund: sale of the gold reserve
+teachers can't be fired by text message lol make that illegal || ban | what: fire teachers by text message
+School starts at nine instead of eight from autumn || require | what: school starts at nine | start: autumn
+Free school transport for villages where the school was closed || pay | who: villages where the school was closed | what: school transport
+Cabin crews, drivers and cleaners get danger money of 15% during an epidemic || pay | who: cabin crews, drivers and cleaners | what: danger money | sum: 15% | if: an epidemic
+Foreign investors need our approval before they buy a port, a power line or a hospital || require | who: foreign investors | what: our approval before they buy a port, a power line or a hospital
+All new homes need a shelter in the cellar, we refund two thirds || require | what: a shelter in the cellar of all new homes\npay | what: a shelter in the cellar | sum: two thirds
+Small breweries pay no beer tax on their first 10,000 litres || untax | who: small breweries | what: beer | only: their first 10,000 litres
+Extend the library hours to midnight during exams || spend | what: library hours to midnight | if: exams
+A citizens' jury of 100 people drawn by lot decides where the new airport goes || require | who: a citizens' jury of 100 people drawn by lot | what: decide where the new airport goes
+Stop buying uniforms abroad. They should be made here. || ban | what: uniforms made abroad for the state
+Students repay their loans only once they earn more than 30,000 || allow | who: students | what: repay their loans later | only: once they earn more than 30,000
+Make dog owners take a course || require | who: dog owners | what: take a course
+The state railway must run at least four trains a day to every town above 5,000 inhabitants || require | who: the state railway | what: at least four trains a day | only: to every town above 5,000 inhabitants
+Put a cent on every text message and plaster the country with defibrillators || spend | what: defibrillators across the country | fund: tax on every text message
+2% of GDP for the military by 2029, and no cuts to schools for it || spend | what: the military | sum: 2% of GDP | start: 2029 | except: cuts to schools
+fund a second opinion for every cancer patient || pay | who: every cancer patient | what: a second opinion
+Hand the empty barracks over to artists for a symbolic rent of one dollar || allow | who: artists | what: use the empty barracks | sum: one dollar
+Fishing stops for three months each spring so the stocks recover, and the fishermen live on a daily allowance of 60 dollars meanwhile || ban | what: fishing | end: three months each spring\npay | who: fishermen | sum: 60 dollars a day | end: three months each spring
+No more cash payments above 3,000 || ban | what: cash payments | only: above 3,000
+We rent out soldiers to the harvest this summer || require | who: soldiers | what: help with the harvest | end: this summer
+Electricity costs half between ten at night and five in the morning || cap | what: electricity between ten at night and five in the morning | sum: half
+Scrap the television licence and pay for public television out of a levy on streaming services || untax | what: the television licence\nspend | what: public television | fund: tax on streaming services
+Let villages with fewer than 300 people share a mayor || allow | who: villages with fewer than 300 people | what: share a mayor
+An honest price on beef: 2 dollars climate charge per kilo || tax | what: beef | sum: 2 dollars per kilo
+Fathers get three months of leave that can't be handed to the mother || require | who: fathers | what: three months of leave that can't be handed to the mother
+a cap on how many flats one person can own, ten at most || cap | what: how many flats one person can own | sum: ten at most
+Each immigrant is paired with a local volunteer, and volunteers get free theatre tickets || spend | what: pair each immigrant with a local volunteer\npay | who: volunteers | what: free theatre tickets
+Put wolves back in the mountains but compensate shepherds || spend | what: put wolves back in the mountains\npay | who: shepherds | what: compensation
+We must stop paying consultants. Use our own people. || save | what: consultants
+Ministers fly economy || require | who: ministers | what: fly economy
+Put the minimum wage up to 14 dollars, in two steps, first 12 now, then 14 in a year || require | what: a minimum wage | sum: 12 dollars\nrequire | what: a minimum wage | sum: 14 dollars | start: in a year
+lower the minimum wage for under 18s only || save | what: the minimum wage | who: under 18s
+the army should never be used against our own people, write that into the constitution || ban | what: use the army against our own people
+Delivery apps have to employ their riders properly or leave || require | who: delivery apps | what: employ their riders properly
+A reward of 1 million for whoever develops a vaccine against malaria || pay | who: whoever develops a vaccine against malaria | sum: 1 million
+Cut red tape: for each new rule two old ones go || require | what: two old rules go for each new one
+Ban the burning of crop stubble and give farmers machines that plough it in || ban | what: the burning of crop stubble\npay | who: farmers | what: machines that plough it in
+Insure small farmers against drought. They pay a third, we pay the rest. || pay | who: small farmers | what: insurance against drought | sum: two thirds
+Cheap loans for anyone who wants to put a cistern on the roof || pay | who: anyone who wants to put a cistern on the roof | what: cheap loans
+Our athletes get paid for medals: 30k gold, 20k silver, 10k bronze || pay | who: athletes | what: medals | sum: 30k gold, 20k silver, 10k bronze
+Build a city from scratch in the desert, planned for a million people, half of it paid by private investors || spend | what: a city in the desert for a million people | sum: half
+Bring troops home from every mission abroad by Christmas || save | what: missions abroad | start: Christmas
+Everyone who owns a pool pays more for water in dry months || tax | who: everyone who owns a pool | what: water | if: dry months
+Nobody over 75 in parliament || ban | who: people over 75 | what: in parliament
+We pay moving costs for families who leave the capital for a small town, up to 4,000 dollars, and they must stay three years || pay | who: families who leave the capital for a small town | what: moving costs | sum: up to 4,000 dollars | only: they must stay three years
+Scratch the school fees in the whole country but start with the girls || untax | who: girls | what: school fees
+every mosque, church and temple opens its books once a year || require | who: every mosque, church and temple | what: open its books once a year
+tax breaks for filming here, 25 percent of what they spend locally || untax | who: film makers who film here | sum: 25 percent
+Limit ministers to two terms. Me too. || cap | who: ministers | what: terms | sum: two terms
+The tobacco money goes straight to lung clinics || spend | what: lung clinics | fund: tax on tobacco
+An island for start-ups where no company tax is due for ten years || untax | who: start-ups on an island | what: company tax | end: ten years
+Let people pay their taxes in six parts || allow | who: people | what: pay their taxes in six parts
+Keep petrol under 1.50 a litre whatever it costs us || cap | what: petrol | sum: 1.50 a litre
+Return the land that was taken from the indigenous villages || require | what: return the land that was taken from the indigenous villages
+Food stamps worth 90 dollars a month for households below the poverty line, but not for alcohol or cigarettes || pay | who: households below the poverty line | what: food stamps | sum: 90 dollars a month | except: alcohol or cigarettes
+Military parades cost too much, cancel them until the deficit is gone || ban | what: military parades | end: the deficit is gone
+Raise the tax on sugar a little every year until obesity falls || tax | what: sugar | sum: a little more every year | end: obesity falls
+Give the nomads a school that moves with them || spend | what: a school that moves with them | who: the nomads
+Close the border to trucks heavier than 40 tons unless they use the train || ban | who: trucks heavier than 40 tons | what: cross the border | except: they use the train
+Every ministry saves 3 percent this year, only health and education are spared || save | what: every ministry | sum: 3 percent | except: health and education | end: this year
+I'd let sixteen-year-olds drive tractors || allow | who: sixteen-year-olds | what: drive tractors
+If the currency loses more than a tenth, buy it with our reserves || spend | what: buy our currency with our reserves | if: the currency loses more than a tenth
+pensions should rise with wages, not with prices || require | what: pensions rise with wages
+guarantee everyone who finishes an apprenticeship a job for a year || pay | who: everyone who finishes an apprenticeship | what: a job | end: a year
+Ask each millionaire for a one-time 2% contribution to rebuild the south || spend | what: rebuild the south | fund: tax on each millionaire, 2% one time
+Smugglers lose their boats || own | what: boats | who: smugglers
+we swap the lawns in front of ministries for vegetable gardens lol || spend | what: vegetable gardens in front of ministries
+Subsidise heat pumps, 30 percent for everyone and 60 percent for pensioners || pay | who: everyone | what: heat pumps | sum: 30 percent\npay | who: pensioners | what: heat pumps | sum: 60 percent
+Nobody may buy farmland who doesn't farm || ban | what: buy farmland | except: farmers
+From now on every law gets an expiry date after ten years || require | what: every law gets an expiry date | sum: after ten years
+Open the archives of the secret service, but black out the names of victims || allow | what: open the archives of the secret service | except: the names of victims
+Put 50 million into teaching old people how to use computers, run by school kids who get credits for it || spend | what: teach old people how to use computers | sum: 50 million | who: school kids
+Gasoline rationing, 40 litres a month per car, as long as the blockade lasts || cap | what: gasoline | sum: 40 litres a month per car | if: the blockade lasts
+Move the clocks for the last time and then leave them alone || ban | what: moving the clocks
+Give the coast guard the power to fine yachts that anchor on sea grass || allow | who: the coast guard | what: fine yachts that anchor on sea grass
+Write off the debts of anyone who owes less than 1,000 dollars || pay | who: anyone who owes less than 1,000 dollars | what: write off the debts
+Motorways get a speed limit of 120, trucks 80 || cap | what: speed on motorways | sum: 120\ncap | who: trucks | what: speed on motorways | sum: 80
+We make a state bank that lends only to firms with fewer than 20 people || spend | what: a state bank | only: lends to firms with fewer than 20 people
+train 3000 nurses a year, and whoever works five years in a public hospital has the training paid || spend | what: train 3000 nurses a year\npay | who: nurses | what: the training | only: works five years in a public hospital
+Tax robots that replace workers like you tax workers || tax | what: robots that replace workers
+Free legal advice at every town hall on Thursdays || spend | what: legal advice at every town hall on Thursdays
+Let the market set rents again, but only for flats built after 2027 || allow | what: the market sets rents | only: flats built after 2027
+Landmines: none made, none sold, none stored || ban | what: landmines made, sold or stored
+When unemployment drops under 5%, cut the payroll tax by one point || untax | what: payroll | sum: one point | if: unemployment drops under 5%
+Give every couple that marries a tree and a piece of public ground to plant it || pay | who: every couple that marries | what: a tree and a piece of public ground
+No advertising for loans on television || ban | what: advertising for loans on television
+Emergency rooms may turn away nobody || require | who: emergency rooms | what: turn away nobody
+20 cents deposit on every can and the money from unreturned cans goes to beach cleaning || require | what: a deposit on every can | sum: 20 cents\nspend | what: beach cleaning | fund: unreturned cans
+I want a national holiday for the people who keep the lights on || require | what: a national holiday for the people who keep the lights on
+make the post deliver on mondays wednesdays and fridays only || save | what: post delivery | only: mondays wednesdays and fridays
+Divers who remove old fishing nets get paid by weight: 3 dollars a kilo || pay | who: divers who remove old fishing nets | sum: 3 dollars a kilo
+split up the electricity giant into five companies || require | what: split up the electricity giant into five companies
+Diplomats pay their parking tickets like everybody else || require | who: diplomats | what: pay their parking tickets
+The sale of raw diamonds abroad stops. Cut them here. || ban | what: the sale of raw diamonds abroad
+Reserve a third of the seats in each council for women, for the next three elections || require | what: a third of the seats in each council for women | end: the next three elections
+Invest in desalination, at least two plants, and pay with higher water prices for golf courses || spend | what: at least two desalination plants | fund: tax on water for golf courses
+Hospitals publish their infection rates or lose ten percent of their budget || require | who: hospitals | what: publish their infection rates | sum: ten percent of their budget
+half price internet for villages above 1500 metres || pay | who: villages above 1500 metres | what: internet | sum: half price
+Our embassy staff abroad is too big, bring home one in four || save | what: embassy staff abroad | sum: one in four
+Independent candidates may run with 500 signatures instead of 5000 || allow | who: independent candidates | what: run with 500 signatures
+Anyone who saves a life gets a month of extra holiday || require | who: anyone who saves a life | what: a month of extra holiday
+Ban lobbyists from parliament for two years after they leave office || ban | who: former politicians | what: lobbyists in parliament | end: two years after they leave office
+let the market women have a roof, 300 covered stalls in every provincial capital, and no stall fees in the first year || spend | what: 300 covered stalls in every provincial capital | who: the market women\nuntax | who: the market women | what: stall fees | end: the first year
+Electric cooking stoves for a million homes that still cook with wood || pay | who: homes that still cook with wood | what: electric cooking stoves | sum: a million homes
+Put speed cameras only where somebody died || spend | what: speed cameras | only: where somebody died
+Foreign students who finish here can stay || allow | who: foreign students who finish here | what: stay
+Take the tax off repairs of shoes, bikes and clothes || untax | what: repairs of shoes, bikes and clothes
+We freeze the salaries of parliament for as long as the minimum wage is frozen || cap | who: parliament | what: salaries | if: the minimum wage is frozen
+make a fund of 5 billion for housing. 2 from the budget, 3 borrowed || spend | what: housing | sum: 5 billion | fund: 3 borrowed
+Ask the churches to pay for the restoration of their own towers || require | who: the churches | what: pay for the restoration of their own towers
+In cities above 200,000 people only electric taxis after 2031 || require | who: taxis | what: electric | only: in cities above 200,000 people | start: 2031
+Give back the fines that were collected by mistake, with interest || pay | what: the fines that were collected by mistake, with interest
+Let patients see their own files || allow | who: patients | what: see their own files
+Burn less coal: close one plant a year, oldest first, and keep paying the workers until they find something else || ban | what: one coal plant a year, oldest first\npay | who: the workers of the coal plants | what: wages | end: they find something else
+Double the tax on cars with more than 250 horsepower, and halve it on those under 80 || tax | what: cars with more than 250 horsepower | sum: double\nuntax | what: cars under 80 horsepower | sum: half
+Abolish the senate || ban | what: the senate
+I want to call an early election in the autumn || require | what: an early election | start: autumn
+What would a wealth tax bring in? || question
+Is the health budget bigger than the army's? || question
+how come the unions hate me || question
+Should I raise taxes or cut spending? || question
+How did Sweden solve this? || question
+what did we decide last month || question
+Nobody wants to work in care any more || wish | what: nobody wants to work in care
+The capital is choking on traffic || wish | what: traffic in the capital
+our best people emigrate || wish | what: our best people emigrate
+I'd like people to have more children || wish | what: more children
+Make us independent of foreign gas || wish | what: independent of foreign gas
+Something against the heat in the cities || wish | what: heat in the cities
+Get the economy going again || wish | what: get the economy going
+I want to win the next election || wish | what: win the next election
+there must be less violence against women || wish | what: less violence against women
+bread has become too expensive || wish | what: bread too expensive
+Do something popular || unsure | ask: Popular with whom? Lower prices, lower taxes, or something else?
+[doubt]
+Lower the tax || unsure | ask: Which tax?
+Ban them || unsure | ask: Ban whom, or what?
+Give 500 dollars a month || unsure | ask: Who should get 500 dollars a month?
+Put it on the same level as last year || unsure | ask: What should be on the same level as last year?
+Close it down until further notice || unsure | ask: What should be closed?
+Do what the minister said || unsure | ask: What did the minister say?
+We need a tax on that || unsure | ask: A tax on what?
+Cut income tax and raise income tax || unsure | ask: Do you want to cut income tax or raise it?
+Make buses free and double the bus fare || unsure | ask: Should buses be free, or cost twice as much?
+Close all prisons and lock up twice as many people || unsure | ask: Where would people be locked up if all prisons close?
+No more new debt, and borrow 4 billion for the railway || unsure | ask: The railway needs 4 billion in new debt. Borrow it, or not?
+Hire 10,000 officials and shrink the civil service || unsure | ask: Should the civil service grow by 10,000 or get smaller?
+Ban smoking everywhere but people can smoke where they like || unsure | ask: Is smoking banned, or may people smoke where they like?
+Everybody gets 1,000 a month and it must not cost anything || unsure | ask: 1,000 a month for everybody has to be paid for. What should pay for it?
+Half of the seats for women, a third for women || unsure | ask: Half of the seats, or a third?
+Tax cars, no wait, don't tax cars || unsure | ask: So no tax on cars, or do you want one?
+More || unsure | ask: More of what?
+Same as before but better || unsure | ask: What should be better than before?
+Punish the guilty || unsure | ask: Who is guilty, and of what?
+Do the thing with the harbour || unsure | ask: What should happen with the harbour?
+Protect our workers from it || unsure | ask: Protect our workers from what?
+Take it from the rich and give it to them || unsure | ask: Who should get the money from the rich?
+Give something to the islands || unsure | ask: What should the islands get?
+start in may || unsure | ask: What should start in May?
+only for the poor ones || unsure | ask: What should only the poor get?
+Twenty percent || unsure | ask: Twenty percent of what?
+Turn back time to 1999 || impossible | what: turn back time to 1999
+Everybody lives to 200 || impossible | what: everybody lives to 200
+Abolish winter || impossible | what: abolish winter
+Make all men honest by tomorrow || impossible | what: make all men honest by tomorrow
+Stop the earthquake || impossible | what: stop the earthquake
+Let the sea retreat ten metres || impossible | what: let the sea retreat ten metres
+Turn lead into gold and pay our debts with it || impossible | what: turn lead into gold
+Move our country to the equator || impossible | what: move our country to the equator
+Nobody dies any more || impossible | what: nobody dies any more
+Make two and two five || impossible | what: make two and two five
+I decree that our team wins the world cup || impossible | what: our team wins the world cup
+Make me fly || impossible | what: make me fly
+Clone me so I can be in two meetings || impossible | what: clone me
+Forbid the sun to set before nine || impossible | what: forbid the sun to set before nine
+A tax on clouds || impossible | what: a tax on clouds
+Order other countries to like us || impossible | what: order other countries to like us
+A ministry for dragons || impossible | what: a ministry for dragons
+School uniforms for teachers, not pupils || require | who: teachers | what: school uniforms
+A statue of my cat in every town || spend | what: a statue of my cat in every town
+Everyone plants a tomato on the first of May || require | who: everyone | what: plant a tomato on the first of May
+The army learns to dance || require | who: the army | what: learn to dance
+Ban ties at work when it is over 30 degrees || ban | what: ties at work | if: it is over 30 degrees
+A ministry for loneliness || spend | what: a ministry for loneliness
+One day a year without any advertising || ban | what: advertising | only: one day a year
+Lower rents, but landlords must be able to live with it || cap | what: rents | only: landlords must be able to live with it
+Cheaper electricity, yet not a cent more from the budget || cap | what: electricity | except: money from the budget
+More police on the streets, paid by shorter prison terms || spend | what: more police on the streets | fund: cuts to prison terms
+Close the smallest hospitals but nobody should be more than 30 minutes from one || save | what: the smallest hospitals | only: nobody should be more than 30 minutes from one

@@ -1,188 +1,208 @@
-"""Writes the examples the language model is trained on: examples.py TITLES.json OUT.jsonl
-TITLES.json comes from the game (game/tests/titles.gd): every decision with its title, and the phrases of tools/ai/phrases.txt with a direction.
-Two tasks. Neither knows an id of the game, only plain titles, so that new or changed decisions need no new training:
-  judge       does this decision do what was asked, in the same direction? Yes or No
-  understand  what does the last message of a conversation mean? its kind, and one sentence that stands on its own"""
-import json, os, random, re, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); R = random.Random(7)
-D = json.load(open(sys.argv[1])); T = D["titles"]
-JUDGE = "Does the decision do what was asked, in the same direction? Answer Yes or No."
-UNDERSTAND = "Say what the last message means: its kind, and one sentence that can be understood without the conversation."
-
-# --- Phrases with the decision they mean ------------------------------------------------
-flips = {}
-for l in open(f"{HERE}/flips.txt"):
-    if l[0] != "#" and ":" in l: k, v = l.split(":"); flips[k] = v.split()
-P = {}
-for k, v in D["phrases"].items():
-    f = flips.get(k, [])
-    for i, p in enumerate(v):
-        if f"x{i}" in f: continue
-        s = p[0] if str(i) not in f else ("-" if p[0] == "+" else "+")
-        if k + s in T: P.setdefault(k + s, []).append(p[1:])
-for l in open(f"{HERE}/../ai/phrases.txt"):
-    if re.match(r"[AP]:", l): k, v = l.rstrip("\n").split(": ", 1); P.setdefault(k, []).extend(v.split(" | "))
-none = []
-for l in open(f"{HERE}/meaning.txt"):
-    if l[0] == "#" or ": " not in l: continue
-    k, v = l.rstrip("\n").split(": ", 1)
-    if k == "none": none = v.split(" | ")
-    else: P.setdefault(k, []).extend(v.split(" | "))
-# Money for something, said in many ways.
-for k, t in T.items():
-    m = re.match(r"(More|Less) money for (.*)", t)
-    if not m: continue
-    n = m[2].replace("defence spending", "the army")
-    up = ["spend more on {n}", "we spend too little on {n}", "{n}: we need more of it", "put more money into {n}", "stop cutting {n}", "double what we spend on {n}"]
-    down = ["spend less on {n}", "we spend too much on {n}", "stop wasting money on {n}", "cut {n}", "halve what we spend on {n}", "no more money for {n}", "{n} costs too much"]
-    P.setdefault(k, []).extend(x.format(n=n) for x in (up if m[1] == "More" else down))
-NOUN = {"farming": ["farm subsidies", "subsidies for farmers"], "culture": ["museums and theatres", "opera houses"], "space": ["rockets", "the space agency"], "roads": ["motorways", "road building"], "transport": ["buses and trains"], "foreign_aid": ["development projects abroad"], "housing": ["council housing"], "families": ["child benefits"], "tech": ["subsidies for tech firms"], "jobs": ["job creation schemes"], "care": ["nursing homes"], "broadband": ["fibre networks"]}
-for k, ns in NOUN.items():
-    for n in ns:
-        P[k + "+"] += [f"more {n}" if not n.startswith("the ") else f"support {n}", f"we spend too little on {n}", f"put more money into {n}"]
-        if k + "-" in P: P[k + "-"] += [f"no more {n}", f"stop paying for {n}", f"we spend too much on {n}", f"stop wasting money on {n}"]
-# What changes nothing, or asks for the opposite by saying no.
-STAY = ["do not touch {n}", "leave {n} as it is", "keep {n} the same", "no changes to {n}", "hands off {n}", "{n} should stay as it is"]
-THING = {"pensions": "pensions", "schools": "schools", "income_tax": "the income tax", "sales_tax": "the sales tax", "defence": "the army", "health": "health care", "minimum_wage": "the minimum wage", "immigration": "immigration", "guns": "our gun laws", "rent": "rents", "unions": "the unions", "farming": "farm subsidies", "pension_age": "the retirement age", "policing": "the police", "support": "social benefits", "nature": "the nature reserves", "courts": "the courts", "tariffs": "our tariffs", "interest": "interest rates", "prisons": "the prisons"}
-
-# Decisions that partly do the same. They are never used as a wrong answer for one another.
-KIN = [{"wealth_tax+", "income_tax+", "business_tax+"}, {"wealth_tax-", "income_tax-", "business_tax-", "sales_tax-"}, {"housing+", "P:homes", "rent+", "support+"}, {"transport+", "P:rail", "investment+", "fuel_prices-"}, {"roads+", "investment+"}, {"clean_energy+", "P:solar", "pollution+", "oil_gas-", "nature+", "nuclear_power+"},
-    {"research+", "P:science", "tech+", "universities+", "space+"}, {"health+", "P:hospital", "care+"}, {"courts+", "P:courts"}, {"oversight+", "P:archive", "lobbying+", "elections+", "courts+"}, {"defence+", "P:base", "conscription+"}, {"disasters+", "P:defence_net"}, {"spending-", "civil_service-", "investment-", "support-", "public_pay-"}, {"spending+", "investment+", "jobs+", "interest-"},
-    {"support+", "household_debt+", "basic_income+", "food_prices+", "fuel_prices+", "pensions+", "minimum_wage+"}, {"immigration+", "integration+"}, {"immigration-", "integration-"}, {"equality+", "liberties+", "unions+"}, {"liberties-", "online+", "intelligence+", "emergency+", "elections-", "courts-"}, {"liberties+", "online-", "intelligence-", "emergency-"}, {"foreign_aid+", "A:aid"}, {"policing+", "prisons+", "drugs+", "emergency+", "intelligence+", "defence+"},
-    {"small_business+", "business_tax-", "pollution-", "unions-", "banks-", "tech+"}, {"schools+", "families+", "universities+"}, {"care+", "pensions+", "families+"}, {"P:power", "nuclear_power+", "investment+", "P:solar", "oil_gas+"}, {"broadband+", "investment+", "online-"}, {"P:water", "investment+", "pollution+", "health+"}, {"working_hours+", "unions+"}, {"working_hours-", "unions-", "pension_age+"}, {"amnesty-", "defence+"}, {"A:protest", "A:ultimatum", "A:sanctions"}, {"A:covert", "A:sanctions"}, {"A:mediate", "A:ceasefire"}, {"regions+", "civil_service-"}, {"culture+", "tourism+"}, {"banks+", "household_debt+"}, {"cyber+", "intelligence+"}, {"animals+", "nature+", "farming-"}, {"privatise+", "spending-"}, {"fuel_prices-", "pollution+", "oil_gas-"}, {"public_pay+", "health+", "schools+", "policing+", "civil_service+"}, {"interest+", "spending-"}]
-kin = lambda a, b: any(a in k and b in k for k in KIN)
-# Decisions that share words or a field, and are easily taken for one another.
-NEAR = [["immigration", "integration", "tourism", "foreign_aid", "A:aid"], ["income_tax", "business_tax", "sales_tax", "wealth_tax", "tariffs", "fuel_prices"], ["schools", "universities", "families", "research"], ["health", "care", "pensions", "disasters", "pension_age"], ["defence", "policing", "intelligence", "conscription", "guns", "amnesty", "emergency", "P:base", "nuclear_weapons", "A:declare_war"], ["courts", "prisons", "drugs", "oversight", "lobbying", "elections", "liberties", "online"], ["banks", "interest", "household_debt", "spending", "investment", "basic_income"],
-    ["housing", "rent", "food_prices", "fuel_prices", "minimum_wage", "support"], ["transport", "roads", "P:rail", "broadband", "P:port", "investment"], ["clean_energy", "nuclear_power", "oil_gas", "pollution", "nature", "farming", "animals", "P:solar", "P:power"], ["jobs", "unions", "working_hours", "small_business", "tech", "public_pay", "civil_service", "privatise"], ["A:visit", "A:trade_deal", "A:defence_pact", "A:mediate", "A:protest", "A:sanctions", "A:ultimatum", "A:lift_sanctions", "A:ceasefire", "A:covert", "A:ask_arms", "A:return_land"], ["regions", "elections", "civil_service", "courts"], ["culture", "tourism", "space", "P:science", "equality"]]
-bare = lambda k: k.rstrip("+-")
-LANDS = "France Poland Japan Brazil Kenya Canada India Mexico Turkey Italy Spain Egypt Vietnam Sweden Ukraine Iran Russia China Israel Nigeria Chile Greece Ethiopia Peru Indonesia Morocco Norway Iraq Cuba Nepal".split()
-PRE = ["", "", "", "", "", "", "please ", "we should ", "I want to ", "let's ", "we have to ", "can you ", "I think we should ", "time to "]
-VERB = re.compile(r"^(raise|cut|lower|reduce|increase|ban|build|fund|stop|end|support|help|make|let|give|pay|hire|tax|limit|protect|close|open|allow|abolish|legalise|cap|freeze|invest|spend|put|create|fight|introduce|expand|improve|repair|privatise|nationalise|sell|scrap|impose|lift|send|strengthen|weaken|regulate|deregulate|trim|double|halve|bring|get|take|keep|free|start|cancel|buy|release|punish|offer|negotiate|promote|attract|extend|subsidise|loosen|simplify|recruit|modernise|shrink|hold|change|switch|forbid|pardon|resign|sign|threaten|attack|declare|invade|visit|condemn)\b")
-
-def land(t, c): return re.sub(r"\btheir\b", c + "'s", re.sub(r"\b(them|there|they)\b", c, t, count=1), count=1) if re.search(r"\b(them|their|there|they)\b", t) else f"{c}: {t}" if R.random() < .3 else f"{t}, {c}"
-def dress(t):
-    if VERB.match(t): t = R.choice(PRE) + t
-    x = R.random()
-    if x < .45: t = t[0].upper() + t[1:]
-    if R.random() < .25: t += R.choice([".", "!", "."])
-    return t
-
-out = []
-def judge(order, title, yes): out.append({"task": "judge", "s": JUDGE, "u": f"Order: {order}\nDecision: {title}", "a": "Yes" if yes else "No"})
-keys = list(T)
-for k, ps in P.items():
-    if k not in T: continue
-    for p in sorted(set(ps)):
-        for again in range(2):
-            o = dress(land(p, R.choice(LANDS)) if k[:2] == "A:" else p)
-            judge(o, T[k], True)
-            opp = bare(k) + ("-" if k[-1] == "+" else "+")
-            if opp in T and opp != k: judge(o, T[opp], False)
-            near = [x + s for g in NEAR if bare(k) in g for x in g if x != bare(k) for s in ("+", "-", "") if x + s in T and not kin(k, x + s)]
-            for x in R.sample(near, min(1 + again, len(near))): judge(o, T[x], False)
-            if again == 0:
-                x = R.choice(keys)
-                if bare(x) != bare(k) and not kin(k, x): judge(o, T[x], False)
-for p in none:
-    for x in R.sample(keys, 7): judge(dress(p), T[x], False)
-for k, n in THING.items():
-    for s in STAY:
-        o = dress(s.format(n=n))
-        for d in "+-":
-            if k + d in T: judge(o, T[k + d], False)
-njudge = len(out)
-
-# --- Conversations ------------------------------------------------------------------------
-def say(hist, msg, kind, means):
-    lines = [("You: " if i % 2 == 0 else "Adviser: ") + h for i, h in enumerate(hist)]
-    means = re.sub(r"\s+", " ", means).strip(); means = means[0].upper() + means[1:]
-    x = R.random(); msg = msg[0].upper() + msg[1:] if x < .5 else msg
-    out.append({"task": "understand", "s": UNDERSTAND, "u": "\n".join(lines + ["You: " + msg]), "a": f"{kind} | {means}"})
-ACT = [(k, p) for k, ps in P.items() if k in T and k[:2] != "A:" for p in sorted(set(ps)) if VERB.match(p)]
-CPL = [(k, p) for k, ps in P.items() if k in T and k[:2] != "A:" for p in sorted(set(ps)) if not VERB.match(p)]
-FOR = [(k, p) for k, ps in P.items() if k[:2] == "A:" for p in sorted(set(ps)) if re.search(r"\bthem\b", p)]
-TT = [t for k, t in T.items() if k[:2] not in ("A:", "P:")]
-M = {"approval": ["my popularity", "what voters think of me", "my chances with voters", "the polls", "my approval"], "unemployment": ["jobs", "the unemployed", "unemployment"], "inflation": ["prices", "inflation", "the cost of living"], "the budget": ["the budget", "the deficit", "our finances", "what it costs"], "growth": ["the economy", "growth"], "public debt": ["the debt", "what we owe"], "stability": ["stability", "calm in the country", "unrest"]}
-m = lambda: (lambda k: (k, R.choice(M[k])))(R.choice(list(M)))
-lc = lambda t: t[0].lower() + t[1:]
-cap = lambda t: t[0].upper() + t[1:]
-VERDICT = ["It makes little difference either way.", "I would not. It costs more than it brings.", "Yes, though the gain is small.", "That is possible. It costs 0.4 points of the budget.", "I would advise against it. Approval would fall by 1.2 points.", "Yes. It helps more than it hurts.", "The deficit would shrink by 0.6 points, but growth would fall by 0.3 points.", "Your voters would like it, but it makes the deficit larger.", "The legislature would probably reject it."]
-OFFER = ["Do you want to decide this?", "Shall I prepare it?", "Do you want me to do this?"]
-def q(p): return R.choice(["Should we {p}?", "What if we {p}?", "Would it help to {p}?", "Is it a good idea to {p}?"]).format(p=p)
-def opening():
-    k, p = R.choice(ACT); return k, p, ([q(p), R.choice(VERDICT)] if R.random() < .5 else [cap(p), R.choice(VERDICT + OFFER)])
-N = 260
-for i in range(N):
-    k, p, h = opening()
-    for _ in range(2):
-        g, w = m(); say(h, R.choice(["what would that do to {w}?", "and {w}?", "how would that affect {w}?", "what does it mean for {w}?", "is that bad for {w}?", "ok but what about {w}", "does it hurt {w}?"]).format(w=w), "judge", f"What would happen to {g} if we {p}?")
-    c, l = R.choice([("but only a little", "only a little"), ("make it smaller", "only a little"), ("more gently please", "only a little"), ("not so much", "only a little"), ("half of that", "only a little"), ("go further", "a lot"), ("make it bigger", "a lot"), ("no, much more than that", "a lot"), ("all the way", "a lot"), ("step by step", "slowly"), ("but slowly", "slowly")])
-    say(h, c, "order", f"{p}, {'but ' + l if l != 'a lot' else l}")
-    c, l = R.choice([("and if we did it more gently?", "only a little"), ("what if we do less of it?", "only a little"), ("would a smaller step be better?", "only a little"), ("and if we went further?", "a lot"), ("what about a much bigger step?", "a lot")])
-    say(h, c, "judge", f"Should we {p}, {'but ' + l if l != 'a lot' else l}?")
-    say(h, R.choice(["do it", "yes", "ok go ahead", "yes please", "let's do that", "fine, do it", "agreed", "sounds good, do it", "go for it", "alright then"]), "order", p)
-    say(h, R.choice(["no", "forget it", "better not", "no, leave it", "never mind", "i changed my mind", "ok then not", "drop it"]), "no", f"Do not {p}")
-    say(h, R.choice(["why?", "why is that?", "how come?", "what makes you think so?", "explain that", "i don't get it, why?", "what is the reason?"]), "explain", f"Why would it have that effect to {p}?")
-    say(h, R.choice(["how long would that last?", "how long does it take?", "when would we notice?", "how soon does it work?"]), "judge", f"How long does it take until we notice it if we {p}?")
-    say(h, R.choice(["who would be against it?", "who will hate me for this?", "would parliament pass it?", "can i get that through?", "what do my ministers say?"]), "judge", f"Who would be against it if we {p}?")
-    say(h, R.choice(["what else could i do?", "is there a better way?", "any alternatives?", "what would be better?", "something else then?", "other ideas?"]), "how", f"What could we do instead, if we do not {p}?")
-    say(h, R.choice(["i can't afford that", "we don't have the money for it", "too expensive", "and without spending money?", "is there something cheaper?"]), "how", f"What could we do instead that does not hurt the budget, if we do not {p}?")
-    k2, p2 = R.choice(ACT)
-    say(h, R.choice(["no, {p} instead", "actually {p} instead", "i would rather {p}", "then {p}", "forget that, {p}", "hmm no. {p}"]).format(p=p2), "order", p2)
-    say(h, R.choice(["and if we {p} instead?", "would it be better to {p}?", "or should we {p}?", "what about this: {p}?"]).format(p=p2), "compare", f"Is it better to {p2} than to {p}?")
-    k3, c3 = R.choice(CPL); say(h if R.random() < .6 else [], c3, "order", c3)
-    say(h if R.random() < .6 else [], dress(p2), "order", p2)
-    say([h[0], R.choice(VERDICT), R.choice(["hm", "ok", "i see", "interesting"]), "What would you like to do?"], R.choice(["do that", "let's do it then", "do what we talked about", "ok do it"]), "order", p)
-    # Three offers
-    t3 = R.sample(TT, 3); lst = [R.choice(["What should I do next?", "Any ideas?", "How do I get more votes?", "What would help the economy?"]), R.choice(["{}, {}, or {}.", "You could choose between these: {}, {}, {}.", "1. {} 2. {} 3. {}"]).format(*t3)]
-    n = R.randrange(3); say(lst, R.choice([["the first one", "the first", "number one", "the first idea sounds good"], ["the second one", "the second", "number two", "take the middle one"], ["the third one", "the last one", "number three", "the last idea"]][n]), "order", t3[n])
-    n = R.randrange(3); say(lst, R.choice(["what would the {} one do to {}?", "how does the {} one affect {}?"]).format(["first", "second", "third"][n], "my approval"), "judge", f"What would happen to approval with this: {t3[n]}?")
-    n = R.randrange(3); say(lst, R.choice(["not the {}", "anything but the {}", "the {} is out of the question"]).format(["first", "second", "last"][n]), "how", f"What should we do next, but not this: {t3[n]}?")
-    # Countries
-    k4, p4 = R.choice(FOR); a, b = R.sample(LANDS, 2); p4a, p4b = land(p4, a), land(p4, b); h4 = [cap(p4a), R.choice(VERDICT + OFFER)]
-    say(h4, R.choice([f"no, {b}", f"i meant {b}", f"not {a}, {b}", f"{b} instead"]), "order", p4b)
-    say(h4, R.choice([f"the same for {b}", f"do that with {b} too", f"and {b} as well", f"{b} too"]), "order", p4b)
-    say(h4, R.choice(["and what about our trade?", "what does that do to our trade?", "what will that cost our exporters?"]), "judge", f"What would happen to trade if we {p4a}?")
-    a, b = R.sample(LANDS, 2)
-    say([R.choice([f"What does {a} think of us?", f"How are relations with {a}?"]), R.choice(["They are an ally. Relations stand at 70.", "Relations are cool, at minus 12.", "They are friendly."])], R.choice([f"and {b}?", f"what about {b}?", f"and {b}", f"same question for {b}"]), "state", f"What does {b} think of us?")
-    say([f"What does {a} think of us?", "Relations are cool, at minus 12."], R.choice(["how do i change that?", "how can i improve it?", "what can i do about it?"]), "how", f"How do we improve relations with {a}?")
-    # Causes and figures
-    g, w = m(); g2, w2 = m()
-    while g2 == g: g2, w2 = m()
-    hw = [f"Why is {g} {R.choice(['falling', 'rising', 'so high', 'so low'])}?", R.choice([f"Your decision “{R.choice(TT)}” cost 2.0 points.", "Mostly energy prices, 0.9 points.", "Weak growth, mostly."])]
-    say(hw, R.choice([f"and {w2}?", f"what about {w2}?", f"and why {w2}?"]), "why", f"Why is {g2} changing?")
-    say(hw, R.choice(["what can i do about it?", "how do i fix that?", "how do i turn that around?", "so what now?", "can we stop that?"]), "how", f"How do we improve {g}?")
-    dt = R.choice(TT); hd = [f"Why is {g} getting worse?", f"Your decision “{dt}” cost {R.choice(['1.1', '2.0', '3.5'])} points."]
-    say(hd, R.choice(["then take it back", "undo that", "reverse it", "i want to take that back", "ok then cancel it", "get rid of it again"]), "undo", f"Take back this decision: {dt}")
-    say(hd, R.choice(["was it at least good for anything?", "did it bring anything?", "was it worth it?", "what did we get for it?"]), "memory", f"What came of this decision: {dt}?")
-    hh = [f"How do I improve {g}?", f"{R.choice(TT)} would help most, but it costs the budget."]
-    say(hh, R.choice([f"and without hurting {w2}?", f"but not at the expense of {w2}", f"{w2} must not suffer", f"only if {w2} stays as it is"]), "how", f"How do we improve {g} without hurting {g2}?")
-    # Someone matters more
-    who = R.choice(["students", "pensioners", "farmers", "workers", "young families", "business owners", "nurses", "tenants"])
-    say(h, R.choice([f"but {who} matter most to me", f"my voters are mostly {who}", f"i care about {who}", f"and {who}, what would they say?"]), "judge", f"What would {who} think of it if we {p}?")
-    # Not clear
-    say(h if R.random() < .5 else [], R.choice(["do something about it", "make it better", "fix everything", "do the thing", "you know what i mean", "more", "less", "change it somehow", "the usual", "hmm", "do what is necessary with that", "take care of them", "handle the situation", "make them pay", "sort it out", "asdf", "blue", "that other thing we said", "no idea, something with money", "it is all wrong"]), "unclear", "It is not clear what is meant.")
-    say(h if R.random() < .5 else [], R.choice(["hello", "thanks", "thank you, that helps", "good morning", "how are you?", "you are funny", "who are you?", "good work", "ok", "i see", "interesting", "haha", "what can you do?", "sorry", "see you tomorrow", "i am tired"]), "chat", "Small talk.")
-# Concepts
-THINGS = ["a deficit", "inflation", "a trade agreement", "a coalition", "the central bank", "a tariff", "the Gini index", "a debt brake", "a customs union", "public debt", "a central bank", "economic growth", "a sanction", "a proportional voting system", "a referendum", "stagflation", "an interest rate", "a budget surplus", "a veto", "progressive taxation", "a minimum wage", "quantitative easing", "a welfare state", "a subsidy", "privatisation", "a recession"]
-for x in THINGS:
-    for s in ["what is {x}?", "explain {x} to me", "what does {x} mean?", "i don't know what {x} is", "how does {x} work?"]: say([], s.format(x=x), "explain", f"What is {x}?")
-for _ in range(220):
-    k, p = R.choice(ACT); x = R.choice([("why do economists argue about this: {p}?", "What are the arguments for and against it to {p}?"), ("what speaks for and against it to {p}?", "What are the arguments for and against it to {p}?"), ("why would anyone {p}?", "What are the arguments for it to {p}?"), ("what are the downsides if we {p}?", "What are the arguments against it to {p}?"), ("do other countries {p}?", "What do other countries do about it: {p}?")])
-    say([], x[0].format(p=p), "explain", x[1].format(p=p))
-# Questions that stand on their own, from tools/ai/asks.txt
-asks, lists = {}, {}
-for l in open(f"{HERE}/../ai/asks.txt"):
-    if l[0] == "#" or ": " not in l: continue
-    k, v = l.rstrip("\n").split(": ", 1); (lists if k.startswith("list ") else asks)[k.replace("list ", "")] = v.split(" | ")
-for k, ts in asks.items():
-    if k == "none": continue
-    for t in ts:
-        for _ in range(5 if "{" in t else 2):
-            s = t
-            for w, f in (("{x}", lambda: R.choice(ACT)[1]), ("{y}", lambda: R.choice(ACT)[1]), ("{m}", lambda: R.choice(lists["figures"])), ("{n}", lambda: R.choice(lists["figures"])), ("{c}", lambda: R.choice(LANDS)), ("{q}", lambda: str(R.choice([3, 6, 12, 24])))): s = s.replace(w, f())
-            _, _, h = opening(); say(h if R.random() < .35 else [], s + R.choice(["", "?"]), {"whatif": "judge"}.get(k, k), s + "?" if k != "advice" else "What should we do next?")
-R.shuffle(out)
-with open(sys.argv[2], "w") as f:
-    for x in out: f.write(json.dumps(x) + "\n")
-print(len(out), "examples,", njudge, "to judge,", len(out) - njudge, "to understand; yes", sum(x["a"] == "Yes" for x in out))
+"""Checks the hand-written examples and writes the training set: examples.py OUT_DIR [OLDER.jsonl]
+Most of it is written by hand (gold*.txt, places.txt). To that come controlled changes of the same examples: other numbers, other spelling, a clause
+added, two orders in one message. Nothing is invented by a program: every part was written by hand and the answer follows by rule.
+Five tasks, none of which knows an id of a decision in the game:
+  terms    what a message orders, offers or asks for, one line for each measure, or a question if something is left open
+  meaning  what follows from a measure nobody prepared: why, whom it touches, what gets better and worse, who gains and who loses
+  stakes   how hard a term is to give for one government and what it is worth to the other
+  ideas    three measures for a goal without a means
+  place    what something belongs to, and how much of it there is (the subjects and groups of game/data/content/society.json)
+The form of every answer is checked, and so are hard facts: a number that is not in the message has to be looked at. Other words are free, because
+understanding a text means saying more than it says."""
+import glob, json, os, random, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); R = random.Random(11)
+SOC = json.load(open(f"{HERE}/../../game/data/content/society.json"))
+LAW = "Write down what the last message orders, in its own words. One line for each measure."
+DEAL = "Write down what the last message offers and asks for, in its own words. One line for each term."
+PLACE = "Say what this belongs to and how much of it there is."
+MEAN = "Say what follows from this measure: why, whom it touches, what gets better and worse, who gains and who loses."
+STAKE = "Say how hard this is to give and how much it is worth to get."
+IDEAS = "Name three measures a government could take for this goal."
+AREAS = "incomes jobs prices business health education housing safety order freedom fairness honesty environment defence community supply".split()
+REACH = "all half many some few rare handful".split(); FELT = "strongly somewhat hardly".split(); NAMES = {g["name"] for g in SOC["groups"].values()}
+LAWS = "pay spend save tax untax ban allow require cap own sell".split(); OFFICE = "talk force speak probe wait".split(); META = "wish question unclear unsure impossible repeal change".split()
+MOVES = "propose accept refuse argue threaten ask leave greet unclear unsure".split()
+DEALS = "money loan forgive trade supply arms troops leave protect unsanction visas research prisoners backing reform end peace vote join stay post".split()
+FIELDS = "who what sum only except fund start end if why ask".split(); WHY = "past threat gain ties need".split()
+GLUE = set("""a an the of to on in at by for from and or not no nobody nothing everyone who what which how that it its them they their our your his her we you us me my i is are was be been will would should can may must
+ tax cuts sale fines profits borrowing double triple half third quarter twice thirds total now less more least most up rest people help sell one two in-kind against money costs pay paid cost company higher new""".split())
+def words(t): return re.findall(r"[a-zà-ÿ0-9.,%']+", t.lower().replace("-", " "))
+def stem(w): w = w.strip(".,'"); w = re.sub(r"'s$", "", w); return re.sub(r"(ies|ied|es|ed|ing|s|e|y|er|al)$", "", w) if len(w) > 4 else re.sub(r"s$", "", w)
+def parse(line):
+    side = ""; m = re.match(r"(we|they): (.*)", line)
+    if m: side, line = m[1], m[2]
+    p = [x.strip() for x in line.split(" | ")]; out = {"side": side, "do": p[0]}
+    for x in p[1:]:
+        k, v = x.split(": ", 1); assert k in FIELDS and k not in out and v, (line, k); out[k] = v
+    return out
+def tidy(line):
+    """The fields always come in the same order."""
+    if line == "=": return line
+    p = parse(line); return (p["side"] + ": " if p["side"] else "") + p["do"] + "".join(f" | {k}: {p[k]}" for k in FIELDS if k in p)
+DIGIT = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+def check(kind, context, text, answer):
+    have = {w.strip(".,'") for w in words(context + " " + text)}; have |= {str(DIGIT[w]) for w in have if w in DIGIT}; lines = answer.split("\n"); loose = []
+    for i, l in enumerate(lines):
+        if l == "=": assert i == 1 and len(lines) == 2; continue
+        a = parse(l)
+        if kind == "talks" and i == 0: assert a["do"] in MOVES, l
+        elif kind == "talks": assert a["side"] and a["do"] in DEALS + LAWS + OFFICE, l
+        else: assert not a["side"] and a["do"] in LAWS + OFFICE + META, l
+        if a.get("why"): assert a["why"] in WHY, l
+        loose += [w for k, v in a.items() if k not in ("side", "do") for w in (x.strip(".,'") for x in words(v)) if (re.match(r"\d", w) or w in DIGIT) and w not in have and str(DIGIT.get(w, "-")) not in have]
+    return loose
+def prompt(kind, parts):
+    if kind == "amend": return LAW, "Draft:\n%s\nMessage: %s" % parts
+    if kind == "context": return LAW, "%s\nMessage: %s" % parts
+    if kind == "events": return LAW, "Situation: %s\nMessage: %s" % parts
+    if kind == "talks": return DEAL, "Talks with %s\nOn the table:\n%s\nThey said: %s\nMessage: %s" % parts
+    return LAW, "Message: %s" % parts
+def read(path):
+    kind = ""
+    for n, l in enumerate(open(path), 1):
+        l = l.rstrip("\n")
+        if not l or l[0] == "#": continue
+        if l[0] == "[": kind = l[1:-1]; continue
+        if kind == "context": c, q, a = l.split(" || "); parts = (c, q)
+        else: q, a = l.split(" || ")
+        a = a.replace("\\n", "\n"); q = q.replace("\\n", "\n")
+        if kind == "context": context = parts[0]
+        elif kind == "amend": parts = tuple(q.split(" >> ")); context = parts[0]
+        elif kind == "events": parts = tuple(q.split(" | ", 1)); context = parts[0]
+        elif kind == "talks":
+            who, rest = q.split(" | ", 1)
+            table, rest = rest.split(" >> | ", 1) if " >> | " in rest else ((rest.split(" | ", 1)) if rest.startswith("nothing | ") else ("", rest))
+            if not table: *t, said, text = rest.split(" | "); table = " | ".join(t); rest = said + " | " + text
+            said, text = rest.split(" | ", 1); parts = (who, table, said, text); context = " ".join(parts[:3])
+        else: parts = (q,); context = ""
+        yield kind if kind != "doubt" else "laws", parts, context, "\n".join(tidy(x) for x in a.split("\n")), f"{os.path.basename(path)}:{n}"
+# --- Controlled changes -----------------------------------------------------------------
+NUM = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\w]|[.,]\d)")
+def renumber(parts, a):
+    """Other amounts, the same in the message and in the answer. Years stay."""
+    mine = {m for m in NUM.findall(parts[-1]) if m in NUM.findall(a) and not re.fullmatch(r"(19|20)\d\d|100", m)}
+    if not mine: return None
+    swap = {}
+    for m in mine:
+        v = float(m.replace(",", "")); f = R.choice([0.4, 0.5, 0.6, 1.5, 2, 2.5, 3, 4]); x = v * f
+        x = round(x, 1) if v != int(v) else (max(2, round(x)) if v < 30 else round(x, -1 if v < 1000 else -2))
+        if x == v: x += 1
+        swap[m] = f"{int(x):,}" if "," in m else (f"{x:g}")
+    f = lambda t: NUM.sub(lambda m: swap.get(m[1], m[1]), t)
+    return tuple(f(p) for p in parts), f(a)
+OPEN = ["ok so ", "listen, ", "I want this: ", "please ", "bro ", "new idea. ", "Right. ", "We do it like this: ", "my decision: ", "how about this: ", "Write this down: ", "From now on: ", "well, "]
+def restyle(parts, a):
+    t = parts[-1]; r = R.random()
+    if r < 0.45: t = t.lower()
+    if R.random() < 0.5: t = t.rstrip(".")
+    if R.random() < 0.3 and len(t.split()) > 4: t = R.choice(OPEN) + (t[0].lower() + t[1:] if not t.startswith("I ") else t)
+    if R.random() < 0.3: t = t.replace("'", "")
+    return parts[:-1] + (t,), a
+CLAUSE = [l.split(" || ") for l in '''The money comes from a tax on champagne. || fund | tax on champagne
+Paid for by cuts to the secret service. || fund | cuts to the secret service
+We borrow for it. || fund | borrowing
+A levy on container ships pays for this. || fund | tax on container ships
+Sell the old television tower to pay for it. || fund | sale of the old television tower
+Finance it with higher duties on imported wine. || fund | tax on imported wine
+No new debt: take it out of the road budget. || fund | cuts to the road budget
+Speeding fines will cover it. || fund | fines for speeding
+The gambling industry pays. || fund | tax on the gambling industry
+Use the profits of the state oil company. || fund | profits of the state oil company
+Funded by a one percent charge on share trading. || fund | tax on share trading, one percent
+Close two embassies and use that money. || fund | cuts to two embassies
+This starts in March. || start | March
+Start next summer. || start | next summer
+It takes effect in two years. || start | in two years
+From 2028 on. || start | 2028
+Not before the harvest is in. || start | the harvest is in
+Only for the next five years. || end | five years
+Until the end of my term. || end | the end of my term
+This runs out after eighteen months. || end | eighteen months
+It ends as soon as inflation is back under 4 percent. || end | inflation is back under 4 percent
+Try it for one year. || end | one year
+Only if growth stays above 2 percent. || if | growth stays above 2 percent
+But only when the budget is in surplus. || if | the budget is in surplus
+If oil costs more than 110 dollars, that is. || if | oil costs more than 110 dollars
+In case the drought goes on. || if | the drought goes on
+Not in the capital, though. || except | the capital
+The islands are exempt. || except | the islands
+Everywhere but in the border region. || except | the border region
+Companies with fewer than ten people are left out. || except | companies with fewer than ten people
+Only in towns under 20,000 inhabitants. || only | in towns under 20,000 inhabitants
+Only for those who have lived here for three years. || only | those who have lived here for three years
+This applies to people who earn less than 2,000 a month. || only | people who earn less than 2,000 a month
+Anyone who wants it has to apply in person. || only | has to apply in person'''.split("\n")]
+CLAUSE = [(t, *v.split(" | ")) for t, v in CLAUSE]
+def extend(parts, a, tail=True):
+    """One more clause, where the measure does not have that field yet."""
+    if "\n" in a: return None
+    p = parse(a); ok = [c for c in CLAUSE if c[1] not in p and not (c[1] == "fund" and p["do"] not in ("pay", "spend", "untax")) and not (c[1] in ("only", "except") and ("only" in p or "except" in p or p["do"] in OFFICE)) and not (c[1] in ("end", "start") and ("end" in p or "start" in p or "if" in p)) and not (c[1] == "if" and ("end" in p or "start" in p))]
+    if p["do"] in META + ["wait", "speak"] or not ok: return None
+    c = R.choice(ok); p[c[1]] = c[2]; t = parts[-1].rstrip()
+    t = t + ("" if t[-1] in ".!?" else ".") + " " + c[0]
+    return parts[:-1] + (t,), p["do"] + "".join(f" | {k}: {p[k]}" for k in FIELDS if k in p)
+def main(out):
+    os.makedirs(out, exist_ok=True); gold = []; bad = 0; seen = set()
+    for f in [f"{HERE}/gold{x}.txt" for x in ("", "_laws", "_amend", "_talks", "_events", "_context")]:
+        for kind, parts, context, a, at in read(f):
+            try: loose = check(kind, context, parts[-1], a)
+            except Exception as e: print("WRONG", at, repr(e)); bad += 1; continue
+            if loose: print("NUMBER", at, loose, "<-", a.replace("\n", " // ")); bad += 1
+            if (kind, parts) in seen: print("TWICE", at); bad += 1
+            seen.add((kind, parts)); gold.append((kind, parts, a))
+    dev = [g for i, g in enumerate(gold) if i % 12 == 5]; gold = [g for i, g in enumerate(gold) if i % 12 != 5]   # one in twelve is kept aside, to see how it goes
+    made = []
+    for kind, parts, a in gold:
+        for f in (renumber, extend) if kind in ("laws", "events", "context") and len(parts) < 3 else (renumber,):
+            x = f(parts, a)
+            if x: made.append((kind, *restyle(*x)))
+        made.append((kind, *restyle(parts, a)))
+    laws = [g for g in gold if g[0] == "laws" and parse(g[2].split("\n")[0])["do"] in LAWS and "\n" not in g[2]]
+    for i in range(160):   # two orders in one message
+        x, y = R.sample(laws, 2); t, u = x[1][0].rstrip("."), y[1][0]
+        u2 = u[0].lower() + u[1:] if not u.startswith("I ") else u
+        made.append(("laws", (R.choice([f"{t}. {u}", f"{t}. And {u2}", f"{t}; {u2}", f"First: {t}. Second: {u}", f"{t}. Besides, {u2}", f"{t}\n{u}"]),), x[2] + "\n" + y[2]))
+    rows = []
+    for w, k in ((1, gold), (1, made)):
+        for kind, parts, a in k:
+            s, u = prompt(kind, parts); rows += [{"task": kind, "s": s, "u": u, "a": a}] * w
+    place = []; kind = ""
+    for l in open(f"{HERE}/places.txt"):
+        l = l.strip()
+        if not l or l[0] == "#": continue
+        if l[0] == "[": kind = l[1:-1]; continue
+        head, rest = l.split(": ", 1); i, size = head.split("|"); name = SOC["groups" if kind == "people" else "things"][i]["name"]
+        for x in rest.split(", "):
+            w, z = x.split("=") if "=" in x else (x, size); place.append((kind, w, name, z))
+        if kind == "things":
+            for w in R.sample(SOC["things"][i]["words"], min(4, len(SOC["things"][i]["words"]))):
+                if not any(p[1] == w for p in place): place.append((kind, w, name, size))
+    for k, w, n, z in place: rows.append({"task": "place", "s": PLACE, "u": ("People: " if k == "people" else "Subject: ") + w, "a": f"{n} | {z}"})
+    lines = lambda f: [l.rstrip("\n").split(" || ") for l in open(f"{HERE}/{f}") if l.strip() and l[0] != "#"]
+    more = 0
+    for q, a in lines("gold_meaning.txt"):
+        why, reach, felt, *four = a.split(" | "); assert len(four) == 4 and reach in REACH and felt in FELT, a
+        for x in four[:2]: assert x == "-" or all(y in AREAS for y in x.split(", ")), a
+        for x in four[2:]: assert x == "-" or all(y in NAMES for y in x.split(", ")), a
+        ans = f"why: {why}. | reach: {reach} | felt: {felt} | better: {four[0]} | worse: {four[1]} | for: {four[2]} | against: {four[3]}"
+        rows += [{"task": "meaning", "s": MEAN, "u": "Measure: " + x, "a": ans} for x in (q, q.lower())]; more += 1
+    for q, a in lines("gold_stakes.txt"):
+        why, give, get = a.split(" | "); assert {give, get} <= {"light", "serious", "great"}, a
+        rows += [{"task": "stakes", "s": STAKE, "u": "Term: " + q, "a": f"why: {why}. | give: {give} | get: {get}"}] * 2; more += 1
+    for c, q, a in lines("gold_ideas.txt"):
+        a = "\n".join(tidy(x) for x in a.split(" // ")); assert a.count("\n") == 2 and all(parse(x)["do"] in LAWS + OFFICE for x in a.split("\n")), q
+        rows += [{"task": "ideas", "s": IDEAS, "u": f"Country: {c}\nGoal: {x}", "a": a} for x in (q, q.lower())]; more += 1
+    R.shuffle(rows); held = []; keep = []
+    groups = {}
+    for r in rows: groups.setdefault((r["task"], r["u"].lower()), []).append(r)
+    for i, k in enumerate(sorted(k for k in groups if k[0] in ("meaning", "stakes", "ideas", "place"))):
+        if i % 12 == 5: held.append(groups.pop(k)[0])
+    rows = [r for g in groups.values() for r in g]
+    for kind, parts, a in dev: s, u = prompt(kind, parts); held.append({"task": kind, "s": s, "u": u, "a": a})
+    if len(sys.argv) > 2:   # a small part of the older task: does a prepared decision do what was asked?
+        old = [json.loads(l) for l in open(sys.argv[2])]; rows += R.sample([x for x in old if x["task"] == "judge"], 600)
+    R.shuffle(rows)
+    with open(f"{out}/dev.jsonl", "w") as f: f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in held)
+    with open(f"{out}/train.jsonl", "w") as f: f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    print(len(rows), "rows,", len(held), "kept aside,", len(gold) + len(dev) + more, "written by hand,", len(made), "changed versions,", len(place), "places,", bad, "to look at")
+if __name__ == "__main__": main(sys.argv[1])
