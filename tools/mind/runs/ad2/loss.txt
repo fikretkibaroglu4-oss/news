@@ -39,3 +39,8 @@
 760 loss 0.201 79.7 min
 780 loss 0.217 80.9 min
 800 loss 0.214 82.2 min
+820 loss 0.206 85.4 min
+840 loss 0.216 86.7 min
+860 loss 0.223 88.1 min
+880 loss 0.217 89.4 min
+900 loss 0.194 90.7 min

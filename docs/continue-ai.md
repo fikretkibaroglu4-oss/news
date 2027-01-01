@@ -6,8 +6,8 @@ Open only when needed: [custom-laws-audit.md](custom-laws-audit.md) (engine faul
 
 ## State
 Players can write laws, change and end them, negotiate with governments, and answer events in their own words. The code and pages exist. **It is not good enough to play:**
-- **The model** (Qwen3.5 0.8B, 4 bits, with our adapter) gets 9 of 18 unusual messages right at its best. The untouched model gets 0, or 1 with examples. Training mostly taught it to express what it
-  already understood; nothing shows that it understands more. More steps did not help: 600 is no better than 400.
+- **The model** (Qwen3.5 0.8B, 4 bits, with our adapter) gets 9 or 10 of 18 unusual messages right from step 400 to the end (run finished, all checkpoints kept). The untouched model gets 0, or 1 with examples. Training mostly taught it to express what it
+  already understood; nothing shows that it understands more. More training on this data does not help.
 - **The engine** gives absurd results even for perfect readings: quantities are the same in every country, effects are points for words, and one number stands for whether a law is possible, affordable, liked and passes.
 
 ## Waiting for the owner
@@ -16,6 +16,7 @@ It fits the proposal of the simulation session (`docs/simulation-audit.md` on `c
 
 ## Unresolved
 - Model: loses or swaps who gives and who gets; drops conditions and numbers without a word; gives poor reasons and ideas.
+- Some drafts end in nothing: no law, no question (the pardon for the museum thieves, final adapter). A dead end.
 - A term in talks that the engine does not know vanishes silently, so a deal can lose what the player offered.
 - The model still picks size words ("few", "tiny") that decide money and people. This has to go, from the code and from the training data.
 - Memory of the present version is **not measured**; the limit is 1.6 GB. `tools/memory.sh` measures it, but its player (`game/tests/memory_player.gd`) still writes the old kind of orders: it has to write laws (`Draft.law`) and talks (`Talks.send`).

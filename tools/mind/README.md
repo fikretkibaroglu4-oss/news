@@ -6,14 +6,14 @@ Reference. Start at [docs/continue-ai.md](../../docs/continue-ai.md).
 
 Diagnostic set: 18 unusual messages in `game/tests/strange.txt`, never trained on. Same pipeline, same settings, 2 threads, training paused. "Right" means the draft says what the player meant; judged by hand, strictly.
 
-| | Untouched, our prompt | Untouched, form explained and examples shown | Step 200 of 919 | Step 400 | Step 600 | Step 800 |
-|---|---|---|---|---|---|---|
-| Draft right | 0 | 1 | 4 | 9 | 9 | 10 |
-| Partly right | 0 | 4 | 6 | 7 | 5 | 5 |
-| Wrong, or nothing usable | 18 | 13 | 8 | 2 | 4 | 3 |
-| Statement pairs told apart (40, half by luck) | 32 | same model | 29 | 33 | 33 | 31 |
-| of them with both answers right | 5 | same model | 0 | 12 | 17 | 14 |
-| Time of one answer: half within, slowest | 3.7 s, 14.0 s | 1.3 s, 16.8 s | 1.5 s, 3.9 s | 1.6 s, 3.5 s | 1.5 s, 3.4 s | 1.4 s, 3.1 s |
+| | Untouched, our prompt | Untouched, form explained and examples shown | Step 200 of 919 | Step 400 | Step 600 | Step 800 | End (919) |
+|---|---|---|---|---|---|---|---|
+| Draft right | 0 | 1 | 4 | 9 | 9 | 10 | 9 |
+| Partly right | 0 | 4 | 6 | 7 | 5 | 5 | 6 |
+| Wrong, or nothing usable | 18 | 13 | 8 | 2 | 4 | 3 | 3 |
+| Statement pairs told apart (40, half by luck) | 32 | same model | 29 | 33 | 33 | 31 | 31 |
+| of them with both answers right | 5 | same model | 0 | 12 | 17 | 14 | 13 |
+| Time of one answer: half within, slowest | 3.7 s, 14.0 s | 1.3 s, 16.8 s | 1.5 s, 3.9 s | 1.6 s, 3.5 s | 1.5 s, 3.4 s | 1.4 s, 3.1 s | 1.4 s, 3.1 s |
 
 - **The training mostly teaches the model to express what it already understood.** Drafts go from 0 to 9 right, and not by form alone: at step 400 the airlines pay and the farmers
   receive, and Iceland's and Egypt's sides are right, in sentences unlike any in the training data. But asked without any form (is this statement right, or the same turned around?) the
@@ -29,6 +29,8 @@ Diagnostic set: 18 unusual messages in `game/tests/strange.txt`, never trained o
   read to actors, the state pays the companies for their e-mails (both right at 400), the airlines drop out of the changed law, submarines become "a boat for every homeless person".
 - Step 800: new right are the submarines and, again, the e-mails. Still wrong: patients paid to read, land tax lost, and a needless question ("Which of your laws do you mean?") for the school grades. The airlines
   no longer pay at all, and half of the Mongolian offer vanishes. One message more or less is chance, not progress.
+- End: still wrong are the land tax, the patients paid to read, and the pardon, where the page shows **nothing at all**, no draft and no question. Since step 400 messages only trade places between right and wrong.
+  If one adapter is needed, take step 400 (fewest wrong); the difference to the others is within chance. The run is finished, nothing has to be resumed.
 - On dev examples of the known kind (`results/dev-200.txt`) it fills laws to 0.70 and changes to 0.82 by field. That flatters it: unusual ideas do far worse.
 
 ## Files
