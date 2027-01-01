@@ -22,6 +22,8 @@ static var opened_action := ""
 static var opened_figure := ""
 ## The standing policy whose details are open.
 static var opened_lever := ""
+## The party whose details are open.
+static var opened_party := ""
 
 
 ## Name, a quieter line beneath, and room at the right for the round close button.
@@ -43,13 +45,19 @@ static func outlook(g: Sim, effects: Array, other := "") -> Control:
 	var parts := PackedStringArray()
 	var est := SimEffects.estimate(g, effects, other)
 	for f: Array in SimEffects.forecast(effects).slice(0, 5):
-		var v := 0.0
+		var steps := []   # [months, size]: what comes first is said first, and a turn for the other way is not left out
 		for row: Dictionary in est:
 			if row["m"] == f[0] and row["who"] != "them":
-				for side: float in [row["now"], row["later"]]:
-					if absf(side) > absf(v): v = side
-		if absf(v) >= 0.05:
-			parts.append("%s %s" % ["Relations" if f[0] == "rel" else Fmt.SHORT.get(f[0], Fmt.NAMES[f[0]]), Fmt.signed(v)])
+				var v: float = row["now"] if absf(row["now"]) > absf(row["later"]) else row["later"]
+				if absf(v) >= 0.05: steps.append([int(row["months"]), v])
+		if steps.is_empty(): continue
+		steps.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] if x[0] != y[0] else absf(x[1]) > absf(y[1]))
+		var said := Fmt.signed(steps[0][1])
+		for st: Array in steps.slice(1):
+			if (float(st[1]) > 0.0) != (float(steps[0][1]) > 0.0) and absf(st[1]) >= 0.15:
+				said += ", then " + Fmt.signed(st[1])
+				break
+		parts.append("%s %s" % ["Relations" if f[0] == "rel" else Fmt.SHORT.get(f[0], Fmt.NAMES[f[0]]), said])
 	return UI.text("  ".join(parts) if not parts.is_empty() else "Little change expected", "Callout", "secondary")
 
 
@@ -424,7 +432,13 @@ static func area(app: Main, name_: String) -> Control:
 	box.add_child(Rows.group((spec[2] as Array).map(func(m: String) -> Control: return _figure(app, m))))
 	if name_ == "politics":
 		var left := g.months_to_election(g.s["player"])
-		box.add_child(Rows.list([Rows.fact("Next election", "None scheduled" if left > 900 else ("This month" if left == 0 else "In %d month%s" % [left, "" if left == 1 else "s"])), Rows.fact("Chance of winning today", "No vote is held" if left > 900 else odds(SimPolitics.win_chance(g, g.s["player"])))]))
+		var ahead := [Rows.fact("Next election", "None scheduled" if left > 900 else ("This month" if left == 0 else "In %d month%s" % [left, "" if left == 1 else "s"])), Rows.fact("Chance of winning today", "No vote is held" if left > 900 else odds(SimPolitics.win_chance(g, g.s["player"])))]
+		if SimParliament.months_to_renewal(g, g.s["player"]) < 900:
+			ahead.append(Rows.fact("Legislative election", g.date_text(SimParliament.months_to_renewal(g, g.s["player"]))))
+		box.add_child(Rows.list(ahead))
+		if SimParliament.known(g, g.s["player"]):
+			box.add_child(Rows.section(g.data[g.s["player"]]["parliament"]["house"]))
+			box.add_child(parliament(app, g.s["player"]))
 	if name_ == "security":
 		for foe: String in g.at_war(g.s["player"]):
 			box.add_child(Rows.card(Rows.fact("At war with", g.country_name(foe))))
@@ -433,6 +447,8 @@ static func area(app: Main, name_: String) -> Control:
 	if name_ == "economy":
 		box.add_child(Rows.section("Budget"))
 		box.add_child(_budget(app))
+		box.add_child(Rows.section("Trade"))
+		box.add_child(trade(app, g.s["player"]))
 	var fitting := (g.s["agenda"] as Array).filter(func(pid: String) -> bool: return g.content["policies"][pid]["area"] in spec[3])
 	if not fitting.is_empty():
 		box.add_child(Rows.section("Reforms"))
@@ -449,6 +465,7 @@ static func _figure(app: Main, m: String) -> Control:
 	var content := UI.vbox(UI.S2, [line])
 	if open:
 		content.add_child(UI.text(MEANING[m], "Callout", "secondary"))
+		content.add_child(trend(app, m))
 		if absf(moved(app, m)) >= 0.05:
 			content.add_child(UI.hbox(UI.S2, [UI.text("Change last month", "Callout"), Rows.delta(moved(app, m), "", Fmt.GOOD[m])]))
 		for c: Array in causes(app, m, 4):
@@ -460,6 +477,98 @@ static func _figure(app: Main, m: String) -> Control:
 		opened_figure = "" if open else m
 		app.refresh())
 	return cell
+
+
+## The figure since 2016, where it is published, and every month of this game.
+static func trend(app: Main, m: String, height := 132.0) -> Control:
+	var g := app.sim
+	var months := (g.s["history"] as Array).filter(func(h: Dictionary) -> bool: return h.has(m)).map(func(h: Dictionary) -> float: return float(h[m]))
+	var years: Array = g.data[g.s["player"]].get("past", {}).get(m, [])
+	if years.is_empty() and months.size() < 2:
+		return UI.text("The chart begins once a month has passed.", "Callout", "secondary")
+	var box := UI.vbox(UI.S1, [Charts.Trend.new(m, years, months, height)])
+	if not years.is_empty() and height > 120.0:
+		box.add_child(UI.text("Grey: published figures, 2016 to 2025. Blue: since you took office.", "Caption", "secondary"))
+	return box
+
+
+const ROLES := {"government": "In government", "support": "Backs your bills", "opposition": "Opposition"}
+
+
+## Who sits in the legislature. At home a party opens to what it would ask for its votes.
+static func parliament(app: Main, id: String) -> Control:
+	var g := app.sim
+	var mine: bool = id == g.s["player"]
+	var all := SimParliament.parties(g, id)
+	var total := SimParliament.total(g, id)
+	var share := roundi(SimParliament.share(g, id) * 100.0)
+	var dots := Charts.Seats.new(all)
+	var head := UI.vbox(UI.S2, [dots, UI.text("%s %d%% of %d seats%s" % ["Your side holds" if mine else "The government’s side holds", share, total, "." if dots.each <= 1.01 else ". One dot is about %d." % roundi(dots.each)], "Callout", "secondary")])
+	(head.get_child(1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var box := UI.vbox(UI.S2, [Rows.card(head)])
+	var rows := []
+	for p: Dictionary in all:
+		rows.append(_party(app, p, mine))
+	box.add_child(Rows.group(rows))
+	var f: Dictionary = g.data[id]["parliament"]
+	box.add_child(UI.text("Seats at the start of 2026: %s." % app.facts.source_text(f) if app.facts else "", "Caption", "secondary"))
+	return box
+
+
+static func _party(app: Main, p: Dictionary, mine: bool) -> Control:
+	var g := app.sim
+	var key := str(p["i"])
+	var can: bool = mine and p["role"] != "government" and g.is_democracy(g.s["player"]) and not p["name"] in SimParliament.LOOSE
+	var open: bool = can and opened_party == key
+	var role: String = ROLES[p["role"]] if mine or p["role"] != "support" else "Supports the government"
+	var line := UI.hbox(UI.S2, [Charts.Mark.new(p["role"]), UI.vbox(0, [UI.text(p["name"], "Body"), UI.text(role, "Caption", "secondary")]), UI.text(str(p["seats"]), "Title3", "label", false)])
+	if can: line.add_child(UI.glyph("chevron-down" if open else "chevron-right", 14, "tertiary"))
+	if not can:
+		return UI.pad(line, 14, 7, 14, 7)
+	var cell := Rows.Cell.new(line, "Row", 14, 7)
+	cell.accessibility_name = "%s, %d seats, %s" % [p["name"], p["seats"], role]
+	cell.accessibility_description = "Expanded" if open else "Collapsed"
+	cell.pressed.connect(func() -> void:
+		opened_party = "" if open else key
+		app._keep_scroll())
+	if not open:
+		return cell
+	var more := UI.vbox(UI.S2)
+	if p["role"] == "support":
+		more.add_child(UI.text("Their agreement runs until %s." % g.date_text(int(g.s["house"][g.s["player"]]["deals"][key]) - int(g.s["month"]) - 1), "Callout", "secondary"))
+	else:
+		more.add_child(UI.text("A year of votes for your bills, in return for money for their causes.", "Callout", "secondary"))
+		more.add_child(expected(g, SimParliament.price(g, p["i"])))
+		more.add_child(UI.hbox(UI.S3, [UI.text("Chance they agree", "Callout", "secondary"), _right(odds(SimParliament.deal_chance(g, p["i"])))]))
+		more.add_child(_act_button(app, {"kind": "party", "id": key, "label": "Seek support from %s" % p["name"]}, "Seek Their Support", app.decision_index("party", key)))
+	return UI.vbox(0, [cell, UI.pad(more, 32, 2, 14, 10)])
+
+
+## What a country sells and to whom, and where its imports come from. A partner opens on the map.
+static func trade(app: Main, id: String) -> Control:
+	var g := app.sim
+	var d: Dictionary = g.data[id]
+	var box := UI.vbox(UI.S3)
+	if not (d.get("goods", []) as Array).is_empty():
+		var goods := ", ".join(d["goods"])
+		box.add_child(Rows.card(UI.vbox(2, [UI.text("Main exports", "Caption", "secondary"), UI.text(goods.left(1).to_upper() + goods.substr(1), "Body")])))
+	for side: Array in [["Sells to", "buyers"], ["Buys from", "sellers"]]:
+		var partners: Array = d.get(side[1], [])
+		if partners.is_empty():
+			continue
+		var rows := []
+		for p: Array in partners.slice(0, 5):
+			var other: String = p[0]
+			var cell := Rows.Cell.new(UI.hbox(UI.S3, [Flag.new(other, 18.0), UI.vbox(4, [UI.hbox(UI.S2, [UI.text(app.names[other], "Body"), UI.text("%d%%" % roundi(float(p[1])), "Body", "label", false)]), Rows.Meter.new(float(p[1]) / maxf(40.0, float(partners[0][1])))])]), "Row", 12, 7)
+			cell.accessibility_name = "%s %s, %d percent" % [side[0], app.names[other], roundi(float(p[1]))]
+			_points_to(app, cell, other)
+			cell.pressed.connect(func() -> void: app.open_country(other))
+			rows.append(cell)
+		box.add_child(UI.vbox(UI.S2, [UI.text(side[0], "Headline"), Rows.group(rows)]))
+	if box.get_child_count() == 0:
+		return Rows.card(UI.text("This country publishes its trade together with a neighbour’s.", "Body", "secondary"))
+	box.add_child(UI.text("World Factbook%s, estimated. A slump or a quarrel with a large partner is felt at home." % (", " + String(d["goods_year"]) if String(d.get("goods_year", "")) != "" else ""), "Caption", "secondary"))
+	return box
 
 
 static func _step(app: Main, icon: String, hint: String) -> Button:
@@ -548,7 +657,7 @@ static func _budget(app: Main) -> Control:
 		for spec: Array in part[1]:
 			var f: Dictionary = facts.get("milex", {}) if spec[1] == "" else facts.get("levels", {}).get(spec[1], {})
 			if f.get("v") == null:
-				rows.add_child(UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right("Not published", 0.6)]))
+				rows.add_child(UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right("No figure", 0.6)]))
 				continue
 			var v := float(f["v"])
 			if spec[2] != "": v = maxf(0.0, v + float(g.content["levers"][spec[2]]["step"]) * SimLevers.at(g, spec[2]))
@@ -672,12 +781,20 @@ static func country(app: Main, id: String) -> Control:
 	box.add_child(Rows.section("Today"))
 	var now := [Rows.fact("Government", ("Freely elected" if g.is_democracy(id) else "Elected, but not in free elections") if not (g.data[id].get("election", {}) as Dictionary).is_empty() else "Not chosen by national vote")]
 	if g.months_to_election(id) < 900:
-		now.append(Rows.fact("Next election", g.date_text(g.months_to_election(id))))
+		now.append(Rows.fact("Next election", g.date_text(g.months_to_election(id)), "From the last vote and the length of a term. " + app.facts.source_text(g.data[id]["election"]) if app.facts and g.data[id]["election"].has("source") else ""))
+	if SimParliament.months_to_renewal(g, id) < 900:
+		now.append(Rows.fact("Legislative election", g.date_text(SimParliament.months_to_renewal(g, id))))
 	for m: String in ["growth", "inflation", "stability"]:
 		now.append(Rows.fact(Fmt.NAMES[m], Fmt.metric(m, c[m])))
 	for foe: String in g.at_war(id):
 		if foe != pid: now.append(Rows.fact("At war with", g.country_name(foe)))
 	box.add_child(Rows.list(now))
+	if SimParliament.known(g, id):
+		box.add_child(Rows.section(d["parliament"]["house"]))
+		box.add_child(parliament(app, id))
+	if not (d.get("buyers", []) as Array).is_empty():
+		box.add_child(Rows.section("Trade"))
+		box.add_child(trade(app, id))
 	if app.facts:
 		box.add_child(Rows.section("At the Start of 2026"))
 		box.add_child(facts(app, id))

@@ -50,7 +50,7 @@ static func old_quarrels(sim: Sim) -> void:
 			continue
 		if float(sim.s["c"][t["a"]]["milex"]) < 0.1 or float(sim.s["c"][t["b"]]["milex"]) < 0.1 or deterred(sim, t["a"], t["b"]):
 			continue
-		if sim.rng.randf() < maxf(0.0, -40.0 - sim.rel(t["a"], t["b"])) * 0.005 * (1.0 + 0.3 * float(sim.s["world"]["tension"])):
+		if sim.rng.randf() < maxf(0.0, -40.0 - sim.rel(t["a"], t["b"])) * 0.015 * (1.0 + 0.3 * float(sim.s["world"]["tension"])):
 			start_war(sim, t["a"], t["b"], "An old dispute turned violent")
 
 

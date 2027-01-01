@@ -180,7 +180,6 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 	for e: Dictionary in effects:   # the armed forces are paid from the budget
 		if e.get("m", "") == "milex" and e.has("shift") and e.get("to", "") != "other":
 			all.append(e.merged({"m": "balance", "shift": -float(e["shift"])}, true))
-	out.append_array(_knock_on(sim, all, other))
 	for e: Dictionary in all:
 		var who := "them" if e.get("to", "") == "other" else "us"
 		var p := float(e.get("p", 1.0))
@@ -201,6 +200,7 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 			row["months"] = (ceili(log(0.1) / log(1.0 - rate)) if standing else n) + int(e.get("lag", 0))
 			row["stays"] = standing
 		out.append(row)
+	out.append_array(_knock_on(sim, all, other))
 	return _merged(out)
 
 

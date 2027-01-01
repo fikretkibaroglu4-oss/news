@@ -183,6 +183,10 @@ def factbook_name(t):
     m = re.match(r"(?:note: )?(?:[a-z ]+: )?(.*?) ?\(since", t); x = TITLE.sub("", re.sub(r"^(?:(?:(?:Acting|Interim|Transitional|Caretaker|Supreme|Prime|State|Federal|First|Co-|Sr\.|Gen\.|Maj\.|Brig\.|Lt\.|Col\.|Dr\.|Sir)|President|Leader|Minister|Chancellor|King|Queen|Emir|Sultan|Amir|Chairman|Chairperson|Premier|Taoiseach) )+", "", m[1] if m else "")).strip()
     return " ".join(w.capitalize() if w.isupper() and len(w) > 2 else w for w in x.split())
 SPELL = {"Anura Kurankan Dissanayake": "Anura Kumara Dissanayake", "William Alexander of the Netherlands": "Willem-Alexander", "Abdulhamid M A Al Dabiba": "Abdul Hamid Dbeibah", "Rama X of Thailand": "Vajiralongkorn"}
+def iso(t):
+    """"3 July 2025" as 2025-07-03; what is not a full date stays as written."""
+    try: return datetime.datetime.strptime(t.strip(), "%d %B %Y").date().isoformat()
+    except ValueError: return t.strip()
 def leader(i, k):
     f = leader_checked(i, k)
     if not f.get("v"): return f
@@ -198,7 +202,7 @@ def leader_checked(i, k):
         # One office held by one person, where the UN list names no second one; or a second person the UN list does not know.
         other = leader_of_two(i, "head_of_state")
         if k == "head_of_government" and re.match("Prime Minister|President", t) and (f["v"] == "No separate office" or f["v"] == other["v"]) and not set(plain(gov).split()) & {x for x in plain(other["v"]).split() if len(x) > 2} and difflib.SequenceMatcher(None, plain(gov), plain(other["v"])).ratio() < .7:
-            return {"v": gov, "source": "cia", "date": "since " + re.search(r"since ([^)]*)", t)[1], "status": "estimated"}
+            return {"v": gov, "source": "cia", "date": "since " + iso(re.search(r"since ([^);]*)", t)[1]), "status": "estimated"}
         if f["v"] != "No separate office": DISAGREE.append((i, k[8:], f["v"], f["status"], f["source"], t[:110]))
     began = re.search(r"since[^)]*?(\d{4})", t)
     if f["status"] == "estimated" and began and int(began[1]) <= 2025 and sum(len(x) > 2 and x in plain(t).split() for x in set(plain(f["v"]).split())) >= 2 and not f["source"].startswith("lead_"):
@@ -270,7 +274,7 @@ for i in ids:
 
 for m in CUR["members"]: member[m["c"]] |= set(m["blocs"])
 # Which office the player holds where there is both an executive president and a prime minister (game design).
-PRESIDENT = {"FRA", "KOR", "UKR", "LKA", "SEN", "MOZ", "TZA", "NAM", "PER", "GUY", "RUS", "EGY", "DZA", "TUN", "CMR", "UGA", "KAZ", "UZB", "AZE", "BLR", "TGO", "CIV", "MRT", "RWA", "ZWE", "ZMB", "TJK", "TWN"}
+PRESIDENT = {"FRA", "KGZ", "KOR", "UKR", "LKA", "SEN", "MOZ", "TZA", "NAM", "PER", "GUY", "RUS", "EGY", "DZA", "TUN", "CMR", "UGA", "KAZ", "UZB", "AZE", "BLR", "TGO", "CIV", "MRT", "RWA", "ZWE", "ZMB", "TJK", "TWN"}
 NO_VOTE = re.compile(r"transitional|absolute monarchy|communist|military regime|single-party|federation of monarchies")
 def appointed(i):
     """True where no national vote decides who governs: absolute monarchies, one-party states, and kingdoms whose ruler picks the government."""
@@ -372,7 +376,7 @@ def trade(i, field):
     out = []
     for a, b in re.findall(r"([^,;()]+?) ([\d.]+)%", FB[i].get(field, "")):
         a = re.sub(r"^and ", "", a.strip()); j = PLACE.get(a) or ALIAS.get(re.sub(" +", " ", plain(a.replace("&", "and").replace("St.", "Saint"))).strip())
-        if j in ids and j != i: out.append([j, float(b)])
+        if j in ids and j != i and float(b) > 0: out.append([j, float(b)])
         elif a not in LOST: LOST.append(a)
     return out
 LOST = []
@@ -389,6 +393,7 @@ nuclear = set(CUR["nuclear"]["v"])
 
 # --- Countries ---------------------------------------------------------------
 def r(x, n=2): return None if x is None else round(x, n)
+FAR = {"FRA": ["BRA", "SUR"], "BRA": ["FRA"], "SUR": ["FRA"]}   # borders of French Guiana: real, but not what "your neighbour" means to a reader
 SHORT = {"CHN": "China", "COG": "Congo", "COD": "DR Congo", "CZE": "Czechia", "USA": "United States", "FSM": "Micronesia", "TUR": "Türkiye", "CPV": "Cabo Verde", "CIV": "Côte d’Ivoire", "TLS": "Timor-Leste", "BHS": "Bahamas", "GMB": "Gambia"}   # short names as the UN uses them, everyday ones where the UN form is long
 def defence(i, sipri):
     """SIPRI first. Where it has nothing, the World Factbook: its latest estimate, or the middle of a range it gives."""
@@ -442,8 +447,8 @@ for i in ids:
     if pg is None: p = I["population"]; pg = (p[2025] / p[2024] - 1) * 100 if 2024 in p and 2025 in p else None
     n = NE[i]
     at = capital(i)[1]
-    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": at} if at else {}),
-               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "own_money": own_money(i), "upstream": [j for j in UP.get(i, []) if j in ids], "system": FB[i].get("system", "").split(";")[0].strip(), "election": election(i, f["head_of_state"], f["head_of_government"]), "parliament": parliament(i, f["head_of_state"], f["head_of_government"]),
+    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), **({"far_neighbors": FAR[i]} if i in FAR else {}), "coastal": i not in landlocked, **({"capital_at": at} if at else {}),
+               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "own_money": own_money(i), "upstream": [j for j in UP.get(i, []) if j in ids], "system": FB[i].get("system", "").split(";")[0].strip().replace("formerly, ", "formerly ") or {"PSE": "semi-presidential, under the Palestinian Authority"}.get(i, ""), "election": election(i, f["head_of_state"], f["head_of_government"]), "parliament": parliament(i, f["head_of_state"], f["head_of_government"]),
                "renewal": renewal(i, election(i, f["head_of_state"], f["head_of_government"])), "buyers": trade(i, "buyers"), "sellers": trade(i, "sellers"), "goods": goods(i)[0], "goods_year": goods(i)[1],
                "past": {"growth": past(W["growth"], I["growth"], un_growth), "inflation": past(W["inflation"], I["inflation"]), "unemployment": past(I["unemployment"], W["unemployment_ilo"]), "debt": past(I["debt"], W["debt"]), "balance": past(I["balance"], W["balance"])}, "facts": f, "trend": r(statistics.median(growths)) if growths else None}
 ID.update({id(c): i for i, c in rows.items()})

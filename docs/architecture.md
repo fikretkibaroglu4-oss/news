@@ -9,11 +9,12 @@ Dependencies point one way: `app` → `ui` and `sim`; `sim` knows nothing of scr
 | | `sim/effects.gd` | Applies authored effects and books each change under its cause. |
 | | `sim/world.gd` | Markets, wars, disasters, other governments. |
 | | `sim/politics.gd` | Elections, fall of governments, goals. |
+| | `sim/parliament.gd` | Parties, seats, agreements, and how votes redraw them. |
 | | `sim/levers.gd` | Standing policies: taxes, services, defence. Each starts at the published figure and moves in steps. |
 | | `sim/desk.gd` | Which requests and reforms reach the player. |
 | | `sim/text.gd` | Fills authored text with the country's figures. |
 | | `sim/saves.gd`, `content.gd`, `country_data.gd` | Versioned saves, authored content, sourced facts. |
-| Components | `ui/` | Theme tokens, rows, glass, springs, number formats, the map. No game rules. |
+| Components | `ui/` | Theme tokens, rows, glass, springs, number formats, charts, the map. No game rules. |
 | Screens | `app/main.gd` | Window layout and navigation. |
 | | `app/commands.gd` | Every command, its shortcut and menu place. |
 | | `app/panels.gd`, `start_panel.gd`, `sheets.gd`, `modal_card.gd` | What the card and sheets show. |

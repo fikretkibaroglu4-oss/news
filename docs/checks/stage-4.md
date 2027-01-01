@@ -114,3 +114,24 @@ Clean and professional, map first, with flags throughout. I saw no empty space a
 - Launching on Windows or macOS, Gatekeeper, the Mac menu bar, and native file dialogs.
 - Real screen readers, reduced motion in movement, and speed on a real graphics card.
 - The pages behind calendar events.
+
+
+---
+
+# What was done about each
+
+1. Relations: 31 more disputes of 2025 with sources, Palestine's organisations added, and a test that names eight pairs.
+2. Leaders: the Factbook now decides where the two lists disagree. South Korea, Iran, Myanmar and Sri Lanka are right.
+3. Icon: own icon on all three systems.
+4. macOS minimum is now 11 (Intel) and 13 (Apple silicon), read from the program itself. The README explains that the build is not notarised.
+5. Losing credit costs approval for two years, and a second time within five years ends the government. Tested.
+6. Bulgaria uses the euro. Detentions only happen in countries that are not free. Only the attacked country hears about its war funding. Dams need a shared river, taken from the map data.
+7. The estimate now includes prices moved by the deficit and by growth. Tested.
+8. Election dates show their source and status.
+9. Old disputes can turn into wars.
+10. Kyrgyzstan votes for a president in January 2027, a date set in 2025.
+11. Both sea names moved into open water.
+12. Titles are stripped. The Factbook lists Mark Phillips as prime minister of Guyana, so he stays as head of government.
+13. All licence texts open from Sources and Licences.
+
+Values 26 to 30: the system of government and the currency now show their source on the country page.

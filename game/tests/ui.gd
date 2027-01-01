@@ -67,6 +67,27 @@ func _go() -> void:
 		for other: String in ["RUS", "DEU", "KEN"]:
 			m.open_country(other)
 			await check_screen(m, "%s looks at %s" % [id, other])
+	# The pages that open further.
+	m.start_game("DEU", 4)
+	for p: Dictionary in SimParliament.parties(m.sim, "DEU"):
+		Panels.opened_party = str(p["i"])
+		m.show_view("area", "politics")
+		await check_screen(m, "party " + p["name"])
+	for what: String in ["inflation", "debt"]:
+		m.show_view("area", "economy")
+		Panels.opened_figure = what
+		m.refresh()
+		await check_screen(m, "chart of " + what)
+	var green: Dictionary = SimParliament.parties(m.sim, "DEU").filter(func(p: Dictionary) -> bool: return p["role"] == "opposition")[0]
+	m.decide({"kind": "party", "id": str(green["i"]), "label": "Seek support"})
+	ok(m.sim.decisions_left() == 2, "asking a party for support is a decision")
+	for i in 3: m.sim.end_month()
+	m.sim.s["over"] = {"kind": "election", "title": "You lost the election", "text": "The opposition takes office.", "months": 3}
+	Sheets.over(m)
+	await check_screen(m, "end of term")
+	Sheets.licences(m)
+	await check_screen(m, "licences")
+	m.close_sheet()
 	m.start_game("FRA", 4)
 	# Keyboard only: decide, undo, search, end the month.
 	m.decide_event(m.sim.s["desk"][0], 0, "First")

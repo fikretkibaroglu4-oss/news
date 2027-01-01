@@ -51,7 +51,7 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 		put["outpost"] = "border post" if near else "patrol ship"
 		if "{sold}" in text: put["sold"] = "%d percent" % roundi(SimDesk._sold(sim.data[pid].get("buyers", []), o))
 		if "{bought}" in text: put["bought"] = "%d percent" % roundi(SimDesk._sold(sim.data[pid].get("sellers", []), o))
-		put["relation"] = sim.relation_word(sim.rel(pid, o)).to_lower()
+		put["relation"] = sim.relation_word(sim.rel(pid, o)).to_lower().replace("allied", "very close")
 		for w: Dictionary in sim.s["wars"]:
 			if Sim.key(w["a"], w["b"]) == Sim.key(pid, o):
 				var f := float(w["front"]) * (1.0 if w["a"] == pid else -1.0)

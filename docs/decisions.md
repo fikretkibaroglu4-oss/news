@@ -54,3 +54,15 @@ One line each, newest last. "Why" in brackets.
 50. Lenders finance deficits up to about 7 percent of GDP in poor countries and 11 percent in rich ones, or 3.5 points beyond the starting deficit if that is larger [design values].
 51. The World Factbook fills gaps in defence spending and names the system of government and the currency. The central bank only appears where a country has its own money.
 52. A scrolled page keeps its title in a bar at the top, with Back and Close, as Apple's apps do.
+53. Player feedback: nothing missing. Where an office publishes a figure it is used, however old, with its date. Where none does, the game estimates it from similar countries and says so on screen; 9 figures were read one by one from national offices and news reports. This replaces the "missing" of decision 26.
+54. The World Factbook is pinned to its edition of 11 December 2025, the last before the start date.
+55. Player feedback: accurate maps, major parts only. Coasts and borders are drawn from 1:10m data, simplified by at most 60 m near the surface. Disputed borders are dashed. 32 great rivers, large lakes, ice shelves, capitals and 356 cities; no roads, no minor names.
+56. Parliaments: real parties and seats for 155 countries (World Factbook, IPU). Seats decide how easily bills pass. A party can be won over for a year in return for money. Where the sources do not say who governs, the party of the head of government or the largest is taken, marked "estimated". How seats move at an election is a design value.
+57. Trade: the five largest buyers and sellers from the World Factbook. A partner's slump and sanctions are felt in proportion to trade.
+58. 40 disputes of 2025, each with a source, in three grades. This mends relations that UN votes alone got wrong.
+59. Dams upstream come from the river lines of the map: joined into networks, with water flowing toward the nearer sea. Checked by test for the Nile, Euphrates and others.
+60. Old disputes can turn into wars, about one in several years, never between two nuclear powers.
+61. A second loss of credit within five years ends the government.
+62. Charts use one scale and one line: published years in grey, the months of the game in blue.
+63. No sound. I cannot hear what I would be adding, and silence is honest.
+64. The icon is drawn by `tools/icon/build.js` from the map's own outlines.

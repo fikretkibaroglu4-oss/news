@@ -23,7 +23,7 @@ var _cam: Spring                    ## x = longitude, y = latitude, z = log2(zoo
 var _globe := Globe.new()
 var _rings: Dictionary = {}
 var _ring_boxes: Dictionary = {}  ## id -> the box around each ring, so a click tests only a few
-var _places: Dictionary = {}      ## "cities", "rivers", "lands" -> [[name, place on the sphere, rank], ...]
+var _places: Dictionary = {}      ## "cities", "rivers", "lands" -> [[name, place on the sphere, rank, country of a city], ...]
 var _sea := ColorRect.new()
 var _air := ColorRect.new()
 var _spots: Dictionary = {}        ## id -> label position on the sphere
@@ -148,7 +148,7 @@ func _load() -> void:
 		var l: Dictionary = index["lines"][spec[1]]
 		(spec[0] as MeshInstance2D).mesh = _quads(_points(bin, l["v"]), _points(bin, l["uv"]))
 	for k: String in ["cities", "rivers", "lands"]:
-		_places[k] = (index[k] as Array).map(func(x: Array) -> Array: return [x[0], Globe.at(Vector2(x[1], x[2])), int(x[3])])
+		_places[k] = (index[k] as Array).map(func(x: Array) -> Array: return [x[0], Globe.at(Vector2(x[1], x[2])), int(x[3]), x[4] if x.size() > 4 else ""])
 
 
 func _points(bin: PackedByteArray, span: Array) -> PackedVector2Array:
@@ -482,17 +482,25 @@ func _draw_overlay() -> void:
 			_pin(at, _colors.get(id, Color.TRANSPARENT))
 	# Capitals appear once their country has room for a second name.
 	var small := UI.font(500)
+	var without := {}   # countries whose capital found no room: naming a lesser city alone would mislead
 	for id: String in order:
-		if not index["capitals"].has(id) or float(index["countries"][id]["label"][2]) * z < 34.0:
+		if not index["capitals"].has(id):
+			continue
+		if float(index["countries"][id]["label"][2]) * z < 34.0:
+			without[id] = true
 			continue
 		for c: Dictionary in index["capitals"][id]:
 			var at := to_screen(Vector2(c["x"], c["y"]))
 			var mark := Rect2(at - Vector2(5, 5), Vector2(10, 10))
 			if not view.has_point(at) or used.any(func(u: Rect2) -> bool: return u.grow(-3).intersects(mark)):
-				continue   # the country's own name lies there
-			if _label(c["name"], at, 16.0, small, 11, UI.c("map_text"), used, false) or _label(c["name"], at, -8.0, small, 11, UI.c("map_text"), used, false):
+				if view.has_point(at): without[id] = true   # the country's own name lies there
+				continue
+			var beside := Vector2(_width(small, c["name"], 11) * 0.5 + 9.0, 0.0)
+			if [[at, 16.0], [at, -8.0], [at + beside, 0.0], [at - beside, 0.0]].any(func(p: Array) -> bool: return _label(c["name"], p[0], p[1], small, 11, UI.c("map_text"), used, false)):
 				_pin(at, Color.TRANSPARENT)
 				used.append(mark)
+			else:
+				without[id] = true
 	var water := UI.sea_font()
 	for sea: Array in index["seas"]:
 		var rank := int(sea[3])
@@ -503,7 +511,7 @@ func _draw_overlay() -> void:
 			_label(sea[0], at, 0.0, water, clampi(int((13 if rank == 0 else 11) + z * 0.5), 11, 15), UI.c("sea_text"), used, false)
 	# Then the great rivers, ranges and deserts, and the largest cities, each from the distance where there is room for it.
 	_draw_places("lands", [1.5, 1.5, 2.4], water, 11, UI.c("land_text"), false, z, used)
-	_draw_places("cities", [2.4, 3.4, 5.0, 8.0], small, 11, UI.c("map_text"), true, z, used)
+	_draw_places("cities", [2.4, 3.4, 5.0, 8.0], small, 11, UI.c("map_text"), true, z, used, without)
 	_draw_places("rivers", [3.0, 3.0, 4.5, 7.0], water, 11, UI.c("sea_text"), false, z, used)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
@@ -511,13 +519,13 @@ func _draw_overlay() -> void:
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
 
 
-func _draw_places(kind: String, from: Array, font: Font, fs: int, color: Color, dot: bool, z: float, used: Array[Rect2]) -> void:
+func _draw_places(kind: String, from: Array, font: Font, fs: int, color: Color, dot: bool, z: float, used: Array[Rect2], without := {}) -> void:
 	var view := Rect2(Vector2.ZERO, size)
 	for it: Array in _places[kind]:   # sorted by rank
 		if z < float(from[it[2]]):
 			return
 		var at := _spot(it[1])
-		if not view.has_point(at):
+		if not view.has_point(at) or without.has(it[3]):
 			continue
 		if not dot:
 			_label(it[0], at, 0.0, font, fs, color, used, false)

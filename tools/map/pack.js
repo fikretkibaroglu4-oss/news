@@ -38,7 +38,7 @@ for(const f of feats(rd('world.json'))){const id=f.properties.id;const g=f.geome
   const l=place(big);const fine=refine(V,I);I.length=0;for(const t of fine)I.push(t);tv+=V.length/2;tt+=I.length/3;
   // main bbox frames the largest landmass plus anything at least 15% of its size
   let mb=[1e9,1e9,-1e9,-1e9];for(const p of polys)if(size(p[0])>=ba*.15&&home(p))for(const q of p[0])mb=[Math.min(mb[0],q[0]),Math.min(mb[1],q[1]),Math.max(mb[2],q[0]),Math.max(mb[3],q[1])];
-  out.countries[id]={v:push(new Float32Array(V)),i:push(new Uint32Array(I)),r:push(new Uint32Array(R)),label:l.map(x=>+x.toFixed(3)),bbox:bb.map(x=>+x.toFixed(2)),frame:mb.map(x=>+x.toFixed(2)),area:+tot.toFixed(2)}}
+  out.countries[id]={v:push(new Float32Array(V)),i:push(new Uint32Array(I)),r:push(new Uint32Array(R)),label:id==='ATA'?[20,-80.5,l[2]]:l.map(x=>+x.toFixed(3)),bbox:bb.map(x=>+x.toFixed(2)),frame:mb.map(x=>+x.toFixed(2)),area:+tot.toFixed(2)}}
 // Lines are stored as the game draws them: four corners for every segment. UV is the direction of the segment; its length is
 // one plus a number: for rivers the rank, for borders the distance from the start of the line in map units, which spaces the dashes.
 const lines=f=>feats(rd(f)).filter(x=>x.geometry).flatMap(x=>(x.geometry.type==='LineString'?[x.geometry.coordinates]:x.geometry.coordinates).map(l=>({p:x.properties,l:divide(l.map(pt))})));
@@ -58,7 +58,7 @@ const DROP=new Set(['Kagera','Ucayali','Tongtian','Jinsha','Maquan','Yarlung','S
 const CALL={'Paraná River':'Paraná','Negro':'Rio Negro','Pamir mountains':'Pamirs',"Rub' al Khali":'Rub’ al-Khali'};
 const rivers=lines('rivers.json');
 out.lines={coast:quads(coast),border:quads(settled),disputed:quads(disputed),river:quads(rivers.map(({p,l})=>({l,rank:Math.max(1,p.scalerank)})))};
-out.cities=feats(rd('cities.json')).map(f=>{const q=f.geometry.coordinates,p=f.properties;return[p.name,+q[0].toFixed(3),+q[1].toFixed(3),p.rank,p.pop]}).sort((a,b)=>a[3]-b[3]||b[4]-a[4]).map(c=>c.slice(0,4));
+out.cities=feats(rd('cities.json')).map(f=>{const q=f.geometry.coordinates,p=f.properties;return[p.name,+q[0].toFixed(3),+q[1].toFixed(3),p.rank,out.countries[p.id]?p.id:'',p.pop]}).sort((a,b)=>a[3]-b[3]||b[5]-a[5]).map(c=>c.slice(0,5));
 // A river carries its name once, halfway along its longest stretch.
 const named={};for(const {p,l}of rivers){const n=p.scalerank<=3&&p.name;if(!n||/Delta|Branch|Protoka|Canal|Bratul/.test(n))continue;const len=l.slice(1).reduce((s,q,i)=>s+span(l[i],q),0);if(!named[n]||len>named[n].len)named[n]={len,q:l[l.length>>1],rank:Math.max(1,p.scalerank)}}
 out.rivers=Object.entries(named).filter(([n,x])=>x.len>4&&!DROP.has(n)).map(([n,x])=>[CALL[n]||n,+x.q[0].toFixed(2),+x.q[1].toFixed(2),x.rank]).sort((a,b)=>a[3]-b[3]);

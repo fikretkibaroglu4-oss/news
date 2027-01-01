@@ -33,8 +33,10 @@ func fact(id: String, k: String) -> Dictionary:
 
 func source_text(f: Dictionary) -> String:
 	if f.get("status", "missing") == "missing":
-		return "Missing: no published value found"
+		return "No figure found"
 	var src: Dictionary = sources.get(f.get("source", ""), {})
+	if f.get("source", "") == "peers":
+		return "No office publishes this. Estimated for this game from similar countries"
 	return "%s, %s, %s" % [src.get("short", "Unknown source"), f.get("date", "undated"), f["status"]]
 
 
@@ -67,4 +69,8 @@ func rows(id: String) -> Array:
 	for spec: Array in LEVELS:
 		var f: Dictionary = fact(id, "levels").get(spec[1], {})
 		out.append([spec[0], "Missing" if f.get("v") == null else SimText.number(f["v"]) + spec[2], source_text(f)])
+	if countries[id].get("system", "") != "":
+		var how: String = countries[id]["system"]
+		out.append(["System of government", how.left(1).to_upper() + how.substr(1), "World Factbook, 2025-12-11, estimated"])
+		out.append(["Currency", "Its own" if countries[id]["own_money"] else "Shared with others", "World Factbook, 2025-12-11, estimated"])
 	return out

@@ -172,11 +172,12 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 	var pid: String = sim.s["player"]
 	var pool := []
 	var foes_now := sim.at_war(pid)
+	var far: Array = sim.data[pid].get("far_neighbors", [])
 	# Only neighbours, customers, suppliers or enemies can be meant by some events: no need to look at the whole world.
 	var ids: Array = {"neighbor": sim.data[pid]["neighbors"], "tense_neighbor": sim.data[pid]["neighbors"], "coastal_neighbor": sim.data[pid]["neighbors"], "attacked_neighbor": sim.data[pid]["neighbors"], "enemy": foes_now,
 		"buyer": _partners(sim, "buyers"), "seller": _partners(sim, "sellers")}.get(ev["cast"], sim.data.keys())
 	for id: String in ids:
-		if id == pid:
+		if id == pid or id in far and "neighbor" in ev["cast"]:
 			continue
 		var r: float = rels[id]
 		if r > float(ev.get("max_rel", 100.0)) or r < float(ev.get("min_rel", -100.0)):
@@ -194,7 +195,7 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 			"rival": w = maxf(0.0, -10.0 - r) * (4.0 if near else 1.0) * size
 			"friend": w = maxf(0.0, r - 25.0) * size
 			"power": w = size * size if float(sim.s["c"][id]["gdp"]) > 1000.0 else 0.0
-			"coastal_neighbor": w = 1.0 if near and sim.data[id]["coastal"] else 0.0
+			"coastal_neighbor": w = (1.0 if near and sim.data[id]["coastal"] else 0.0) if float(sim.s["c"][id]["pop"]) > 0.3 else 0.0   # no fishing fleet in Monaco
 			"buyer": w = _sold(sim.data[pid].get("buyers", []), id)
 			"seller": w = _sold(sim.data[pid].get("sellers", []), id)
 			"enemy": w = 1.0

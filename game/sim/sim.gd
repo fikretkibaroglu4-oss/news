@@ -382,7 +382,7 @@ func _open_report() -> void:
 
 func _history_row() -> Dictionary:
 	var row := {}
-	for m: String in ["gdp", "growth", "inflation", "unemployment", "debt", "balance", "approval", "stability"]:
+	for m: String in ["gdp", "growth", "inflation", "unemployment", "debt", "balance", "approval", "stability", "integrity", "freedom", "milex"]:
 		row[m] = snappedf(float(me()[m]), 0.001)
 	return row
 

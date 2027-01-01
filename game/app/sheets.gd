@@ -35,23 +35,76 @@ static func about(app: Main) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size.y = 320
 	scroll.add_child(box)
-	app.sheet("Sources and Licences", "", [["Done", "Prominent", app.close_sheet]], scroll, 480)
+	app.sheet("Sources and Licences", "", [["Full Licence Texts", "Bordered", func() -> void: licences(app)], ["Done", "Prominent", app.close_sheet]], scroll, 480)
 
 
+## The engine and the parts it is built from ask for their licences to be shown with the game.
+static func licences(app: Main) -> void:
+	var text := "GODOT ENGINE\n\n" + Engine.get_license_text()
+	for part: Dictionary in Engine.get_copyright_info():
+		text += "\n\n" + String(part["name"])
+		for p: Dictionary in part["parts"]:
+			text += "\n© %s\nLicence: %s" % ["\n© ".join(p["copyright"]), p["license"]]
+	var all := Engine.get_license_info()
+	for k: String in all: text += "\n\n%s\n\n%s" % [k.to_upper(), all[k]]
+	for f: Array in [["Inter", "fonts/Inter-LICENSE.txt"], ["Lucide", "Lucide-LICENSE.txt"], ["flag-icons", "flag-icons-LICENSE.txt"]]:
+		text += "\n\n%s\n\n%s" % [String(f[0]).to_upper(), FileAccess.get_file_as_string("res://assets/" + f[1])]
+	var view := RichTextLabel.new()
+	view.custom_minimum_size = Vector2(0, 360)
+	view.focus_mode = Control.FOCUS_ALL
+	view.accessibility_name = "Licence texts"
+	view.add_theme_color_override("default_color", UI.c("secondary"))
+	view.add_theme_font_size_override("normal_font_size", 12)
+	view.add_theme_stylebox_override("focus", UI.ring(6))
+	view.add_text(text)
+	app.sheet("Licence Texts", "", [["Done", "Prominent", app.close_sheet]], view, 560)
+
+
+## The end of a government: what became of the country, the promises, the decisions and the friendships.
 static func over(app: Main) -> void:
 	var g := app.sim
 	var o: Dictionary = g.s["over"]
-	var first: Dictionary = g.s["history"][0]
+	var pid: String = g.s["player"]
+	var history: Array = g.s["history"]
+	var first: Dictionary = history[maxi(0, history.size() - 1 - int(o["months"]))]
 	var now := g.me()
-	var box := UI.vbox(UI.S2)
-	for m: String in ["growth", "inflation", "unemployment", "debt", "stability"]:
-		box.add_child(Rows.fact(Fmt.NAMES[m], "%s, from %s" % [Fmt.metric(m, now[m]), Fmt.metric(m, first[m])]))
+	var box := UI.vbox(UI.S4)
 	var met := (g.s["goals"] as Array).filter(func(x: Dictionary) -> bool: return x["state"] == "met").size()
-	box.add_child(Rows.fact("Goals reached", "%d of %d" % [met, g.s["goals"].size()]))
+	var changes := UI.vbox(UI.S2)
+	for m: String in ["approval", "growth", "inflation", "unemployment", "debt", "balance", "stability"]:
+		var d := float(now[m]) - float(first[m])
+		changes.add_child(UI.hbox(UI.S3, [UI.text(Fmt.NAMES[m], "Body", "secondary"), Panels._right("%s, from %s" % [Fmt.metric(m, now[m]), Fmt.metric(m, first[m])]), Rows.delta(d, "", Fmt.GOOD[m])]))
+	box.add_child(Rows.card(changes))
+	if history.size() > 2:
+		for m: String in ["approval", "growth"]:
+			box.add_child(Rows.card(UI.vbox(UI.S2, [UI.text(Fmt.NAMES[m], "Headline"), Panels.trend(app, m, 110.0)])))
+	if not (g.s["goals"] as Array).is_empty():
+		box.add_child(Rows.section("Promises: %d of %d kept" % [met, g.s["goals"].size()]))
+		box.add_child(Rows.list((g.s["goals"] as Array).map(func(x: Dictionary) -> Control: return UI.hbox(UI.S2, [UI.glyph("circle-check" if x["state"] == "met" else "minus", 16, "good" if x["state"] == "met" else "secondary"), UI.text(Panels._goal_text(g, x), "Body"), UI.text("Kept" if x["state"] == "met" else "Not kept", "Callout", "secondary", false)]))))
+	var ties := []
+	for id: String in g.data:
+		var moved := float(g.s["rel"].get(g.key(pid, id), 0.0)) if id != pid else 0.0
+		if absf(moved) >= 3.0: ties.append([absf(moved), id, moved])
+	ties.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	if not ties.is_empty():
+		box.add_child(Rows.section("Relations That Changed Most"))
+		box.add_child(Rows.list(ties.slice(0, 5).map(func(t: Array) -> Control: return UI.hbox(UI.S3, [Flag.new(t[1], 18.0), UI.text(app.names[t[1]], "Body"), UI.text(g.relation_word(g.rel(pid, t[1])), "Callout", "secondary", false), Rows.delta(t[2], "", 1, 0)]))))
+	var done := []
+	for entry: Dictionary in (g.s["log"] as Array).slice(-int(o["months"])):
+		for what: String in entry["chosen"]: done.append([int(entry["month"]), what])
+	if not done.is_empty():
+		box.add_child(Rows.section("What You Decided"))
+		box.add_child(Rows.list(done.slice(-12).map(func(x: Array) -> Control: return UI.hbox(UI.S3, [UI.text(x[1], "Body"), UI.text(g.date_text(x[0] - int(g.s["month"])), "Callout", "secondary", false)]))))
+		if done.size() > 12: box.add_child(UI.text("The last 12 of %d decisions." % done.size(), "Caption", "secondary"))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = clampf(app.size.y - 320.0, 240.0, 460.0)
+	scroll.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	app.sheet(o["title"], "%s You governed for %d months." % [o["text"], int(o["months"])], [["Choose Another Country", "Bordered", func() -> void:
 		app.close_sheet()
 		app.show_view("start")], ["Continue as Successor", "Prominent", func() -> void:
 		app.close_sheet()
 		g.continue_as_successor()
 		GameFiles.autosave(app)
-		app.show_view("overview")]], Rows.card(box), 440)
+		app.show_view("overview")]], scroll, 520)
