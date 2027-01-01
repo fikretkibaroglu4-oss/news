@@ -106,7 +106,7 @@ func _build() -> void:
 	map.legend_word = _map_word
 	map.country_pressed.connect(open_country)
 	map.empty_pressed.connect(func() -> void:
-		map.grab_focus()
+		map.grab_focus(true)
 		if view != "start" and _slide["insp"].target.x > 0.5: run("inspector"))
 	add_child(map)
 
@@ -465,7 +465,7 @@ func paint_map() -> void:
 			break
 		if map_mode == 0 or (id == sim.s["player"] and map_mode == 1):
 			if id == sim.s["player"]:
-				out[id] = Color(UI.c("accent"), 0.24 if map_mode == 0 else 0.8)
+				out[id] = Color(UI.c("accent"), 0.2 if map_mode == 0 else 0.7)
 			continue
 		var v := clampf(_map_value(id), -1.0, 1.0)
 		out[id] = Color(UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.8)), 0.8)
@@ -794,7 +794,7 @@ func _open_first_result() -> void:
 
 func _end_search() -> void:
 	_hide_search()
-	map.grab_focus()
+	map.grab_focus(true)
 
 
 func _close_results_if_idle() -> void:
@@ -865,7 +865,7 @@ func close_sheet() -> void:
 	_sheet = null
 	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _pad, _legend, _results]:
 		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
-	map.grab_focus()
+	map.grab_focus(true)
 
 
 # --- Facts -----------------------------------------------------------------

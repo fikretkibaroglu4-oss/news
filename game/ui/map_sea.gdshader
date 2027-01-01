@@ -7,4 +7,8 @@ varying vec2 at;
 
 void vertex() { at = (VERTEX + vec2(1725.0, 840.0)) / vec2(3450.0, 1680.0); }
 
-void fragment() { COLOR = vec4(mix(deep.rgb, shallow.rgb, texture(floor_map, at).r), 1.0); }
+void fragment() {
+	float depth = texture(floor_map, at).r;
+	if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) { depth = 0.392; }   // plain sea beyond the map
+	COLOR = vec4(mix(deep.rgb, shallow.rgb, depth), 1.0);
+}

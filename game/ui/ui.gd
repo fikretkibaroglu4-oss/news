@@ -15,7 +15,7 @@ const TYPE := {
 }
 const LIGHT := {
 	"label": Color("1d1d1f"), "secondary": Color("636368"), "tertiary": Color("85858d"), "on_accent": Color.WHITE,
-	"accent": Color("d9163c"), "accent_hover": Color("e5294e"), "accent_press": Color("b50f30"), "accent_text": Color("c8102f"),
+	"accent": Color("0b66d0"), "accent_hover": Color("1f78e0"), "accent_press": Color("0952a8"), "accent_text": Color("0a58b8"),
 	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
@@ -24,7 +24,7 @@ const LIGHT := {
 }
 const DARK := {
 	"label": Color("f5f5f7"), "secondary": Color("a9a9b0"), "tertiary": Color("85858e"), "on_accent": Color.WHITE,
-	"accent": Color("dc2347"), "accent_hover": Color("ea3a5c"), "accent_press": Color("b91a39"), "accent_text": Color("ff7d92"),
+	"accent": Color("1a6fd8"), "accent_hover": Color("3584e8"), "accent_press": Color("145bb3"), "accent_text": Color("84b8ff"),
 	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),

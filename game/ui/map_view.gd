@@ -31,6 +31,7 @@ var _palette := Image.create(256, 2, false, Image.FORMAT_RGBA8)
 var _palette_tex: ImageTexture
 var _fade := 1.0
 var _colors: Dictionary = {}
+var _meeting: Dictionary = {}       ## war marker positions, by pair
 var _dragging := false
 var _drag_from := Vector2.ZERO
 var _moved := 0.0
@@ -248,7 +249,11 @@ func _go(at: Vector2, z: float) -> void:
 
 
 func _bounded(t: Vector3) -> Vector3:
-	return Vector3(clampf(t.x, -1750, 1750), clampf(t.y, -860, 860), t.z)
+	# The world fills the window where it can: no empty sea above the Arctic or below Antarctica, apart from the toolbar's height.
+	var z := exp2(t.z)
+	var top := -860.0 + (_view_center().y - 70.0) / z
+	var bottom := 860.0 - (size.y - _view_center().y) / z
+	return Vector3(clampf(t.x, -1750, 1750), clampf(t.y, top, bottom) if top < bottom else (top + bottom) * 0.5, t.z)
 
 
 func _process(dt: float) -> void:
@@ -280,7 +285,7 @@ func to_screen(p: Vector2) -> Vector2:
 
 
 func _restyle() -> void:
-	for spec: Array in [[_coast, "coast", 0.5], [_border, "border", 0.8], [_outline, "accent_text", 2.4], [_home_outline, "accent_text", 1.8]]:
+	for spec: Array in [[_coast, "coast", 0.5], [_border, "border", 0.8], [_outline, "accent_text", 1.8], [_home_outline, "accent_text", 1.3]]:
 		var m: ShaderMaterial = (spec[0] as MeshInstance2D).material
 		m.set_shader_parameter("line_color", UI.c(spec[1]))
 		m.set_shader_parameter("width_px", spec[2])
@@ -332,7 +337,7 @@ func _draw_overlay() -> void:
 			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
 		var fs := clampi(int(9.0 + r * 0.13), 11, 17)
 		var w := font.get_string_size(names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		if not (r * 2.1 > w or id == selected or id == home or id == hovered or z > 5.0 or (dot and z > 2.4)):
+		if not (r * 3.0 > w or id == selected or id == home or id == hovered or z > (3.4 if dot else 2.2)):
 			continue
 		_label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, UI.c("accent_text" if id == home or id == selected else "map_text"), used, id == selected or id == home)
 	# Capitals appear once their country has room for a second name.
@@ -354,7 +359,7 @@ func _draw_overlay() -> void:
 			_label(sea[0], at, 0.0, water, clampi(int((15 if rank == 0 else 11) + z * 0.8), 11, 17), UI.c("sea_text"), used, false)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
-	if has_focus():
+	if has_focus(true):
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
 
 
@@ -377,12 +382,38 @@ func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color:
 
 
 func _draw_war(a: String, b: String) -> void:
-	var la: Array = index["countries"][a]["label"]
-	var lb: Array = index["countries"][b]["label"]
-	var mid := (to_screen(Vector2(la[0], la[1])) + to_screen(Vector2(lb[0], lb[1]))) * 0.5
-	_overlay.draw_circle(mid, 11, UI.c("opaque"), true, -1, true)
-	_overlay.draw_arc(mid, 11, 0, TAU, 32, UI.c("bad"), 1.5, true)
-	_overlay.draw_texture_rect(UI.icon("swords", 14), Rect2(mid - Vector2(7, 7), Vector2(14, 14)), false, UI.c("bad"))
+	var mid := to_screen(_meeting_point(a, b))
+	_overlay.draw_circle(mid, 9, UI.c("opaque"), true, -1, true)
+	_overlay.draw_arc(mid, 9, 0, TAU, 32, UI.c("edge"), 1.0, true)
+	_overlay.draw_texture_rect(UI.icon("shield", 11), Rect2(mid - Vector2(5.5, 5.5), Vector2(11, 11)), false, UI.c("secondary"))
+
+
+## The middle of the shared border, or halfway between the two names where there is none.
+func _meeting_point(a: String, b: String) -> Vector2:
+	var k := a + b
+	if not _meeting.has(k):
+		var mine := {}
+		for ring: PackedVector2Array in _rings[a]:
+			for p in ring:
+				mine[p] = true
+		var shared := PackedVector2Array()
+		var sum := Vector2.ZERO
+		for ring: PackedVector2Array in _rings[b]:
+			for p in ring:
+				if mine.has(p):
+					shared.append(p)
+					sum += p
+		var la: Array = index["countries"][a]["label"]
+		var lb: Array = index["countries"][b]["label"]
+		var best := (Vector2(la[0], la[1]) + Vector2(lb[0], lb[1])) * 0.5
+		if not shared.is_empty():
+			var mean := sum / shared.size()
+			best = shared[0]
+			for p in shared:
+				if p.distance_squared_to(mean) < best.distance_squared_to(mean):
+					best = p
+		_meeting[k] = best
+	return _meeting[k]
 
 
 # --- Input -----------------------------------------------------------------

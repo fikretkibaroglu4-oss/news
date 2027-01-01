@@ -99,7 +99,8 @@ static func key(a: String, b: String) -> String:
 func rel(a: String, b: String) -> float:
 	if a == b:
 		return 100.0
-	return clampf(base_rel(a, b) + float(s["rel"].get(key(a, b), 0.0)), -100.0, 100.0)
+	var r := clampf(base_rel(a, b) + float(s["rel"].get(key(a, b), 0.0)), -100.0, 100.0)
+	return minf(r, -75.0) if b in at_war(a) else r   # nobody is merely "strained" with a country that is shelling them
 
 
 ## Structural affinity from published facts only: shared memberships, regime distance, borders.
@@ -710,7 +711,7 @@ func _start_war(a: String, b: String, cause: String) -> void:
 	s["world"]["tension"] = float(s["world"]["tension"]) + 1.0
 	if float(data[a]["energy_exports"]) > 5.0 or float(data[b]["energy_exports"]) > 5.0:
 		s["world"]["oil"] = float(s["world"]["oil"]) + 0.8
-	_news("War breaks out between %s and %s." % [country_name(a), country_name(b)], cause, [a, b], 6)
+	_news("%s and %s are at war." % [country_name(a), country_name(b)], cause, [a, b], 6)
 	for id: String in data:
 		if id != a and id != b and allied(id, b):
 			_shift_rel(id, a, -25.0)
@@ -783,7 +784,7 @@ func _politics_step() -> void:
 	# Fragile states live with little order; what topples a government is a fall below what people are used to.
 	var floor_ := minf(18.0, float(s["b"][pid]["stability"]) * 0.55)
 	if s["over"].is_empty() and float(mine["stability"]) < floor_ and rng.randf() < (floor_ - float(mine["stability"])) * 0.02:
-		_end("ousted", "You were removed from power", "Order broke down and the security services stopped following your orders.")
+		_end("ousted", "Your government has fallen", "Public order had broken down and the government could no longer carry out its decisions.")
 
 
 func _end(kind: String, title: String, text: String) -> void:
@@ -1003,6 +1004,8 @@ func _cast(ev: Dictionary) -> Dictionary:
 		if id == pid:
 			continue
 		var r := rel(pid, id)
+		if r > float(ev.get("max_rel", 100.0)):
+			continue
 		var near: bool = id in data[pid]["neighbors"]
 		var size := sqrt(float(s["c"][id]["gdp"]))
 		var w := 0.0

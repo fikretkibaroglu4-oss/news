@@ -35,7 +35,7 @@ func shot(name_: String) -> void:
 
 func _go() -> void:
 	root.size = Vector2i(1440, 900)
-	Prefs.PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Main.AUTOSAVE))   # shots start from a clean first launch
 	var m: Main = load("res://app/main.tscn").instantiate()
 	root.add_child(m)
 	Prefs.values["appearance"] = "light"

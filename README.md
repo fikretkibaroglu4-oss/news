@@ -1,5 +1,16 @@
 # Statecraft
 
-A political world simulator for Windows, macOS and Linux, built with Godot 4.8. Govern one of 196 countries from 1 January 2026, one month at a time.
+A political world simulator for Windows, macOS and Linux, built with Godot 4.8. Govern one of 196 countries from
+1 January 2026, one month at a time. It runs offline. Everything after that date is simulated and predicts nothing.
 
-See `docs/progress.md` for status and `docs/decisions.md` for design choices.
+- `game/` the Godot project: `sim` (rules, no UI), `ui` (components and map), `app` (screens), `data`, `tests`
+- `tools/` scripts that download the sources and build `game/data`: `tools/data/fetch.py`, `tools/map/build.sh`, `python3 -I tools/data/build.py`
+- `docs/progress.md` status, `docs/decisions.md` design choices
+
+## Sources and licences
+
+World Bank (WDI, WGI, country list), IMF World Economic Outlook October 2026, UN National Accounts, UN Protocol, IPU Parline, SIPRI, Wikidata, Natural Earth.
+Every figure in the game shows its source, date and whether it is verified, estimated or missing.
+
+IPU Parline data is licensed CC BY-NC-SA 4.0, which excludes commercial use. Only election dates and term lengths come from it.
+Replace them before selling the game. Inter is under the SIL Open Font License 1.1, Lucide under ISC, Godot under MIT.

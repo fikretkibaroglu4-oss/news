@@ -28,7 +28,7 @@ static func about(app: Main) -> void:
 		for k: String in app.facts.sources:
 			var s: Dictionary = app.facts.sources[k]
 			box.add_child(UI.vbox(0, [UI.text(s["title"], "Headline"), UI.text("%s. Retrieved %s." % [s["url"], s["retrieved"]], "Callout", "secondary")]))
-	box.add_child(UI.vbox(0, [UI.text("Map", "Headline"), UI.text("Natural Earth 5.1.1, public domain. Borders follow its ISO point of view and do not imply endorsement.", "Callout", "secondary")]))
+	box.add_child(UI.vbox(0, [UI.text("Map", "Headline"), UI.text("Natural Earth 5.1.1, public domain, drawn for this game. Borders follow UN-recognised status where territory is disputed and imply no endorsement.", "Callout", "secondary")]))
 	box.add_child(UI.vbox(0, [UI.text("Typeface and icons", "Headline"), UI.text("Inter, SIL Open Font License 1.1. Lucide, ISC License. Engine: Godot, MIT License.", "Callout", "secondary")]))
 	box.add_child(UI.text("Everything after 1 January 2026 is simulated. It predicts nothing.", "Body", "secondary"))
 	var scroll := ScrollContainer.new()
