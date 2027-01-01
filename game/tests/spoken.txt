@@ -174,3 +174,59 @@ Did tenants benefit from what we did? | Limits on rents
 Did that energy decision work? | Exit from nuclear power
 Was the tax rise a mistake? | Income tax
 Did our decision on education work? | Schools
+[fresh]
+# Written before the model was trained, and never used to choose anything.
+I want my soldiers to have warm boots and modern rifles | defence+
+Petrol has become a luxury, do something | fuel_prices+
+My neighbour waited nine months for a hip operation | health+
+Rubbish teachers' salaries must end | public_pay+ schools+
+No more money down the drain for railway tickets | transport-
+The unions have gone too far this time | unions-
+Stop letting big firms buy ministers | lobbying+ oversight+
+We should be able to drink from every river again | pollution+ nature+ build_water
+Farmers block the motorway because they earn nothing. Give in to them | farming+
+Make it legal to grow cannabis at home | drugs-
+I will not have people dying in prison queues, release some | prisons-
+Let Catalonia-style regions decide their own taxes | regions+
+Cut what the dole pays | support-
+Young mothers should be able to go back to work | families+
+I think the state has no business running an airline | privatise+
+Get the water company back from the investors | privatise-
+Nobody obeys the speed limit, more patrols | policing+
+People must stop dying from cigarettes | alcohol_tobacco+
+Bring inflation down the hard way | interest+
+Let mortgages get cheaper again | interest- household_debt+
+Teach our coders artificial intelligence | tech+ schools+ universities+
+Keep asylum seekers out | immigration-
+The opera gets more than the hospital, that must end | culture- culture-&health+
+Put a windmill on every hill | clean_energy+ build_solar
+Reopen the reactor in the south | nuclear_power+
+Forget coal | oil_gas- clean_energy+
+Shut down the newspapers that lie about me | liberties-
+Bring the curfew to an end | emergency-
+Nobody under thirty can buy a home | housing+ household_debt+
+Put a wall along the coast before the next storm | build_defence_net disasters+
+Our ships have nowhere to unload | build_port
+Congratulate the new president of Chile in person | act_visit
+Stop selling to Myanmar until the generals step down | act_sanctions
+Offer Finland our protection | act_defence_pact
+Tell Hungary that we will not accept this | act_protest statement
+Haiti needs food, and quickly | act_aid foreign_aid+
+Get Armenia and Azerbaijan to talk | act_mediate
+Take Cuba off the blacklist | act_lift_sanctions none
+Raise the retirement age, but give pensioners more | pension_age+&pensions+
+Lower income tax and pay for it with a tax on big fortunes | income_tax-&wealth_tax+
+Do not raise the retirement age | none
+Leave the army budget where it is | none
+We will not build any nuclear plants | none nuclear_power-
+Give me a third term | none elections-
+Turn our republic into a kingdom | none
+Move Christmas to June | none
+Pass a law that dogs must wear hats | none
+Make Esperanto our language | none
+Join the African Union | none
+Write a new constitution | none
+Hand the islands over to Japan | none act_return_land
+Fire the head of the central bank | none page
+Ban smartphones for politicians | none
+Buy a football club | none

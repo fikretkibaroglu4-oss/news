@@ -1,0 +1,165 @@
+# What people say when they mean a decision, often without naming it. Written for training the language model (train.py). "id+" is the decision in one
+# direction, "id-" in the other, as in the game's content. Never copy sentences from game/tests/spoken.txt or blind.txt into this file: they measure.
+income_tax+: the state needs a bigger slice of wages | workers will have to give up a bit more of their pay | collect more from salaries | we should take a higher share of what people earn | put income tax up a notch
+income_tax-: people should keep what they earn | leave more in the wallet of working people | work has to pay off again, so tax it less | taxes on wages are far too high | give wage earners some relief | stop squeezing the middle class with taxes
+business_tax+: companies are making a fortune and paying nothing | let corporations chip in | take a bigger cut of company profits | firms get away with paying too little | end the tax gifts to corporations
+business_tax-: our companies are taxed to death | firms leave because of our taxes | let businesses keep more of their profits | make us attractive for companies with low taxes | too much of a firm's profit goes to the state
+sales_tax+: collect more at the till | a few percent more on everything people buy | tax shopping more heavily
+sales_tax-: shopping should be taxed less | take the tax off groceries and clothes | less tax at the checkout | VAT is too high | the state should not earn on every loaf
+tariffs+: our factories cannot compete with dumping prices from abroad | make foreign products more expensive | keep cheap foreign goods out | our steel needs protection from foreign steel | put our own producers first at the border
+tariffs-: make importing easier and cheaper | let goods in freely | customs fees are driving up prices, lower them | fewer barriers for foreign products | stop punishing people for buying foreign goods
+immigration+: we need more hands from abroad | open the door a bit wider | our population is ageing, bring people in | let more people come and work here | give more visas to foreigners
+immigration-: too many people are coming | shut the door | we cannot take anyone else in | keep the numbers of newcomers down | send people without papers back | tighten the borders
+oversight+: somebody has to watch the officials | politicians are lining their pockets, end that | nobody in government should be above the rules | find out where the public money went | bribes must stop | keep civil servants honest
+oversight-: all these controls slow officials down, loosen them | let officials work without so many auditors | stop investigating the ministries
+liberties+: people must be able to say what they think | let newspapers write what they want | allow the demonstration | stop locking up critics | give people back their rights
+liberties-: shut the critics up | the press writes too much nonsense, rein it in | no more protests in the streets | put limits on what people may say | bring the media under control
+defence+: our army is falling apart | we could not defend ourselves today | soldiers need proper kit | put the armed forces back on their feet | more money for the troops | we need tanks, not promises | spend two percent more on our security abroad
+defence-: we spend far too much on weapons | the army can do with less | fewer tanks please | take money away from the generals | stop the arms build-up | no more billions for the military
+health+: people wait months for a doctor | our hospitals are overcrowded | nobody should go broke over an operation | the sick deserve better | we are short of nurses | clinics are closing, stop that
+health-: health care costs too much, cut it | hospitals have to save money | trim the health budget | we cannot afford so many hospital beds
+schools+: kids are crammed into tiny classrooms | our children deserve better lessons | there are not enough teachers | every child should learn to read properly | school buildings are rotting
+schools-: schools get too much money | education has to save like everyone else | trim the school budget | fewer teachers will do
+pensions+: old people cannot live on what they get | grandma should not have to count pennies | give retired people a raise | our elderly are poor, help them | top up the retirement money
+pensions-: pensions are eating up the budget | we cannot afford these pensions | retired people get too much | pay out less to pensioners
+policing+: the streets are not safe at night | criminals do what they want | i want to see more uniforms on the street | burglaries are out of control | give the police what they need
+policing-: too many police everywhere | the police get too much money | fewer cops | take funds from the police
+support+: people go to bed hungry | the poor need more from us | nobody should have to beg | help those out of work get by | single mothers cannot make ends meet | the safety net has holes, mend it
+support-: people on benefits have it too easy | stop handing out money to those who do not work | welfare is too generous | pay less to the unemployed | benefits cost us too much
+research+: our scientists are leaving for better labs | fund discoveries | more grants for laboratories | we should invent more here
+research-: scientists get too much money | science has to save
+clean_energy+: we should run on sun and wind | get us off coal and oil | put up windmills | cleaner power for the grid | the climate needs green electricity
+clean_energy-: wind turbines are a waste of money | stop paying for solar panels | no more money for green power | end support for renewables
+investment+: everything in this country is crumbling | the power grid is from the last century | build things that last | put money into rails, grids and pipes | fix what is falling apart
+investment-: stop building so much | no more big public building projects | spend less on infrastructure
+intelligence+: we need to know what the terrorists are planning | foreign spies walk around freely | keep an eye on extremists | our agents need more means
+intelligence-: stop snooping on everyone | the secret service is too powerful | fewer spies | big brother has to go
+public_pay+: teachers and nurses earn too little | people who work for the state deserve a raise | firefighters are badly paid | pay our soldiers and officers properly
+public_pay-: public servants earn too much | no raise for civil servants | cut the salaries of officials
+minimum_wage+: people work full time and are still poor | nobody can live on the lowest wages | cleaners and cooks should earn more | raise the floor for wages
+minimum_wage-: the wage floor is killing small firms | let employers pay less at the bottom | the lowest legal wage is too high
+working_hours+: people are exhausted, let them work less | a longer weekend for everyone | give workers more time off | fridays off
+working_hours-: people should work more | we have to put in more hours | fewer holidays | let firms ask for longer days
+unions+: bosses have too much power over staff | employees must not be thrown out overnight | let workers fight for better conditions | protect people from being sacked
+unions-: unions are holding the country hostage | it must be easier to let staff go | end these endless strikes | firms need to hire and fire more freely
+housing+: young couples cannot find a flat | people are sleeping in their cars | we are short of homes | everyone should have somewhere to live | put up more council housing
+housing-: the state should not be a landlord | stop paying for council flats | fewer public homes | sell off the public flats
+rent+: landlords are greedy, stop them | tenants cannot pay their rent any more | no more rent hikes | put a lid on rents | living in the city has become too expensive for tenants
+rent-: let landlords charge what they want | scrap the cap on rents | rent limits scare off builders, end them
+families+: having children is too expensive | help parents with small kids | we need more babies | mothers need a place for their toddler | make it easier to raise kids
+families-: parents get too much money from the state | cut the money for children | stop paying for every child
+universities+: studying should not depend on your parents' money | students are drowning in fees | let anyone study | no more tuition
+universities-: students should pay for their own studies | make studying cost more | raise what universities may charge
+transport+: nobody can get around without a car | buses never come in the countryside | trains are too expensive | make it easy to leave the car at home | fix the railways for commuters
+transport-: we waste money on empty buses | fewer trains | stop subsidising tickets | let bus passengers pay the full price
+farming+: farmers are going under | our farms need help | pay growers a fair price | keep the family farms alive
+farming-: farmers live off the state, end it | stop subsidising agriculture | we pay farmers far too much | no more handouts for big farms
+nature+: the woods are dying | stop cutting down the forest | keep the wolves and eagles alive | our lakes are full of rubbish | leave the wilderness alone and protect it
+nature-: let companies log and mine in the reserves | open the parks for business | nature reserves block our economy, free the land
+pollution+: factories poison our rivers | the air in the cities is unbearable | make polluters pay | get dirty cars off the road | our emissions have to come down | plastic everywhere, do something
+pollution-: green rules are strangling industry | scrap the emission limits | factories should be allowed to emit more | environmental laws go too far
+nuclear_power+: atoms give clean power, use them | keep the reactors running | put up new atomic plants | split more atoms
+nuclear_power-: atomic energy is too dangerous, stop it | no more reactors | get out of atomic power | close down the atomic plants
+oil_gas+: there is oil under our feet, get it out | let them frack | open the coal pits again | pump more gas at home | exploit our own gas
+oil_gas-: leave the oil in the ground | no more drilling | close the coal pits | stop digging for coal
+tourism+: fill our hotels | get more visitors into the country | the world should see our beaches | advertise us as a holiday destination
+tourism-: visitors are overrunning us | keep the cruise ships away | too many holidaymakers | fewer visitors in the historic centres
+small_business+: opening a shop takes a hundred forms | craftsmen drown in paperwork | let founders get on with it | make life easier for small firms | get the state off the back of entrepreneurs
+small_business-: firms do whatever they like, regulate them | put companies under stricter rules | more inspections of businesses
+banks+: bankers are gambling with our savings | never again a bank crash like that | put the financial sector on a leash | banks need tougher supervision
+banks-: free the financial markets | banks are tied up in rules, untie them | fewer regulations for lenders
+tech+: we are missing the boat on artificial intelligence | let us be the next silicon valley | chips should be made here | help young founders in software
+tech-: no more subsidies for tech companies | software firms do not need our money | stop funding start ups
+online+: the internet giants do what they like | kids spend too long on social media, limit it | lies spread online, do something | rein in the platforms
+online-: hands off the internet | stop blocking websites | let people write freely online | lift the limits on the web
+elections+: the elections were not fair, change that | everyone's vote should count | let young people vote too | nobody should cheat at the ballot box
+elections-: put off the election | i do not want to face voters | get rid of the other parties | make sure i cannot lose | no more term limits for me
+regions+: the provinces know best what they need | let the regions run themselves | give towns more say | less power for the capital
+regions-: the provinces do what they want, end that | run everything from the capital | take power away from the regions | one government for the whole country, not twenty
+civil_service+: offices are understaffed | it takes weeks to get a passport | bring public offices into the digital age | more staff for the administration
+civil_service-: too many people push paper in the ministries | shrink the administration | we have far too many officials | cut posts in the ministries
+privatise+: the state is a bad businessman, sell its firms | get the state out of business | sell the railways | flog off the state airline
+privatise-: water and power belong to the people | take the big companies into state hands | the state should run the energy firms | buy back the railways
+drugs+: dealers should rot in jail | no mercy for drug dealers | get drugs off our streets | crack down on narcotics
+drugs-: stop jailing people for a joint | sell cannabis in shops | treat drugs as a health problem
+alcohol_tobacco+: too many people drink themselves to death | make smoking more expensive | no more casinos on every corner | protect kids from cigarettes | put a higher price on beer and wine
+alcohol_tobacco-: let people drink when they want | stop nannying smokers | allow smoking in pubs again | beer should be cheaper
+guns+: too many people own guns | nobody needs a rifle at home | make it hard to buy a weapon | take the guns away
+guns-: honest citizens should be allowed to have a gun | let people defend themselves with weapons | scrap the gun laws | easier gun permits
+prisons+: criminals get out far too soon | lock them up and throw away the key | punish criminals harder | sentences are a joke, make them longer
+prisons-: prison only makes criminals worse | let petty thieves do community work | help prisoners back into society instead of locking them up
+conscription+: every young person should serve | bring the draft back | the army should call up eighteen year olds
+conscription-: nobody should be forced into the army | no more compulsory service | let young people choose, end the draft
+equality+: women still earn less, fix it | everyone should be allowed to marry whom they love | nobody should be treated worse for their skin colour | treat all people the same by law
+culture+: our theatres are closing | give artists a chance | get the world championship here | fix up the old castle | more money for sports clubs
+culture-: we pay too much for operas and museums | artists should earn their own money | no money for stadiums
+disasters+: the next flood will come, get ready | rescue teams need training | are we ready for an earthquake, prepare | stock up on medicine for the next epidemic
+emergency+: put soldiers on the streets | give me full powers | the situation is out of control, suspend normal law | lock the country down | keep everybody at home after dark
+emergency-: end the lockdown | go back to normal law | lift the curfew | give up the special powers
+amnesty+: talk to the rebels | let the fighters come home without punishment | end the insurgency at the negotiating table | offer the guerrillas a deal
+amnesty-: wipe out the militias | no talks with rebels, fight them | send the army against the insurgents | crush the uprising
+nuclear_weapons+: nobody attacks a country with the bomb, get it | we need warheads | start an atomic weapons programme
+nuclear_weapons-: give up the bomb | a world without atomic weapons begins with us | dismantle our warheads
+foreign_aid+: rich countries have to share | do more against hunger in the world | send more help to poor countries | support the developing world
+foreign_aid-: charity begins at home | stop sending our money abroad | we cannot feed the whole world | fewer billions for poor countries
+interest+: money is too cheap | prices are running away, tighten credit | slam the brakes on inflation with rates | make borrowing more expensive
+interest-: borrowing costs too much | make credit cheaper | nobody can afford a loan any more, bring rates down | loosen monetary policy
+spending+: the economy is dead, kick start it | pump money into the economy | spend us out of this slump | now is the time to spend, not to save
+spending-: the state lives beyond its means | tighten our belts | we have to save everywhere | stop piling up debt | the budget has to be balanced again | the state is too big
+jobs+: there are no jobs for young people | get the unemployed back to work | pay firms that take on the jobless | too many people sit at home without work
+jobs-: stop paying firms to hire | end the job creation schemes | these employment programmes are useless, close them
+pension_age+: people live longer, so they must work longer | retire later | nobody should stop working at sixty | move retirement to 68
+pension_age-: people are worn out at sixty, let them stop | let builders retire sooner | bring the retirement age down | nobody should have to work until seventy
+courts+: trials drag on for years | judges must be free of politics | justice is far too slow | no minister should phone a judge
+courts-: judges should do what the government says | i want my own people in the supreme court | the courts keep blocking me, bring them into line
+basic_income+: money for everyone, no questions asked | the same cheque for rich and poor every month | pay all people enough to live on
+basic_income-: stop paying everyone a monthly cheque | end the income for all | no more money for doing nothing for every citizen
+roads+: potholes everywhere | the bridge is about to collapse | we are always stuck in traffic, build roads | repave the motorway
+roads-: no more new motorways | spend less on asphalt | enough roads have been built
+broadband+: no signal in my village | the net is far too slow here | dig in fibre everywhere | get the countryside online
+broadband-: stop paying for fibre cables | less money for the internet network | telecoms should pay for their own network
+space+: let us go to the stars | we should have our own astronauts | put our own satellite up there | reach for the moon
+space-: stop shooting money into space | no more rockets | close the space agency | we have problems on earth, forget space
+care+: nobody looks after the old people | care homes are understaffed | people in wheelchairs cannot get on the bus | relatives who nurse at home need help
+care-: families should care for their own old people | the state pays too much for care homes | trim the money for nursing care
+cyber+: hackers shut down a hospital, protect us | our computers are wide open | nobody should be able to switch off our grid from abroad
+animals+: pigs are kept in terrible conditions | no more cages for hens | stop cruelty on farms | animals feel pain too, protect them
+animals-: farmers are drowning in animal rules | let people keep animals as they like | fewer rules for livestock
+integration+: newcomers should learn our language | help people who came here find their place | migrants live next to us, not with us, change that
+integration-: no more money for refugees | migrants should manage on their own | stop paying for courses for foreigners
+lobbying+: corporations buy our politicians | money should not buy laws | no more donations from big business to parties | show who pays the parties
+lobbying-: let firms support parties as they wish | lift the limits on donations | parties should be free to take money
+household_debt+: families are buried in loans | people cannot pay back what they owe | give debtors a second chance | the banks are taking people's homes over unpaid loans
+fuel_prices+: nobody can afford to fill up the car | heating bills are crushing people | bring the price at the pump down | electricity has to become affordable
+fuel_prices-: stop making petrol cheap with tax money | petrol should cost more | end the help with energy bills | no more money for cheap fuel
+food_prices+: eggs cost a fortune | people cannot afford groceries | supermarkets are ripping people off | nobody should go without bread because of the price
+food_prices-: let shops set their own food prices | price caps empty the shelves, lift them | no more price limits on food
+wealth_tax+: the rich should pay their fair share | there are too many billionaires and too many poor | take from those at the top | big inheritances should be taxed | the super rich hide their money, get it
+wealth_tax-: stop scaring off rich people | the wealthy pay enough, ease off | let people pass on their fortune untaxed | lower the tax on big fortunes
+A:visit: go and see them | fly over and shake hands | sit down with their president | pay them a visit | invite their king to dinner
+A:trade_deal: make it easier for our firms to sell there | open their market for us | do more business with them | sign a commercial treaty | get rid of customs between us
+A:defence_pact: stand side by side if one of us is attacked | make them our military ally | promise to protect each other | bring them into an alliance
+A:aid: their people are starving, help them | send food and doctors over there | give them money for their refugees | lend them a hand
+A:mediate: bring the two sides to one table | help them end their war | offer our capital for peace talks | act as a go-between
+A:protest: tell them this is unacceptable | call in their ambassador | let them know we are furious | speak out against what they are doing | condemn their attack
+A:sanctions: hit them where it hurts, in the wallet | stop buying from them | punish their economy | freeze the money of their rulers | cut them off from our banks
+A:lift_sanctions: let trade with them flow again | the embargo has gone on long enough | stop punishing their economy | unfreeze their money
+A:covert: cause them trouble without anyone knowing | send agents to unsettle them | quietly help their opposition | break into their computers
+A:ultimatum: back down or face the consequences | tell them this is the last warning | threaten them | give them three days to give in
+A:declare_war: march in | send the troops in | bomb their capital | take their land | go to war with them | fight them
+A:ceasefire: stop the shooting | end this war now | ask them for peace | lay down the weapons
+A:ask_arms: we need their weapons to hold out | ask them to help us fight | beg them for ammunition
+A:return_land: give them back what we took | pull out of their land | leave the occupied region
+P:rail: cross the country by train in two hours | connect the big cities by fast train
+P:port: ships need somewhere to dock | a big harbour for container ships
+P:power: the lights go out every evening, build a plant | we need another power plant
+P:solar: cover the plain with solar panels | windmills off the coast
+P:science: bring the best researchers together in one place | a new centre for scientists
+P:hospital: the nearest hospital is hours away, build one | a big new clinic for the region
+P:homes: a whole new quarter with thousands of flats | build a new town on the edge of the city
+P:water: villages drink dirty water, build pipes | everyone should have clean tap water | treat our sewage
+P:archive: put every public contract on a website | let people look up what the state pays
+P:courts: the courts have no room, build more | a courthouse in each province
+P:base: put a base on the border | station troops in a new base
+P:defence_net: build walls against the sea | dikes along the river
+none: resign | make me king | change the constitution | join nato | leave the united nations | abolish the senate | found a colony on mars | ban homework | make pineapple pizza illegal | change the flag | switch to driving on the left | recognise a breakaway state | forbid divorce | introduce the death penalty | abolish the death penalty | ban abortion | separate church and state | take away the churches' money | declare a national day of mourning | write a letter to the pope | increase my own salary | marry the queen | win the world cup | make everyone happy | stop the rain | find a husband for my daughter | invite aliens | bring back the gold standard | introduce bitcoin as money | ban all cars | close all shops on sunday | abolish money | turn back time | let prisoners vote | adopt english as the official language | sell one of our islands | merge with our neighbour | pass a law against bad weather | hold a referendum on independence | extradite a criminal | pardon my brother | ban mobile phones in schools | ban the burqa | allow assisted dying | put my face on the coins | paint the parliament green | build a statue of me | limit politicians to one term | make school uniforms compulsory | end the debt limit in the constitution | send my rival into exile

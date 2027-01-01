@@ -2,7 +2,9 @@
 
 Written after an audit of Alpha 1.0 and the owner's own play. It replaces earlier decisions where they conflict.
 
-**State on 1 January 2027:** the audit is done. Of the work itself, only the AI (section 5) has been started. Sections 1 to 4, 6 and 7 are untouched. Alpha 1.1 is not to be released before all of it is done.
+**State on 1 January 2027:** the audit is done. Two sessions work on the rest: one on the AI (section 5), one on everything else, which has begun with the map (section 6). Alpha 1.1 is not to be released before all of it is done.
+
+**Change of direction, 1 January 2027, by the owner:** the AI is part of the simulation engine, not a feature beside it. There is no chatbot and no advisor page; questions and analysis stay in Insights. The AI makes things possible that cannot be prepared: laws in the player's own words, real negotiation with governments, dealing with parties and ministers, own answers to events. The simulation keeps deciding what is possible and what follows. The interfaces for both sessions are in [ai-interface.md](ai-interface.md).
 
 ## The one-sentence diagnosis
 
@@ -32,7 +34,7 @@ The data needed to fix the first row is already in the repository: 15 budget and
 | Approval, parties, elections | Pages that are rebuilt on every click | Data pipeline with sources and dates |
 | Events | Save format (new version) | "Every change has a named cause" |
 | Diplomacy, organisations, war | | Trying decisions in a copy of the country |
-| The AI that reads and answers | | Same seed and decisions, same game |
+| The AI, now part of the rules of play | | Same seed and decisions, same game |
 | The monthly rhythm and first hour | | |
 
 To be deleted: approval as a stored number, the pull back to 2026 values, and the invented opposition leader and ministers wherever real ones are on record.
@@ -91,7 +93,8 @@ A situation is something going on, with a cause, people involved, a stage and a 
 Example: food prices rise, in a poor and mostly urban country, and the government has just cut subsidies. Protests start in the cities, unions join, the army is asked to step in, and a neighbour closes its border. Each step has a reason, and each can be headed off.
 
 - About 30 kinds of situation at first (unrest, bank trouble, drought, separatism, coalition crisis, border standoff, refugee flow, strike, corruption case without real names, and so on). Each combines with local causes, so they play out differently by country.
-- Two to four run at a time. News, requests, the map and the advisor all speak about the same ones.
+- Two to four run at a time. News, requests, the map and Insights all speak about the same ones.
+- A situation can be answered in the player's own words, and laws the player wrote can cause one (see [ai-interface.md](ai-interface.md), part 4).
 - Dated real events of 2026 stay, as starting points.
 - The best of the 146 existing texts are reused as steps inside situations.
 
@@ -100,57 +103,58 @@ Example: food prices rise, in a poor and mostly urban country, and the governmen
 - **Treaties and memberships are objects with duties, benefits and a way out.** The EU holds trade and tariffs for its members, the euro removes interest rates, NATO members answer an attack. This also makes joining, leaving and breaking rules possible.
 - **Organisations decide:** first the EU, NATO, the UN Security Council and General Assembly, the African Union, ASEAN, OPEC, and the IMF as lender. The others keep a simpler form.
 - **Relations** start from treaties, alliances, arms supply, aid, trade and known disputes. UN votes become a minor part. The hundred or so most important pairs are checked by hand.
-- **Governments want things** and bargain over several issues at once.
+- **Governments want things** and bargain over several issues at once. The talks themselves are built by the AI session; what a government wants and what a treaty or union allows comes from here (see [ai-interface.md](ai-interface.md), part 2).
 - **War** has aims, reach, supplies, losses and supporters. Wars that were under way start with the land that is really occupied. Peace needs terms both sides can live with, so one click no longer ends the war in Ukraine. Nuclear weapons deter, and threats carry real risk.
 - War stays at the level of a head of government: aims, resources, limits, allies. No moving of units.
 
-## 5. AI: an advisor you can talk to, grounded in the simulation
+## 5. AI: part of the engine, not a chatbot
+
+**What it is for.** Until now the player chooses, and a text is only another way to choose. With the AI the player can write what nobody prepared:
+
+- **Laws of their own.** "Give every student 200 euros a month, paid by a tax on luxury cars, until 2028." The model puts this into terms. The simulation works out the cost, says what the tax can raise and what is missing, who is for and against, and puts it to the vote. The law stays in force, can be changed in words, and has consequences later.
+- **Negotiation.** Put an agreement together with a government in a few rounds. It weighs every term by its own interests, says what bothers it, makes a counter-offer, believes an argument only if it is true, and loses patience. Governments also make offers of their own.
+- **Politics at home.** The same kind of talk with a party or a minister who has something to give.
+- **Events.** An answer of your own counts by how far it settles the matter. Laws the player wrote become causes of new situations.
+
+**What it is not.** It is not a chat window, not a second Insights, and not a better way to pick from a list. It appears in New Decision, on a country's page, with parties and ministers, and in situations. It gets no page that replaces nothing.
+
+**How the work is divided.** The model understands. The simulation validates, calculates and decides. They share one format, called terms. The format, the functions and the files each session owns are in [ai-interface.md](ai-interface.md).
 
 **Fixed by the owner**
 
 - The model is Qwen3.5 0.8B at 4 bit (532 MB), on the processor alone. No graphics card is assumed.
 - The whole game, with the model running, stays below 2 GB of memory, and aims for 1.5 GB.
 - A few seconds for a good answer are fine. The game stays usable meanwhile.
-- It has to be a conversation: follow-up questions, discussing policies, explaining what one wants. Choosing better among set options is not enough.
-- The aim is that no wrong decision is ever presented with confidence. When it is unsure, it asks.
+- Nothing wrong is ever presented with confidence. When something is unclear or missing, the game asks.
+- Gameplay comes before test scores.
 
-**Built so far**
+**What the model can and cannot do, measured**
 
-- `game/app/mind.gd` runs llama.cpp as a separate program, started when the page needs it and ended after 90 seconds without use. Reading and reasoning happen on a thread, against a copy of the game.
-- The small network ranks what an order could mean, the model judges each of the first few with yes or no, and rules on direction are weighed in.
-- `tools/memory.sh` exports the game, lets it play by itself and measures everything together. `game/tests/spoken.gd` measures the reading.
-
-**Measured so far**
-
-| | Without the model | With it |
-|---|---|---|
-| Orders read right, two lists not used for tuning (90) | 65 | 75 |
-| Wrong without asking, the same 90 | 16 | 6 |
-| Time per order, half within | under 0.1 s | 2 s on two threads |
-| Right published figure for a question (24) | 22 | 21 |
-| Right earlier decision recalled (12) | 8 | 7 |
-| Memory of the exported game, highest | 526 MB | 1,237 MB |
-
-Memory was measured on Linux, with the picture drawn by the processor. Windows, macOS and a real low-end computer have not been tested. For published figures and earlier decisions the model did not help, so the rules do that alone.
-
-**Still open**
-
-- The model wrote wrong explanations from right facts: it turned "little difference either way" into a no, and a shrinking deficit into a harm. Part of this is the wording of the game's own answers. Whether the rest is the model, the 4 bit version or the prompt is being measured.
-- The conversation itself: what was said before, follow-ups, answers in its own words that are checked against the simulation's results before they are shown, and questions back to the player.
-- The programs for Windows and macOS, the download of the model, licences and release files.
-
-### The line between the AI and the simulation
-
-The two are worked on at the same time, so each side keeps to its files.
-
-| Conversation work | Everything else in this plan |
+| Task | Result |
 |---|---|
-| `app/mind.gd`, `reader.gd`, `advisor.gd`, `answers.gd`, `sources.gd`, `draft.gd`, `tests/spoken.*`, `tests/memory_player.gd`, `tools/memory.sh` | `sim/`, `data/`, `ui/`, the map, and the other pages in `app/` |
+| Judge which prepared decision an order means, two lists not used for tuning (90) | 75 right, 6 wrong without asking. Rules alone: 65 and 16 |
+| Write an explanation from given facts | 3 of 8 right at 4 bit, 5 to 6 of 10 at full precision, 6 of 10 with a model of twice the size |
+| Understand a follow-up from what was said before, untrained | about 11 of 20 at 4 bit, 7 of 10 at full precision, 8 of 10 with a model of twice the size |
+| Memory of the exported game while it thinks, highest | 1,237 MB, without it 526 MB |
+| Time per order, half within | 2 s on two threads |
 
-- **The conversation will reach the simulation through one file,** `app/bridge.gd`, which is still to be written. It will offer: the decisions that are open with their titles, trying decisions in a copy, why something cannot be done, the causes of a figure, earlier decisions, and the state of the country. The model and the conversation will know nothing else about the simulation.
-- **When the simulation changes,** only the bridge has to follow, and a test of its own will say what no longer fits. Until it exists, `reader.gd`, `advisor.gd` and `answers.gd` still call the simulation directly. The functions they use most are `Sim.why_not`, `Sim.snapshot`, `Sim.restore`, `SimReason.judge`, `SimReason.plan`, `SimMemory`, `SimNeeds` and `SimCouncil`. Please leave a note in the commit when one of them changes.
-- **New kinds of decisions** (calling an election, leaving an organisation) become available to the conversation once they have a title and can be tried. The model does not have to be trained for them.
-- **Without the model** the game stays fully playable.
+These are small samples, graded by hand. The conclusion: the main fault was asking it to work out and phrase an answer at once. The 4 bit version costs a little. So the model does not write facts, and it is trained for the narrow tasks it has. The training adds about 7 MB to the 532 MB and runs on a processor (`tools/mind`).
+
+Memory was measured on Linux, with the picture drawn by the processor. Windows, macOS and a real low-end computer have not been tested.
+
+**Training and how it is judged**
+
+- A first training run, on prepared decisions and advisor talk, was stopped after 7% because its aim had changed. Nothing of it is used: training starts again from the published model with the examples below.
+- The new examples are about laws with amounts, sources of money, conditions of eligibility and limits in time, about negotiation, treaties and counter-offers, about parties and ministers, about unusual answers to events, and about what is on the table at that moment. Choosing prepared decisions becomes a small part, advisor talk goes.
+- Whole subjects, groups and combinations are kept out of training. Only results on those, and on sentences written by hand before training, count as understanding.
+- The main measure is play: of ideas the old game had no decision for, how many become a working law or agreement with the right terms, how many lead to a fitting question, and how many come out wrong without a question.
+
+**State of the work**
+
+- Done: `app/mind.gd` runs llama.cpp as a separate program, started when needed and ended after 90 seconds without use, on a thread against a copy of the game. The list of groups and subjects (`data/content/society.json`), a first version.
+- Running: the new training examples and the hand-written tests for them.
+- Next: `sim/made.gd` and `sim/pact.gd` with their tests, then training, the pages, then parties and ministers, and events.
+- Then: programs for Windows and macOS, the download of the model, licences and release files.
 
 ## 6. Map and performance
 
@@ -184,7 +188,7 @@ Each stage ends with a build to play. If it is not better to play, the next stag
 | 0 | Map names, levels of detail | The same game, smoother |
 | 1 | New economy with worked-out effects, lasting change, new budget | The same decision feels different in Nigeria and Sweden |
 | 2 | Voter groups, parties, electoral systems, real people, laws that take time | An election you have to earn |
-| 3 | The conversation (started early, in a session of its own) | You can talk to your advisor |
+| 3 | Laws in your own words and negotiation (started early, in a session of its own) | You can write a law nobody prepared, and bargain with a government |
 | 4 | Situations, new rhythm, new front page and first month | A term with a story |
 | 5 | Treaties, organisations, relations, war | A world that pushes back |
 | 6 | Play, tuning, and testing on Windows, macOS and weak graphics | Alpha 1.1 |
