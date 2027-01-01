@@ -204,22 +204,6 @@ class Tile extends Button:
 			draw_texture_rect(UI.icon("circle-check", 14), Rect2(size.x - 19, 5, 14, 14), false, UI.c(role))
 
 
-## What a choice is expected to do: name and arrow, coloured by whether that is welcome.
-static func chips(items: Array) -> Control:
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 10)
-	flow.add_theme_constant_override("v_separation", 2)
-	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for it: Array in items:
-		var up := float(it[1]) > 0.0
-		var role := "secondary" if int(it[2]) == 0 else ("good" if up == (int(it[2]) > 0) else "bad")
-		var arrows := UI.hbox(0)
-		for i: int in it[3]:
-			arrows.add_child(UI.glyph("arrow-up" if up else "arrow-down", 11, role))
-		flow.add_child(UI.hbox(2, [UI.text(it[0], "Caption", role, false), arrows]))
-	return flow
-
-
 ## Title that opens and closes its content. Closed unless the person opened it before.
 class Disclosure extends VBoxContainer:
 	static var opened: Dictionary = {}

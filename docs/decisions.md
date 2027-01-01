@@ -38,3 +38,15 @@ One line each, newest last. "Why" in brackets.
 34. Leaders are "verified" only when Wikidata and the UN protocol list name the same person; the UN list alone is late for some countries. Figures older than 2024, or more than a set distance from a second source, are "estimated".
 35. A month without an event brings back a matter settled at least a year ago, or puts the two best proposals on the briefing. Ignoring an event costs 40 percent less than at first.
 36. Countries at war with the player never appear as partners in ordinary events; fishing needs two coasts; refugees come only from countries under attack; aid goes to poorer, struck or invaded countries.
+37. Player feedback: 3D. The map is a globe. This replaces decision 4. Player feedback after that: no emptiness around it. The widest view now always reaches past the corners of the window; a test checks every window shape and distance.
+38. Panels float over the map, and the map answers the page: a line joins two countries on a page about both, Economy, Security and Diplomacy tint the map.
+39. Player feedback: nothing that looks generated. Gradient pictures, glow and rows of arrows are gone. The only pictures are cut from the game's own map, on the start screen.
+40. Player feedback: flags. From flag-icons (MIT), always beside the name. Flags are used as that set ships them.
+41. Player feedback: not a game of reacting to news. A month opens on goals, the plan and what can be changed. All fitting reforms are open at any time (before: five picked by the cabinet). Requests from others come in about two months of three and sit below the plan. This replaces decision 35 and the "lead story" of decision 13.
+42. Standing policies answer "no sliders" and "not oversimplified" together: one step a month, four either way, in real units where a figure is published. One step is a decision like any other and may fail in the legislature. Sizes of effects are design values, not estimates from research.
+43. Goals belong to the player: three at most, free to change in the month they are made, two points of approval to drop later.
+44. Player feedback: do not oversimplify. Every choice states its expected effects with size, timing and odds; each country page lists why relations stand where they do; Economy shows the budget by source and use.
+45. Relations at the start come from distance between voting records in the General Assembly (ideal points to 2019, the last session in the public file), shared organisations, treaties, and conflicts of 2025 listed with sources in `tools/data/curated.json`. This replaces decision 28. The weights are design values.
+46. Leaders and presidential election months are checked against a third source, the CIA World Factbook. Eight heads of government that the lists got wrong or left out were read from news reports and are marked "estimated".
+47. A government falls only after more than two months below the breaking point, with a warning first. Growth from reforms is capped lower than before, because stacking them gave India 9.7 percent a year.
+48. The Pacific Islands Forum no longer counts as a shared organisation.

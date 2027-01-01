@@ -3,6 +3,9 @@ extends RefCounted
 ## Elections, the fall of governments, and the goals a government is judged on.
 ## Static functions over a Sim: the state stays in one place, `sim.s`.
 
+const GOALS := 3        ## open at once
+const DROP_COST := 2.0  ## approval points for giving up a promise
+
 
 static func step(sim: Sim) -> void:
 	var pid: String = sim.s["player"]
@@ -71,25 +74,76 @@ static func end_term(sim: Sim, kind: String, title: String, text: String) -> voi
 	sim.s["over"] = {"kind": kind, "title": title, "text": text, "months": int(sim.s["month"]) + 1}
 
 
+## The three promises a government starts with, the most pressing first. The player can trade them for others.
 static func make_goals(sim: Sim) -> Array:
+	return goal_pool(sim).slice(0, GOALS)
+
+
+## Every promise that makes sense for the country as it stands.
+static func goal_pool(sim: Sim) -> Array:
 	var c := sim.me()
+	var b: Dictionary = sim.s["b"][sim.s["player"]]
 	var pool := []
 	if float(c["inflation"]) > 5.0:
-		pool.append([float(c["inflation"]) * 2.0, {"m": "inflation", "op": "<", "v": snappedf(maxf(3.0, float(c["inflation"]) * 0.65), 0.1), "title": "Bring prices under control"}])
-	if float(c["unemployment"]) > 6.0:
-		pool.append([float(c["unemployment"]) * 1.6, {"m": "unemployment", "op": "<", "v": snappedf(float(c["unemployment"]) - maxf(0.8, float(c["unemployment"]) * 0.1), 0.1), "title": "Put people back to work"}])
-	if float(c["debt"]) > 60.0:
-		pool.append([float(c["debt"]) * 0.18, {"m": "debt", "op": "<", "v": snappedf(float(c["debt"]) - 3.0, 0.1), "title": "Bend the debt curve"}])
-	if float(c["stability"]) < 50.0:
-		pool.append([60.0 - float(c["stability"]), {"m": "stability", "op": ">", "v": snappedf(float(c["stability"]) + 7.0, 1.0), "title": "Restore order"}])
-	pool.append([12.0 - float(c["growth"]), {"m": "growth", "op": ">", "v": snappedf(maxf(1.5, float(sim.s["b"][sim.s["player"]]["growth"]) + 0.8), 0.1), "title": "Raise growth"}])
-	pool.append([5.0, {"m": "approval", "op": ">", "v": 55.0, "title": "Win the country’s trust"}])
+		pool.append([float(c["inflation"]) * 2.0, {"m": "inflation", "op": "<", "v": snappedf(maxf(3.0, float(c["inflation"]) * 0.65), 0.1), "title": "Lower inflation"}])
+	if float(c["unemployment"]) > 4.0:
+		pool.append([float(c["unemployment"]) * 1.6, {"m": "unemployment", "op": "<", "v": snappedf(float(c["unemployment"]) - maxf(0.5, float(c["unemployment"]) * 0.1), 0.1), "title": "Lower unemployment"}])
+	if float(c["debt"]) > 30.0 and float(c["balance"]) > -4.0:   # with a wider deficit than this, the deficit comes first
+		pool.append([float(c["debt"]) * 0.18, {"m": "debt", "op": "<", "v": snappedf(float(c["debt"]) - 3.0, 0.1), "title": "Lower public debt"}])
+	if float(c["balance"]) < -2.0:
+		pool.append([-float(c["balance"]) * 3.0, {"m": "balance", "op": ">", "v": snappedf(float(c["balance"]) * 0.6, 0.1), "title": "Cut the deficit"}])
+	if float(c["stability"]) < 85.0:
+		pool.append([60.0 - float(c["stability"]), {"m": "stability", "op": ">", "v": snappedf(float(c["stability"]) + 7.0, 1.0), "title": "Raise stability"}])
+	pool.append([12.0 - float(c["growth"]), {"m": "growth", "op": ">", "v": snappedf(maxf(1.5, float(b["growth"]) + 0.8), 0.1), "title": "Raise growth"}])
+	pool.append([5.0, {"m": "approval", "op": ">", "v": maxf(55.0, snappedf(float(b["approval"]) + 5.0, 1.0)), "title": "Raise approval"}])
+	if float(c["integrity"]) < 75.0:
+		pool.append([4.0, {"m": "integrity", "op": ">", "v": snappedf(float(c["integrity"]) + 8.0, 1.0), "title": "Reduce corruption"}])
+	if float(c["freedom"]) < 75.0:
+		pool.append([3.0, {"m": "freedom", "op": ">", "v": snappedf(float(c["freedom"]) + 8.0, 1.0), "title": "Widen freedom"}])
 	pool.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
-	return pool.slice(0, 3).map(func(x: Array) -> Dictionary:
+	return pool.map(func(x: Array) -> Dictionary:
 		var g: Dictionary = x[1]
+		g["from"] = float(c[g["m"]])
+		g["since"] = int(sim.s["month"])
 		g["by"] = int(sim.s["month"]) + 30
 		g["state"] = "open"
 		return g)
+
+
+static func open_goals(sim: Sim) -> Array:
+	return (sim.s["goals"] as Array).filter(func(g: Dictionary) -> bool: return g["state"] == "open")
+
+
+## Goals the player could still promise: none that is open already.
+static func goals_to_add(sim: Sim) -> Array:
+	var busy := open_goals(sim).map(func(g: Dictionary) -> String: return g["m"])
+	return goal_pool(sim).filter(func(g: Dictionary) -> bool: return not g["m"] in busy)
+
+
+static func adopt(sim: Sim, m: String) -> void:
+	if open_goals(sim).size() >= GOALS:
+		return
+	for g: Dictionary in goals_to_add(sim):
+		if g["m"] == m:
+			sim.s["goals"] = open_goals(sim) + [g]
+			sim.s["agenda"] = SimDesk.make_agenda(sim)
+			return
+
+
+## A promise made this month can be taken back freely. An older one costs some trust.
+static func drop(sim: Sim, m: String) -> void:
+	for g: Dictionary in open_goals(sim):
+		if g["m"] == m:
+			sim.s["goals"].erase(g)
+			if int(g["since"]) < int(sim.s["month"]):
+				sim.me()["approval"] = maxf(2.0, float(sim.me()["approval"]) - DROP_COST)
+
+
+## How far a goal has come, 0 to 1.
+static func progress(sim: Sim, g: Dictionary) -> float:
+	var from := float(g.get("from", g["v"]))
+	var way := float(g["v"]) - from
+	return 1.0 if g["state"] == "met" or absf(way) < 0.001 else clampf((float(sim.me()[g["m"]]) - from) / way, 0.0, 1.0)
 
 
 static func check_goals(sim: Sim) -> void:

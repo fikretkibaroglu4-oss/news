@@ -7,6 +7,7 @@ extends RefCounted
 const R := 637.1                ## Earth's radius in map units
 const DEG := 11.12              ## map units in one degree
 const TILT := 0.62              ## radians, when close
+const LENS := Vector2(6.0, 1.7) ## focal length in window heights: long in the widest view, to take in more of the Earth, shorter when close, for depth
 
 var eye := Vector3(4, 0, 0)     ## in Earth radii, like everything below
 var east := Vector3.UP
@@ -23,19 +24,28 @@ static func at(place: Vector2) -> Vector3:
 	return Vector3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
 
 
-## 0 where the whole Earth shows, 1 close to the ground.
-static func closeness(zoom: float) -> float:
-	return smoothstep(1.3, 5.0, zoom)
+## The widest view: the Earth reaches past the farthest corner of the window, so there is never empty space around it.
+static func widest(window: Vector2, view_centre: Vector2) -> float:
+	var radius := maxf(view_centre.x, window.x - view_centre.x)
+	radius = Vector2(radius, maxf(view_centre.y, window.y - view_centre.y)).length() * 1.04
+	var f := maxf(window.y, 1.0) * LENS.x
+	return f / ((sqrt(1.0 + pow(f / maxf(radius, 1.0), 2.0)) - 1.0) * R)
 
 
-func aim(place: Vector2, zoom: float, view_centre: Vector2, height: float) -> void:
+## 0 in the widest view, 1 close to the ground.
+static func closeness(zoom: float, far: float) -> float:
+	return smoothstep(1.4, 4.0, zoom / far)
+
+
+func aim(place: Vector2, zoom: float, view_centre: Vector2, height: float, far: float) -> void:
 	centre = view_centre
-	focal = height * 1.7
+	var near := closeness(zoom, far)
+	focal = height * lerpf(LENS.x, LENS.y, near)
 	var target := at(place)
 	var lon := deg_to_rad(place.x)
 	east = Vector3(-sin(lon), cos(lon), 0)
 	var north := target.cross(east)
-	var lean := TILT * closeness(zoom)
+	var lean := TILT * near
 	var d := focal / (zoom * R)
 	var away := target * cos(lean) - north * sin(lean)
 	eye = target + away * d
@@ -54,6 +64,13 @@ func project(p: Vector3) -> Vector2:
 ## How squarely the ground there faces the eye: 1 straight on, 0 at the horizon, negative behind it.
 func facing(p: Vector3) -> float:
 	return p.dot((eye - p).normalized())
+
+
+## Whether a point above the ground is in front of the Earth.
+func sees(p: Vector3) -> bool:
+	var way := p - eye
+	var t := -eye.dot(way) / way.length_squared()
+	return t >= 1.0 or (eye + way * t).length_squared() >= 1.0
 
 
 ## The place under a point of the window, or Vector2.INF in the sky.

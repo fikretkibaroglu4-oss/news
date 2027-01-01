@@ -111,7 +111,7 @@ static func move(sim: Sim, id: String, c: Dictionary, b: Dictionary, m: String, 
 static func diminish(sim: Sim, id: String, m: String, sum: float) -> float:
 	var cap := INF
 	match m:
-		"growth": cap = lerpf(3.2, 1.3, smoothstep(3000.0, 45000.0, sim.value("income", id))) if sum > 0.0 else INF
+		"growth": cap = lerpf(2.0, 0.9, smoothstep(3000.0, 45000.0, sim.value("income", id))) if sum > 0.0 else INF
 		"unemployment": cap = maxf(1.0, float(sim.s["b"][id]["unemployment"]) * 0.35) if sum < 0.0 else INF
 		"approval": cap = 14.0 if sum > 0.0 else INF
 		"stability", "integrity", "freedom": cap = 24.0 if sum > 0.0 else INF

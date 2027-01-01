@@ -15,6 +15,8 @@ var home := ""
 var hovered := ""
 var insets := Rect2()               ## x/y = left/top chrome, size = right/bottom chrome
 var wars: Array = []
+var covers: Array[Rect2] = []       ## where panels float; no name is drawn half behind one
+var link := []: set = set_link      ## two countries joined by an arc, or empty
 var legend_word := func(_id: String) -> String: return ""
 
 var _cam: Spring                    ## x = longitude, y = latitude, z = log2(zoom)
@@ -38,11 +40,14 @@ var _colors: Dictionary = {}
 var _meeting: Dictionary = {}       ## war marker positions, by pair
 var _by_size: Array = []           ## ids, largest country first
 var _widths: Dictionary = {}
+var _reach := 1.0                   ## how much of the arc is drawn
 var _dragging := false
 var _drag_from := Vector2.ZERO
 var _moved := 0.0
 var _speed := Vector2.ZERO
 var _overlay := Control.new()
+var _pictures: Dictionary = {}     ## "id size dark" -> SubViewport, drawn once
+var _blank := ImageTexture.create_from_image(Image.create(256, 2, false, Image.FORMAT_RGBA8))
 var _tip_font: Font
 
 
@@ -220,21 +225,43 @@ func focus_country(id: String) -> void:
 	var mid := Vector2(f[0] + f[2], f[1] + f[3]) * 0.5
 	var extent := Vector2((f[2] - f[0]) * cos(deg_to_rad(mid.y)), f[3] - f[1]) * Globe.DEG
 	var free := size - insets.position - insets.size
-	_go(mid, clampf(minf(free.x / maxf(extent.x, 1.0), free.y / maxf(extent.y, 1.0)) * 0.42, _world_zoom() * 1.2, 9.0))
+	_go(mid, clampf(minf(free.x / maxf(extent.x, 1.0), free.y / maxf(extent.y, 1.0)) * 0.42, _widest() * 1.2, 11.0))
 
 
-## The whole Earth, turned to your country.
+func set_link(pair: Array) -> void:
+	if link == pair:
+		return
+	link = pair
+	_reach = 1.0 if UI.reduce_motion else 0.0
+	set_process(true)
+	_overlay.queue_redraw()
+
+
+## Turns and steps back until both countries can be seen.
+func focus_pair(a: String, b: String) -> void:
+	var mid := (_seat(a) + _seat(b)).normalized()
+	var apart := rad_to_deg(_seat(a).angle_to(_seat(b)))
+	var free := size - insets.position - insets.size
+	_go(Vector2(rad_to_deg(atan2(mid.y, mid.x)), rad_to_deg(asin(mid.z))), clampf(minf(free.x, free.y) * 0.62 / maxf(apart * Globe.DEG, 1.0), _widest(), 9.0))
+
+
+## Another part of the screen points at a country, as the mouse would.
+func point_at(id: String) -> void:
+	_set_hover(id)
+
+
+## The widest view, turned to your country.
 func show_world() -> void:
-	var l: Array = index["countries"][home]["label"] if home != "" else [START.x, START.y / 0.6]
-	_go(Vector2(l[0], l[1] * 0.6), _world_zoom())
+	var l: Array = index["countries"][home]["label"] if home != "" else [START.x, START.y / 0.7]
+	_go(Vector2(l[0], l[1] * 0.7), _widest())
 
 
 func zoom() -> float:
-	return exp2(_cam.pos.z)
+	return maxf(exp2(_cam.pos.z), _widest())
 
 
 func zoom_by(f: float, at := Vector2.INF) -> void:
-	var z := clampf(exp2(_cam.target.z) * f, _world_zoom() * 0.85, 40.0)
+	var z := clampf(exp2(_cam.target.z) * f, _widest(), 40.0)
 	var to := Vector3(_cam.target.x, _cam.target.y, log2(z))
 	if at != Vector2.INF:   # the place under the pointer stays under it
 		var g := Globe.new()
@@ -262,21 +289,57 @@ static func log2(x: float) -> float:
 	return log(x) / log(2.0)
 
 
+## A still picture of a country, cut from the same map. Kept for reuse; the oldest make room for new ones.
+func picture(id: String, px: Vector2i) -> Texture2D:
+	var k := "%s %s %s" % [id, px, UI.dark]
+	if _pictures.has(k):
+		return (_pictures[k] as SubViewport).get_texture()
+	if _pictures.size() >= 32:
+		var oldest: String = _pictures.keys()[0]
+		(_pictures[oldest] as Node).queue_free()
+		_pictures.erase(oldest)
+	var vp := SubViewport.new()
+	vp.size = px
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var f: Array = index["countries"][id]["frame"]
+	var mid := Vector2(f[0] + f[2], f[1] + f[3]) * 0.5
+	var extent := Vector2((f[2] - f[0]) * cos(deg_to_rad(mid.y)), f[3] - f[1]) * Globe.DEG
+	var far := Globe.widest(px, Vector2(px) * 0.5)
+	var g := Globe.new()
+	g.aim(mid, clampf(minf(px.x / maxf(extent.x, 1.0), px.y / maxf(extent.y, 1.0)) * 0.8, far, 40.0), Vector2(px) * 0.5, px.y, INF)
+	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _outline]:
+		var twin: CanvasItem = ColorRect.new() if n == _sea else MeshInstance2D.new()
+		var m: ShaderMaterial = n.material.duplicate()
+		twin.material = m
+		if n == _sea:
+			(twin as ColorRect).size = px
+		else:
+			(twin as MeshInstance2D).mesh = (n as MeshInstance2D).mesh if n != _outline else _line_mesh(_rings[id])
+			RenderingServer.canvas_item_set_custom_rect(twin.get_canvas_item(), true, Rect2(-1e5, -1e5, 2e5, 2e5))
+		g.send(m)
+		m.set_shader_parameter("ball", 0.0)
+		m.set_shader_parameter("width_px", 2.0 if n == _outline else 1.0)
+		m.set_shader_parameter("hovered", -1.0)
+		m.set_shader_parameter("palette", _blank)
+		vp.add_child(twin)
+	add_child(vp)
+	_pictures[k] = vp
+	return vp.get_texture()
+
+
 # --- Camera ----------------------------------------------------------------
 
 func _view_center() -> Vector2:
 	return insets.position + (size - insets.position - insets.size) * 0.5
 
 
-## The scale at which the whole Earth fits beside the card.
-func _world_zoom() -> float:
-	var radius := maxf(60.0, minf((size.x - insets.position.x - insets.size.x) * 0.46, size.y * 0.43))
-	var f := maxf(size.y, 1.0) * 1.7
-	return f / ((sqrt(1.0 + pow(f / radius, 2.0)) - 1.0) * Globe.R)
+func _widest() -> float:
+	return Globe.widest(size, _view_center())
 
 
 func _aim(g: Globe, cam: Vector3) -> void:
-	g.aim(Vector2(cam.x, cam.y), exp2(cam.z), _view_center(), maxf(size.y, 1.0))
+	g.aim(Vector2(cam.x, cam.y), maxf(exp2(cam.z), _widest()), _view_center(), maxf(size.y, 1.0), _widest())
 
 
 func _go(at: Vector2, z: float) -> void:
@@ -310,6 +373,9 @@ func _process(dt: float) -> void:
 		_fade = minf(1.0, _fade + dt / 0.25)
 		(_fill.material as ShaderMaterial).set_shader_parameter("blend", smoothstep(0.0, 1.0, _fade))
 		busy = true
+	if _reach < 1.0:
+		_reach = minf(1.0, _reach + dt / 0.6)
+		busy = true
 	_place()
 	if not busy and not _dragging:
 		set_process(false)
@@ -318,12 +384,11 @@ func _process(dt: float) -> void:
 func _place() -> void:
 	_aim(_globe, _cam.pos)
 	var z := zoom()
-	var ball := 1.0 - Globe.closeness(z)
+	var ball := 1.0 - Globe.closeness(z, _widest())
 	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _outline, _home_outline, _air]:
 		_globe.send(n.material)
 	for n: CanvasItem in [_sea, _fill, _lakes]:
 		(n.material as ShaderMaterial).set_shader_parameter("ball", ball)
-	_air.visible = z < 3.0 or _globe.place_at(Vector2.ZERO) == Vector2.INF or _globe.place_at(Vector2(size.x, 0)) == Vector2.INF
 	# Lines thin out with distance so small islands stay islands.
 	var near := clampf(z / 2.0, 0.45, 1.0)
 	(_coast.material as ShaderMaterial).set_shader_parameter("width_px", 1.0 * near)
@@ -346,7 +411,7 @@ func _restyle() -> void:
 	for spec: Array in [[_coast, "coast"], [_border, "border"], [_outline, "accent_text"], [_home_outline, "accent_text"]]:
 		((spec[0] as MeshInstance2D).material as ShaderMaterial).set_shader_parameter("line_color", UI.c(spec[1]))
 	for n: CanvasItem in [_sea, _lakes, _air]:
-		for k: String in {_sea: ["deep", "shallow", "sky_top", "sky_low"], _lakes: ["shallow"], _air: ["haze", "glow", "sky_top", "sky_low"]}[n]:
+		for k: String in {_sea: ["deep", "shallow"], _lakes: ["shallow"], _air: ["haze"]}[n]:
 			(n.material as ShaderMaterial).set_shader_parameter(k, UI.c("sea" if k == "deep" else k))
 	var f: ShaderMaterial = _fill.material
 	f.set_shader_parameter("dark", 1.0 if UI.dark else 0.0)
@@ -357,7 +422,7 @@ func _restyle() -> void:
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_RESIZED:
-			_cam.target.z = maxf(_cam.target.z, log2(_world_zoom() * 0.85))
+			_cam.target.z = maxf(_cam.target.z, log2(_widest()))
 			set_process(true)
 		NOTIFICATION_THEME_CHANGED:
 			_restyle()
@@ -373,7 +438,8 @@ func _draw_overlay() -> void:
 	var z := zoom()
 	var font := UI.font(600)
 	var view := Rect2(Vector2.ZERO, size).grow(40)
-	var used: Array[Rect2] = []
+	var used: Array[Rect2] = covers.duplicate()
+	_draw_link()
 	if _by_size.is_empty():
 		_by_size = names.keys()
 		_by_size.sort_custom(func(a: String, b: String) -> bool: return float(index["countries"][a]["label"][2]) > float(index["countries"][b]["label"][2]))
@@ -441,12 +507,50 @@ func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color:
 	var w := _width(font, text, fs)
 	var pos := (at + Vector2(-w * 0.5, below if below > 0.0 else fs * 0.36)).round()
 	var box := Rect2(pos - Vector2(4, fs + 1), Vector2(w + 8, fs + 7))
+	if not always and not Rect2(Vector2.ZERO, size).encloses(box):
+		return false   # no half names at the edge of the window
 	if not always and used.any(func(u: Rect2) -> bool: return u.intersects(box)):
 		return false
 	used.append(box)
 	_overlay.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(UI.c("map_halo"), UI.c("map_halo").a * (0.45 if color == UI.c("sea_text") else 1.0)))
 	_overlay.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 	return true
+
+
+## Where a country's line begins: its capital, or the middle of the country.
+func _seat(id: String) -> Vector3:
+	var c: Array = index["capitals"].get(id, [])
+	return _spots[id] if c.is_empty() else Globe.at(Vector2(c[0]["x"], c[0]["y"]))
+
+
+## A line over the ground from one capital to the other, higher the farther they lie apart.
+func _draw_link() -> void:
+	if link.is_empty():
+		return
+	var a := _seat(link[0])
+	var b := _seat(link[1])
+	var apart := a.angle_to(b)
+	if apart * Globe.R * zoom() < 60.0 or apart > 3.0:
+		return
+	var line := PackedVector2Array()
+	var steps := 48
+	for i in int(steps * _reach) + 1:
+		var t := float(i) / steps
+		var p := a.slerp(b, t) * (1.0 + 0.16 * apart * 4.0 * t * (1.0 - t))
+		if _globe.sees(p):
+			line.append(_globe.project(p))
+		elif line.size() > 1:
+			break
+		else:
+			line.clear()
+	if line.size() < 2:
+		return
+	_overlay.draw_polyline(line, Color(UI.c("surface"), 0.75), 5.0, true)
+	_overlay.draw_polyline(line, UI.c("accent"), 2.5, true)
+	for p: Vector3 in [a, b]:
+		if _globe.facing(p) > 0.05 and (p == a or _reach >= 1.0):
+			_overlay.draw_circle(_globe.project(p), 6.0, UI.c("surface"), true, -1, true)
+			_overlay.draw_circle(_globe.project(p), 4.0, UI.c("accent"), true, -1, true)
 
 
 func _draw_war(a: String, b: String) -> void:

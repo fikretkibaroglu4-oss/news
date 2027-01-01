@@ -12,7 +12,7 @@ static func resume(app: Main, path: String) -> void:
 		return
 	app.sim.restore(got["state"])
 	app.map.focus_country(app.sim.s["player"])
-	app.show_view("briefing")
+	app.show_view("overview")
 	if not app.sim.s["over"].is_empty():
 		Sheets.over(app)
 

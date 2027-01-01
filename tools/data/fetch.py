@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Downloads raw country data from primary sources into tools/cache/data. Prints one line per file.
 No value is typed in here: only series codes, item ids found by label, and query text."""
+import csv, io
 import hashlib, concurrent.futures as cf, csv, datetime, io, json, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 OUT = pathlib.Path(__file__).resolve().parent.parent / "cache/data"; OUT.mkdir(parents=True, exist_ok=True)
 UA = "data-pipeline/1.0 AI-Scraper (84ade25)"
@@ -8,7 +9,10 @@ START = "2026-01-01"
 WB = {  # World Bank WDI
  "gdp":"NY.GDP.MKTP.CD","growth":"NY.GDP.MKTP.KD.ZG","inflation":"FP.CPI.TOTL.ZG","unemployment_ilo":"SL.UEM.TOTL.ZS","debt":"GC.DOD.TOTL.GD.ZS",
  "balance":"GC.NLD.TOTL.GD.ZS","milex":"MS.MIL.XPND.GD.ZS","population":"SP.POP.TOTL","pop_growth":"SP.POP.GROW","openness":"NE.TRD.GNFS.ZS",
- "oil_rents":"NY.GDP.PETR.RT.ZS","gas_rents":"NY.GDP.NGAS.RT.ZS","energy_imports":"EG.IMP.CONS.ZS"}
+ "oil_rents":"NY.GDP.PETR.RT.ZS","gas_rents":"NY.GDP.NGAS.RT.ZS","energy_imports":"EG.IMP.CONS.ZS",
+      # what standing policies start from
+      "revenue": "GC.REV.XGRT.GD.ZS", "spending": "GC.XPN.TOTL.GD.ZS", "income_tax_share": "GC.TAX.YPKG.RV.ZS", "sales_tax_share": "GC.TAX.GSRV.RV.ZS", "interest_share": "GC.XPN.INTP.ZS", "transfers_share": "GC.XPN.TRFT.ZS", "wages_share": "GC.XPN.COMP.ZS",
+      "investment": "GC.NFN.TOTL.GD.ZS", "health": "SH.XPD.GHED.GD.ZS", "schools": "SE.XPD.TOTL.GD.ZS", "research": "GB.XPD.RSDV.GD.ZS", "tariff": "TM.TAX.MRCH.WM.AR.ZS", "renewables": "EG.FEC.RNEW.ZS", "migrants": "SM.POP.TOTL.ZS", "homicides": "VC.IHR.PSRC.P5"}
 WGI = {"stability":"GOV_WGI_PV.EST","integrity":"GOV_WGI_CC.EST","freedom":"GOV_WGI_VA.EST"}
 IMF = {"growth":"NGDP_RPCH","inflation":"PCPIPCH","unemployment":"LUR","debt":"GGXWDG_NGDP","balance":"GGXCNL_NGDP","gdp":"NGDPD","population":"LP"}
 def get(url, accept="application/json", tries=4, pause=3):
@@ -117,6 +121,26 @@ def ipu():
 def wb_countries():
     u = "https://api.worldbank.org/v2/country?format=json&per_page=400"
     return save("wb_countries", u, {c["id"]: {"name": c["name"], "capital": c["capitalCity"], "at": [c["longitude"], c["latitude"]], "income": c["incomeLevel"]["value"]} for c in get(u)[1] if c["region"]["value"] != "Aggregates"})
+def un_votes():
+    """Where each country stands in General Assembly votes: one number per session, by the authors of the measure."""
+    u = "https://raw.githubusercontent.com/evoeten/United-Nations-General-Assembly-Votes-and-Ideal-Points/master/Output/IdealpointestimatesAll_Apr2020.csv"
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60) as r: rows = list(csv.DictReader(io.StringIO(r.read().decode("latin-1"))))
+    last = max(int(r["session"]) for r in rows)
+    return save("un_votes", u, {"session": last, "points": {"SRB" if r["iso3c"] == "YUG" else r["iso3c"]: float(r["IdealPoint"]) for r in rows if int(r["session"]) == last}})
+def factbook():
+    """CIA World Factbook, public domain, as kept in JSON at github.com/factbook/factbook.json: who governs, and when presidents are elected."""
+    import html, re, tempfile
+    u = "https://github.com/factbook/factbook.json"; out = {}
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(["git", "clone", "-q", "--depth", "1", u, t + "/f"], check=True, timeout=300)
+        day = subprocess.run(["git", "-C", t + "/f", "log", "-1", "--format=%cs"], capture_output=True, text=True, check=True).stdout.strip()
+        for f in pathlib.Path(t, "f").glob("*/*.json"):
+            d = json.loads(f.read_text()); g = d.get("Government", {}); x = g.get("Executive branch", {})
+            tld = re.search(r"(?<![a-z])\.([a-z]{2})\b", d.get("Communications", {}).get("Internet country code", {}).get("text", ""))
+            if not tld or not x: continue
+            clean = lambda k: re.sub(r"<[^>]+>", " ", html.unescape(x.get(k, {}).get("text", ""))).strip()
+            out[{"uk": "GB"}.get(tld[1], tld[1].upper())] = {"state": clean("chief of state"), "government": clean("head of government"), "how": clean("election/appointment process"), "last": clean("most recent election date"), "next": clean("expected date of next election")}
+    return save("factbook", u, {"edition": day, "countries": out})
 def protocol():
     """UN Protocol list of heads of state and government, as text."""
     u = "https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf"
@@ -132,6 +156,6 @@ if __name__ == "__main__":
         except Exception as e: print("FAILED", f.__name__, *a[:1], str(e)[-160:], flush=True); return 1
     jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)] + [(un, k, c) for k, c in UN.items() if want("un_", k)]
     with cf.ThreadPoolExecutor(4) as pool: bad = sum(pool.map(lambda j: run(*j), jobs))
-    for f in (wb_countries, ipu, protocol, wikidata_offices, wikidata_members, wikidata_votes, wikidata):
+    for f in (wb_countries, ipu, un_votes, factbook, protocol, wikidata_offices, wikidata_members, wikidata_votes, wikidata):
         if f.__name__ in only or not only and not (OUT / f"{'un_protocol' if f is protocol else f.__name__}.json").exists(): bad += run(f)
     sys.exit(bad > 0)

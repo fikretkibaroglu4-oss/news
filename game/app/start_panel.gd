@@ -62,17 +62,17 @@ func fill() -> void:
 	grid.add_theme_constant_override("h_separation", UI.S2)
 	grid.add_theme_constant_override("v_separation", UI.S2)
 	for row: Array in suggestions():
-		grid.add_child(_tile(row[0], row[1], row[2]))
+		grid.add_child(_tile(row[0], row[1]))
 	results.add_child(grid)
 	results.add_child(Rows.Disclosure.new("All Countries", "all", func() -> Control: return Panels.places(app, app.matches("", 196))))
 
 
-## Six different starts, found in the figures rather than chosen by taste: [what stands out, id, topic].
+## Six different starts, found in the figures rather than chosen by taste: [what stands out, id].
 func suggestions() -> Array:
 	var out := []
 	var used := {}
-	for spec: Array in [["Largest economy", "gdp", 1.0, "economy"], ["Most people", "pop", 1.0, "society"], ["Fastest growth", "growth", 1.0, "nature"], ["Highest public debt", "debt", 1.0, "security"],
-			["Highest inflation", "inflation", 1.0, "state"], ["Fewest people", "pop", -1.0, "world"]]:
+	for spec: Array in [["Largest economy", "gdp", 1.0], ["Most people", "pop", 1.0], ["Fastest growth", "growth", 1.0], ["Highest public debt", "debt", 1.0],
+			["Highest inflation", "inflation", 1.0], ["Fewest people", "pop", -1.0]]:
 		var best := ""
 		for id: String in app.names:
 			var s: Dictionary = app.sim.data[id]["start"]
@@ -80,12 +80,12 @@ func suggestions() -> Array:
 				best = id
 		if best != "":
 			used[best] = true
-			out.append([spec[0], best, spec[3]])
+			out.append([spec[0], best])
 	return out
 
 
-func _tile(reason: String, id: String, topic: String) -> Button:
-	var b := Rows.Cell.new(UI.vbox(0, [Cover.new(topic, id, 84.0).flat_bottom(), UI.pad(UI.vbox(0, [UI.text(app.names[id], "Headline"), UI.text(reason, "Callout", "secondary")]), 12, 8, 8, 10)]), "Story", 0, 0)
+func _tile(reason: String, id: String) -> Button:
+	var b := Rows.Cell.new(UI.vbox(0, [Cover.new(id, 0.0, 84.0, 14.0).flat_bottom(), UI.pad(UI.vbox(1, [UI.hbox(6, [Flag.new(id, 12.0), UI.text(app.names[id], "Headline")]), UI.text(reason, "Callout", "secondary")]), 12, 9, 8, 10)]), "Story", 0, 0)
 	b.size_flags_horizontal = SIZE_EXPAND_FILL
 	b.accessibility_name = "%s, %s" % [app.names[id], reason.to_lower()]
 	b.pressed.connect(func() -> void: app.open_country(id))
@@ -94,7 +94,7 @@ func _tile(reason: String, id: String, topic: String) -> Button:
 
 func _place(id: String) -> void:
 	var d: Dictionary = app.sim.data[id]
-	add_child(Panels.header(d["name"], d["official"] if String(d.get("official", d["name"])) != String(d["name"]) else "", UI.hbox(0, [UI.text("Country · ", "Body", "label", false), UI.text(d["region"], "Body", "accent_text", false)])))
+	add_child(Panels.header(d["name"], d["official"] if String(d.get("official", d["name"])) != String(d["name"]) else "", UI.hbox(0, [UI.text("Country · ", "Body", "label", false), UI.text(d["region"], "Body", "accent_text", false)]), id))
 	var go := UI.button("Govern %s" % app.sim.country_name(id), "Prominent")
 	go.custom_minimum_size.y = 40
 	go.clip_text = true

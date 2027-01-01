@@ -57,7 +57,7 @@ func _go() -> void:
 	for id: String in ["FRA", "TUV", "UKR", "PRK", "USA"]:
 		m.start_game(id, 4)
 		await check_screen(m, id + " briefing")
-		for v: Array in [["area", "economy"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["proposals", ""], ["search", ""]]:
+		for v: Array in [["area", "economy"], ["area", "society"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["goals", ""], ["search", ""]]:
 			m.show_view(v[0], v[1])
 			await check_screen(m, "%s %s %s" % [id, v[0], v[1]])
 		m.show_view("event", m.sim.s["desk"][0]["uid"])
@@ -87,14 +87,14 @@ func _go() -> void:
 	Panels.opened_action = "visit"
 	m.refresh()
 	await check_screen(m, "an open action")
-	m.show_view("briefing")
+	m.show_view("overview")
 	await press(KEY_ENTER, true)
 	ok(int(m.sim.s["month"]) == 1, "Ctrl+Return ends the month")
 	await press(KEY_COMMA, true)
 	ok(m.has_sheet(), "Ctrl+Comma opens settings")
 	await check_screen(m, "settings")
 	await press(KEY_3, true)
-	ok(m.view == "briefing", "shortcuts wait while a sheet is open")
+	ok(m.view == "overview", "shortcuts wait while a sheet is open")
 	await press(KEY_ESCAPE)
 	ok(not m.has_sheet(), "Esc closes the sheet")
 	for id: String in m.commands.table:

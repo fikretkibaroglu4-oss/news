@@ -51,23 +51,41 @@ func _go() -> void:
 	var e: Dictionary = m.sim.s["desk"][0]
 	m.show_view("event", e["uid"])
 	await shot("03b_event")
+	SimDesk.put(m.sim, "trade_offer", {"other": "ESP"})
+	m.show_view("event", m.sim.s["desk"][-1]["uid"])
+	await shot("03c_event_abroad")
 	m.decide_event(e, 0, "x")
 	m.show_view("policy", m.sim.s["agenda"][0])
 	await shot("04_policy")
 	m.decide({"kind": "policy", "id": m.sim.s["agenda"][0], "label": "y"})
 	m.end_month()
 	await shot("05_briefing")
+	Rows.Disclosure.opened["rel"] = true
 	m.open_country("DEU")
 	await shot("06_country")
+	Rows.Disclosure.opened["rel"] = false
 	Panels.opened_action = "trade_deal"
 	m.open_country("IND")
 	Panels.opened_action = "trade_deal"
 	m.refresh()
 	await shot("06b_action")
+	m.show_view("diplomacy")
+	await shot("17_diplomacy")
 	m.show_view("search")
 	await shot("14_search")
-	m.show_view("proposals")
-	await shot("15_proposals")
+	m.show_view("area", "economy")
+	m.move_lever("income_tax", 1)
+	Panels.opened_lever = "investment"
+	m.refresh()
+	await shot("15_economy")
+	m._insp_scroll.scroll_vertical = 620
+	await shot("15a_budget")
+	m.show_view("area", "society")
+	await shot("15b_society")
+	m.show_view("goals")
+	await shot("15c_goals")
+	m.show_view("overview")
+	await shot("15d_plan")
 	m.open_country("DEU")
 	Prefs.values["appearance"] = "dark"
 	m._restyle()
@@ -93,7 +111,7 @@ func _go() -> void:
 	await shot("13_relations")
 	m.set_map_mode(0)
 	m.run("sidebar")
-	m.show_view("briefing")
+	m.show_view("overview")
 	await shot("12_sidebar")
 	Sheets.settings(m)
 	await shot("09_settings_dark")

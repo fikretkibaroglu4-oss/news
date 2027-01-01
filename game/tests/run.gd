@@ -92,6 +92,15 @@ func test_determinism_and_saves() -> void:
 	f.store_string("{broken")
 	f.close()
 	ok(Saves.read(path).has("error"), "corrupt save is refused")
+	var old := first.snapshot()   # as the first version wrote it: no standing policies, goals without a starting point
+	old.erase("levers")
+	for g: Dictionary in old["goals"]:
+		g.erase("since")
+		g.erase("from")
+	var moved := Sim.new(Fixture.countries(), Fixture.content())
+	moved.restore(Saves._migrate(old, 1))
+	ok(moved.s["levers"] == {} and SimPolitics.open_goals(moved).all(func(g: Dictionary) -> bool: return g.has("since") and g.has("from")), "an older save is brought up to date")
+	play(moved, 3, rng(1))
 	Saves.write(path, first.snapshot(), {})
 	var bytes := FileAccess.get_file_as_bytes(path)
 	bytes[bytes.size() - 9] ^= 255
@@ -235,7 +244,7 @@ func test_diplomacy_reacts() -> void:
 func test_globe() -> void:
 	var g := Globe.new()
 	for cam: Array in [[18.0, 20.0, 0.8], [-170.0, -60.0, 0.9], [2.0, 47.0, 6.0], [179.0, -17.0, 30.0]]:
-		g.aim(Vector2(cam[0], cam[1]), cam[2], Vector2(900, 450), 900)
+		g.aim(Vector2(cam[0], cam[1]), cam[2] * 4.0, Vector2(900, 450), 900, 3.2)
 		ok(g.project(Globe.at(Vector2(cam[0], cam[1]))).distance_to(Vector2(900, 450)) < 0.01, "the target sits in the centre")
 		for px: Vector2 in [Vector2(900, 450), Vector2(820, 300), Vector2(1100, 600)]:
 			var there := g.place_at(px)
@@ -244,8 +253,93 @@ func test_globe() -> void:
 		var right := g.project(Globe.at(Vector2(cam[0] + 1.0, cam[1])))
 		ok(north.y < 450 and right.x > 900, "north is up and east is right")
 		ok(g.facing(Globe.at(Vector2(cam[0] + 180.0, -cam[1]))) < 0.0, "the far side is hidden")
-	g.aim(Vector2(0, 0), 0.8, Vector2(900, 450), 900)
-	ok(g.place_at(Vector2(5, 5)) == Vector2.INF, "the sky is not a place")
+	# The Earth fills the window: in every window shape, with the card open, at every distance, each corner shows ground.
+	for window: Vector2 in [Vector2(1000, 640), Vector2(1440, 900), Vector2(2560, 1080), Vector2(3840, 2160), Vector2(1100, 1400)]:
+		for edge: float in [76.0, 632.0]:
+			var mid := Vector2((edge + window.x) * 0.5, window.y * 0.5)
+			var far := Globe.widest(window, mid)
+			for step in 24:
+				for lat: float in [-80.0, 0.0, 47.0, 80.0]:
+					g.aim(Vector2(10, lat), far * pow(1.17, step), mid, window.y, far)
+					ok([Vector2.ZERO, Vector2(window.x, 0), Vector2(0, window.y), window].all(func(c: Vector2) -> bool: return g.place_at(c) != Vector2.INF), "no empty space: %s, card to %d, step %d, latitude %d" % [window, edge, step, lat])
+
+
+## Standing policies: a step is one decision, works until it is taken back, and leaves nothing behind afterwards.
+func test_levers() -> void:
+	for id: String in Fixture.content()["levers"]:
+		var a := sim("T04", 8)
+		var b := sim("T04", 8)
+		var l: Dictionary = a.content["levers"][id]
+		for g: Sim in [a, b]:
+			g.s["b"]["T04"]["approval"] = 90.0   # the legislature agrees
+			g.s["c"]["T04"]["approval"] = 90.0
+			g.content["events"] = {}
+		ok(a.choose({"kind": "lever", "id": id, "by": 1}) == "", "%s can be raised" % id)
+		ok(a.why_not({"kind": "lever", "id": id, "by": 1}) != "", "%s moves one step a month" % id)
+		SimLevers.move(a, id, 1)
+		ok(SimLevers.word(a, id, 1) != SimLevers.word(a, id, 0), "%s says where it stands" % id)
+		a.unchoose(0)
+		a.s["desk"] = []
+		b.s["desk"] = []
+		for i in 30:
+			a.end_month()
+			b.end_month()
+			if not a.s["over"].is_empty() or not b.s["over"].is_empty(): break
+		var e: Dictionary = l["effects"][0]
+		ok(signf(float(a.me()[e["m"]]) - float(b.me()[e["m"]])) == signf(float(e["shift"])), "%s moves %s the way it says" % [id, e["m"]])
+		SimLevers.move(a, id, -1)
+		for i in 30: SimEffects.age_mods(a)
+		ok(a.s["mods"].all(func(m: Dictionary) -> bool: return m.get("lever", "") != id), "%s leaves nothing behind" % id)
+		for i in SimLevers.REACH: SimLevers.move(a, id, 1)
+		ok(SimLevers.why_not(a, id, 1) != "" and SimLevers.why_not(a, id, -1) == "", "%s has an end" % id)
+
+
+## Goals are the player's: three at most, free to change in the month they are made, at a price later.
+func test_levers_show_real_figures() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	for id: String in d.countries:
+		var g := Sim.new(d.countries, content)
+		g.s = {"player": id, "levers": {}}
+		for l: String in content["levers"]:
+			var spec: Dictionary = content["levers"][l]
+			var from := SimLevers.origin(g, l)
+			if spec.has("level") and from.get("v") != null:
+				ok(d.sources.has(from["source"]) and from["status"] in ["verified", "estimated"], "%s %s names its source" % [id, l])
+				ok(absf(float(SimLevers.word(g, l, 0).replace("−", "-")) - float(from["v"])) < 0.06, "%s %s shows the published figure" % [id, l])
+			ok(SimLevers.word(g, l, 1) != "" and SimLevers.word(g, l, -4) != "", "%s %s has a name for every step" % [id, l])
+
+
+func test_goals() -> void:
+	var g := sim("T04", 8)
+	ok(SimPolitics.open_goals(g).size() == 3, "a government starts with three goals")
+	var first: String = g.s["goals"][0]["m"]
+	var approval := float(g.me()["approval"])
+	SimPolitics.drop(g, first)
+	ok(SimPolitics.open_goals(g).size() == 2 and float(g.me()["approval"]) == approval, "a new promise can be taken back freely")
+	var other: String = SimPolitics.goals_to_add(g).filter(func(x: Dictionary) -> bool: return x["m"] != first)[0]["m"]
+	SimPolitics.adopt(g, other)
+	SimPolitics.adopt(g, first)
+	ok(SimPolitics.open_goals(g).size() == 3 and g.s["goals"][-1]["m"] == other, "another takes its place, and a fourth is refused")
+	g.end_month()
+	approval = float(g.me()["approval"])
+	SimPolitics.drop(g, other)
+	ok(is_equal_approx(float(g.me()["approval"]), approval - SimPolitics.DROP_COST), "giving up an older promise costs approval")
+
+
+## Relations at the start follow the sources: alliances, rivalries and how countries vote.
+func test_relations() -> void:
+	var d := CountryData.load_file()
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("FRA", 1)
+	for spec: Array in [["FRA", "DEU", 45, 101], ["USA", "GBR", 35, 101], ["USA", "JPN", 30, 101], ["USA", "KOR", 30, 101], ["FRA", "RUS", -101, -10], ["USA", "IRN", -101, -30], ["IND", "PAK", -101, -20], ["ISR", "IRN", -101, -40],
+			["CHN", "TWN", -101, -15], ["PRK", "KOR", -101, -20], ["RUS", "UKR", -101, -60], ["RUS", "BLR", 30, 101], ["COD", "RWA", -101, -20], ["THA", "KHM", -101, 0], ["SWE", "NOR", 35, 101]]:
+		var r := g.rel(spec[0], spec[1])
+		ok(r >= spec[2] and r <= spec[3], "%s and %s stand at %d, expected %d to %d" % [spec[0], spec[1], r, spec[2], spec[3]])
+		ok(is_equal_approx(r, g.rel(spec[1], spec[0])), "relations are mutual")
+	for id: String in d.countries:
+		for other: String in ["USA", "CHN", "KEN"]:
+			if id != other: ok(is_finite(g.rel(id, other)) and absf(g.rel(id, other)) <= 100.0, "%s and %s have a relation" % [id, other])
 
 
 func test_map_territories() -> void:
@@ -340,7 +434,7 @@ func _play_group(group: int) -> void:
 		ok(not g.s["desk"].is_empty(), "%s has a first decision" % id)
 		var quiet := 0
 		for i in 24:
-			ok(not g.s["desk"].is_empty() or not g.s["agenda"].is_empty(), "%s can decide something in month %d" % [id, i])
+			ok(g.s["agenda"].size() >= 4, "%s has reforms to choose from in month %d (%d)" % [id, i, g.s["agenda"].size()])
 			quiet += int(g.s["desk"].is_empty())
 			for e: Dictionary in g.s["desk"]:
 				_check_casting(g, e)
@@ -352,7 +446,7 @@ func _play_group(group: int) -> void:
 				ok(is_finite(float(g.me()[m])), "%s %s stays a number" % [id, m])
 			if not g.s["over"].is_empty():
 				g.continue_as_successor()
-		ok(quiet <= 4, "%s has an event in most months (%d quiet of 24)" % [id, quiet])
+		ok(quiet >= 2 and quiet <= 17, "%s: requests interrupt the plan without filling it (%d quiet months of 24)" % [id, quiet])
 
 
 ## An event never names a partner for whom it makes no sense.

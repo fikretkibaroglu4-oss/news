@@ -6,7 +6,7 @@ extends RefCounted
 ## Every metric moves linearly toward a target made of named parts, so each monthly
 ## change can be attributed exactly to its causes (see `_move`).
 
-const STATE_VERSION := 1
+const STATE_VERSION := 2
 const MAX_DECISIONS := 3
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 ## metric: [monthly adjustment rate, min, max]
@@ -17,10 +17,11 @@ const METRICS := {
 }
 
 var data: Dictionary       ## static country facts, id -> Dictionary
-var content: Dictionary    ## {events, policies, actions}
+var content: Dictionary    ## {events, policies, levers, actions}
 var s: Dictionary
 var rng := RandomNumberGenerator.new()
 var mods_by: Dictionary = {}
+var _base: Dictionary = {}     ## relations at the start, by pair; follows from the data, so it is not saved
 
 
 func _init(static_data: Dictionary, game_content: Dictionary) -> void:
@@ -36,7 +37,7 @@ func new_game(player: String, seed_value: int) -> void:
 	s = {
 		"version": STATE_VERSION, "seed": str(seed_value), "month": 0, "player": player,
 		"c": {}, "b": {}, "rel": {}, "links": {}, "wars": [], "mods": [], "flags": {}, "cool": {},
-		"queue": [], "desk": [], "agenda": [], "chosen": [], "news": [], "report": {}, "history": [],
+		"queue": [], "desk": [], "agenda": [], "chosen": [], "levers": {}, "news": [], "report": {}, "history": [],
 		"goals": [], "world": {"oil": 0.0, "demand": 0.0, "tension": 0.0}, "office": 0, "terms": 1, "over": {}, "log": [],
 	}
 	for id: String in data:
@@ -58,6 +59,9 @@ func new_game(player: String, seed_value: int) -> void:
 	for w: Dictionary in s["wars"]:
 		for id: String in [w["a"], w["b"]]:
 			s["b"][id]["war"] = SimWorld.war_weight(self, id)
+	for p: Array in content.get("pacts", []):
+		if data.has(p[0]) and data.has(p[1]):
+			s["links"]["defence:" + key(p[0], p[1])] = {"by": p[0], "since": 0}
 	s["goals"] = SimPolitics.make_goals(self)
 	_open_report()
 	SimDesk.prepare(self)
@@ -104,24 +108,74 @@ func rel(a: String, b: String) -> float:
 	return minf(r, -75.0) if b in at_war(a) else r   # nobody is merely "strained" with a country that is shelling them
 
 
-## Structural affinity from published facts only: shared memberships, regime distance, borders.
+## Affinity at the start, from published facts only: votes in the United Nations, shared organisations and treaties,
+## regime, borders, and the conflicts of 2025. Worked out once per pair.
 func base_rel(a: String, b: String) -> float:
+	var k := key(a, b)
+	if not _base.has(k):
+		_base[k] = clampf(_affinity(a, b) + _taking_sides(a, b) + _taking_sides(b, a), -70.0, 78.0)
+	return _base[k]
+
+
+const TENSION := {"clash": -62.0, "standoff": -48.0}
+
+
+func _affinity(a: String, b: String) -> float:
+	var v := 0.0
+	for part: Array in affinity_parts(a, b):
+		v += float(part[1])
+	return v
+
+
+## Why two countries stand where they stood at the start: [[reason, points], ...].
+func affinity_parts(a: String, b: String) -> Array:
 	var da: Dictionary = data[a]
 	var db: Dictionary = data[b]
-	var v := 8.0
+	var regime := absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"]))
+	var votes := da.has("un_votes") and db.has("un_votes")
+	# Distance between voting records, 0 for twins to about 4.5. Where a country has no vote, regime stands in for it.
+	var apart := absf(float(da["un_votes"]) - float(db["un_votes"])) if votes else regime / 28.0
+	var out := [["Votes in the United Nations" if votes else "Similar outlook", 18.0 - 13.0 * maxf(0.0, apart - 0.3)], ["Form of government", -0.12 * regime]]
+	var bonds := []
 	for bloc: String in da["blocs"]:
 		if bloc in db["blocs"]:
-			v += float(content["blocs"].get(bloc, {}).get("bond", 0.0))
-	v -= absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"])) * 0.22
+			bonds.append([float(content["blocs"].get(bloc, {}).get("bond", 0.0)), bloc])
+	bonds.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	for i: int in bonds.size():   # a second club adds less than the first
+		out.append([bonds[i][1], float(bonds[i][0]) * [1.0, 0.7, 0.5, 0.3][mini(i, 3)]])
+	for p: Array in content.get("pacts", []):
+		if key(p[0], p[1]) == key(a, b):
+			out.append(["Defence treaty", 38.0])
 	if da["region"] == db["region"]:
-		v += 5.0
+		out.append(["Same region", 5.0])
 	if b in da["neighbors"]:
-		v += 4.0
-	return clampf(v, -60.0, 75.0)
+		out.append(["Shared border", 3.0])
+	for t: Dictionary in content.get("tensions", []):
+		if key(t["a"], t["b"]) == key(a, b):
+			var sum := 0.0
+			for part: Array in out: sum += float(part[1])
+			out.append(["Conflict in 2025" if t["level"] == "clash" else "Standing dispute", minf(sum, 8.0) - sum + float(TENSION[t["level"]])])
+	return out
+
+
+## What `a` thinks of an attacker `b`, for the sake of the country it attacked before the game began.
+func _taking_sides(a: String, b: String) -> float:
+	for w: Dictionary in content.get("wars", []):
+		if w["a"] == b and w["b"] != a and data.has(w["b"]):
+			return -2.0 * maxf(0.0, _affinity(a, w["b"]) - _affinity(a, b))
+	return 0.0
 
 
 func has_link(kind: String, a: String, b: String) -> bool:
 	return s["links"].has(kind + ":" + key(a, b))
+
+
+## The same for today: the start, sides taken over wars, and what has happened since. They add up to the relation unless a limit applies.
+func rel_parts(a: String, b: String) -> Array:
+	var out := affinity_parts(a, b)
+	out.append(["War in Ukraine" if content.get("wars", []).any(func(w: Dictionary) -> bool: return "UKR" in [w["a"], w["b"]]) else "Wars elsewhere", _taking_sides(a, b) + _taking_sides(b, a)])
+	out.append(["Since January 2026", float(s["rel"].get(key(a, b), 0.0))])
+	return out.filter(func(p: Array) -> bool: return absf(float(p[1])) >= 0.5)
 
 
 ## Who imposed sanctions in this pair, or "".
@@ -170,7 +224,7 @@ func relation_word(v: float) -> String:
 
 # --- Decisions ------------------------------------------------------------
 
-## Proposal shape: {kind, id, option, target}. Returns "" or the reason it is unavailable.
+## Proposal shape: {kind, id, option, target, by}. Returns "" or the reason it is unavailable.
 func why_not(p: Dictionary) -> String:
 	if not s["over"].is_empty():
 		return "Your time in office has ended."
@@ -185,7 +239,9 @@ func why_not(p: Dictionary) -> String:
 				return "No longer on your desk."
 		"policy":
 			if not (p["id"] in s["agenda"]):
-				return "Not on the agenda this month."
+				return "Done recently. Give it time."
+		"lever":
+			return SimLevers.why_not(self, p["id"], int(p["by"]))
 		"action":
 			var a: Dictionary = content["actions"][p["id"]]
 			if int(s["cool"].get("act:%s:%s" % [p["id"], p["target"]], -1)) > int(s["month"]):
@@ -222,11 +278,11 @@ func desk_item(uid: String) -> Dictionary:
 ## Chance that a policy clears the legislature. Autocracies rarely refuse the leader.
 func pass_chance(policy_id: String) -> float:
 	var p: Dictionary = content["policies"][policy_id]
-	if p.get("executive", false):
-		return 1.0
-	if not is_democracy(s["player"]):
-		return 0.97
-	return clampf(0.42 + float(me()["approval"]) * 0.011 - float(p.get("dispute", 0.0)), 0.1, 0.98)
+	return 1.0 if p.get("executive", false) else passing(float(p.get("dispute", 0.0)))
+
+
+func passing(dispute: float) -> float:
+	return clampf(0.42 + float(me()["approval"]) * 0.011 - dispute, 0.1, 0.98) if is_democracy(s["player"]) else 0.97
 
 
 func action_chance(action_id: String, target: String) -> float:
@@ -328,6 +384,13 @@ func _resolve(p: Dictionary) -> void:
 				_outcome(pol["title"], "The legislature voted it down. Support for the government was too thin to carry it.", "failed")
 				SimEffects.apply(self, [{"m": "approval", "now": -1.5}], pid, {}, "Defeat in the legislature: " + String(pol["title"]))
 				s["cool"]["pol:" + String(p["id"])] = int(s["month"]) + 6
+		"lever":
+			var title := "%s: %s" % [content["levers"][p["id"]]["title"], SimLevers.word(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"])).to_lower()]
+			if rng.randf() < SimLevers.chance(self, p["id"]):
+				SimLevers.move(self, p["id"], int(p["by"]))
+				_outcome(title, "In force. Its effects build over the coming months.", "done")
+			else:
+				_outcome(title, "The legislature voted it down. You can try again.", "failed")
 		"action":
 			resolve_action(p["id"], p["target"])
 

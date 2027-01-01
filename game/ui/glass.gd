@@ -3,10 +3,11 @@ extends MarginContainer
 ## Translucent floating layer. Only chrome that floats above the map uses it.
 
 var radius := UI.RADIUS
-var docked := false   ## attached to the window edge: square, no shadow
+var tone := "glass"   ## "glass" for controls, "sheet" for what is read: nearly solid
 
 
-func _init(margin := 0, r := UI.RADIUS) -> void:
+func _init(margin := 0, r := UI.RADIUS, tone_ := "glass") -> void:
+	tone = tone_
 	radius = r
 	for side: String in ["left", "top", "right", "bottom"]:
 		add_theme_constant_override("margin_" + side, margin)
@@ -19,10 +20,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_RESIZED:
 		var m: ShaderMaterial = material
 		m.set_shader_parameter("panel_size", size)
-		m.set_shader_parameter("radius", 0.0 if docked else radius)
-		m.set_shader_parameter("tint", UI.c("opaque") if UI.reduce_transparency else UI.c("glass"))
-		m.set_shader_parameter("edge", Color.TRANSPARENT if docked else UI.c("edge"))
-		m.set_shader_parameter("shadow", Color(UI.c("glass"), 0.0) if docked else UI.c("shadow"))
+		m.set_shader_parameter("radius", radius)
+		m.set_shader_parameter("tint", Color(UI.c(tone), 1.0) if UI.reduce_transparency else UI.c(tone))
+		m.set_shader_parameter("edge", UI.c("edge"))
+		m.set_shader_parameter("shadow", UI.c("shadow"))
 		queue_redraw()
 
 

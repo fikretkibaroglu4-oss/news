@@ -9,7 +9,8 @@ Dependencies point one way: `app` → `ui` and `sim`; `sim` knows nothing of scr
 | | `sim/effects.gd` | Applies authored effects and books each change under its cause. |
 | | `sim/world.gd` | Markets, wars, disasters, other governments. |
 | | `sim/politics.gd` | Elections, fall of governments, goals. |
-| | `sim/desk.gd` | Which events and proposals reach the player. |
+| | `sim/levers.gd` | Standing policies: taxes, services, defence. Each starts at the published figure and moves in steps. |
+| | `sim/desk.gd` | Which requests and reforms reach the player. |
 | | `sim/text.gd` | Fills authored text with the country's figures. |
 | | `sim/saves.gd`, `content.gd`, `country_data.gd` | Versioned saves, authored content, sourced facts. |
 | Components | `ui/` | Theme tokens, rows, glass, springs, number formats, the map. No game rules. |
@@ -22,7 +23,8 @@ Rules that keep it sound:
 
 - The state is one dictionary of plain values. A save is a snapshot of it, and the engine modules are static functions over it, so nothing is hidden elsewhere.
 - One seeded random generator. Same seed and same decisions give the same game; `tests/fingerprint.gd` prints a hash per game to prove that a refactor changes nothing.
-- Events, policies and actions are JSON. New content needs no code.
+- Events, reforms, standing policies and actions are JSON. New content needs no code.
+- The map is a globe: meshes hold longitude and latitude, and `ui/globe.gd` with `globe.gdshaderinc` projects them. Small country pictures are cut once from the same meshes.
 - The map redraws only while something moves.
 
 Checks: `tools/test.sh` (engine, every country for two years, every screen, keyboard), `tools/shots.sh`, `tools/bench.sh` (timings).

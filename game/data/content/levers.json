@@ -1,0 +1,481 @@
+{
+ "income_tax": {
+  "area": "economy",
+  "title": "Income tax",
+  "text": "The largest single source of money in most countries. Workers see it on every payslip, and it takes a little out of growth.",
+  "level": "income_tax",
+  "step": 1.0,
+  "dispute": 0.08,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": 1.0
+   },
+   {
+    "m": "growth",
+    "shift": -0.25
+   },
+   {
+    "m": "approval",
+    "shift": -2.6
+   }
+  ]
+ },
+ "business_tax": {
+  "area": "economy",
+  "title": "Business tax",
+  "text": "Popular with voters, unpopular with firms, which invest and hire a little less.",
+  "words": [
+   "Far lower",
+   "Much lower",
+   "Lower",
+   "Slightly lower",
+   "As in January 2026",
+   "Slightly higher",
+   "Higher",
+   "Much higher",
+   "Far higher"
+  ],
+  "dispute": 0.08,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": 0.6
+   },
+   {
+    "m": "growth",
+    "shift": -0.3
+   },
+   {
+    "m": "unemployment",
+    "shift": 0.2
+   },
+   {
+    "m": "approval",
+    "shift": 0.6
+   }
+  ]
+ },
+ "sales_tax": {
+  "area": "economy",
+  "title": "Sales tax",
+  "text": "Reliable money paid by everyone. It shows up in prices, and poorer households carry more of it.",
+  "level": "sales_tax",
+  "step": 0.9,
+  "dispute": 0.08,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": 0.9
+   },
+   {
+    "m": "inflation",
+    "shift": 0.5
+   },
+   {
+    "m": "approval",
+    "shift": -2.0
+   }
+  ]
+ },
+ "tariffs": {
+  "area": "economy",
+  "title": "Import tariffs",
+  "text": "Shelters some producers and brings in a little money. Prices rise, and partners take note.",
+  "level": "tariff",
+  "step": 2.0,
+  "unit": "% average tariff",
+  "dispute": 0.05,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": 0.2
+   },
+   {
+    "m": "inflation",
+    "shift": 0.35
+   },
+   {
+    "m": "growth",
+    "shift": -0.2
+   },
+   {
+    "m": "unemployment",
+    "shift": -0.05
+   },
+   {
+    "m": "approval",
+    "shift": 0.3
+   }
+  ]
+ },
+ "investment": {
+  "area": "economy",
+  "title": "Public investment",
+  "text": "Roads, rail and power. It creates work at once; the gain in growth takes about half a year to begin.",
+  "level": "investment",
+  "step": 1.0,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -1.0
+   },
+   {
+    "m": "unemployment",
+    "shift": -0.35
+   },
+   {
+    "m": "growth",
+    "shift": 0.4,
+    "lag": 6
+   }
+  ]
+ },
+ "research": {
+  "area": "economy",
+  "title": "Research",
+  "text": "Cheap next to other spending and slow: growth begins to gain after two years.",
+  "level": "research",
+  "step": 0.25,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.25
+   },
+   {
+    "m": "growth",
+    "shift": 0.25,
+    "lag": 24
+   }
+  ]
+ },
+ "clean_energy": {
+  "area": "economy",
+  "title": "Clean energy",
+  "text": "Costs money now. After two years, home-grown power takes some pressure off prices.",
+  "level": "renewables",
+  "step": 1.5,
+  "unit": "% of energy used",
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.5
+   },
+   {
+    "m": "approval",
+    "shift": 0.3
+   },
+   {
+    "m": "inflation",
+    "shift": -0.4,
+    "lag": 24
+   },
+   {
+    "m": "growth",
+    "shift": 0.1,
+    "lag": 24
+   }
+  ]
+ },
+ "health": {
+  "area": "society",
+  "title": "Health care",
+  "text": "What people notice most. Cuts are noticed just as fast.",
+  "level": "health",
+  "step": 0.8,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.8
+   },
+   {
+    "m": "approval",
+    "shift": 2.2
+   },
+   {
+    "m": "stability",
+    "shift": 0.8
+   }
+  ]
+ },
+ "schools": {
+  "area": "society",
+  "title": "Schools",
+  "text": "Parents notice soon. The economy gains after a year and a half.",
+  "level": "schools",
+  "step": 0.7,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.7
+   },
+   {
+    "m": "approval",
+    "shift": 1.0
+   },
+   {
+    "m": "growth",
+    "shift": 0.4,
+    "lag": 18
+   }
+  ]
+ },
+ "pensions": {
+  "area": "society",
+  "title": "Pensions",
+  "text": "Older voters turn out to vote. The cost grows with every step.",
+  "words": [
+   "Far lower",
+   "Much lower",
+   "Lower",
+   "Slightly lower",
+   "As in January 2026",
+   "Slightly higher",
+   "Higher",
+   "Much higher",
+   "Far higher"
+  ],
+  "dispute": 0.05,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.9
+   },
+   {
+    "m": "approval",
+    "shift": 2.4
+   },
+   {
+    "m": "stability",
+    "shift": 0.4
+   }
+  ]
+ },
+ "support": {
+  "area": "society",
+  "title": "Income support",
+  "text": "Benefits, grants and subsidies. Steadies poorer households and calms the streets.",
+  "level": "transfers",
+  "step": 0.8,
+  "dispute": 0.05,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.8
+   },
+   {
+    "m": "approval",
+    "shift": 1.6
+   },
+   {
+    "m": "stability",
+    "shift": 1.6
+   }
+  ]
+ },
+ "immigration": {
+  "area": "society",
+  "title": "Immigration",
+  "text": "More workers help growth and tax income. Not everyone welcomes them.",
+  "context": "migrants",
+  "words": [
+   "Far tighter",
+   "Much tighter",
+   "Tighter",
+   "Slightly tighter",
+   "As in January 2026",
+   "Slightly more open",
+   "More open",
+   "Much more open",
+   "Far more open"
+  ],
+  "dispute": 0.08,
+  "effects": [
+   {
+    "m": "growth",
+    "shift": 0.25
+   },
+   {
+    "m": "balance",
+    "shift": 0.15
+   },
+   {
+    "m": "approval",
+    "shift": -1.6
+   }
+  ]
+ },
+ "oversight": {
+  "area": "politics",
+  "title": "Checks on officials",
+  "text": "Audits, open contracts, independent investigators. Insiders resist, and order suffers a little while they do.",
+  "words": [
+   "Far weaker",
+   "Much weaker",
+   "Weaker",
+   "Slightly weaker",
+   "As in January 2026",
+   "Slightly stronger",
+   "Stronger",
+   "Much stronger",
+   "Far stronger"
+  ],
+  "dispute": 0.12,
+  "effects": [
+   {
+    "m": "integrity",
+    "shift": 4.0
+   },
+   {
+    "m": "growth",
+    "shift": 0.1,
+    "lag": 12
+   },
+   {
+    "m": "stability",
+    "shift": -0.7
+   },
+   {
+    "m": "balance",
+    "shift": -0.1
+   }
+  ]
+ },
+ "liberties": {
+  "area": "politics",
+  "title": "Civil liberties",
+  "text": "Press, protest and the courts. Freer countries are noisier ones, and better at catching corruption.",
+  "words": [
+   "Far narrower",
+   "Much narrower",
+   "Narrower",
+   "Slightly narrower",
+   "As in January 2026",
+   "Slightly wider",
+   "Wider",
+   "Much wider",
+   "Far wider"
+  ],
+  "dispute": 0.1,
+  "effects": [
+   {
+    "m": "freedom",
+    "shift": 4.5
+   },
+   {
+    "m": "integrity",
+    "shift": 1.2
+   },
+   {
+    "m": "stability",
+    "shift": -1.4
+   }
+  ]
+ },
+ "public_pay": {
+  "area": "politics",
+  "title": "Public sector pay",
+  "text": "Teachers, nurses, clerks. Better pay makes bribes less tempting and strikes less likely.",
+  "level": "wages",
+  "step": 0.6,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.6
+   },
+   {
+    "m": "approval",
+    "shift": 0.9
+   },
+   {
+    "m": "integrity",
+    "shift": 1.4
+   },
+   {
+    "m": "stability",
+    "shift": 0.5
+   }
+  ]
+ },
+ "defence": {
+  "area": "security",
+  "title": "Defence spending",
+  "text": "A stronger military deters attack and is paid for from the budget.",
+  "level": "milex",
+  "step": 0.5,
+  "dispute": 0.05,
+  "effects": [
+   {
+    "m": "milex",
+    "shift": 0.5
+   },
+   {
+    "m": "stability",
+    "shift": 0.6
+   }
+  ]
+ },
+ "policing": {
+  "area": "security",
+  "title": "Policing",
+  "text": "Firmer order. Too much of it narrows freedom.",
+  "context": "homicides",
+  "words": [
+   "Far lighter",
+   "Much lighter",
+   "Lighter",
+   "Slightly lighter",
+   "As in January 2026",
+   "Slightly firmer",
+   "Firmer",
+   "Much firmer",
+   "Far firmer"
+  ],
+  "dispute": 0.03,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.4
+   },
+   {
+    "m": "stability",
+    "shift": 2.2
+   },
+   {
+    "m": "freedom",
+    "shift": -1.5
+   }
+  ]
+ },
+ "intelligence": {
+  "area": "security",
+  "title": "Intelligence services",
+  "text": "Plots are found earlier. Citizens are watched more closely.",
+  "words": [
+   "Far smaller",
+   "Much smaller",
+   "Smaller",
+   "Slightly smaller",
+   "As in January 2026",
+   "Slightly larger",
+   "Larger",
+   "Much larger",
+   "Far larger"
+  ],
+  "dispute": 0.05,
+  "effects": [
+   {
+    "m": "balance",
+    "shift": -0.1
+   },
+   {
+    "m": "stability",
+    "shift": 1.1
+   },
+   {
+    "m": "freedom",
+    "shift": -0.9
+   }
+  ]
+ }
+}

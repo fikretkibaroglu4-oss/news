@@ -12,5 +12,5 @@ wait
 grep -hE '✗|^PASS|^FAIL|SCRIPT ERROR' "$out"/*
 ran=$(grep -hcE '^(PASS|FAIL) ' "$out"/* | awk '{s+=$1} END {print s}')
 cat "$out"/* | awk '/checks, .* failures/ {c+=$1; f+=$3} END {print c " checks, " f " failures"}'
-echo "$ran of $(echo "$names" | wc -l) engine tests and 1 screen test ran"
+echo "$((ran - 1)) of $(echo "$names" | wc -l) engine tests and 1 screen test ran"
 ! grep -qE '^FAIL|SCRIPT ERROR' "$out"/* && [ "$ran" -eq "$(($(echo "$names" | wc -l) + 1))" ]

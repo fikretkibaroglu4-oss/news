@@ -2,10 +2,12 @@ class_name Panels
 ## Builds inspector content from simulation state. Pure view code: reads the sim, emits requests
 ## through the app, never changes state itself.
 
+## title, icon, its figures, the topics of its reforms
 const AREAS := {
-	"economy": ["Economy", "trending-up", ["growth", "inflation", "unemployment", "balance", "debt"]],
-	"politics": ["Politics", "landmark", ["approval", "stability", "integrity", "freedom"]],
-	"security": ["Security", "shield", ["milex", "stability"]],
+	"economy": ["Economy", "trending-up", ["growth", "inflation", "balance", "debt"], ["economy"]],
+	"society": ["Society", "users", ["unemployment", "approval"], ["society"]],
+	"politics": ["Politics", "landmark", ["approval", "integrity", "freedom"], ["state"]],
+	"security": ["Security", "shield", ["stability", "milex"], ["security"]],
 }
 const MEANING := {
 	"growth": "Yearly growth of the economy, after inflation.", "inflation": "How fast prices rise over a year.", "unemployment": "Share of the workforce looking for a job.",
@@ -16,11 +18,19 @@ const MEANING := {
 
 ## The action whose details are open in the country card. View state, forgotten when another view opens.
 static var opened_action := ""
+## The figure whose causes are open on an area page.
+static var opened_figure := ""
+## The standing policy whose details are open.
+static var opened_lever := ""
 
 
 ## Name, a quieter line beneath, and room at the right for the round close button.
-static func header(title: String, sub: String, more: Control = null) -> Control:
+static func header(title: String, sub: String, more: Control = null, flag := "") -> Control:
 	var t := UI.vbox(1, [UI.text(title, "LargeTitle")])
+	if flag != "":
+		var f := Flag.new(flag, 30.0)
+		t.add_child(UI.pad(f, 0, 0, 0, 7))
+		t.move_child(t.get_child(1), 0)
 	if sub != "":
 		t.add_child(UI.text(sub, "Reading", "secondary"))
 	if more:
@@ -28,13 +38,54 @@ static func header(title: String, sub: String, more: Control = null) -> Control:
 	return UI.pad(t, 0, 0, 40, 0)
 
 
-## What a set of effects is expected to do, as named arrows. Empty when there is nothing to foretell.
+## The size of what a choice should do, strongest first, on one line.
 static func outlook(effects: Array) -> Control:
-	var items := []
-	for f: Array in SimEffects.forecast(effects).slice(0, 4):
-		var size_ := absf(f[1])
-		items.append(["Relations" if f[0] == "rel" else Fmt.SHORT.get(f[0], Fmt.NAMES.get(f[0], f[0])), f[1], 1 if f[0] == "rel" else Fmt.GOOD[f[0]], 1 if size_ < 2.0 else (2 if size_ < 4.5 else 3)])
-	return Rows.chips(items)
+	var parts := PackedStringArray()
+	var est := SimEffects.estimate(effects)
+	for f: Array in SimEffects.forecast(effects).slice(0, 5):
+		var v := 0.0
+		for row: Dictionary in est:
+			if row["m"] == f[0] and row["who"] != "them":
+				for side: float in [row["now"], row["later"]]:
+					if absf(side) > absf(v): v = side
+		if absf(v) >= 0.05:
+			parts.append("%s %s" % ["Relations" if f[0] == "rel" else Fmt.SHORT.get(f[0], Fmt.NAMES[f[0]]), Fmt.signed(v)])
+	return UI.text("  ".join(parts) if not parts.is_empty() else "Little change expected", "Callout", "secondary")
+
+
+const TIES := {"rel": "Relations with %s", "rel_foe": "Relations with their rival", "allies": "Relations with your allies", "everyone": "Relations with everyone"}
+
+
+## Every expected effect with its size and timing.
+static func expected(effects: Array, other := "") -> Control:
+	var rows := []
+	for e: Dictionary in SimEffects.estimate(effects):
+		var name_: String = (TIES.get(e["m"], "Relations with %s members" % e["m"]) if e["who"] == "ties" else Fmt.NAMES[e["m"]])
+		if "%s" in name_: name_ = name_ % (other if other != "" else "them")
+		if e["who"] == "them": name_ = "%s in %s" % [name_, other if other != "" else "their country"]
+		var unit := "%" if e["m"] == "gdp" else ("% of GDP" if e["m"] in ["balance", "debt", "milex"] else "")
+		var said := PackedStringArray()
+		if absf(e["now"]) >= 0.05:
+			said.append("%s%s at once" % [Fmt.signed(e["now"]), unit])
+		if absf(e["later"]) >= 0.05:
+			said.append("%s%s %s %d months" % [Fmt.signed(e["later"]), unit, "after" if e["stays"] else "for", e["months"]])
+		if said.is_empty():
+			continue
+		var value := ", ".join(said)
+		if float(e["p"]) < 1.0: value += " (%d%% chance)" % roundi(float(e["p"]) * 100.0)
+		rows.append(UI.hbox(UI.S3, [UI.text(name_, "Callout", "secondary"), _right(value)]))
+	return UI.vbox(3, rows)
+
+
+static func _right(t: String, share := 1.5) -> Control:
+	var l := UI.text(t, "Callout")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.size_flags_stretch_ratio = share
+	return l
+
+
+static func odds(p: float) -> String:
+	return "%d%%, %s" % [roundi(p * 100.0), Sim.chance_word(p).to_lower()]
 
 
 static func moved(app: Main, m: String) -> float:
@@ -48,33 +99,43 @@ static func topic_of(app: Main, kind: String, id: String) -> String:
 	return app.sim.content["events"][id].get("topic", "world")
 
 
-## A bold masthead with the date, how the country stands, the story that matters most, then the rest in groups.
-static func briefing(app: Main) -> Control:
+## Where a month starts: how the country stands, what you promised, what you plan, and only then what others want from you.
+static func overview(app: Main) -> Control:
 	var g := app.sim
 	var first := int(g.s["month"]) == 0
 	var c := g.me()
-	var box := UI.vbox(UI.S4, [UI.pad(UI.vbox(0, [UI.text("Briefing", "LargeTitle"), UI.text(g.date_text(), "LargeTitle", "secondary")]), 0, 0, 40, 0)])
+	var month := g.date_text().get_slice(" ", 0)
+	var box := UI.vbox(UI.S4, [UI.pad(UI.vbox(0, [UI.text("Overview", "LargeTitle"), UI.text(g.date_text(), "Reading", "secondary")]), 0, 0, 40, 0)])
 	var strip := []
 	for m: String in ["approval", "growth", "inflation", "stability"]:
 		strip.append([Fmt.SHORT.get(m, Fmt.NAMES[m]), Fmt.metric(m, c[m]).replace(" of 100", ""), moved(app, m), Fmt.GOOD[m]])
 	box.add_child(Rows.strip(strip))
+	if first:
+		box.add_child(UI.text(_situation(app), "Body"))
 	for w: Array in SimPolitics.warnings(g):
 		box.add_child(_warning(app, w))
-	if first:
-		box.add_child(UI.text(_situation(app), "Reading"))
+	var open := SimPolitics.open_goals(g)
+	box.add_child(_section_with("Your Goals", "Change" if open.size() == SimPolitics.GOALS else "Add", func() -> void: app.show_view("goals")))
+	if open.is_empty():
+		box.add_child(Rows.card(UI.text("No goals set. Choose what this government should be judged by.", "Body", "secondary")))
+	else:
+		box.add_child(Rows.group(open.map(func(x: Dictionary) -> Control: return _goal(app, x))))
+	box.add_child(Rows.section("Plan for %s" % month))
+	if (g.s["chosen"] as Array).is_empty():
+		box.add_child(UI.text("Nothing planned yet. Adjust a policy, start a reform, or pick a country on the map. Up to three a month.", "Body", "secondary"))
+	else:
+		box.add_child(Rows.group(range(g.s["chosen"].size()).map(func(n: int) -> Control: return _planned(app, n))))
 	var desk: Array = g.s["desk"]
 	if not desk.is_empty():
-		box.add_child(story(app, "event", desk[0], true))
-		if desk.size() > 1:
-			box.add_child(_stack(desk.slice(1).map(func(e: Dictionary) -> Control: return story(app, "event", e, false))))
-	if desk.size() < 2:
-		# A quiet month still offers something to do.
-		box.add_child(Rows.section("From Your Cabinet"))
-		box.add_child(_stack((g.s["agenda"] as Array).slice(0, 2).map(func(pid: String) -> Control:
-			return story(app, "policy", {"id": pid, "uid": pid, "vars": {}, "title": g.content["policies"][pid]["title"]}, false))))
+		box.add_child(Rows.section("Waiting for You"))
+		box.add_child(Rows.group(desk.map(func(e: Dictionary) -> Control: return _request(app, e))))
+	var ideas := (g.s["agenda"] as Array).slice(0, 3)
+	if not ideas.is_empty() and g.decisions_left() > 0:
+		box.add_child(Rows.section("Suggested by Your Cabinet"))
+		box.add_child(Rows.group(ideas.map(func(pid: String) -> Control: return _reform(app, pid, true))))
 	if not first:
 		var outcomes: Array = g.s["report"]["outcomes"]
-		box.add_child(Rows.section(g.date_text(-1).get_slice(" ", 0) + " in Brief"))
+		box.add_child(Rows.section("What Changed in " + g.date_text(-1).get_slice(" ", 0)))
 		var rows := outcomes.map(func(o: Dictionary) -> Control:
 			var tone: Array = {"done": ["circle-check", "good"], "failed": ["triangle-alert", "bad"], "ignored": ["minus", "bad"]}[o["tone"]]
 			return _marked(tone[0], tone[1], o["title"], o["text"]))
@@ -84,9 +145,90 @@ static func briefing(app: Main) -> Control:
 	news.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["weight"]) > int(y["weight"]))
 	if not news.is_empty():
 		box.add_child(Rows.section("Abroad"))
-		box.add_child(_stack(news.slice(0, 2).map(func(n: Dictionary) -> Control: return _abroad(app, n))))
-	box.add_child(Rows.section("Your Goals"))
-	box.add_child(Rows.list((g.s["goals"] as Array).map(func(x: Dictionary) -> Control: return _goal(g, x))))
+		box.add_child(Rows.group(news.slice(0, 3).map(func(n: Dictionary) -> Control: return _abroad(app, n))))
+	return box
+
+
+static func _section_with(title: String, action: String, go: Callable) -> Control:
+	var b := UI.button(action, "Link")
+	b.size_flags_vertical = Control.SIZE_SHRINK_END
+	b.accessibility_name = "%s: %s" % [title, action.to_lower()]
+	b.pressed.connect(go)
+	return UI.pad(UI.hbox(UI.S2, [UI.text(title, "Title2"), b]), 0, UI.S2, 0, 0)
+
+
+## One line in a white card: something in front, a title, a quieter line, and what a press does.
+static func _row(app: Main, lead: Control, title: String, sub: Control, tail: String, go: Callable) -> Button:
+	var words := UI.vbox(2, [UI.text(title, "Headline")])
+	if sub: words.add_child(sub)
+	var line := UI.hbox(UI.S3, [words, UI.glyph(tail, 14, "tertiary")])
+	if lead:
+		line.add_child(lead)
+		line.move_child(lead, 0)
+	var cell := Rows.Cell.new(line, "Row", 14, 9)
+	cell.accessibility_name = title
+	cell.pressed.connect(go)
+	return cell
+
+
+## A decision already made for this month, with a way to take it back.
+static func _planned(app: Main, n: int) -> Control:
+	var p: Dictionary = app.sim.s["chosen"][n]
+	var title: String = p["label"]
+	var sub := ""
+	if p["kind"] == "event":
+		sub = app.sim.desk_item(p["id"])["title"]
+	var row := _row(app, UI.glyph("circle-check", 16, "accent_text"), title, UI.text(sub, "Callout", "secondary") if sub != "" else null, "x", func() -> void: app.undecide(n))
+	row.accessibility_name = "%s. Press to take it back." % title
+	row.tooltip_text = "Take it back"
+	return row
+
+
+## Something others want from the government. It can be answered or left to the ministers.
+static func _request(app: Main, e: Dictionary) -> Control:
+	var about: String = e["vars"].get("other", "")
+	var at := app.decision_index("event", e["uid"])
+	var sub := "Answered: %s" % app.sim.s["chosen"][at]["label"] if at >= 0 else String(e["why"])
+	var lead: Control = Flag.new(about, 16.0) if about != "" else UI.glyph({"economy": "trending-up", "society": "users", "state": "landmark", "security": "shield", "world": "globe", "nature": "triangle-alert"}[topic_of(app, "event", e["id"])], 18, "secondary")
+	lead.custom_minimum_size.x = maxf(lead.custom_minimum_size.x, 21.0)
+	var row := _row(app, lead, e["title"], UI.text(sub, "Callout", "accent_text" if at >= 0 else "secondary"), "chevron-right", func() -> void: app.show_view("event", e["uid"]))
+	if about != "": _points_to(app, row, about)
+	return row
+
+
+## A one-off reform: what it is, what it helps and what it costs.
+static func _reform(app: Main, pid: String, with_area := false) -> Control:
+	var p: Dictionary = app.sim.content["policies"][pid]
+	var planned := app.decision_index("policy", pid) >= 0
+	var lead: Control = UI.glyph({"economy": "trending-up", "society": "users", "state": "landmark", "security": "shield"}[p["area"]], 18, "secondary") if with_area else null
+	return _row(app, lead, p["title"], UI.text("In this month’s plan", "Callout", "accent_text") if planned else outlook(p["effects"]), "chevron-right", func() -> void: app.show_view("policy", pid))
+
+
+## The promises: the ones in force, which can be given up, and others to take on.
+static func goals(app: Main) -> Control:
+	var g := app.sim
+	var open := SimPolitics.open_goals(g)
+	var box := UI.vbox(UI.S4, [header("Goals", "Voters judge you by up to three.")])
+	if not open.is_empty():
+		box.add_child(Rows.section("Promised"))
+		box.add_child(Rows.group(open.map(func(x: Dictionary) -> Control:
+			var row := _row(app, UI.glyph("target", 16, "accent_text"), x["title"], UI.text(_goal_text(g, x), "Callout", "secondary"), "x", func() -> void:
+				SimPolitics.drop(g, x["m"])
+				app.refresh())
+			row.accessibility_name = "Give up: %s" % x["title"]
+			row.tooltip_text = "Give up this goal" + ("" if int(x["since"]) == int(g.s["month"]) else ". It costs %d points of approval." % int(SimPolitics.DROP_COST))
+			return row)))
+	var more := SimPolitics.goals_to_add(g)
+	var full := open.size() >= SimPolitics.GOALS
+	box.add_child(Rows.section("Other Goals"))
+	if full:
+		box.add_child(UI.text("Give up a goal above to choose another.", "Body", "secondary"))
+	box.add_child(Rows.group(more.map(func(x: Dictionary) -> Control:
+		var row := _row(app, null, x["title"], UI.text(_goal_text(g, x), "Callout", "secondary"), "plus", func() -> void:
+			SimPolitics.adopt(g, x["m"])
+			app.refresh())
+		row.disabled = full
+		return row)))
 	return box
 
 
@@ -110,50 +252,22 @@ static func region(title: String) -> Control:
 	return UI.vbox(UI.S3, [header(title, "Region"), Rows.card(UI.text("No government to lead here. It stays on the map as a region.", "Body"))])
 
 
-static func proposals(app: Main) -> Control:
-	var g := app.sim
-	var box := UI.vbox(UI.S4, [header("Proposals", "Prepared by your cabinet for %s." % g.date_text().get_slice(" ", 0))])
-	box.add_child(_stack((g.s["agenda"] as Array).map(func(pid: String) -> Control:
-		return story(app, "policy", {"id": pid, "uid": pid, "vars": {}, "title": g.content["policies"][pid]["title"]}, false))))
-	return box
-
-
 static func _stack(items: Array) -> Control:
 	return UI.vbox(UI.S2, items)
 
 
-## Picture, topic, headline. The lead story is larger, with its reason beneath.
-static func story(app: Main, kind: String, e: Dictionary, lead: bool) -> Button:
-	var g := app.sim
-	var topic := topic_of(app, kind, e["id"])
-	var at := app.decision_index(kind, e["uid"])
-	var about: String = e["vars"].get("other", g.s["player"])
-	var words := UI.vbox(3, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(e["title"], "Title1" if lead else "Title3")])
-	var state := "Decided: %s" % g.s["chosen"][at]["label"] if at >= 0 else "Needs your answer" if kind == "event" else "Proposal"
-	if kind == "policy" and at >= 0:
-		state = "Put forward"
-	if lead and at < 0:
-		words.add_child(UI.text(e["why"], "Body", "secondary"))
-	if kind == "policy":
-		words.add_child(outlook(g.content["policies"][e["id"]]["effects"]))
-	if at >= 0:
-		words.add_child(UI.hbox(UI.S1, [UI.glyph("circle-check", 13, "accent_text"), UI.text(state, "Caption", "accent_text")]))
-	elif kind == "event":
-		words.add_child(UI.text(state, "Caption", "accent_text"))
-	var content: Control = UI.vbox(0, [Cover.new(topic, about, 128.0).flat_bottom(), UI.pad(words, 16, 12, 16, 14)]) if lead else UI.pad(UI.hbox(UI.S3, [words, Cover.new(topic, about, 64.0, 10.0)]), 16, 12, 12, 12)
-	var cell := Rows.Cell.new(content, "Story", 0, 0)
-	cell.accessibility_name = "%s. %s" % [e["title"], state]
-	cell.pressed.connect(func() -> void: app.show_view(kind, e["uid"]))
-	return cell
+## Resting on a row lights up its country on the map.
+static func _points_to(app: Main, cell: Button, id: String) -> void:
+	cell.mouse_entered.connect(func() -> void: app.map.point_at(id))
+	cell.mouse_exited.connect(func() -> void: app.map.point_at(""))
 
 
-static func _abroad(app: Main, n: Dictionary) -> Button:
+## Something that happened in another country, with its cause.
+static func _abroad(app: Main, n: Dictionary) -> Control:
 	var id: String = n["ids"][0]
-	var t := "nature" if app.sim.s["flags"].has("disaster:" + id) else ("security" if int(n["weight"]) >= 4 else "world")
-	var cell := Rows.Cell.new(UI.hbox(UI.S3, [UI.vbox(3, [UI.text(n["text"], "Title3"), UI.text(n["cause"] + ".", "Callout", "secondary")]), Cover.new(t, id, 64.0, 10.0)]), "Story", 14, 12)
-	cell.accessibility_name = "%s %s" % [n["text"], n["cause"]]
-	cell.pressed.connect(func() -> void: app.open_country(id))
-	return cell
+	var row := _row(app, Flag.new(id, 16.0), n["text"], UI.text(n["cause"] + ".", "Callout", "secondary"), "chevron-right", func() -> void: app.open_country(id))
+	_points_to(app, row, id)
+	return row
 
 
 static func _situation(app: Main) -> String:
@@ -175,16 +289,17 @@ static func _situation(app: Main) -> String:
 	return " ".join(parts)
 
 
-static func _goal(g: Sim, goal: Dictionary) -> Control:
+static func _goal_text(g: Sim, goal: Dictionary) -> String:
 	var m: String = goal["m"]
-	var v := float(g.me()[m])
-	var state: String = goal["state"]
-	var sub := "%s %s %s, now %s" % [Fmt.NAMES[m], "below" if goal["op"] == "<" else "above", Fmt.metric(m, goal["v"]), Fmt.metric(m, v)]
-	if state == "open":
-		var left := int(goal["by"]) - int(g.s["month"])
-		sub += ". %d months left." % left
-	var title: String = goal["title"] + ("" if state == "open" else (": reached" if state == "met" else ": missed"))
-	return _marked({"open": "target", "met": "circle-check", "missed": "x"}[state], {"open": "accent_text", "met": "good", "missed": "bad"}[state], title, sub)
+	return "%s now. %s %s by %s." % [Fmt.metric(m, g.me()[m]), "Below" if goal["op"] == "<" else "Above", Fmt.metric(m, goal["v"]), g.date_text(int(goal["by"]) - int(g.s["month"]))]
+
+
+## A promise with how far it has come. A press opens the page where it can be worked on.
+static func _goal(app: Main, goal: Dictionary) -> Control:
+	var m: String = goal["m"]
+	var area_: String = {"unemployment": "society", "approval": "society", "stability": "security", "integrity": "politics", "freedom": "politics"}.get(m, "economy")
+	var sub := UI.vbox(6, [UI.text(_goal_text(app.sim, goal), "Callout", "secondary"), Rows.Meter.new(SimPolitics.progress(app.sim, goal))])
+	return _row(app, null, goal["title"], sub, "chevron-right", func() -> void: app.show_view("area", area_))
 
 
 ## The two metrics that moved most, each with its strongest cause.
@@ -225,7 +340,7 @@ static func change_row(app: Main, m: String, d: float, n: int) -> Control:
 static func event(app: Main, e: Dictionary) -> Control:
 	var g := app.sim
 	var ev: Dictionary = g.content["events"][e["id"]]
-	var box := _article(topic_of(app, "event", e["id"]), e["vars"].get("other", g.s["player"]), e["title"], e["why"], e["text"])
+	var box := _article(app, topic_of(app, "event", e["id"]), e["vars"].get("other", g.s["player"]), e["title"], e["why"], e["text"])
 	box.add_child(Rows.section("Your Decision"))
 	var picked := app.decision_index("event", e["uid"])
 	var choice := -1 if picked < 0 else int(g.s["chosen"][picked]["option"])
@@ -235,9 +350,10 @@ static func event(app: Main, e: Dictionary) -> Control:
 	for i: int in ev["options"].size():
 		var o: Dictionary = ev["options"][i]
 		var title := g.fill(o["label"], e["vars"])
-		var info := UI.vbox(3, [UI.text(title, "Headline"), UI.text(g.fill(o["hint"], e["vars"]), "Body", "secondary"), outlook(o["effects"])])
+		var info := UI.vbox(3, [UI.text(title, "Headline"), UI.text(g.fill(o["hint"], e["vars"]), "Body", "secondary")])
+		info.add_child(expected(o["effects"], g.country_name(e["vars"]["other"]) if e["vars"].has("other") else "") if i == choice else outlook(o["effects"]))
 		if o.has("chance"):
-			info.add_child(UI.text("Success: %s" % Sim.chance_word(float(o["chance"])).to_lower(), "Caption", "secondary"))
+			info.add_child(UI.text("Chance of success: %s" % odds(float(o["chance"])), "Callout", "secondary"))
 		var cell := Rows.Cell.new(UI.hbox(UI.S3, [info, UI.glyph("circle-check" if i == choice else "circle", 20, "accent_text" if i == choice else "tertiary")]), "Option", 16, 12)
 		cell.toggle_mode = true
 		cell.button_group = group
@@ -247,7 +363,7 @@ static func event(app: Main, e: Dictionary) -> Control:
 		list.add_child(cell)
 	box.add_child(list)
 	if ev.has("ignored") and choice < 0:
-		box.add_child(UI.pad(UI.vbox(2, [UI.text("If you leave it unanswered", "Caption", "secondary"), outlook(ev["ignored"].get("effects", []))]), 16, 0, 16, 0))
+		box.add_child(UI.pad(UI.vbox(2, [UI.text("If you leave it to your ministers", "Caption", "secondary"), outlook(ev["ignored"].get("effects", []))]), 16, 0, 16, 0))
 	if ev.has("source"):
 		box.add_child(UI.text(("Source: %s, %s." if ev["source"].get("kind", "") == "fact" else "On the real calendar before the game starts. Source: %s, %s.") % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
 	if ev.has("cast") or e["vars"].has("other"):
@@ -259,18 +375,26 @@ static func event(app: Main, e: Dictionary) -> Control:
 	return box
 
 
-static func _article(topic: String, about: String, title: String, lead: String, body: String) -> VBoxContainer:
-	return UI.vbox(UI.S4, [Cover.new(topic, about, 128.0), UI.vbox(3, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
+## The small line above a headline: the other country, if the story is about one, then the topic.
+static func _kicker(app: Main, topic: String, about: String) -> Control:
+	var t := UI.text(UI.TOPICS[topic], "Caption", "secondary", false)
+	if about == app.sim.s["player"]:
+		return t
+	return UI.hbox(5, [Flag.new(about, 12.0), UI.text("%s · " % app.names[about], "Caption", "secondary", false), t])
+
+
+static func _article(app: Main, topic: String, about: String, title: String, lead: String, body: String) -> VBoxContainer:
+	return UI.vbox(UI.S4, [UI.vbox(3, [_kicker(app, topic, about), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
 
 
 static func policy(app: Main, pid: String) -> Control:
 	var g := app.sim
 	var p: Dictionary = g.content["policies"][pid]
 	var at := app.decision_index("policy", pid)
-	var box := _article(p["area"], g.s["player"], p["title"], "Proposal from your cabinet", p["text"])
-	box.add_child(_act_button(app, {"kind": "policy", "id": pid, "label": p["title"]}, "Put It Forward", at))
+	var box := _article(app, p["area"], g.s["player"], p["title"], "One-off reform", p["text"])
+	box.add_child(_act_button(app, {"kind": "policy", "id": pid, "label": p["title"]}, "Start This Reform", at))
 	box.add_child(Rows.section("What to Expect"))
-	box.add_child(Rows.list([outlook(p["effects"]), Rows.fact("Helps", p["gain"]), Rows.fact("Costs", p["cost"]), Rows.fact("Passing it", Sim.chance_word(g.pass_chance(pid)))]))
+	box.add_child(Rows.list([expected(p["effects"]), Rows.fact("Chance to pass", odds(g.pass_chance(pid))), Rows.fact("Can be repeated after", "%d months" % int(p.get("cooldown", 18)))]))
 	return box
 
 
@@ -291,33 +415,150 @@ static func _act_button(app: Main, p: Dictionary, verb: String, at: int) -> Cont
 
 # --- Areas and countries ---------------------------------------------------
 
+## One field of government: its figures, the policies that run all the time, and the reforms that can be started.
 static func area(app: Main, name_: String) -> Control:
 	var g := app.sim
 	var spec: Array = AREAS[name_]
 	var box := UI.vbox(UI.S4, [header(spec[0], g.date_text())])
-	var cards := []
-	for m: String in spec[2]:
-		var hist := (g.s["history"] as Array).filter(func(h: Dictionary) -> bool: return h.has(m)).map(func(h: Dictionary) -> float: return float(h[m]))
-		cards.append(Rows.card(UI.vbox(UI.S1, [UI.hbox(UI.S2, [UI.vbox(0, [UI.text(Fmt.NAMES[m], "Body", "secondary"), UI.hbox(UI.S2, [UI.text(Fmt.metric(m, g.me()[m]), "Title1", "label", false), Rows.delta(moved(app, m), "", Fmt.GOOD[m])])]), Rows.Spark.new(hist.slice(-24), Vector2(96, 32))]),
-			Rows.Disclosure.new("Why", "why:" + m, func() -> Control:
-				var why := UI.vbox(UI.S1, [UI.text(MEANING[m], "Callout", "secondary")])
-				for c: Array in causes(app, m, 4):
-					why.add_child(UI.hbox(UI.S2, [UI.text(c[0], "Callout"), UI.text(Fmt.signed(c[1]), "Callout", "label", false)]))
-				return why)])))
-	box.add_child(_stack(cards))
+	box.add_child(Rows.group((spec[2] as Array).map(func(m: String) -> Control: return _figure(app, m))))
 	if name_ == "politics":
 		var left := g.months_to_election(g.s["player"])
-		box.add_child(Rows.list([Rows.fact("Next election", "None scheduled" if left > 900 else ("This month" if left == 0 else "In %d month%s" % [left, "" if left == 1 else "s"])), Rows.fact("If held now", "No vote is held" if left > 900 else Sim.chance_word(SimPolitics.win_chance(g, g.s["player"])) + " to win")]))
+		box.add_child(Rows.list([Rows.fact("Next election", "None scheduled" if left > 900 else ("This month" if left == 0 else "In %d month%s" % [left, "" if left == 1 else "s"])), Rows.fact("Chance of winning today", "No vote is held" if left > 900 else odds(SimPolitics.win_chance(g, g.s["player"])))]))
 	if name_ == "security":
 		for foe: String in g.at_war(g.s["player"]):
 			box.add_child(Rows.card(Rows.fact("At war with", g.country_name(foe))))
-	# The proposals that belong here, so a problem and its remedies share a page.
-	var topics: Array = {"economy": ["economy"], "politics": ["state", "society"], "security": ["security"]}[name_]
-	var fitting := (g.s["agenda"] as Array).filter(func(pid: String) -> bool: return g.content["policies"][pid]["area"] in topics)
+	box.add_child(Rows.section("Policies"))
+	box.add_child(Rows.list(g.content["levers"].keys().filter(func(id: String) -> bool: return g.content["levers"][id]["area"] == name_).map(func(id: String) -> Control: return _lever(app, id))))
+	if name_ == "economy":
+		box.add_child(Rows.section("Budget"))
+		box.add_child(_budget(app))
+	var fitting := (g.s["agenda"] as Array).filter(func(pid: String) -> bool: return g.content["policies"][pid]["area"] in spec[3])
 	if not fitting.is_empty():
-		box.add_child(Rows.section("Proposals"))
-		box.add_child(_stack(fitting.map(func(pid: String) -> Control: return story(app, "policy", {"id": pid, "uid": pid, "vars": {}, "title": g.content["policies"][pid]["title"]}, false))))
+		box.add_child(Rows.section("Reforms"))
+		box.add_child(Rows.group(fitting.map(func(pid: String) -> Control: return _reform(app, pid))))
 	return box
+
+
+## A figure on one line. A press opens why it moves.
+static func _figure(app: Main, m: String) -> Control:
+	var hist := (app.sim.s["history"] as Array).filter(func(h: Dictionary) -> bool: return h.has(m)).map(func(h: Dictionary) -> float: return float(h[m]))
+	var open := opened_figure == m
+	var value := UI.text(Fmt.metric(m, app.sim.me()[m]), "Title3", "label", false)
+	var line := UI.hbox(UI.S2, [UI.text(Fmt.NAMES[m], "Body"), Rows.Spark.new(hist.slice(-24), Vector2(44, 20)), value, UI.glyph("chevron-down" if open else "chevron-right", 14, "tertiary")])
+	var content := UI.vbox(UI.S2, [line])
+	if open:
+		content.add_child(UI.text(MEANING[m], "Callout", "secondary"))
+		if absf(moved(app, m)) >= 0.05:
+			content.add_child(UI.hbox(UI.S2, [UI.text("Change last month", "Callout"), Rows.delta(moved(app, m), "", Fmt.GOOD[m])]))
+		for c: Array in causes(app, m, 4):
+			content.add_child(UI.hbox(UI.S2, [UI.text(c[0], "Callout", "secondary"), UI.text(Fmt.signed(c[1]), "Callout", "label", false)]))
+	var cell := Rows.Cell.new(content, "Row", 14, 9)
+	cell.accessibility_name = "%s, %s" % [Fmt.NAMES[m], Fmt.metric(m, app.sim.me()[m])]
+	cell.accessibility_description = "Expanded" if open else "Collapsed"
+	cell.pressed.connect(func() -> void:
+		opened_figure = "" if open else m
+		app.refresh())
+	return cell
+
+
+static func _step(app: Main, icon: String, hint: String) -> Button:
+	var b := app._circle(icon, hint, "")
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.accessibility_name = hint
+	return b
+
+
+## A standing policy: where it is set, and a step down or up. A step is one of the month's decisions. Opening the row
+## shows where the figure comes from and what a step does, and when.
+static func _lever(app: Main, id: String) -> Control:
+	var g := app.sim
+	var l: Dictionary = g.content["levers"][id]
+	var now := SimLevers.at(g, id)
+	var at := app.decision_index("lever", id)
+	var by := int(g.s["chosen"][at]["by"]) if at >= 0 else 0
+	var open := opened_lever == id
+	var state := SimLevers.word(g, id, now)
+	if by != 0:
+		state = "%s → %s" % [state.replace("% of GDP", "%"), SimLevers.word(g, id, now + by)]
+	var words := Rows.Cell.new(UI.vbox(1, [UI.hbox(UI.S1, [UI.text(l["title"], "Headline", "label", false), UI.glyph("chevron-down" if open else "chevron-right", 12, "tertiary")]), UI.text(state, "Callout", "accent_text" if by != 0 else "secondary")]), "Row", 8, 5)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.accessibility_name = "%s, %s" % [l["title"], state]
+	words.accessibility_description = "Expanded" if open else "Collapsed"
+	words.pressed.connect(func() -> void:
+		opened_lever = "" if open else id
+		app.refresh())
+	var line := UI.hbox(UI.S2, [words])
+	for step: int in [-1, 1]:
+		var b := _step(app, "minus" if step < 0 else "plus", "%s: %s" % [l["title"], SimLevers.word(g, id, clampi(now + step, -SimLevers.REACH, SimLevers.REACH))])
+		var why := "" if by == -step else g.why_not({"kind": "lever", "id": id, "by": step})
+		b.disabled = why != ""
+		if why != "": b.tooltip_text = why
+		b.pressed.connect(func() -> void: app.move_lever(id, step))
+		line.add_child(b)
+	var box := UI.vbox(UI.S1, [line])
+	if open or by != 0:
+		var more := UI.vbox(UI.S2, [])
+		if open:
+			more.add_child(UI.text(l["text"], "Callout"))
+		more.add_child(UI.text("One step %s" % ("down" if by < 0 else "up"), "Caption", "secondary"))
+		more.add_child(expected(SimLevers.effects(g, id, by if by != 0 else 1)))
+		if g.is_democracy(g.s["player"]):
+			more.add_child(UI.hbox(UI.S3, [UI.text("Chance to pass", "Callout", "secondary"), _right(odds(SimLevers.chance(g, id)))]))
+		if open:
+			more.add_child(UI.text(_origin(app, id), "Caption", "secondary"))
+		box.add_child(UI.pad(more, 8, 2, 8, 6))
+	return box
+
+
+const CONTEXT := {"migrants": "%s%% of the population was born abroad", "homicides": "%s homicides per 100,000 people a year"}
+
+
+## Which published figure a policy starts from, or that there is none.
+static func _origin(app: Main, id: String) -> String:
+	var l: Dictionary = app.sim.content["levers"][id]
+	var f := SimLevers.origin(app.sim, id)
+	if not (l.has("level") or l.has("context")):
+		return "No comparable figure is published, so steps count from January 2026."
+	if f.get("v") == null:
+		return "No figure is published for this country, so steps count from January 2026."
+	var src: String = app.facts.source_text(f)
+	if l.has("context"):
+		return "%s. %s." % [CONTEXT[l["context"]] % Fmt.num(f["v"]), src]
+	return "January 2026: %s. %s." % [SimLevers.word(app.sim, id, 0), src]
+
+
+const BUDGET := [["Income", [["Taxes on income and profit", "income_tax", "income_tax"], ["Taxes on goods and services", "sales_tax", "sales_tax"]]],
+	["Spending", [["Health", "health", "health"], ["Schools", "schools", "schools"], ["Benefits and subsidies", "transfers", "support"], ["Public sector pay", "wages", "public_pay"], ["Interest on debt", "interest", ""], ["Defence", "", "defence"], ["Investment", "investment", "investment"]]]]
+
+
+## Where the state's money comes from and where it goes, as far as it is published, with the steps taken since.
+static func _budget(app: Main) -> Control:
+	var g := app.sim
+	var facts: Dictionary = g.data[g.s["player"]].get("facts", {})
+	var box := UI.vbox(UI.S3)
+	var years := {}
+	var most := 10.0   # the longest bar
+	for part: Array in BUDGET:
+		for spec: Array in part[1]:
+			var f: Dictionary = facts.get("levels", {}).get(spec[1], {})
+			if f.get("v") != null: most = maxf(most, float(f["v"]))
+	for part: Array in BUDGET:
+		var rows := UI.vbox(UI.S2, [UI.text(part[0], "Headline")])
+		for spec: Array in part[1]:
+			var f: Dictionary = facts.get("milex", {}) if spec[1] == "" else facts.get("levels", {}).get(spec[1], {})
+			if f.get("v") == null:
+				rows.add_child(UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right("Not published", 0.6)]))
+				continue
+			var v := float(f["v"])
+			if spec[2] != "": v = maxf(0.0, v + float(g.content["levers"][spec[2]]["step"]) * SimLevers.at(g, spec[2]))
+			years[f["date"]] = true
+			rows.add_child(UI.vbox(3, [UI.hbox(UI.S3, [UI.text(spec[0], "Callout", "secondary"), _right(Fmt.num(v) + "% of GDP", 0.6)]), Rows.Meter.new(v / most)]))
+		box.add_child(rows)
+	if not years.is_empty():
+		var span: Array = years.keys()
+		span.sort()
+		box.add_child(UI.text("World Bank, %s, with your changes since. Offices count these differently, so they do not add up to the total." % (span[0] if span.size() == 1 else "%s to %s" % [span[0], span[-1]]), "Caption", "secondary"))
+	return Rows.card(box)
 
 
 static func diplomacy(app: Main) -> Control:
@@ -330,7 +571,7 @@ static func diplomacy(app: Main) -> Control:
 			rows.append([g.rel(pid, id), id, sqrt(float(g.s["c"][id]["gdp"])) * (3.0 if id in g.data[pid]["neighbors"] else 1.0)])
 	for spec: Array in [["Closest Partners", 1.0], ["Strained Relations", -1.0]]:
 		var sign_: float = spec[1]
-		var top := rows.filter(func(r: Array) -> bool: return float(r[0]) * sign_ > (8.0 if sign_ > 0 else 5.0))
+		var top := rows.filter(func(r: Array) -> bool: return float(r[0]) * sign_ > 8.0)
 		top.sort_custom(func(a: Array, b: Array) -> bool: return (float(a[0]) * sign_ + 10.0) * a[2] > (float(b[0]) * sign_ + 10.0) * b[2])
 		if top.is_empty():
 			continue
@@ -351,8 +592,9 @@ static func country_row(app: Main, id: String) -> Button:
 		word = "Your country" if id == g.s["player"] else g.relation_word(g.rel(g.s["player"], id))
 	else:
 		word = app.sim.data[id]["region"]
-	var cell := Rows.Cell.new(UI.hbox(UI.S3, [Cover.new("world", id, 32.0, 8.0), UI.vbox(0, [UI.text(app.names[id], "Headline"), UI.text(word, "Callout", "secondary")]), UI.glyph("chevron-right", 14, "tertiary")]), "Row", 12, 7)
+	var cell := Rows.Cell.new(UI.hbox(UI.S3, [Flag.new(id, 21.0), UI.vbox(0, [UI.text(app.names[id], "Headline"), UI.text(word, "Callout", "secondary")]), UI.glyph("chevron-right", 14, "tertiary")]), "Row", 12, 7)
 	cell.accessibility_name = "%s, %s" % [app.names[id], word]
+	_points_to(app, cell, id)
 	cell.pressed.connect(func() -> void: app.open_country(id))
 	return cell
 
@@ -392,9 +634,9 @@ static func _action_card(app: Main, aid: String, id: String) -> Control:
 	var a: Dictionary = g.content["actions"][aid]
 	var p := {"kind": "action", "id": aid, "target": id, "label": g.fill(a["title"], {"other": id})}
 	var at := app.decision_index("action", aid, id)
-	var box := UI.vbox(UI.S2, [UI.text(a["label"], "Title3"), UI.text(a["text"], "Body", "secondary"), outlook(a.get("effects", []))])
+	var box := UI.vbox(UI.S2, [UI.text(a["label"], "Title3"), UI.text(a["text"], "Body", "secondary"), expected(a.get("effects", []), g.country_name(id))])
 	if a.has("accept"):
-		box.add_child(Rows.fact("They accept", Sim.chance_word(g.action_chance(aid, id))))
+		box.add_child(Rows.fact("Chance they accept", odds(g.action_chance(aid, id))))
 	if a.get("grave", false) and at < 0:
 		var b := UI.button(a["label"] + "…", "Bordered", a["icon"])
 		b.disabled = g.why_not(p) != ""
@@ -412,15 +654,20 @@ static func country(app: Main, id: String) -> Control:
 	var c: Dictionary = g.s["c"][id]
 	var pid: String = g.s["player"]
 	var mine := id == pid
-	var box := UI.vbox(UI.S4, [header(d["name"], d["official"] if String(d.get("official", d["name"])) != String(d["name"]) else "", UI.hbox(0, [UI.text("Your country · " if mine else "Country · ", "Body", "label", false), UI.text(d["region"], "Body", "accent_text", false)]))])
+	var box := UI.vbox(UI.S4, [header(d["name"], d["official"] if String(d.get("official", d["name"])) != String(d["name"]) else "", UI.hbox(0, [UI.text("Your country · " if mine else "Country · ", "Body", "label", false), UI.text(d["region"], "Body", "accent_text", false)]), id)])
 	if mine:
 		box.add_child(Rows.strip([["Approval", Fmt.metric("approval", c["approval"]), moved(app, "approval"), 1], ["People", Fmt.people(c["pop"])], ["Economy", Fmt.money(c["gdp"])]]))
 	else:
-		box.add_child(Rows.strip([["Relations", g.relation_word(g.rel(pid, id))], ["People", Fmt.people(c["pop"])], ["Economy", Fmt.money(c["gdp"])]]))
+		box.add_child(Rows.strip([["Relations", "%s %s" % [g.relation_word(g.rel(pid, id)), Fmt.signed(g.rel(pid, id), 0)]], ["People", Fmt.people(c["pop"])], ["Economy", Fmt.money(c["gdp"])]]))
 		var ties := _ties(g, id)
 		if not ties.is_empty():
 			box.add_child(UI.text(" · ".join(ties), "Body"))
 		box.add_child(_actions(app, id))
+		box.add_child(Rows.card(Rows.Disclosure.new("Why relations stand here", "rel", func() -> Control:
+			var why := UI.vbox(UI.S1)
+			for part: Array in g.rel_parts(pid, id):
+				why.add_child(UI.hbox(UI.S3, [UI.text(part[0], "Callout", "secondary"), _right(Fmt.signed(part[1], 0), 0.3)]))
+			return why)))
 	box.add_child(Rows.section("Today"))
 	var now := [Rows.fact("Government", "Elected" if g.is_democracy(id) else "Not freely elected")]
 	for m: String in ["growth", "inflation", "stability"]:

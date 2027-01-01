@@ -15,16 +15,16 @@ func _init(main: Main) -> void:
 	table = {
 		"new": ["New Game…", KEY_N | KEY_MASK_CMD_OR_CTRL, true], "open": ["Open…", KEY_O | KEY_MASK_CMD_OR_CTRL, false], "save": ["Save As…", KEY_S | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
 		"undo": ["Undo Decision", KEY_Z | KEY_MASK_CMD_OR_CTRL, true], "end_month": ["End Month", KEY_ENTER | KEY_MASK_CMD_OR_CTRL, true], "find": ["Search…", KEY_F | KEY_MASK_CMD_OR_CTRL, false],
-		"back": ["Back", KEY_BRACKETLEFT | KEY_MASK_CMD_OR_CTRL, false], "proposals": ["Proposals", KEY_6 | KEY_MASK_CMD_OR_CTRL, true],
-		"briefing": ["Briefing", KEY_1 | KEY_MASK_CMD_OR_CTRL, true], "economy": ["Economy", KEY_2 | KEY_MASK_CMD_OR_CTRL, true], "politics": ["Politics", KEY_3 | KEY_MASK_CMD_OR_CTRL, true],
-		"security": ["Security", KEY_4 | KEY_MASK_CMD_OR_CTRL, true], "diplomacy": ["Diplomacy", KEY_5 | KEY_MASK_CMD_OR_CTRL, true],
+		"back": ["Back", KEY_BRACKETLEFT | KEY_MASK_CMD_OR_CTRL, false], "goals": ["Goals…", KEY_G | KEY_MASK_CMD_OR_CTRL, true],
+		"overview": ["Overview", KEY_1 | KEY_MASK_CMD_OR_CTRL, true], "economy": ["Economy", KEY_2 | KEY_MASK_CMD_OR_CTRL, true], "society": ["Society", KEY_3 | KEY_MASK_CMD_OR_CTRL, true], "politics": ["Politics", KEY_4 | KEY_MASK_CMD_OR_CTRL, true],
+		"security": ["Security", KEY_5 | KEY_MASK_CMD_OR_CTRL, true], "diplomacy": ["Diplomacy", KEY_6 | KEY_MASK_CMD_OR_CTRL, true],
 		"sidebar": ["Narrow or Widen the Sidebar", alt_toggle, true], "inspector": ["Show or Hide Details", KEY_I | KEY_MASK_CMD_OR_CTRL | KEY_MASK_ALT, true],
 		"zoom_in": ["Zoom In", KEY_EQUAL | KEY_MASK_CMD_OR_CTRL, false], "zoom_out": ["Zoom Out", KEY_MINUS | KEY_MASK_CMD_OR_CTRL, false], "world": ["Show Whole World", KEY_0 | KEY_MASK_CMD_OR_CTRL, false],
 		"home": ["Show Your Country", KEY_H | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
 		"fullscreen": ["Full Screen", KEY_F | KEY_MASK_CTRL | KEY_MASK_META if mac else KEY_F11, false], "settings": ["Settings…", KEY_COMMA | KEY_MASK_CMD_OR_CTRL, false],
 		"about": ["Sources and Licences", 0, false], "quit": ["Quit Statecraft" if mac else "Exit", KEY_Q | KEY_MASK_CMD_OR_CTRL, false],
 	}
-	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["back", "find", "", "briefing", "proposals", "diplomacy", "", "economy", "politics", "security"]}
+	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["back", "find", "", "overview", "goals", "", "economy", "society", "politics", "security", "diplomacy"]}
 	if NativeMenu.has_feature(NativeMenu.FEATURE_GLOBAL_MENU):
 		var bar := MenuBar.new()
 		for title: String in layout:

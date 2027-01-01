@@ -8,7 +8,7 @@ const PANEL_W := 388.0
 ## Shown and named on the map, but nobody governs them.
 const REGIONS := {"ATA": "Antarctica"}
 const GAP := 8.0
-const PAD := 16.0
+const PAD := 12.0
 
 ## Tests inject synthetic countries here; the game itself never sets it.
 static var injected: Dictionary = {}
@@ -16,16 +16,17 @@ static var injected: Dictionary = {}
 var sim: Sim
 var facts: CountryData
 var names: Dictionary = {}
-var view := "start"            ## start, search, briefing, event, policy, proposals, area, diplomacy, country, region
+var view := "start"            ## start, search, overview, goals, event, policy, area, diplomacy, country, region
 var view_id := ""
 var map_mode := 0
 var map: MapView
 
 var back: Array = []           ## the views this one was opened from, latest last
 
-var _rail: Page
+var _rail: Glass
 var _rail_list: VBoxContainer
-var _inspector: Page
+var _rail_body: MarginContainer
+var _inspector: Glass
 var _insp_scroll: ScrollContainer
 var _insp_body: MarginContainer
 var _close: Button
@@ -110,8 +111,8 @@ func _build() -> void:
 	for id: String in map.index["capitals"]:
 		if sim.data.has(id) and sim.data[id].has("capital_at") and (map.index["capitals"][id] as Array).size() == 1:
 			map.index["capitals"][id] = [{"name": sim.data[id]["capital"], "x": sim.data[id]["capital_at"][0], "y": sim.data[id]["capital_at"][1]}]
-	# Two columns flush with the window: where you can go, and what you are looking at.
-	_inspector = Page.new("page")
+	# Two panels floating over the Earth, each as tall as what it holds: where you can go, and what you are looking at.
+	_inspector = Glass.new(0, 20, "sheet")
 	_inspector.accessibility_name = "Details"
 	_insp_body = UI.pad(Control.new(), 20, 20, 8, 24)
 	_insp_scroll = _scroll(_insp_body)
@@ -125,10 +126,12 @@ func _build() -> void:
 	holder.add_child(_back)
 	holder.add_child(_close)
 	add_child(_inspector)
-	_rail = Page.new("rail")
+	_insp_body.minimum_size_changed.connect(func() -> void: set_process(true))
+	_rail = Glass.new(0, 20)
 	_rail.accessibility_name = "Sidebar"
 	_rail_list = UI.vbox(2)
-	_rail.add_child(_scroll(UI.pad(_rail_list, 10, 14, 10, 14)))
+	_rail_body = UI.pad(_rail_list, 10, 12, 10, 12)
+	_rail.add_child(_scroll(_rail_body))
 	add_child(_rail)
 
 	# The month: what is left to decide, and the one button that moves time.
@@ -164,7 +167,7 @@ func _build() -> void:
 
 	_legend = Glass.new(0, 18)
 	add_child(_legend)
-	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, 0, 0), 0.34)}
+	_slide = {"tall": Spring.new(Vector3(400, 0, 0), 0.3), "side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, 0, 0), 0.34)}
 	commands = Commands.new(self)
 	for b: Button in find_children("*", "Button", true, false):   # every button that has a shortcut says so
 		if b.has_meta("command"):
@@ -189,8 +192,9 @@ func _circle(icon: String, hint: String, command: String) -> Button:
 	var b := UI.button("", "Round", icon, hint)
 	b.custom_minimum_size = Vector2(30, 30)
 	b.size = Vector2(30, 30)
-	b.set_meta("command", command)
-	b.pressed.connect(func() -> void: run(command))
+	if command != "":
+		b.set_meta("command", command)
+		b.pressed.connect(func() -> void: run(command))
 	return b
 
 
@@ -213,71 +217,77 @@ func _scroll(child: Control) -> ScrollContainer:
 func _process(dt: float) -> void:
 	if _slide.is_empty():
 		return
+	_layout()   # first, so that a card that changed its height has somewhere to go
 	var a: bool = _slide["side"].step(minf(dt, 0.05))
 	var b: bool = _slide["insp"].step(minf(dt, 0.05))
+	var c: bool = _slide["tall"].step(minf(dt, 0.05))
 	_layout()
-	if not a and not b:
+	if not a and not b and not c:
 		set_process(false)
 
 
-## The Earth fills the window. The sidebar and the card column stand at the left edge, controls float at the right.
+## The Earth fills the window and everything floats over it. Panels at the left, controls at the right, nothing in the middle.
 func _layout() -> void:
 	if map == null:
 		return
 	var start := view == "start"
 	var wide: float = _slide["side"].pos.x
 	var i: float = _slide["insp"].pos.x
+	var most := size.y - PAD * 2.0
 	var rail := 0.0 if start else lerpf(RAIL_NARROW, RAIL_W, wide)
 	_rail.visible = not start
-	_rail.position = Vector2.ZERO
-	_rail.size = Vector2(rail, size.y)
+	_rail.position = Vector2(PAD, PAD)
+	_rail.size = Vector2(rail, minf(most, _rail_body.get_combined_minimum_size().y))
+	var left := PAD if start else PAD + rail + GAP
+	_slide["tall"].target.x = clampf(_insp_body.get_combined_minimum_size().y, 120.0, most)
 	_inspector.visible = i > 0.01
-	_inspector.position = Vector2(lerpf(rail - PANEL_W - 24.0, rail, i), 0)
-	_inspector.size = Vector2(PANEL_W, size.y)
+	_inspector.position = Vector2(lerpf(left - 48.0, left, i), PAD)
+	_inspector.modulate.a = clampf(i, 0.0, 1.0)
+	_inspector.size = Vector2(PANEL_W, minf(most, _slide["tall"].pos.x))
 	_close.visible = not start
-	_close.position = Vector2(PANEL_W - 50.0, 20.0)
+	_close.position = Vector2(PANEL_W - 48.0, 18.0)
 	_back.visible = not back.is_empty() or (start and view_id != "")
-	_back.position = Vector2(20, 20)
-	var edge := maxf(rail, _inspector.position.x + PANEL_W) if _inspector.visible else rail
+	_back.position = Vector2(18, 18)
+	var edge := lerpf(PAD + rail, left + PANEL_W, clampf(_slide["insp"].target.x, 0.0, 1.0))
 	_tools.visible = not start
 	_tools.reset_size()
 	_tools.position = Vector2(size.x - _tools.size.x - PAD, PAD)
 	_modes_box.reset_size()
 	_modes_box.visible = not start
-	_modes_box.position = Vector2(size.x - _modes_box.size.x - PAD, PAD + _tools.size.y + PAD)
+	_modes_box.position = Vector2(size.x - _modes_box.size.x - PAD, PAD + _tools.size.y + GAP)
 	_zoom_box.reset_size()
 	_zoom_box.position = Vector2(size.x - _zoom_box.size.x - PAD, size.y - _zoom_box.size.y - PAD)
-	_legend.visible = not start and map_mode > 0
+	_legend.visible = not start and shown_mode() > 0
 	_legend.reset_size()
 	_legend.position = Vector2((edge + size.x - _legend.size.x) * 0.5, size.y - _legend.size.y - PAD)
 	map.insets = Rect2(edge, 0.0, 0.0, 0.0)
+	map.covers.assign([_rail, _inspector, _tools, _modes_box, _zoom_box, _legend].filter(func(p: Control) -> bool: return p.visible).map(func(p: Control) -> Rect2: return p.get_rect().grow(4)))
 	map.set_process(true)
 
 
-## Opaque column for reading and deciding. Translucency is kept for the controls over the map.
-class Page extends PanelContainer:
-	var role: String
-	func _init(role_: String) -> void:
-		role = role_
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED and not has_meta("busy"):
-			set_meta("busy", true)
-			var b := UI.box(UI.c(role), 0, 0, 0)
-			b.shadow_color = UI.c("shadow")
-			b.shadow_size = 14
-			b.border_width_right = 1
-			b.border_color = UI.c(role).lerp(UI.c("label"), 0.12)
-			add_theme_stylebox_override("panel", b)
-			remove_meta("busy")
+## The map answers what is being read: relations beside Diplomacy, growth beside Economy. A mode the person picks wins.
+func shown_mode() -> int:
+	if map_mode > 0 or view == "start":
+		return map_mode
+	return {"diplomacy": 1, "economy": 2, "security": 3}.get(view_id if view == "area" else view, 0)
+
+
+## The country a page is about, other than the player's own.
+func _counterpart() -> String:
+	match view:
+		"country": return view_id if view_id != sim.s["player"] else ""
+		"event": return sim.desk_item(view_id).get("vars", {}).get("other", "")
+	return ""
 
 
 # --- Views -----------------------------------------------------------------
 
 ## Places in the sidebar are destinations; anything opened from them can be left again with Back.
-const PLACES := ["start", "search", "briefing", "proposals", "area", "diplomacy"]
+const PLACES := ["start", "search", "overview", "area", "diplomacy"]
 
 
 func show_view(v: String, id := "", returning := false) -> void:
+	var was := view
 	if v in PLACES:
 		back = []
 	elif not returning and view != "start" and [view, view_id] != [v, id]:
@@ -297,6 +307,15 @@ func show_view(v: String, id := "", returning := false) -> void:
 	_slide["insp"].target = Vector3(1, 0, 0)
 	set_process(true)
 	refresh()
+	var other := _counterpart() if not start else ""
+	map.link = [sim.s["player"], other] if other != "" else []
+	if view == "event" and other != "":
+		map.select(other)
+		map.focus_pair(sim.s["player"], other)
+	elif view == "diplomacy":
+		map.show_world()
+	elif view in ["overview", "area"] and was in ["diplomacy", "country", "region"]:
+		map.focus_country(sim.s["player"])   # back to one's own affairs
 	if start:
 		map.show_world()   # after the layout, so the Earth sits beside the card
 	_insp_scroll.scroll_vertical = 0
@@ -328,12 +347,12 @@ func refresh() -> void:
 	match view:
 		"start": c = StartPanel.new(self)
 		"search": c = SearchPanel.new(self)
-		"briefing": c = Panels.briefing(self)
+		"overview": c = Panels.overview(self)
 		"event":
 			var e := sim.desk_item(view_id)
-			c = Panels.briefing(self) if e.is_empty() else Panels.event(self, e)
+			c = Panels.overview(self) if e.is_empty() else Panels.event(self, e)
 		"policy": c = Panels.policy(self, view_id)
-		"proposals": c = Panels.proposals(self)
+		"goals": c = Panels.goals(self)
 		"area": c = Panels.area(self, view_id)
 		"diplomacy": c = Panels.diplomacy(self)
 		"region": c = Panels.region(REGIONS[view_id])
@@ -375,7 +394,10 @@ func _reveal(id: String) -> void:
 	var l: Array = map.index["countries"][id]["label"]
 	var at := map.to_screen(Vector2(l[0], l[1]))
 	var free := Rect2(map.insets.position, size - map.insets.position - map.insets.size).grow(-40)
-	if not free.has_point(at) or float(l[2]) * map.zoom() < 4.0:
+	if view != "start" and id != sim.s["player"]:
+		if not free.has_point(at) or map.link != [sim.s["player"], id]:
+			map.focus_pair(sim.s["player"], id)   # both ends of the line between you
+	elif not free.has_point(at) or float(l[2]) * map.zoom() < 4.0:
 		map.focus_country(id)
 
 
@@ -390,21 +412,25 @@ func _fill_rail() -> void:
 	var toggle := _circle("panel-left", "Narrow or Widen the Sidebar", "sidebar")
 	toggle.tooltip_text = commands.hint("sidebar", toggle.tooltip_text)
 	if wide:
-		var title := UI.vbox(0, [UI.text(names[sim.s["player"]], "Title2"), UI.text(sim.date_text(), "Body", "secondary")])
+		var title := UI.vbox(0, [UI.pad(Flag.new(sim.s["player"], 24.0), 0, 2, 0, 8), UI.text(names[sim.s["player"]], "Title2"), UI.text(sim.date_text(), "Body", "secondary")])
 		toggle.size_flags_vertical = SIZE_SHRINK_BEGIN
 		_rail_list.add_child(UI.pad(UI.hbox(UI.S1, [title, toggle]), 10, 24 if commands.mac else 4, 2, 12))
 	else:
 		toggle.size_flags_horizontal = SIZE_SHRINK_CENTER
-		_rail_list.add_child(UI.pad(toggle, 0, 24 if commands.mac else 4, 0, 18))
+		var flag := Flag.new(sim.s["player"], 20.0)
+		flag.size_flags_horizontal = SIZE_SHRINK_CENTER
+		flag.mouse_filter = MOUSE_FILTER_PASS
+		flag.tooltip_text = names[sim.s["player"]]
+		_rail_list.add_child(UI.pad(UI.vbox(12, [toggle, flag]), 0, 24 if commands.mac else 4, 0, 12))
 	_rail_list.add_child(_nav("Search", "search", "search"))
-	_rail_list.add_child(_nav("Briefing", "newspaper", "briefing", "", str(open_desk) if open_desk > 0 else "", ["event"]))
-	_rail_list.add_child(_nav("Proposals", "file-text", "proposals", "", "", ["policy"]))
-	_rail_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", "", ["country", "region"]))
+	_rail_list.add_child(_nav("Overview", "house", "overview", "", str(open_desk) if open_desk > 0 else "", ["event", "goals"]))
 	_rail_list.add_child(UI.pad(Rows.Line.new(), 10, 8, 10, 8))
 	var me := sim.me()
 	_rail_list.add_child(_nav("Economy", "trending-up", "area", "economy", Fmt.signed(me["growth"]) + "%"))
+	_rail_list.add_child(_nav("Society", "users", "area", "society", Fmt.metric("unemployment", me["unemployment"])))
 	_rail_list.add_child(_nav("Politics", "landmark", "area", "politics", Fmt.metric("approval", me["approval"])))
 	_rail_list.add_child(_nav("Security", "shield", "area", "security", str(roundi(me["stability"]))))
+	_rail_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", "", ["country", "region"]))
 
 
 func _nav(title: String, icon: String, v: String, id := "", note := "", also: Array = []) -> Button:
@@ -421,7 +447,7 @@ func _nav(title: String, icon: String, v: String, id := "", note := "", also: Ar
 	var b := Rows.Cell.new(row, "Nav", 10, 8)
 	b.toggle_mode = true
 	b.button_pressed = here
-	var says: String = {"briefing": "%s waiting" % note, "economy": "growth %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
+	var says: String = {"overview": "%s waiting" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
 	b.accessibility_name = title + (", " + says if says != "" else "")
 	b.tooltip_text = commands.hint(id if id != "" else {"search": "find"}.get(v, v), title) if not wide else (says.left(1).to_upper() + says.substr(1))
 	b.set_meta("nav", v + ":" + id)
@@ -476,6 +502,15 @@ func undecide(i: int) -> void:
 	say("Withdrawn: %s." % sim.s["chosen"][i]["label"])
 	sim.unchoose(i)
 	_keep_scroll()
+
+
+## Moves a standing policy one step, or takes back the opposite step chosen earlier this month.
+func move_lever(id: String, by: int) -> void:
+	var at := decision_index("lever", id)
+	if at >= 0:
+		undecide(at)
+	else:
+		decide({"kind": "lever", "id": id, "by": by, "label": "%s: %s" % [sim.content["levers"][id]["title"], SimLevers.word(sim, id, SimLevers.at(sim, id) + by).to_lower()]})
 
 
 func decide_event(e: Dictionary, option: int, title: String) -> void:
@@ -541,8 +576,8 @@ func run(id: String) -> void:
 			if view == "start": (_insp_body.get_child(0) as StartPanel).focus_search()
 			else: show_view("search")
 		"back": go_back()
-		"briefing", "proposals", "diplomacy": show_view(id)
-		"economy", "politics", "security": show_view("area", id)
+		"overview", "goals", "diplomacy": show_view(id)
+		"economy", "society", "politics", "security": show_view("area", id)
 		"sidebar":
 			_slide["side"].target.x = 0.0 if _slide["side"].target.x > 0.5 else 1.0
 			Prefs.put("sidebar", _slide["side"].target.x > 0.5)
@@ -566,7 +601,7 @@ func start_game(id: String, seed_value := -1) -> void:
 	map_mode = 0
 	GameFiles.autosave(self)
 	map.focus_country(id)
-	show_view("briefing")
+	show_view("overview")
 
 
 func end_month() -> void:
@@ -575,8 +610,8 @@ func end_month() -> void:
 		return
 	sim.end_month()
 	GameFiles.autosave(self)
-	show_view("briefing")
-	say("%s. Briefing ready." % sim.date_text())
+	show_view("overview")
+	say("%s has begun." % sim.date_text())
 	if not sim.s["over"].is_empty():
 		Sheets.over(self)
 

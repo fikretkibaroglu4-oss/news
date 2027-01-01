@@ -65,6 +65,10 @@ static func _sha(bytes: PackedByteArray) -> String:
 
 static func _migrate(state: Dictionary, from: int) -> Dictionary:
 	match from:
+		1:   # before standing policies
+			state["levers"] = {}
+			for g: Dictionary in state["goals"]:
+				g.merge({"since": 0, "from": float(state["b"][state["player"]].get(g["m"], g["v"]))})
 		_:
 			push_error("No migration from save version %d" % from)
 	return state

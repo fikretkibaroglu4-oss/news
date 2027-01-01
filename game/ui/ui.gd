@@ -16,30 +16,26 @@ const TYPE := {
 const LIGHT := {
 	"label": Color("1d1d1f"), "secondary": Color("626267"), "tertiary": Color("6e6e76"), "on_accent": Color.WHITE,
 	"accent": Color("0a6ae0"), "accent_hover": Color("1f7cf0"), "accent_press": Color("0856ba"), "accent_text": Color("0a60cf"),
-	"surface": Color("ffffff"), "page": Color("f8f8f6"), "rail": Color("fdfdfc"), "glass": Color(0.99, 0.99, 0.99, 0.94), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
+	"surface": Color("ffffff"), "glass": Color(0.99, 0.99, 0.995, 0.82), "sheet": Color(0.972, 0.974, 0.974, 0.95), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
 	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "sea_text": Color("0f4f86"), "map_halo": Color(1, 1, 1, 0.8),
-	"sky_top": Color("05070b"), "sky_low": Color("0b0f16"), "glow": Color("9fd0ff", 0.8), "haze": Color("d8efff", 0.5),
+	"haze": Color("ffffff", 0.5),
 	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }
 const DARK := {
 	"label": Color("f5f5f7"), "secondary": Color("a9a9b0"), "tertiary": Color("94949c"), "on_accent": Color.WHITE,
 	"accent": Color("1a6fd8"), "accent_hover": Color("3584e8"), "accent_press": Color("145bb3"), "accent_text": Color("84b8ff"),
-	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "rail": Color("232326"), "glass": Color(0.15, 0.15, 0.16, 0.94), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
+	"surface": Color("2c2c2e"), "glass": Color(0.14, 0.145, 0.16, 0.80), "sheet": Color(0.11, 0.112, 0.122, 0.94), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
 	"sea": Color("15273a"), "shallow": Color("1d3449"), "land": Color("32363a"), "border": Color("767079"), "coast": Color("2b4a61"), "map_text": Color("d9dce1"), "sea_text": Color("7fb0d6"), "map_halo": Color(0.08, 0.09, 0.11, 0.75),
-	"sky_top": Color("0a0c11"), "sky_low": Color("12161d"), "glow": Color("4f86c6", 0.55), "haze": Color("6d9fdc", 0.22),
+	"haze": Color("6d9fdc", 0.22),
 	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
 }
 
 ## Cover art only: [light end, dark end, icon, label]. Never used for text or controls.
-const TOPICS := {
-	"economy": [Color("1b9a86"), Color("0b5d57"), "trending-up", "Economy"], "society": [Color("f0913a"), Color("c2541b"), "users", "Society"],
-	"state": [Color("6a63d8"), Color("3b3796"), "landmark", "Politics"], "security": [Color("5d7088"), Color("2b3747"), "shield", "Security"],
-	"nature": [Color("57a94f"), Color("22693f"), "globe", "Nature"], "world": [Color("3f93e6"), Color("1c55b0"), "handshake", "Diplomacy"],
-}
+const TOPICS := {"economy": "Economy", "society": "Society", "state": "Politics", "security": "Security", "nature": "Nature", "world": "Diplomacy"}
 
 static var dark := false
 static var contrast := false

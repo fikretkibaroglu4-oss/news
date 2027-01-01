@@ -43,7 +43,7 @@ func _go() -> void:
 	t = Time.get_ticks_usec()
 	m.start_game("FRA", 3)
 	line("start a game, screen included", ms(t))
-	for v: String in ["briefing", "area", "diplomacy", "proposals"]:
+	for v: String in ["overview", "area", "diplomacy", "goals"]:
 		t = Time.get_ticks_usec()
 		m.show_view(v, "economy" if v == "area" else "")
 		line("open " + v, ms(t))

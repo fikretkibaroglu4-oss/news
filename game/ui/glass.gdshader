@@ -29,7 +29,7 @@ void fragment() {
 			float a = float(i) * 2.399963;
 			float rr = sqrt((float(i) + 0.5) / 24.0);
 			float w = 1.0 - rr * 0.6;
-			back += textureLod(screen, SCREEN_UV + vec2(cos(a), sin(a)) * rr * 22.0 * SCREEN_PIXEL_SIZE, 2.0).rgb * w;
+			back += textureLod(screen, SCREEN_UV + vec2(cos(a), sin(a)) * rr * 34.0 * SCREEN_PIXEL_SIZE, 3.0).rgb * w;
 			total += w;
 		}
 		back /= total;

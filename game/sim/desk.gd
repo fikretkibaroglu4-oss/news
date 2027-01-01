@@ -30,16 +30,8 @@ static func prepare(sim: Sim) -> void:
 			var vars := cast_for(sim, ev, rels)
 			if not vars.has("none"):
 				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev), eid, vars])
-	var want := 2 if sim.s["month"] == 0 else (1 + int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.15))
-	if sim.s["desk"].is_empty() and pool.is_empty():
-		# A quiet month: a matter settled at least a year ago may return before its usual time.
-		for eid: String in sim.content["events"]:
-			var ev: Dictionary = sim.content["events"][eid]
-			var since := int(sim.s["month"]) - int(sim.s["cool"].get("ev:" + eid, 0)) + int(ev.get("cooldown", 24))
-			if not ev.get("chained", false) and not ev.has("at") and since >= 12 and int(ev.get("cooldown", 24)) <= 48 and all_true(sim, ev.get("when", []), sim.s["player"]):
-				var vars := cast_for(sim, ev, rels)
-				if not vars.has("none"):
-					pool.append([float(since), eid, vars])
+	# Requests interrupt the plan, they are not the plan: about two months in three bring one.
+	var want := 1 if sim.s["month"] == 0 else int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.12)
 	while sim.s["desk"].size() < want and not pool.is_empty():
 		var i := pick(sim, pool)
 		put(sim, pool[i][1], pool[i][2])
@@ -73,23 +65,36 @@ static func put(sim: Sim, eid: String, vars: Dictionary) -> void:
 	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": SimText.fill(sim, ev.get("why", ""), vars)})
 
 
+## Every reform that fits the country now. The five that matter most come first, no more than two of them from one area.
 static func make_agenda(sim: Sim) -> Array:
 	var pool := []
 	for pid: String in sim.content["policies"]:
 		var p: Dictionary = sim.content["policies"][pid]
 		if int(sim.s["cool"].get("pol:" + pid, -1)) > int(sim.s["month"]) or not all_true(sim, p.get("when", []), sim.s["player"]):
 			continue
-		pool.append([float(p.get("weight", 1.0)) * urgency(sim, p) * sim.rng.randf_range(0.75, 1.25), pid, p["area"]])
+		pool.append([float(p.get("weight", 1.0)) * urgency(sim, p) * sim.rng.randf_range(0.75, 1.25) * (1.0 + 1.5 * helps_goals(sim, p["effects"])), pid, p["area"]])
 	pool.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
-	var out := []
+	var first := []
+	var rest := []
 	var areas := {}
 	for row: Array in pool:
-		if int(areas.get(row[2], 0)) < 2:
+		var fits := int(areas.get(row[2], 0)) < 2 and first.size() < 5
+		if fits:
 			areas[row[2]] = int(areas.get(row[2], 0)) + 1
-			out.append(row[1])
-		if out.size() == 5:
-			break
-	return out
+		(first if fits else rest).append(row[1])
+	return first + rest
+
+
+## How many of the player's open goals a set of effects moves the right way, less those it moves the wrong way.
+static func helps_goals(sim: Sim, effects: Array) -> float:
+	var n := 0.0
+	var moves := SimEffects.forecast(effects)
+	for g: Dictionary in sim.s["goals"]:
+		if g["state"] == "open":
+			for f: Array in moves:
+				if f[0] == g["m"]:
+					n += 1.0 if (float(f[1]) > 0.0) == (g["op"] == ">") else -1.0
+	return clampf(n, 0.0, 2.0)
 
 
 static func all_true(sim: Sim, conds: Array, id: String) -> bool:

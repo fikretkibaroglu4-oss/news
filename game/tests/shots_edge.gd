@@ -21,10 +21,9 @@ func _go() -> void:
 	m.start_game("KEN", 3)
 	await shot("e1_small")
 	m.run("find")
-	m._search.text = "united"
-	m._refresh_results()
+	(m._insp_body.get_child(0) as SearchPanel).find.text = "united"
+	(m._insp_body.get_child(0) as SearchPanel).fill()
 	await shot("e2_search")
-	m._end_search()
 	root.size = Vector2i(1440, 900)
 	Prefs.values["text_size"] = 1.35
 	m._restyle()
@@ -34,7 +33,7 @@ func _go() -> void:
 	m._restyle()
 	m.start_game("TUR", 3)
 	while int(m.sim.s["month"]) < 10 and m.sim.s["over"].is_empty(): m.sim.end_month()
-	m.show_view("briefing")
+	m.show_view("overview")
 	m._slide["insp"].target.x = 1.0
 	for e: Dictionary in m.sim.s["desk"]:
 		if e["id"] == "cop31_host": m.show_view("event", e["uid"])

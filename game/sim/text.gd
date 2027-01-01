@@ -62,3 +62,8 @@ static func rounded(v: float) -> String:
 	for i in range(t.length() - 3, 0, -3):
 		t = t.insert(i, ",")
 	return t
+
+
+static func number(v: float, digits := 1, signed := false) -> String:
+	var t := ("%." + str(digits) + "f") % absf(v)
+	return ("−" if v < 0.0 else ("+" if signed else "")) + t

@@ -29,7 +29,7 @@ static func about(app: Main) -> void:
 			var s: Dictionary = app.facts.sources[k]
 			box.add_child(UI.vbox(0, [UI.text(s["title"], "Headline"), UI.text("%s. Retrieved %s." % [s["url"], s["retrieved"]], "Callout", "secondary")]))
 	box.add_child(UI.vbox(0, [UI.text("Map", "Headline"), UI.text("Natural Earth 5.1.1, public domain, drawn for this game. Borders follow UN-recognised status where territory is disputed and imply no endorsement.", "Callout", "secondary")]))
-	box.add_child(UI.vbox(0, [UI.text("Typeface and icons", "Headline"), UI.text("Inter, SIL Open Font License 1.1. Lucide, ISC License. Engine: Godot, MIT License.", "Callout", "secondary")]))
+	box.add_child(UI.vbox(0, [UI.text("Typeface, icons and flags", "Headline"), UI.text("Inter, SIL Open Font License 1.1. Lucide, ISC License. Flags: flag-icons, MIT License. Engine: Godot, MIT License.", "Callout", "secondary")]))
 	box.add_child(UI.text("Everything after 1 January 2026 is simulated. It predicts nothing.", "Body", "secondary"))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -54,4 +54,4 @@ static func over(app: Main) -> void:
 		app.close_sheet()
 		g.continue_as_successor()
 		GameFiles.autosave(app)
-		app.show_view("briefing")]], Rows.card(box), 440)
+		app.show_view("overview")]], Rows.card(box), 440)

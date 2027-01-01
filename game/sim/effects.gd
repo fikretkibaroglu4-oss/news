@@ -121,6 +121,19 @@ static func index_mods(sim: Sim) -> void:
 			(mine.get_or_add(mod["m"], []) as Array).append(mod)
 
 
+## Two steps of one standing policy become one entry once both are at work, and none if they cancel out.
+static func _joined(mod: Dictionary, others: Array) -> bool:
+	if not mod.has("lever") or int(mod["lag"]) > 0:
+		return false
+	for o: Dictionary in others:
+		if o.get("lever", "") == mod["lever"] and o["m"] == mod["m"] and int(o["lag"]) == 0:
+			o["v"] = float(o["v"]) + float(mod["v"])
+			if absf(o["v"]) < 0.001:
+				others.erase(o)
+			return true
+	return false
+
+
 static func age_mods(sim: Sim) -> void:
 	var keep := []
 	for mod: Dictionary in sim.s["mods"]:
@@ -128,7 +141,7 @@ static func age_mods(sim: Sim) -> void:
 			mod["lag"] = int(mod["lag"]) - 1
 		else:
 			mod["left"] = int(mod["left"]) - 1
-		if int(mod["left"]) > 0:
+		if int(mod["left"]) > 0 and not _joined(mod, keep):
 			keep.append(mod)
 	sim.s["mods"] = keep
 	for f: String in sim.s["flags"].keys():
@@ -145,6 +158,30 @@ static func fade_relations(sim: Sim) -> void:
 			sim.s["rel"][k] = v
 
 
+## What a choice is expected to do, with sizes and timing: [{m, now, later, months, stays, p}, ...] and the same for relations.
+## `later` is how far a figure really gets, because each one moves only part of the way every month.
+static func estimate(effects: Array) -> Array:
+	var out := []
+	for e: Dictionary in effects:
+		var who := "them" if e.get("to", "") == "other" else "us"
+		var p := float(e.get("p", 1.0))
+		for k: String in ["rel", "rel_foe", "allies", "everyone", "by"]:
+			if e.has(k) and (k != "by" or e.has("bloc_rel")):
+				out.append({"m": k if k != "by" else String(e["bloc_rel"]), "who": "ties", "now": float(e[k]), "later": 0.0, "months": 0, "stays": false, "p": p})
+		if not e.has("m"):
+			continue
+		var row := {"m": e["m"], "who": who, "now": float(e.get("now", 0.0)), "later": 0.0, "months": 0, "stays": true, "p": p}
+		if e.has("shift"):
+			var rate := float(Sim.METRICS[e["m"]][0])
+			var standing := not e.has("for")
+			var n := int(e.get("for", 1200))
+			row["later"] = float(e["shift"]) * (1.0 - pow(1.0 - rate, n))
+			row["months"] = (ceili(log(0.1) / log(1.0 - rate)) if standing else n) + int(e.get("lag", 0))
+			row["stays"] = standing
+		out.append(row)
+	return out
+
+
 ## What a set of effects should do at home, strongest first: [[metric or "rel", size with sign], ...]. For showing before a choice.
 static func forecast(effects: Array) -> Array:
 	var sum := {}
@@ -157,6 +194,8 @@ static func forecast(effects: Array) -> Array:
 			# In points people would notice: a percent of growth weighs more than a percent of approval.
 			var weight: float = {"growth": 4.0, "inflation": 2.5, "unemployment": 3.0, "balance": 3.0, "debt": 1.0}.get(e["m"], 1.0)
 			sum[e["m"]] = float(sum.get(e["m"], 0.0)) + (float(e.get("now", 0.0)) + float(e.get("shift", 0.0))) * weight * float(e.get("p", 1.0))
+	if sum.has("milex"):   # the armed forces are paid from the budget
+		sum["balance"] = float(sum.get("balance", 0.0)) - float(sum["milex"]) * 3.0
 	var out := []
 	for m: String in sum:
 		if absf(sum[m]) >= 0.4:

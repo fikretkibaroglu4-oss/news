@@ -2,10 +2,10 @@
 
 Resume here.
 
-- Done: map, simulation, 83 events, 32 policies, 12 actions, saves, UI, real figures for 196 countries, engine and screens refactored (see `architecture.md`), first independent check and its fixes.
-- In progress: Wikidata download (alliances, missing leaders, terms of office), then `python3 -I tools/data/build.py`.
-- Next: rebuild with leaders and alliances, second independent check, final builds for three platforms.
+- Done: globe map, 83 events, 32 reforms, 18 standing policies with sourced starting figures, 12 diplomatic actions, saves (version 2), flags, real figures for 196 countries, leaders, elections, relations from UN votes, alliances and 2025 conflicts.
+- Next: third independent check, polish, builds for three platforms, final check.
 - Not verified: exported builds on Windows and macOS, screen readers on a real desktop.
+- Known gaps: `wikidata_votes` was never downloaded (rate limits); presidential dates come from the World Factbook instead. Tariffs are the 2022 World Bank averages, older than the 2025 changes.
 
-Commands: `tools/test.sh` runs every test; `tools/shots.sh OUT` takes screenshots;
+Commands: `tools/test.sh` runs every test; `tools/shots.sh OUT` takes screenshots; `tools/bench.sh` prints timings;
 `godot --headless --path game -s res://tests/balance.gd -- FRA KEN` plays countries for tuning.

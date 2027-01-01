@@ -6,7 +6,7 @@ Status of a fact:
   estimated  modelled by the source, an IMF figure no second source confirms, sources disagree, or derived here
   missing    no value found. Shown as missing. The engine then starts from the median country, listed under "assumed".
 Nothing dated after 2025 enters a fact, except leaders, whose term must cover 1 January 2026."""
-import csv, datetime, json, pathlib, re, statistics, subprocess, unicodedata
+import difflib, csv, datetime, json, pathlib, re, statistics, subprocess, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "tools/cache/data"; MAP = ROOT / "tools/cache/map"; OUT = ROOT / "game/data"
 START, LAST = "2026-01-01", 2025
 TOL = {"gdp": ("rel", .05), "population": ("rel", .03), "growth": ("abs", .75), "inflation": ("abs", 1.0), "debt": ("abs", 5.0), "balance": ("abs", 1.0), "unemployment": ("abs", 1.0)}
@@ -21,6 +21,16 @@ def series(n):
 ids = [i for i in json.loads((OUT / "map.json").read_text())["countries"] if i not in ("ATA", "ESH", "VAT", "ZZZ")]
 assert len(ids) == 196
 WB = {k: series("wb_" + k) for k in ("gdp", "growth", "inflation", "unemployment_ilo", "debt", "balance", "milex", "population", "pop_growth", "openness", "oil_rents", "gas_rents", "energy_imports")}
+# What standing policies start from: [indicator, the total it is a share of]. Shares are turned into percent of GDP for the same year, so those count as estimates.
+LEVELS = {"revenue": ["revenue"], "spending": ["spending"], "income_tax": ["income_tax_share", "revenue"], "sales_tax": ["sales_tax_share", "revenue"], "interest": ["interest_share", "spending"], "transfers": ["transfers_share", "spending"], "wages": ["wages_share", "spending"],
+          "investment": ["investment"], "health": ["health"], "schools": ["schools"], "research": ["research"], "tariff": ["tariff"], "renewables": ["renewables"], "migrants": ["migrants"], "homicides": ["homicides"]}
+LW = {k: series("wb_" + k) for k in {n for v in LEVELS.values() for n in v}}
+def level(i, k):
+    part, of = LEVELS[k][0], LEVELS[k][1:]
+    s = LW[part].get(i, {})
+    if of: s = {y: v * LW[of[0]][i][y] / 100 for y, v in s.items() if y in LW[of[0]].get(i, {})}
+    v, y = last({y: v for y, v in s.items() if v >= 0 or k == "investment"}, 2015)
+    return {"v": None, "status": "missing"} if v is None else {"v": round(v, 2), "source": "wb", "date": str(y), "status": "estimated" if of or y < 2024 else "verified"}   # the same rule as for the main figures
 WGI = {k: series("wgi_" + k) for k in ("stability", "integrity", "freedom")}
 IMF = {k: {c: {int(y): v for y, v in s.items() if int(y) <= LAST} for c, s in raw("imf_" + k)["data"].items()} for k in ("gdp", "growth", "inflation", "unemployment", "debt", "balance", "population")}
 def un(i, grp, item): return {y: v for it, y, v in raw("un_" + i)["data"][grp] if it == item and y <= LAST} if have("un_" + i) else {}
@@ -71,6 +81,8 @@ for u in users.values():
 CASPIAN = {"KAZ", "TKM", "AZE"}   # a shore on a closed sea only
 landlocked = {i for i in ids if i not in shore} | CASPIAN
 
+CUR = json.loads((pathlib.Path(__file__).parent / "curated.json").read_text())
+
 # --- People ------------------------------------------------------------------
 WD = raw("wikidata")["data"]; LABEL = WD["labels"]
 COUNTRY = {}
@@ -78,13 +90,21 @@ for q, c in WD["countries"].items(): COUNTRY.setdefault(fix.get(c["iso"], c["iso
 def day(r, k): d = r.get(k) or ""; return d.replace("-00", "-01") if d[:1].isdigit() else ""
 def current(rows): return [r for r in rows if day(r, "start") <= START and not (day(r, "end") and day(r, "end") <= START)]
 def plain(t): return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", t.replace("-", " ").replace("ı", "i").replace("ł", "l").replace("ø", "o").replace("đ", "d").replace("’", "").replace("ə", "a")).lower())
+ISO2 = {**{NE[i]["ISO_A2_EH"]: i for i in ids}, **fix}; MONO = {"JPN", "ESP"}   # rulers known by one name
+OFFICE = {}
+for x in raw("wikidata_offices")["data"]: OFFICE.setdefault((ISO2.get(x["iso"], x["iso"]), x["kind"]), []).append(x)
 def wikidata_leader(i, k):
+    """[names], since, ended later. Terms of the office itself come first; the shorter "head of" statements fill gaps."""
+    rows = [x for x in OFFICE.get((i, k), []) if x["s"] <= START and len(x.get("pLabel", "").split()) + (i in MONO) >= 2 and not re.fullmatch(r"Q\d+", x["pLabel"])]
+    if rows and i not in ("AND", "BIH", "SMR"):
+        newest = max(x["s"] for x in rows); group = [x for x in rows if x["s"] == newest]
+        return sorted({x["pLabel"] for x in group})[:1], newest, any(x.get("e", "") > START for x in group)
     rows = current(COUNTRY.get(i, {}).get(k, [])); rows = [r for r in rows if r["rank"] == "preferred"] or rows
     if not rows: return None
     newest = max(day(r, "start") for r in rows)
     if i == "SMR" and newest < "2025-10-01": return None   # captains regent serve six months: this entry is out of date
     group = rows if i in ("AND", "BIH") else [r for r in rows if day(r, "start") == newest]
-    return sorted({LABEL.get(r["v"], r["v"]) for r in group}), newest, all(r["sourced"] for r in group)
+    return sorted({LABEL.get(r["v"], r["v"]) for r in group}), newest, False
 # The UN list is a table in a PDF: segments of each line go to the nearest of its four columns.
 ALIAS = {"naoero": "NRU", "bolivia plurinational state of": "BOL", "brunei darussalam": "BRN", "cabo verde": "CPV", "cote divoire": "CIV", "czech republic": "CZE", "democratic peoples republic of korea": "PRK", "democratic republic of the congo": "COD", "congo": "COG",
   "eswatini": "SWZ", "iran islamic republic of": "IRN", "lao peoples democratic republic": "LAO", "micronesia federated states of": "FSM", "myanmar": "MMR", "north macedonia": "MKD", "republic of korea": "KOR", "republic of moldova": "MDA", "moldova": "MDA",
@@ -93,7 +113,7 @@ ALIAS = {"naoero": "NRU", "bolivia plurinational state of": "BOL", "brunei darus
 for i in ids:
     for k in ("NAME", "NAME_EN", "NAME_LONG", "FORMAL_EN"): ALIAS.setdefault(plain(NE[i][k]), i)
 HONOR = re.compile(r"^(his|her|their|son|sa|su|h\.?e\.?|excelent\w+|the (right )?honou?rable|the most|dr\.? the|excellence|majest|serene|royal|highness)\b.*(excellen|majest|highness|honou?rable|altesse|alteza|señora?)|^(excelent\w+ señora?|the (right |rt\.? )?hono?u?rable|the honourable)$|^his holiness", re.I)
-TITLE = re.compile(r"^((mr|mrs|ms|miss|dr|prof|professor|eng|gen|general|lt|army|sir|dame|hon|monsieur|madame|monseigneur|don|doña|señora?|sheikh|m)\b\.?\s+)+", re.I)
+TITLE = re.compile(r"^((brigadier \(ret'd\)|mr|mrs|ms|miss|dr|prof|professor|eng|gen|general|lt|army|sir|dame|hon|monsieur|madame|monseigneur|don|doña|señora?|sheikh|m)\b\.?\s+)+", re.I)
 def un_list():
     out, lost = {}, []
     text = re.sub(r"\f", "\n", raw("un_protocol")["data"]); parts = re.split(r"(?m)^(?=.*COUNTRY\s+HEAD OF STATE)", text)[1:]
@@ -126,17 +146,38 @@ def un_list():
 UNL = un_list()
 WORDS = re.compile(r"\b(same as|head of state|emperor|king|queen|president|minister|general|le|division|his|her|majesty|highness|colonel|captain)\b", re.I)
 def whole(names): return bool(names) and all(len(n.split()) >= 2 and len(n.split()) <= 6 and not WORDS.search(n) and "?" not in n for n in names)
+CHANGED = []
+MONTH = "January February March April May June July August September October November December".split()
+FB = {i: raw("factbook")["data"]["countries"].get(NE[i]["ISO_A2_EH"] if NE[i]["ISO_A2_EH"] != "-99" else {"XKX": "XK"}.get(i, ""), {}) for i in ids}
 def leader(i, k):
+    """A third source, the CIA World Factbook, settles what two could not: a name it also gives, for a term begun before the start, counts as verified."""
+    f = leader_of_two(i, k); t = FB[i].get("state" if k == "head_of_state" else "government", "")
+    began = re.search(r"since[^)]*?(\d{4})", t)
+    if f["status"] == "estimated" and began and int(began[1]) <= 2025 and sum(len(x) > 2 and x in plain(t).split() for x in set(plain(f["v"]).split())) >= 2 and not f["source"].startswith("lead_"):
+        f = {**f, "status": "verified", "also": "cia"}
+    return f
+def leader_of_two(i, k):
     """Who held the office on 1 January 2026. "Verified" needs two sources: Wikidata and the UN protocol list naming the same person.
     The UN list runs late for some countries and its two columns sometimes run together, so alone it is never more than an estimate."""
+    for c in CUR["leaders"]:   # offices neither list settles, read one by one
+        if (c["c"], c["office"]) == (i, k): return {"v": c["v"], "source": "lead_" + i, "date": "since " + c["since"], "status": "estimated"}
     u, w = UNL.get(i, {}).get(k), wikidata_leader(i, k)
     if k == "head_of_government" and u and (u["none"] or any("same as head of state" in n.lower() for n in u["names"])):
         return {"v": "No separate office", "source": "unp", "date": raw("un_protocol")["retrieved"][:10], "status": "verified"}
     listed = u["names"] if u and u["since"] and u["since"] <= START else []
+    words = lambda names: {x for x in plain(" ".join(names)).split() if len(x) > 2}
+    other = wikidata_leader(i, "head_of_government" if k == "head_of_state" else "head_of_state")
+    if other and not UNL.get(i, {}).get("head_of_government", {}).get("none") and words(listed) & words(other[0]) and not (w and words(w[0]) & words(other[0])): listed = []   # a name from the neighbouring column
     if w and w[1]:
-        names = " and ".join(w[0]); words = {x for n in w[0] for x in plain(n).split() if len(x) > 2}
-        same = bool(words & {x for x in plain(" ".join(listed)).split() if len(x) > 2})
-        return {"v": names, "source": "wikidata", "date": "since " + w[1], "status": "verified" if same else "estimated", **({"also": "unp"} if same else {})}
+        same = bool(words(w[0]) & words(listed))
+        if not same and whole(listed) and not w[2]:
+            # Wikidata labels are open to vandals and some entries run late. The UN list wins when it gives another name for the
+            # same inauguration, or a clearly later one. A Wikidata term that ended after the start date was filled in with care and stays.
+            gap = (datetime.date.fromisoformat(u["since"]) - datetime.date.fromisoformat(w[1])).days
+            alike = difflib.SequenceMatcher(None, plain(" ".join(w[0])), plain(" ".join(listed))).ratio() > .7   # the same person, spelled another way
+            if alike and abs(gap) < 400: same = True
+            elif gap > -60 or i == "LBY": CHANGED.append(f"{i} {k}: {w[0]} {w[1]} -> {listed} {u['since']}"); w = None
+        if w: return {"v": " and ".join(w[0]), "source": "wikidata", "date": "since " + w[1], "status": "verified" if same else "estimated", **({"also": "unp"} if same else {})}
     if whole(listed): return {"v": " and ".join(listed), "source": "unp", "date": "since " + u["since"], "status": "estimated"}
     return {"v": None, "status": "missing"}
 missing = {"v": None, "status": "missing"}
@@ -155,13 +196,20 @@ BLOCS = {"NATO": ("NATO", 30, True), "European Union": ("European Union", 30, Fa
   "Mercosur": ("Mercosur", 16, False), "Economic Community of West African States": ("ECOWAS", 14, False), "OPEC": ("OPEC", 8, False), "Commonwealth of Nations": ("Commonwealth", 6, False),
   "Group of Seven": ("G7", 16, False), "G7": ("G7", 16, False), "Eurasian Economic Union": ("EAEU", 16, False), "Organisation of Islamic Cooperation": ("OIC", 6, False), "Pacific Islands Forum": ("Pacific Islands Forum", 14, False),
   "Alliance of Sahel States": ("Alliance of Sahel States", 30, True), "Organization of American States": ("OAS", 6, False)}
-member = {i: set() for i in ids}; un_members = set()
+BLOCS.update({"Cooperation Council for the Arab States of the Persian Gulf": BLOCS["Gulf Cooperation Council"], "Organization of the Petroleum Exporting Countries": BLOCS["OPEC"], "Association of Southeast Asian Nations": BLOCS["ASEAN"]})
+del BLOCS["Pacific Islands Forum"]   # Wikidata records a single member
+member = {i: set() for i in ids}; un_members = set(); left = set()
+for x in raw("wikidata_members")["data"]:
+    i = ISO2.get(x["iso"], x["iso"])
+    if i not in member or x["name"] not in BLOCS or re.search("observer|partner|suspend|candidate|associate|applicant|hanging", x.get("roleLabel", ""), re.I) or x.get("s", "") > START: continue
+    if x.get("e") and x["e"] <= START: left.add((i, BLOCS[x["name"]][0]))
+    else: member[i].add(BLOCS[x["name"]][0])
 for i in ids:
     for r in current(COUNTRY.get(i, {}).get("member_of", [])):
         org = LABEL.get(r["v"], ""); role = LABEL.get(r["role"], "")
         if re.search("observer|partner|suspend|candidate|associate", role, re.I): continue
         if org == "United Nations": un_members.add(i)
-        elif org in BLOCS: member[i].add(BLOCS[org][0])
+        elif org in BLOCS and (i, BLOCS[org][0]) not in left: member[i].add(BLOCS[org][0])
 
 # Which office the player holds where there is both an executive president and a prime minister (game design).
 PRESIDENT = {"FRA", "KOR", "UKR", "LKA", "SEN", "MOZ", "TZA", "NAM", "PER", "GUY", "RUS", "EGY", "DZA", "TUN", "CMR", "UGA", "KAZ", "UZB", "AZE", "BLR", "TGO", "CIV", "MRT", "RWA", "ZWE", "ZMB", "TJK", "TWN"}
@@ -175,6 +223,16 @@ def election(i, hos, hog):
         at = y * 12 + m - 1 + shift
         while at < 2026 * 12: at += term * 12
         return {"year": at // 12, "month": at % 12 + 1, "term": term}
+    if hog.get("v") == "No separate office" or i in PRESIDENT:
+        t = FB[i]; n = re.search(r"(\w+|\d)-year term", t.get("how", "")); m = lambda s: [(int(y), MONTH.index(x) + 1) for x, y in re.findall("(" + "|".join(MONTH) + r")(?: \d{1,2},?)? (\d{4})", s)]
+        # In a two-round vote the first date is the first round, which opens the election.
+        past, ahead = [d for d in m(t.get("last", "")) if d < (2026, 1)], [d for d in m(t.get("next", "")) + m(t.get("last", "")) if d >= (2026, 1)]
+        term = {"four": 4, "five": 5, "six": 6, "seven": 7}.get(n[1], int(n[1]) if n[1].isdigit() else 0) if n else 0
+        if not term and past and ahead: term = ahead[0][0] - past[0][0]
+        year = re.search(r"20\d\d", t.get("next", ""))
+        if 3 <= term <= 7 and ahead: return {"year": ahead[0][0], "month": ahead[0][1], "term": term, "office": "president", "source": "cia"}
+        if 3 <= term <= 7 and past and year and int(year[0]) >= 2026: return {"year": int(year[0]), "month": past[0][1], "term": term, "office": "president", "source": "cia"}
+        if 3 <= term <= 7 and past: return {**roll(*past[0], term), "office": "president", "source": "cia"}
     terms = [int(float(t)) for o in COUNTRY.get(i, {}).get("hos_office", []) for t in WD["terms"].get(o["v"], []) if re.fullmatch(r"\+?\d+(\.0)?", t)]
     terms = [t for t in terms if 3 <= t <= 7]
     began = re.search(r"\d{4}-\d\d", hos.get("date", ""))
@@ -182,9 +240,10 @@ def election(i, hos, hog):
         y, m = map(int, began.group().split("-")); return {**roll(y, m, terms[0], -2), "office": "president"}   # polls open about two months before inauguration
     p = PARL.get(i)
     if p and p["dates"]:
-        y, m = int(p["dates"][-1][:4]), int(p["dates"][-1][5:7]); return {**roll(y, m, min(7, max(2, int(p["term"] or 5)))), "office": "parliament"}
+        y, m = int(p["dates"][-1][:4]), int(p["dates"][-1][5:7]); return {**roll(y, m, min(7, max(2, int(p["term"] or 5)))), "office": "president" if i in PRESIDENT or hog.get("v") == "No separate office" else "parliament"}
     return {}
-CUR = json.loads((pathlib.Path(__file__).parent / "curated.json").read_text()); nuclear = set(CUR["nuclear"]["v"])
+UNV = raw("un_votes")["data"]["points"]
+nuclear = set(CUR["nuclear"]["v"])
 
 # --- Countries ---------------------------------------------------------------
 def r(x, n=2): return None if x is None else round(x, n)
@@ -203,6 +262,7 @@ for i in ids:
          "balance": choose("balance", [("imf", I["balance"]), ("wb", W["balance"])]),
          "milex": choose("milex", [("sipri", W["milex"])]),
          "head_of_state": leader(i, "head_of_state"), "head_of_government": leader(i, "head_of_government"), "capital": capital(i)}
+    f["levels"] = {k: level(i, k) for k in LEVELS}
     for k in WGI:
         v, y = last(WGI[k].get(i, {}))
         f[k] = {"v": r(min(99, max(1, (v + 2.5) * 20)), 1), "source": "wgi", "date": str(y), "status": "estimated"} if v is not None else missing
@@ -219,7 +279,7 @@ for i in ids:
     n = NE[i]
     at = WBC.get(i, {}).get("at", ["", ""])
     rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": [float(at[0]), float(at[1])]} if at[0] else {}),
-               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), "nuclear": i in nuclear, "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
+               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
 def median(get): return statistics.median(v for v in map(get, rows.values()) if v is not None)
 KEYS = {"gdp": "gdp", "pop": "population", "growth": "growth", "inflation": "inflation", "unemployment": "unemployment", "debt": "debt", "balance": "balance", "milex": "milex", "stability": "stability", "integrity": "integrity", "freedom": "freedom"}
 med = {k: median(lambda c, k=k: c["facts"][k]["v"]) for k in KEYS.values()}; med_open, med_pg, med_trend = (median(lambda c, k=k: c[k]) for k in ("openness", "pop_growth", "trend"))
@@ -249,13 +309,20 @@ sources = {
  "ne": {"title": "Natural Earth 5.1.1, populated places", "short": "Natural Earth", "url": "https://www.naturalearthdata.com", "retrieved": "2027-01-01"},
  "sipri_nuclear": {"title": CUR["nuclear"]["source"], "short": "SIPRI Yearbook", "url": CUR["nuclear"]["url"], "retrieved": "2027-01-01"},
  "war": {"title": CUR["wars"][0]["source"], "short": "UN News", "url": CUR["wars"][0]["url"], "retrieved": "2027-01-01"},
+ "cia": {"title": "Central Intelligence Agency, The World Factbook (public domain), JSON edition of " + raw("factbook")["data"]["edition"], "short": "World Factbook", "url": raw("factbook")["url"], "retrieved": when("factbook")},
+ "unv": {"title": "Bailey, Strezhnev and Voeten (2017), Estimating dynamic state preferences from United Nations voting data; estimates to 2019", "short": "UN votes", "url": "https://github.com/evoeten/United-Nations-General-Assembly-Votes-and-Ideal-Points", "retrieved": when("un_votes")},
+ "pacts": {"title": CUR["pacts"]["source"], "short": "Avalon Project", "url": CUR["pacts"]["url"], "retrieved": "2027-01-01"},
+ **{"tension_" + t["a"] + t["b"]: {"title": t["what"] + ". " + t["source"], "short": "Tension", "url": t["url"], "retrieved": "2027-01-01"} for t in CUR["tensions"]},
+ **{"lead_" + c["c"]: {"title": c["source"], "short": re.sub(r"[,:].*", "", c["source"]), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["leaders"]},
  "wikidata": {"title": "Wikidata, statements valid on 1 January 2026", "short": "Wikidata", "url": "https://www.wikidata.org", "retrieved": when("wikidata")}}
 blocs = {name: {"bond": bond, "defence": d} for name, bond, d in BLOCS.values()}
 wars = [{"a": w["a"], "b": w["b"], "months": (2026 - int(w["since"][:4])) * 12 + 1 - int(w["since"][5:7]) - 1} for w in CUR["wars"]]
-(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars}, ensure_ascii=False, separators=(",", ":")))
+(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars, "pacts": CUR["pacts"]["v"], "tensions": [{"a": t["a"], "b": t["b"], "level": t["level"]} for t in CUR["tensions"]]}, ensure_ascii=False, separators=(",", ":")))
 (OUT / "countries.json").write_text(json.dumps({"start": START, "retrieved": when("wb_gdp"), "sources": sources, "countries": rows}, ensure_ascii=False, separators=(",", ":")))
 import collections
 for k in ("gdp", "population", "growth", "inflation", "unemployment", "debt", "balance", "milex", "head_of_state", "head_of_government", "capital"):
     print(k, dict(collections.Counter(c["facts"][k]["status"] for c in rows.values())), "missing:", [i for i in ids if rows[i]["facts"][k]["status"] == "missing"][:12])
+print("levels known:", {k: sum(c["facts"]["levels"][k]["v"] is not None for c in rows.values()) for k in LEVELS})
 print("coast:", sum(c["coastal"] for c in rows.values()), "elections:", sum(bool(c["election"]) for c in rows.values()), "members:", {b: sum(b in c["blocs"] for c in rows.values()) for b in blocs}, "UN:", len(un_members))
 print("assumed:", {i: c["assumed"] for i, c in rows.items() if c["assumed"]})
+print("leaders taken from the UN list instead:", *CHANGED, sep="\n  ")

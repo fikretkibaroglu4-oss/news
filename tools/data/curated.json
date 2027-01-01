@@ -1,3 +1,189 @@
-{"note":"Short lists no machine-readable source offers. Each entry was read from the page cited, published before 1 January 2026 (the Yearbook chapter: June 2025).",
- "nuclear":{"v":["USA","RUS","GBR","FRA","CHN","IND","PAK","PRK","ISR"],"source":"SIPRI Yearbook 2025, World nuclear forces","url":"https://www.sipri.org/yearbook/2025/06"},
- "wars":[{"a":"RUS","b":"UKR","since":"2022-02-24","source":"UN News, 9 December 2025","url":"https://news.un.org/en/story/2025/12/1166540"}]}
+{
+ "note": "Short lists no machine-readable source offers. Each entry was read from the page cited, published before 1 January 2026 (the Yearbook chapter: June 2025).",
+ "nuclear": {
+  "v": [
+   "USA",
+   "RUS",
+   "GBR",
+   "FRA",
+   "CHN",
+   "IND",
+   "PAK",
+   "PRK",
+   "ISR"
+  ],
+  "source": "SIPRI Yearbook 2025, World nuclear forces",
+  "url": "https://www.sipri.org/yearbook/2025/06"
+ },
+ "wars": [
+  {
+   "a": "RUS",
+   "b": "UKR",
+   "since": "2022-02-24",
+   "source": "UN News, 9 December 2025",
+   "url": "https://news.un.org/en/story/2025/12/1166540"
+  }
+ ],
+ "pacts": {
+  "v": [
+   [
+    "USA",
+    "JPN"
+   ],
+   [
+    "USA",
+    "KOR"
+   ],
+   [
+    "USA",
+    "PHL"
+   ],
+   [
+    "USA",
+    "AUS"
+   ]
+  ],
+  "source": "Yale Law School, Avalon Project: Mutual Defense Treaties (Japan 1960, Republic of Korea 1953, Philippines 1951, ANZUS 1951)",
+  "url": "https://avalon.law.yale.edu/subject_menus/mutdef.asp"
+ },
+ "tensions": [
+  {
+   "a": "IND",
+   "b": "PAK",
+   "level": "clash",
+   "what": "Armed exchange in May 2025, ended by a ceasefire",
+   "source": "UN News, 10 May 2025",
+   "url": "https://news.un.org/en/story/2025/05/1163116"
+  },
+  {
+   "a": "ISR",
+   "b": "IRN",
+   "level": "clash",
+   "what": "Twelve days of strikes in June 2025, ended by a ceasefire",
+   "source": "UN News, 24 June 2025",
+   "url": "https://news.un.org/en/story/2025/06/1164876"
+  },
+  {
+   "a": "USA",
+   "b": "IRN",
+   "level": "clash",
+   "what": "United States strikes on nuclear sites, June 2025",
+   "source": "UN News, 22 June 2025",
+   "url": "https://news.un.org/en/story/2025/06/1164756"
+  },
+  {
+   "a": "THA",
+   "b": "KHM",
+   "level": "clash",
+   "what": "Border fighting in July and December 2025",
+   "source": "UN Secretary-General, 8 December 2025",
+   "url": "https://press.un.org/en/2025/sgsm22945.doc.htm"
+  },
+  {
+   "a": "COD",
+   "b": "RWA",
+   "level": "clash",
+   "what": "The Security Council told Rwanda to withdraw its forces",
+   "source": "Security Council resolution 2773, 21 February 2025",
+   "url": "https://press.un.org/en/2025/sc16004.doc.htm"
+  },
+  {
+   "a": "AFG",
+   "b": "PAK",
+   "level": "clash",
+   "what": "Cross-border clashes and airstrikes, October 2025",
+   "source": "UN News, October 2025",
+   "url": "https://news.un.org/en/story/2025/10/1166118"
+  },
+  {
+   "a": "USA",
+   "b": "VEN",
+   "level": "standoff",
+   "what": "Military deployment off Venezuela debated in the Security Council",
+   "source": "UN News, 23 December 2025",
+   "url": "https://news.un.org/en/story/2025/12/1166668"
+  },
+  {
+   "a": "PRK",
+   "b": "KOR",
+   "level": "standoff",
+   "what": "Missile tests and no dialogue in 2025",
+   "source": "Security Council Report, November 2025",
+   "url": "https://www.securitycouncilreport.org/monthly-forecast/2025-11/dprk-north-korea-32.php"
+  },
+  {
+   "a": "CHN",
+   "b": "TWN",
+   "level": "standoff",
+   "what": "Military exercises around Taiwan, 29 to 31 December 2025",
+   "source": "USNI News, 31 December 2025",
+   "url": "https://news.usni.org/2025/12/31/china-wraps-justice-mission-taiwan-blockade-drills"
+  }
+ ],
+ "leaders": [
+  {
+   "c": "VCT",
+   "office": "head_of_government",
+   "v": "Godwin Friday",
+   "since": "2025-11-28",
+   "source": "iWitness News, 29 November 2025",
+   "url": "https://www.iwnsvg.com/2025/11/29/new-pm-promises-inclusive-prayerful-governance/"
+  },
+  {
+   "c": "SEN",
+   "office": "head_of_government",
+   "v": "Ousmane Sonko",
+   "since": "2024-04-02",
+   "source": "allAfrica, 9 December 2025",
+   "url": "https://allafrica.com/stories/202512090619.html"
+  },
+  {
+   "c": "GNB",
+   "office": "head_of_government",
+   "v": "Ilídio Vieira Té",
+   "since": "2025-11-28",
+   "source": "allAfrica, 28 November 2025",
+   "url": "https://fr.allafrica.com/stories/202511280473.html"
+  },
+  {
+   "c": "TZA",
+   "office": "head_of_government",
+   "v": "Mwigulu Nchemba",
+   "since": "2025-11-13",
+   "source": "The Chanzo, 13 November 2025",
+   "url": "https://thechanzo.com/2025/11/13/dr-mwigulu-nchemba-appointed-new-prime-minister-of-tanzania/"
+  },
+  {
+   "c": "PER",
+   "office": "head_of_government",
+   "v": "Ernesto Álvarez",
+   "since": "2025-10-14",
+   "source": "Andina, October 2025",
+   "url": "https://andina.pe/ingles/noticia-peru-president-jeri-swears-in-new-cabinet-1048334.aspx"
+  },
+  {
+   "c": "TCD",
+   "office": "head_of_government",
+   "v": "Allamaye Halina",
+   "since": "2024-05-23",
+   "source": "The Star, 5 February 2025",
+   "url": "https://www.thestar.com.my/news/world/2025/02/05/allamaye-halina-reappointed-chadian-prime-minister"
+  },
+  {
+   "c": "LKA",
+   "office": "head_of_government",
+   "v": "Harini Amarasuriya",
+   "since": "2024-11-18",
+   "source": "Al Jazeera, 18 November 2024",
+   "url": "https://www.aljazeera.com/news/2024/11/18/sri-lanka-leader-reappoints-amarasuriya-as-pm-retains-finance-and-defence"
+  },
+  {
+   "c": "GAB",
+   "office": "head_of_government",
+   "v": "No separate office",
+   "since": "2025-05-05",
+   "source": "Jurist, November 2024: the constitution abolished the post of prime minister",
+   "url": "https://www.jurist.org/news/2024/11/gabon-referendum-approves-new-constitution-restoring-civilian-government/"
+  }
+ ]
+}

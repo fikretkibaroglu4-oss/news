@@ -5,6 +5,10 @@ extends RefCounted
 
 const PATH := "res://data/countries.json"
 
+const LEVELS := [["Government revenue", "revenue", "% of GDP"], ["Government spending", "spending", "% of GDP"], ["Taxes on income and profit", "income_tax", "% of GDP"], ["Taxes on goods and services", "sales_tax", "% of GDP"],
+	["Health spending", "health", "% of GDP"], ["School spending", "schools", "% of GDP"], ["Benefits and subsidies", "transfers", "% of GDP"], ["Public sector pay", "wages", "% of GDP"], ["Interest on debt", "interest", "% of GDP"],
+	["Public investment", "investment", "% of GDP"], ["Research", "research", "% of GDP"], ["Average import tariff", "tariff", "%"], ["Renewable energy", "renewables", "% of use"], ["Born abroad", "migrants", "% of people"], ["Homicides", "homicides", " per 100,000"]]
+
 var countries: Dictionary
 var sources: Dictionary
 var retrieved := ""
@@ -40,6 +44,8 @@ func content() -> Dictionary:
 	var world: Dictionary = Content.read_json("res://data/world.json")
 	c["blocs"] = world["blocs"]
 	c["wars"] = world["wars"]
+	c["pacts"] = world["pacts"]
+	c["tensions"] = world["tensions"]
 	return c
 
 
@@ -58,4 +64,7 @@ func rows(id: String) -> Array:
 				"head_of_state", "head_of_government", "capital": t = String(v)
 				_: t = Fmt.metric(spec[1], float(v))
 		out.append([spec[0], t, source_text(f)])
+	for spec: Array in LEVELS:
+		var f: Dictionary = fact(id, "levels").get(spec[1], {})
+		out.append([spec[0], "Missing" if f.get("v") == null else SimText.number(f["v"]) + spec[2], source_text(f)])
 	return out
