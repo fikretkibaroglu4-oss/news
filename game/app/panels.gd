@@ -68,7 +68,7 @@ static func expected(effects: Array, other := "") -> Control:
 		if absf(e["now"]) >= 0.05:
 			said.append("%s%s at once" % [Fmt.signed(e["now"]), unit])
 		if absf(e["later"]) >= 0.05:
-			said.append("%s%s %s %d months" % [Fmt.signed(e["later"]), unit, "after" if e["stays"] else "for", e["months"]])
+			said.append("%s%s %s %s" % [Fmt.signed(e["later"]), unit, "after" if e["stays"] else "for", "%d months" % e["months"] if int(e["months"]) < 30 else "about %d years" % roundi(int(e["months"]) / 12.0)])
 		if said.is_empty():
 			continue
 		var value := ", ".join(said)

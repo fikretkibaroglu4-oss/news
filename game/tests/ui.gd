@@ -82,6 +82,15 @@ func _go() -> void:
 	ok(m.view == "country" and m.view_id == "KEN", "Return opens the first match")
 	await press(KEY_ESCAPE)
 	ok(m.view == "search", "Esc goes back")
+	for id: String in ["DEU", "IND", "USA", "NZL", "TUV", "BEL", "BRA", "RUS"]:
+		m.open_country("FRA")
+		m.open_country(id)
+		await process_frame
+		var g := Globe.new()
+		m.map._aim(g, m.map._cam.target)
+		var l: Array = m.map.index["countries"][id]["label"]
+		var at := Globe.at(Vector2(l[0], l[1]))
+		ok(g.facing(at) > 0.2 and Rect2(m.map.insets.position, m.map.size - m.map.insets.position - m.map.insets.size).has_point(g.project(at)), "the map shows %s beside its page" % id)
 	m.open_country("DEU")
 	await process_frame
 	Panels.opened_action = "visit"

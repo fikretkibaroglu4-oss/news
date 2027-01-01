@@ -237,12 +237,22 @@ func set_link(pair: Array) -> void:
 	_overlay.queue_redraw()
 
 
-## Turns and steps back until both countries can be seen.
+## Turns and steps back until both countries can be seen. Too far apart for the window: shows the second, where the line arrives.
 func focus_pair(a: String, b: String) -> void:
 	var mid := (_seat(a) + _seat(b)).normalized()
 	var apart := rad_to_deg(_seat(a).angle_to(_seat(b)))
 	var free := size - insets.position - insets.size
-	_go(Vector2(rad_to_deg(atan2(mid.y, mid.x)), rad_to_deg(asin(mid.z))), clampf(minf(free.x, free.y) * 0.62 / maxf(apart * Globe.DEG, 1.0), _widest(), 9.0))
+	var to := Vector2(rad_to_deg(atan2(mid.y, mid.x)), rad_to_deg(asin(mid.z)))
+	var z := clampf(minf(free.x, free.y) * 0.62 / maxf(apart * Globe.DEG, 1.0), _widest(), 9.0)
+	var g := Globe.new()
+	_aim(g, Vector3(to.x, to.y, log2(z)))
+	var room := Rect2(insets.position, free).grow(-48.0)
+	for id: String in [a, b]:
+		var l: Array = index["countries"][id]["label"]
+		if g.facing(_seat(id)) < 0.2 or not room.has_point(g.project(Globe.at(Vector2(l[0], l[1])))):
+			focus_country(b)
+			return
+	_go(to, z)
 
 
 ## Another part of the screen points at a country, as the mouse would.
