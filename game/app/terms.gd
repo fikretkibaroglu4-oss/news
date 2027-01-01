@@ -100,7 +100,7 @@ static func amount(text: String) -> Dictionary:
 			break
 	var out := {"v": v, "yearly": false, "each": false}
 	for u: String in A_YEAR:
-		if "a " + u in t or "per " + u in t or "each " + u in t or "every " + u in t or u + "ly" in t and u != "day" or "daily" in t and u == "day":
+		if "a " + u in t or "an " + u in t or "per " + u in t or "each " + u in t or "every " + u in t or u + "ly" in t and u != "day" or "daily" in t and u == "day":
 			out["v"] = v * float(A_YEAR[u])
 			out["yearly"] = true
 			break
@@ -136,19 +136,32 @@ static func months(sim: Sim, text: String, from_now := true) -> int:
 
 ## The group or subject a phrase names, by the longest known word in it: [id, exactly]. ["", false] if none is known.
 static func find(sim: Sim, kind: String, phrase: String) -> Array:
-	var t := " %s " % " ".join(Reader.words_of(phrase))
+	var t := " %s " % " ".join(_bare(phrase))
 	var best := ""
 	var size := 0
 	var full := false
 	var all: Dictionary = SimMade.society(sim)[kind]
 	for id: String in all:
 		for w: String in (all[id]["words"] as Array) + [all[id]["name"]]:
-			var x := " %s " % w.to_lower()
+			var x := " %s " % " ".join(_bare(w))
 			if x in t and w.length() > size or x == t:
 				best = id
 				size = w.length() if x != t else 999
 				full = x == t or t.trim_prefix(" the") == x or t.trim_prefix(" all") == x or t.trim_prefix(" every") == x
 	return [best, full]
+
+
+## Words without their plural, so that "every farmer" finds the farmers.
+static var _known := {}
+static func _bare(t: String) -> PackedStringArray:
+	if _known.has(t): return _known[t]
+	var out := Reader.words_of(t)
+	for i in out.size():
+		if out[i].length() > 3 and out[i].ends_with("ies"): out[i] = out[i].trim_suffix("ies") + "y"
+		elif out[i].length() > 3 and out[i].ends_with("s") and not out[i].ends_with("ss") and not out[i].ends_with("us"): out[i] = out[i].trim_suffix("s")
+	if _known.size() > 4000: _known.clear()
+	_known[t] = out
+	return out
 
 
 ## One line as an act. `more` holds what the model said on further questions: {"place": {phrase: [id, size]}}. What could not be settled is in

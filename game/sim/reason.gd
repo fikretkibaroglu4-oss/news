@@ -19,6 +19,7 @@ const SHOWN := ["approval", "growth", "inflation", "unemployment", "balance", "d
 var _g: Sim
 var _pid := ""
 var _c := {}
+var _b := {}
 var _mods := []
 var _need := {}
 var _was := {}
@@ -36,6 +37,7 @@ func _init(sim: Sim, ahead := MONTHS) -> void:
 	_g.s = sim.snapshot()
 	_g.s.erase("rng")
 	_c = (_g.s["c"][_pid] as Dictionary).duplicate()
+	_b = (_g.s["b"][_pid] as Dictionary).duplicate()
 	_mods = (_g.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m["c"] == _pid)
 	_was = {"month": _g.s["month"], "office": _g.s["office"], "flags": _g.s["flags"], "world": _g.s["world"]}
 	# Each decision already in the plan belongs to what is expected anyway.
@@ -89,6 +91,7 @@ static func _sure(effects: Array, chance: float) -> Array:
 ## The country's figures month by month with a list of decisions taken now.
 func _play(list: Array) -> Array:
 	_g.s["c"][_pid] = _c.duplicate()
+	_g.s["b"][_pid] = _b.duplicate()
 	_g.s["mods"] = _mods.map(func(m: Dictionary) -> Dictionary: return m.duplicate())
 	_g.s["month"] = _was["month"]
 	_g.s["office"] = _was["office"]

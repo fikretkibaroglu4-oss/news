@@ -63,7 +63,7 @@ static func why_not(sim: Sim, p: Dictionary) -> String:
 	if (sim.s["chosen"] as Array).any(func(q: Dictionary) -> bool: return q["kind"] == "own" and q["id"] == p["id"]):
 		return "Already in this month’s plan."
 	if SimEconomy.unaffordable(sim, sim.s["player"], effects(sim, p)):
-		return "Lenders would not finance this. Find money first."
+		return "The rescue allows no new spending before the money for it is found."
 	return ""
 
 

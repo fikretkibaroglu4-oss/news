@@ -20,14 +20,14 @@ const REACH := {"all": 0.95, "half": 0.5, "many": 0.18, "some": 0.05, "few": 0.0
 const TRADE := {"huge": 5.0, "large": 1.4, "medium": 0.25, "small": 0.04, "tiny": 0.006, "none": 0.0}
 const FELT := {"strongly": 1.5, "somewhat": 0.6, "hardly": 0.2}
 const PRINCIPLE := ["freedom", "honesty", "order", "defence"]   ## what concerns the whole country, however few it touches directly
-## What one full unit of "better" does, and the problem in needs.json it works on.
+## What one full unit of "better" does, the problem in needs.json it works on, and the channel of impact.json that gives it its size in this country.
 const AREAS := {
-	"incomes": [[["approval", 1.2]], "poverty"], "jobs": [[["unemployment", -0.3]], "joblessness"], "prices": [[["inflation", -0.3]], "prices"],
-	"business": [[["growth", 0.3, 3]], "slump"], "health": [[["approval", 1.0]], "health"], "education": [[["growth", 0.2, 24], ["approval", 0.5]], "schooling"],
-	"housing": [[["approval", 1.0]], "housing"], "safety": [[["stability", 2.4], ["approval", 0.5]], "crime"], "order": [[["stability", 3.2]], "unrest"],
-	"freedom": [[["freedom", 5.0]], "unfreedom"], "fairness": [[["approval", 0.8]], "inequality"], "honesty": [[["integrity", 3.2]], "corruption"],
-	"environment": [[["approval", 0.5]], "pollution"], "defence": [[["stability", 0.8]], "threat"], "community": [[["stability", 0.9], ["approval", 0.4]], "unrest"],
-	"supply": [[["inflation", -0.12], ["growth", 0.06, 3]], "electricity"]}
+	"incomes": [[["approval", 1.2]], "poverty", "support"], "jobs": [[["unemployment", -0.3]], "joblessness", "jobs"], "prices": [[["inflation", -0.3]], "prices", "food"],
+	"business": [[["growth", 0.3, 3]], "slump", "firms"], "health": [[["approval", 1.0]], "health", "health"], "education": [[["growth", 0.2, 24], ["approval", 0.5]], "schooling", "schools"],
+	"housing": [[["approval", 1.0]], "housing", "housing"], "safety": [[["stability", 2.4], ["approval", 0.5]], "crime", "policing"], "order": [[["stability", 3.2]], "unrest", "policing"],
+	"freedom": [[["freedom", 5.0]], "unfreedom", "liberties"], "fairness": [[["approval", 0.8]], "inequality", "support"], "honesty": [[["integrity", 3.2]], "corruption", "oversight"],
+	"environment": [[["approval", 0.5]], "pollution", "green"], "defence": [[["stability", 0.8]], "threat", "defence"], "community": [[["stability", 0.9], ["approval", 0.4]], "unrest", "support"],
+	"supply": [[["inflation", -0.12], ["growth", 0.06, 3]], "electricity", "energy"]}
 
 
 static func society(sim: Sim) -> Dictionary:
@@ -220,18 +220,16 @@ static func effects(sim: Sim, acts: Array) -> Array:
 			for area: String in x.get(side[0], []):
 				if not AREAS.has(area): continue
 				var k: float = (maxf(w, 0.75 * float(FELT.get(x.get("felt", ""), 0.55)) * float(a.get("size", 1.0))) if area in PRINCIPLE and not a["do"] in COSTS else w) * float(side[1]) * (urgency(sim, AREAS[area][1], now) if side[1] > 0.0 else 1.0)
-				for e: Array in AREAS[area][0]: out.append({"m": e[0], "shift": float(e[1]) * k, "for": months, "lag": int(e[2]) if e.size() > 2 else 1})
+				var list: Array = (AREAS[area][0] as Array).map(func(e: Array) -> Dictionary: return {"m": e[0], "shift": float(e[1]) * k, "for": months, "lag": int(e[2]) if e.size() > 2 else 1})
+				out.append_array(here(sim, list, AREAS[area][2]))
 		if plain or (x.get("better", []) as Array).is_empty() and (x.get("worse", []) as Array).is_empty(): out.append_array(_by_subject(sim, a, b, months, now))
 		if absf(b) > 0.0005:
 			var once: bool = a["do"] in ["own", "sell"] or a.get("once", false)
 			out.append({"m": "balance", "shift": -b, "for": 12 if once else months})
-			if a["do"] in ["pay", "spend"]: out.append({"m": "growth", "shift": minf(0.5, b * 0.28), "for": 12 if once else mini(months, 30), "lag": 2})
-			if a["do"] in ["tax", "save"]: out.append({"m": "growth", "shift": maxf(-0.6, b * 0.22), "for": mini(months, 30), "lag": 2})
 		var f: Dictionary = a.get("fund", {})
 		if f.get("by", "") in ["tax", "cut", "sale", "fines", "profits"] and b > 0.0:
 			var got := minf(b, source(sim, f))
 			out.append({"m": "balance", "shift": got, "for": 12 if f["by"] == "sale" else months})
-			if f["by"] in ["tax", "cut"]: out.append({"m": "growth", "shift": -got * 0.22, "for": mini(months, 30), "lag": 2})
 			if f["by"] == "cut" and f.get("what", "") == "army": out.append({"m": "stability", "shift": -got * 0.8, "for": months})
 			if f["by"] == "cut":
 				for e: Array in thing(sim, f.get("what", "")).get("spend", []):
@@ -241,7 +239,8 @@ static func effects(sim: Sim, acts: Array) -> Array:
 	var mood := 0.0
 	for g: Array in s["for"]: mood += float(g[1])
 	for g: Array in s["against"]: mood -= float(g[1]) * 1.25   # a loss weighs more than a gain
-	if absf(mood) > 0.02: out.append({"m": "approval", "shift": clampf(mood * 3.2, -12.0, 7.0), "for": 30})
+	var longest: int = acts.map(func(a: Dictionary) -> int: return int(a.get("months", 0)) if int(a.get("months", 0)) > 0 else LONG).max() if not acts.is_empty() else 30
+	if absf(mood) > 0.02: out.append({"m": "approval", "shift": clampf(mood * 2.4, -10.0, 5.5), "for": longest if acts.any(func(a: Dictionary) -> bool: return not a["do"] in ["talk", "force", "speak", "probe", "wait"]) else 12})
 	return _joined(out)
 
 
@@ -264,14 +263,25 @@ static func _by_subject(sim: Sim, a: Dictionary, b: float, months: int, now: Dic
 		"force": list = [["stability", 2.0], ["freedom", -2.0], ["approval", -1.0]]; k = 1.0
 		"speak": list = [["approval", 0.8]]; k = 1.0
 		"probe": list = [["integrity", 1.2], ["approval", 0.6]]; k = 1.0
-	return list.map(func(e: Array) -> Dictionary: return {"m": e[0], "shift": float(e[1]) * k, "for": months if not a["do"] in ["talk", "force", "speak", "probe"] else 12, "lag": int(e[2]) if e.size() > 2 else 1})
+	var out := list.map(func(e: Array) -> Dictionary: return {"m": e[0], "shift": float(e[1]) * k, "for": months if not a["do"] in ["talk", "force", "speak", "probe"] else 12, "lag": int(e[2]) if e.size() > 2 else 1})
+	for area: String in AREAS:
+		if AREAS[area][1] == t.get("problem", "-"): return here(sim, out, AREAS[area][2])
+	return here(sim, out, "general")
+
+
+## The sizes as they are in this country. What little freedom or honesty there is can only be lost once.
+static func here(sim: Sim, list: Array, channel: String) -> Array:
+	if not sim.content.has("impact"): return list
+	return SimImpact.fit(sim, list, sim.content["impact"]["channels"].get(channel, {})).map(func(e: Dictionary) -> Dictionary:
+		if e["m"] in ["freedom", "integrity"] and float(e["shift"]) < 0.0: return e.merged({"shift": float(e["shift"]) * clampf(float(sim.me()[e["m"]]) / 60.0, 0.1, 1.2)}, true)
+		return e)
 
 
 static func _joined(list: Array) -> Array:
 	var out := []
 	for e: Dictionary in list:
 		if absf(float(e["shift"])) < 0.002: continue
-		var same := out.filter(func(o: Dictionary) -> bool: return o["m"] == e["m"] and o["for"] == e["for"] and int(o.get("lag", 0)) == int(e.get("lag", 0)))
+		var same := out.filter(func(o: Dictionary) -> bool: return o["m"] == e["m"] and o["for"] == e["for"] and absi(int(o.get("lag", 0)) - int(e.get("lag", 0))) <= 1)
 		if same.is_empty(): out.append(e.duplicate())
 		else: same[0]["shift"] = float(same[0]["shift"]) + float(e["shift"])
 	return out.filter(func(e: Dictionary) -> bool: return absf(float(e["shift"])) >= 0.002)
@@ -307,7 +317,7 @@ static func why_not(sim: Sim, p: Dictionary) -> String:
 	if p.get("way", "") == "end": return "" if not law(sim, p["id"]).is_empty() else "This law is no longer in force."
 	if all(sim).size() >= MOST and p.get("of", "") == "": return "You have twelve laws of your own in force. End one first."
 	if all(sim).any(func(l: Dictionary) -> bool: return l["title"] == p["title"] and l["id"] != p.get("of", "")): return "This is already in force."
-	if SimEconomy.unaffordable(sim, sim.s["player"], effects(sim, p["acts"])): return "Lenders would not finance this. Find money first, or make it smaller."
+	if SimEconomy.unaffordable(sim, sim.s["player"], effects(sim, p["acts"])): return "The rescue allows no new spending before the money for it is found."
 	return ""
 
 
@@ -333,6 +343,7 @@ static func enact(sim: Sim, p: Dictionary, f: float) -> void:
 	if not sim.s.has("made"): sim.s["made"] = []
 	var n := (sim.s["mods"] as Array).size()
 	SimEffects.apply(sim, SimCabinet.carried_out(effects(sim, p["acts"]), f), sim.s["player"], {}, p["title"])
+	if p.has("more"): SimEffects.apply(sim, p["more"], sim.s["player"], sim.desk_item(p.get("event", "")).get("vars", {}), p["title"])
 	for i in range(n, (sim.s["mods"] as Array).size()): sim.s["mods"][i]["law"] = p["id"]
 	var now := SimNeeds.survey(sim)
 	for a: Dictionary in p["acts"]:
@@ -358,6 +369,13 @@ static func end(sim: Sim, id: String, felt: bool) -> void:
 	SimEffects.bump(sim, sim.s["player"], "approval", clampf(mood * 2.5, -6.0, 3.0), "End of “%s”" % l["title"])
 
 
+## Random numbers of its own, so that nothing here shifts what else happens in a game.
+static func own_dice(sim: Sim, what: String) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%s %d %s" % [sim.s["seed"], int(sim.s["month"]), what])
+	return r
+
+
 ## Once a month: laws run out, and what they set off comes back to the desk.
 static func step(sim: Sim) -> void:
 	for l: Dictionary in all(sim).duplicate():
@@ -366,8 +384,9 @@ static func step(sim: Sim) -> void:
 			end(sim, l["id"], true)
 	if int(sim.s["cool"].get("made", -1)) > int(sim.s["month"]): return
 	var list := echoes(sim)
-	if list.is_empty() or sim.rng.randf() > 0.25: return
-	var x: Dictionary = list[sim.rng.randi() % mini(3, list.size())]
+	var dice := own_dice(sim, "made")
+	if list.is_empty() or dice.randf() > 0.25: return
+	var x: Dictionary = list[dice.randi() % mini(3, list.size())]
 	sim.s["cool"]["made"] = int(sim.s["month"]) + 4
 	law(sim, x["law"])["told"].append(x["id"])
 	sim.s["queue"].append({"id": x["id"], "at": int(sim.s["month"]) + 1, "vars": {"law": x["law"], "law_title": x["title"], "group": x["who"], "motive": x["why"]}})
@@ -427,3 +446,15 @@ static func settles(sim: Sim, acts: Array, who: String, what: String) -> Diction
 			best = v
 			why = "It gives them part of what they want." if v < 0.75 else "It goes to the heart of the matter."
 	return {"settles": clampf(best, 0.0, 1.0), "why": why}
+
+
+## What is left of a matter after an answer that settles it only in part: some of what would happen if nobody answered.
+static func aftermath(_sim: Sim, ev: Dictionary, settled: float) -> Array:
+	var out := []
+	for e: Dictionary in (ev.get("ignored", {}) as Dictionary).get("effects", []):
+		var x := e.duplicate()
+		for k: String in ["now", "shift", "rel"]:
+			if x.has(k) and (x[k] is float or x[k] is int): x[k] = float(x[k]) * (1.0 - settled)
+		if settled < 0.8 or not (x.has("now") or x.has("shift") or x.has("rel")) and settled < 0.3: out.append(x)
+	if settled >= 0.3: out.append({"m": "approval", "now": settled * 1.2})
+	return out

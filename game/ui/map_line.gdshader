@@ -19,7 +19,7 @@ float river_width(float rank) { return clamp(1.0 + 0.55 * log2(zoom / (0.55 * po
 void vertex() {
 	vec3 p = on_earth(VERTEX);
 	seen = horizon(p);
-	if (seen < -0.3) {
+	if (seen < -0.4 * length(eye)) {
 		VERTEX = vec2(-9999.0);
 	} else {
 		float far = length(UV);

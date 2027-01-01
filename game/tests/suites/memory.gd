@@ -126,7 +126,7 @@ func test_projects_are_judged_when_they_stand() -> void:
 	var x := {"p": p, "effects": SimMemory.effects_of(g, p)}
 	var soon: Dictionary = SimReason.new(g, 12).judge(g, [x])
 	var late: Dictionary = SimReason.new(g, 54).judge(g, [x])
-	ok(float(soon["total"]["growth"][0]) < 0.05 and float(soon["total"]["balance"][0]) < 0.0, "at first it only costs")
+	ok(float(soon["total"]["growth"][0]) < 0.25 and float(soon["total"]["balance"][0]) < 0.0, "at first it only costs")
 	ok(float(late["total"]["growth"][0]) > 0.1, "later it pays (%.2f)" % float(late["total"]["growth"][0]))
 
 

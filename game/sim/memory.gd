@@ -27,7 +27,7 @@ static func effects_of(sim: Sim, p: Dictionary) -> Array:
 		"lever": return SimLevers.effects(sim, p["id"], int(p["by"]))
 		"policy": return sim.content["policies"][p["id"]]["effects"]
 		"own": return SimOwn.effects(sim, p)
-		"made": return SimMade.effects(sim, p["acts"]) if p.get("way", "") != "end" else []   # player-written
+		"made": return SimMade.effects(sim, p["acts"]) + p.get("more", []) if p.get("way", "") != "end" else []   # player-written
 		"pact": return SimPact.effects(sim, p["table"])   # player-written
 		"action": return sim.content["actions"][p["id"]].get("effects", [])
 		"project": return (SimProjects.spec(sim, p["id"])["effects"] as Array) + [{"m": "balance", "shift": -float(SimProjects.spec(sim, p["id"])["bill"]), "for": int(SimProjects.spec(sim, p["id"])["months"])}]

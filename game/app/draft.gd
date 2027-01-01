@@ -1,17 +1,19 @@
 class_name Draft
 extends VBoxContainer
-## The page where the player writes a decision in their own words. It shows how the text was understood and what it would do;
-## nothing is decided until the player adds it to the plan.
+## The page where the player writes a law in their own words. A draft appears below, and every further sentence changes it, until it says what was
+## meant. Nothing is decided until the player adds it to the plan. Questions are answered here too, and prepared decisions are found.
 
 static var text := ""          ## what was written last, so that the page can be left and reopened
 static var results := []
+static var law := {}          ## the draft law on the page, as Study.law gives it, or {}
 
 var app: Main
 var field := TextEdit.new()
 var event: Dictionary           ## the request this answers, or {}
 var _list := UI.vbox(UI.S4)
 
-const EXAMPLES := ["Raise taxes on the largest fortunes, and recruit more nurses", "How do I lower inflation without hurting approval?", "Should we cut income tax?", "If unemployment goes above 8 percent, start a jobs programme", "Why is approval falling?"]
+const EXAMPLES := ["Pay every trainee nurse 300 dollars a month, and tax private jets for it", "Ban leaf blowers in cities, except in public gardens", "Landlords who leave flats empty for a year must rent them out", "If unemployment goes above 8 percent, pay firms that take on trainees", "Why is approval falling?"]
+const PREPARED := ["Raise taxes on the largest fortunes, and recruit more nurses", "How do I lower inflation without hurting approval?", "Should we cut income tax?", "If unemployment goes above 8 percent, start a jobs programme", "Why is approval falling?"]   ## without the language model
 const KEPT := 4         ## texts that can be called up again
 
 
@@ -21,8 +23,8 @@ func _init(main: Main, for_event := {}) -> void:
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", UI.S4 if event.is_empty() else UI.S3)
 	if event.is_empty():
-		add_child(Panels.header("New Decision", "Write what your government should do, or ask a question."))
-	field.placeholder_text = "Several wishes in one text are fine" if event.is_empty() else "Answer in your own words"
+		add_child(Panels.header("New Decision", "Write a law of your own, or ask a question."))
+	field.placeholder_text = ("Who gets what, who pays, under which conditions" if law.is_empty() else "Change the draft: “only for families”, “half as much”") if event.is_empty() else "Answer in your own words"
 	field.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	field.scroll_fit_content_height = true
 	field.custom_minimum_size.y = 84 if event.is_empty() else 44
@@ -53,7 +55,7 @@ func _init(main: Main, for_event := {}) -> void:
 	else: field.focus_entered.connect(app.mind.warm)
 	if event.is_empty():
 		field.text = text
-		if results.is_empty():
+		if results.is_empty() and law.is_empty():
 			_list.add_child(_start())
 		else: _fill()
 
@@ -61,12 +63,28 @@ func _init(main: Main, for_event := {}) -> void:
 ## Before anything is written: what was written lately, or examples. A press fills in the text and reads it.
 func _start() -> Control:
 	var kept: Array = app.sim.s.get("said", [])
-	var list := Rows.group((EXAMPLES if kept.is_empty() else kept).map(func(t: String) -> Control: return Panels._row(app, null, t, null, "chevron-right", func() -> void:
+	var list := Rows.group(((EXAMPLES if app.mind.trouble == "" else PREPARED) if kept.is_empty() else kept).map(func(t: String) -> Control: return Panels._row(app, null, t, null, "chevron-right", func() -> void:
 		field.text = t
 		read())))
 	var box := UI.vbox(UI.S3, [UI.text("Standing Instructions", "Headline"), instructions(app)]) if not SimOrders.all(app.sim).is_empty() else UI.vbox(UI.S3, [])
+	if not SimMade.all(app.sim).is_empty():
+		box.add_child(UI.text("Your Laws in Force", "Headline"))
+		box.add_child(Rows.group(SimMade.all(app.sim).map(func(l: Dictionary) -> Control: return Panels._row(app, null, l["title"], UI.text(_since(l), "Callout", "secondary"), "chevron-right", func() -> void: open_law(l)))))
 	for k: Control in [UI.text("For Example" if kept.is_empty() else "Written Lately", "Headline"), list, UI.text("Your text is read on this computer and never sent anywhere.", "Callout", "secondary")]: box.add_child(k)
 	return box
+
+
+func _since(l: Dictionary) -> String:
+	var out := float(SimMade.cost(app.sim, l["acts"])["out"])
+	return "Since %s%s" % [app.sim.date_text(int(l["since"]) - int(app.sim.s["month"])), ", %s a year" % Fmt.money(float(app.sim.me()["gdp"]) * out / 100.0) if out > 0.0005 else ""]
+
+
+## A law in force is opened as a draft, so that it can be changed in words, or repealed.
+func open_law(l: Dictionary) -> void:
+	law = {"kind": "law", "lines": (l["acts"] as Array).map(func(a: Dictionary) -> String: return a.get("line", "")), "acts": (l["acts"] as Array).duplicate(true), "asks": [], "ends": [{"id": l["id"], "title": l["title"], "anew": true}], "ideas": [], "words": l["words"], "open": true}
+	text = ""
+	results = []
+	app.refresh()
 
 
 func read() -> void:
@@ -76,17 +94,28 @@ func read() -> void:
 	if event.is_empty():
 		text = said
 		results = []
+		var before := law
 		_wait()
-		var got: Dictionary = await app.mind.read(app, said)
+		var got: Dictionary = await app.mind.law(app, said, before.get("lines", []))
 		if got.is_empty():   # stopped, or another text was sent, or the month went on
 			if is_inside_tree() and not app.mind.busy(): _rest()
 			return
-		results = got["results"]
+		results = got.get("results", [])
+		law = before
+		if got["kind"] in ["law", "wish"] or got["kind"] in ["unclear", "impossible"]:
+			if got["kind"] == "law":
+				law = got.merged({"words": " ".join([before.get("words", ""), said]).strip_edges().left(400)})
+				if not before.is_empty() and (got["ends"] as Array).is_empty(): law["ends"] = before["ends"]
+				text = ""   # what comes next changes the draft
+			elif got["kind"] == "wish": results = [{"said": said, "note": "", "answer": {}, "readings": [], "sure": false, "ideas": got["ideas"]}]
+			else: results = [{"said": said, "note": (got["asks"][0] if not (got["asks"] as Array).is_empty() else ("This is beyond what a government can do." if got["kind"] == "impossible" else "It is not clear what you want to change. Say it in another way.")), "answer": {}, "readings": []}]
 		var kept: Array = app.sim.s.get("said", [])
 		kept.erase(said)
 		kept.push_front(said)
 		app.sim.s["said"] = kept.slice(0, KEPT)
-		if is_inside_tree(): _fill()
+		if not is_inside_tree(): return
+		field.text = text
+		_fill()
 	else:
 		_answer(said)
 
@@ -127,11 +156,25 @@ func _clear() -> void:
 
 func _fill() -> void:
 	_clear()
+	if not law.is_empty(): _fill_law()
 	for r: Dictionary in results:
+		if r.has("ideas"):
+			_list.add_child(UI.text("This is a goal. Here are ways to get there." if not (r["ideas"] as Array).is_empty() else "This is a goal. What should the government do for it?", "Headline"))
+			if not (r["ideas"] as Array).is_empty(): _list.add_child(Rows.group((r["ideas"] as Array).map(func(l: String) -> Control: return Panels._row(app, null, Terms.title(Terms.line(l)), null, "chevron-right", func() -> void:
+				field.text = Terms.title(Terms.line(l))
+				read()))))
+			continue
+		if not law.is_empty() and (r["readings"] as Array).is_empty() and (r["answer"] as Dictionary).is_empty() and not results.size() == 1: continue
 		if results.size() > 1:
 			_list.add_child(UI.text("“%s”" % r["said"], "Headline"))
 		if r["note"] != "":
-			_list.add_child(Rows.card(UI.text(r["note"], "Body")))
+			if law.is_empty() or not (law.get("open", false) or (r["readings"] as Array).is_empty() and r["said"] != text): _list.add_child(Rows.card(UI.text(r["note"], "Body")))
+			continue
+		if not law.is_empty():   # a prepared decision that may be what was meant
+			if r.get("sure", false) and not (r["readings"] as Array).is_empty() and r["readings"][0].has("p"):
+				_list.add_child(UI.text("Already Prepared", "Headline"))
+				_list.add_child(UI.text("Your ministries have a plan for something close to this.", "Callout", "secondary"))
+				_list.add_child(Rows.group([_pick(r, r["readings"][0])]))
 			continue
 		if not (r["answer"] as Dictionary).is_empty():
 			_list.add_child(_answer_card(r["answer"]))
@@ -148,6 +191,25 @@ func _fill() -> void:
 			_list.add_child(UI.text("No decision in this game does quite that. These come closest." if r.get("none", false) else "This can be read in more than one way. Choose what you mean.", "Body", "secondary"))
 			_list.add_child(Rows.group(readings.map(func(x: Dictionary) -> Control: return _pick(r, x))))
 	app.set_process(true)
+
+
+func _fill_law() -> void:
+	_list.add_child(Bill.new(app, law, func(done: bool) -> void:
+		if done: law = {}
+		app._keep_scroll()))
+	var row := UI.hbox(UI.S3)
+	if law.get("open", false):
+		var l: Dictionary = law["ends"][0]
+		var p := {"kind": "made", "way": "end", "id": l["id"], "title": l["title"], "label": "End of “%s”" % l["title"], "acts": [], "words": ""}
+		row.add_child(Panels._act_button(app, p, "Repeal This Law", app.decision_index("made", p["id"])))
+	var b := UI.button("Start Over", "Link")
+	b.pressed.connect(func() -> void:
+		law = {}
+		results = []
+		text = ""
+		app.refresh())
+	row.add_child(b)
+	_list.add_child(row)
 
 
 ## The answer to a question: figures, then decisions that would help.
@@ -210,6 +272,7 @@ func _pick(r: Dictionary, x: Dictionary) -> Control:
 		(r["readings"] as Array).erase(x)
 		(r["readings"] as Array).push_front(x)
 		r["sure"] = true
+		if not law.is_empty(): law = {}
 		_fill())
 
 
@@ -242,13 +305,19 @@ func _card(x: Dictionary, can_decide: bool) -> Control:
 
 # --- As an answer to a request -------------------------------------------------
 
-## First the prepared answers: if one says the same, that is the decision. Otherwise a measure of the player's own, if it deals with the matter.
+## With the model, an answer can be anything a government can do. What it leaves of the matter follows from how well it fits (SimMade.settles).
 func _answer(said: String) -> void:
 	var g := app.sim
 	var ev: Dictionary = g.content["events"][event["id"]]
 	var labels: Array = ev["options"].map(func(o: Dictionary) -> String: return g.fill(o["label"], event["vars"]))
 	_wait()
-	var got: Dictionary = await app.mind.read(app, said, labels)
+	var mine: Dictionary = await app.mind.law(app, said, [], "%s. %s" % [String(event["title"]).trim_suffix("."), String(event["text"]).get_slice(". ", 0).trim_suffix(".") + "."])
+	if not is_inside_tree(): return
+	if mine.get("kind", "") == "law" and not (mine["acts"] as Array).is_empty():
+		_clear()
+		_own(mine.merged({"words": said}))
+		return
+	var got: Dictionary = await app.mind.read(app, said, labels) if not mine.is_empty() else {}
 	if not is_inside_tree(): return
 	if got.is_empty() or (got["results"] as Array).is_empty():
 		if not app.mind.busy(): _clear()
@@ -277,6 +346,11 @@ func _answer(said: String) -> void:
 		app.decide(p), g.why_not(p)))
 	_list.add_child(card)
 	app.set_process(true)
+
+
+func _own(l: Dictionary) -> void:
+	_clear()
+	_list.add_child(Bill.new(app, l, func(_done: bool) -> void: _own(l), event))
 
 
 func _take(title: String, go: Callable, why := "") -> Control:

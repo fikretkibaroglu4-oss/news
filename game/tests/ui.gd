@@ -150,6 +150,26 @@ func camera(m: Main) -> void:
 	ok(map._cam.target == cam, "no needless movement")
 
 
+## Every country that fills a fair part of the open map carries its name, wherever one looks, and only what is in view is drawn.
+func map_names(m: Main) -> void:
+	var missing := []
+	var seen := 0
+	var most := 0
+	for spec: Array in [[10, 50, 2.5], [-100, 60, 2.0], [-95, 62, 5.0], [100, 60, 2.5], [88, 42, 5.0], [110, 30, 9.0], [-50, -10, 5.0], [135, -25, 4.0], [20, 5, 1.0], [30, 65, 7.0], [78, 22, 9.0], [5, 47, 14.0], [-100, 38, 9.0], [45, 25, 5.0], [-65, -35, 7.0], [20, -5, 7.0], [0, 20, 1.0], [-120, 30, 1.0], [150, 10, 1.0], [25, 30, 20.0]]:
+		m.map._cam.jump(Vector3(spec[0], spec[1], MapView.log2(maxf(spec[2], m.map._widest()))))
+		m.map._cam.target = m.map._cam.pos
+		m.map._place()
+		for i in 3: await process_frame
+		most = maxi(most, m.map.triangles())
+		for id: String in m.map._share:
+			if float(m.map._share[id]) < MapView.ALWAYS or not m.map.names.has(id): continue
+			seen += 1
+			if not m.map._shown.has(m.map.names[id]): missing.append("%s at %s" % [id, spec])
+	ok(seen > 70, "the views show %d large countries" % seen)
+	ok(missing.size() * 50 <= seen, "of %d large countries in view, all but one in fifty are named; missing: %s" % [seen, missing])
+	ok(most > 0 and most < 300000, "no view draws more than 300,000 triangles: %d" % most)
+
+
 func exp2(v: float) -> float:
 	return pow(2.0, v)
 
@@ -233,6 +253,7 @@ func _go() -> void:
 	SimWar.give(m.sim, "RUS", "level", 2)
 	m.refresh()
 	await check_screen(m, "war")
+	await map_names(m)
 	# Decisions in the player's own words.
 	m.start_game("DEU", 4)
 	await read_decisions(m)

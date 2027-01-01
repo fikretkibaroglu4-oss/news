@@ -1,15 +1,14 @@
 class_name Mind
 extends Node
-## Reads and thinks about what the player writes, away from the screen: everything here runs on a thread of its own, against a copy of the game.
+## Runs the language model, away from the screen: everything here happens on a thread of its own, against a copy of the game.
 ##
-## Three parts share the work, each doing what it is good at:
-## 1. the small network (Reader) ranks which decisions a text could be about: the right one is nearly always among the first few;
-## 2. the language model answers one yes-or-no question about each of them: does this decision do what was asked, in the same direction?
-## 3. the simulation tries the result out, and writes every sentence and every number of the answer.
-## The language model judges and never writes. A model this small makes up figures when it writes, and the player would have to check them.
+## The model understands, the simulation decides. Study asks the model what a text orders, offers or implies, and gets short lines in a fixed form.
+## Terms turns them into fields, and SimMade and SimPact work out costs, effects, votes and the other government's answer. Every figure and every
+## word of a government comes from there. Questions and prepared decisions go through Reader, where the model only confirms a match.
 ##
-## The model (Qwen3.5 0.8B, 4 bit) runs in llama.cpp, a program next to the game, on the processor alone. It is started when a page needs it and
-## ended when nobody has written for a while, which gives its memory back. Without it the game reads as before, with the network and the rules.
+## The model (Qwen3.5 0.8B, 4 bit, with a small adapter trained for this game by tools/mind) runs in llama.cpp, a program next to the game, on the
+## processor alone. It is started when a page needs it and ended when nobody has written for a while, which gives its memory back. Without it the
+## game reads with the network and the rules in Reader, and only prepared decisions can be written.
 ## Nothing the player writes leaves the computer: the program listens on this computer only, behind a key made up for each start.
 
 const CONTEXT := 1024         ## tokens. The longest text and one decision fit twice
@@ -18,6 +17,7 @@ const LOADING := 40.0         ## seconds a slow disk may take
 const PATIENCE := 20.0        ## seconds for one question to the model
 const NEEDS := 1200000000     ## bytes that must be free before it is started
 const MODEL := "model.gguf"
+const ADAPTER := "adapter.gguf"
 
 var stage := ""               ## what is being done, for the page that waits
 var used := false             ## whether the last text was read with the model
@@ -45,7 +45,7 @@ class Room extends RefCounted:
 static func home() -> String:
 	var at := OS.get_executable_path().get_base_dir()
 	for d: String in [OS.get_environment("STATECRAFT_MIND"), at.path_join("mind"), at.path_join("../Resources/mind"), ProjectSettings.globalize_path("res://").path_join("../build/mind")]:
-		if d != "" and FileAccess.file_exists(d.path_join(MODEL)) and FileAccess.file_exists(d.path_join(_program())): return d.simplify_path()
+		if d != "" and FileAccess.file_exists(d.path_join(MODEL)) and FileAccess.file_exists(d.path_join(ADAPTER)) and FileAccess.file_exists(d.path_join(_program())): return d.simplify_path()
 	return ""
 
 
@@ -89,7 +89,7 @@ func warm() -> void:
 
 ## Each of these saves memory or keeps the game smooth. Measured with tools/memory.sh; the numbers are in docs/development.md.
 func arguments(at: String) -> PackedStringArray:
-	return PackedStringArray(["-m", at.path_join(MODEL), "--host", "127.0.0.1", "--port", str(_port), "-np", "1", "-c", str(CONTEXT),
+	return PackedStringArray(["-m", at.path_join(MODEL), "--lora", at.path_join(ADAPTER), "--host", "127.0.0.1", "--port", str(_port), "-np", "1", "-c", str(CONTEXT),
 		"-b", "128", "-ub", "128",            # read in small bites: small work buffers
 		"--no-repack",                        # no second copy of the weights
 		"-cram", "0", "-ctxcp", "3", "-cms", "256",   # no store of old conversations
@@ -122,6 +122,32 @@ func _exit_tree() -> void:
 
 ## Reads a text as Reader.read does, without holding up the screen. {results, option} or {} if it was stopped. `option` is the closest of `labels`.
 func read(app: Main, text: String, labels := []) -> Dictionary:
+	return await _run(app, _work.bind(text, labels))
+
+
+## What a text makes of a draft law, as Study.law gives it, or {} if it was stopped or the model is not there (see `trouble`).
+## Questions, and single orders that a prepared decision may cover, are read by Reader as well: `results`.
+func law(app: Main, text: String, draft := [], situation := "") -> Dictionary:
+	return await _run(app, func(room: Room) -> Dictionary:
+		used = _ready_to_ask()
+		if not used: return {"kind": "", "results": Reader.read(room, text)}
+		var out := Study.law(room.sim, tell, _plain(text), draft, situation)
+		if situation == "" and (out["kind"] in ["", "question"] or out["kind"] == "law" and draft.is_empty() and (out["lines"] as Array).size() == 1 and (out["ends"] as Array).is_empty()):
+			stage = "Comparing it with what your government has prepared"
+			Reader.ask = _ask
+			out["results"] = Reader.read(room, text)
+			Reader.ask = Callable()
+		return out)
+
+
+## What a text does to the talks with a country, as Study.deal gives it, or {}.
+func deal(app: Main, id: String, lines: Array, last: String, text: String) -> Dictionary:
+	return await _run(app, func(room: Room) -> Dictionary:
+		used = _ready_to_ask()
+		return Study.deal(room.sim, tell, id, lines, last, _plain(text)) if used else {"move": ""})
+
+
+func _run(app: Main, work: Callable) -> Dictionary:
 	stop()
 	while _thread != null: await get_tree().process_frame
 	warm()
@@ -134,7 +160,7 @@ func read(app: Main, text: String, labels := []) -> Dictionary:
 	stage = "Reading your text"
 	Sources.topics()   # loaded here, so that the thread finds it
 	_thread = Thread.new()
-	_thread.start(_work.bind(room, text, labels), Thread.PRIORITY_LOW)
+	_thread.start(func() -> Dictionary: return work.call(room), Thread.PRIORITY_LOW)
 	while _thread.is_alive(): await get_tree().process_frame
 	var out: Dictionary = _thread.wait_to_finish()
 	_thread = null
@@ -173,6 +199,24 @@ func _ready_to_ask() -> bool:
 
 # --- Asking the model --------------------------------------------------------------
 
+const DOING := {Study.LAW: "Reading your text", Study.DEAL: "Reading your text", Study.PLACE: "Looking up who and what it concerns", Study.MEAN: "Working out what follows from it", Study.STAKE: "Weighing what it means to them", Study.IDEAS: "Thinking of ways to get there"}
+
+
+## The model's answer to one task it was trained for, or "". Called from the thread. See Study for the tasks.
+func tell(task: String, text: String) -> String:
+	if _stop: return ""
+	stage = DOING.get(task, stage)
+	var body := {"prompt": "<|im_start|>system\n%s<|im_end|>\n<|im_start|>user\n%s%s" % [task, text.replace("<|", "").replace("|>", ""), TURN], "n_predict": 220, "temperature": 0, "cache_prompt": true, "stop": ["<|im_end|>"], "lora": [{"id": 0, "scale": 1.0}]}
+	if FORMS.has(task): body["grammar"] = FORMS[task]
+	return String(_call("/completion", body).get("content", "")).strip_edges()
+
+
+## Where an answer has a closed form, the model can give no other.
+static var FORMS := {Study.STAKE: "root ::= \"why: \" [^|\\n]+ \" | give: \" how \" | get: \" how\nhow ::= \"light\" | \"serious\" | \"great\"",
+	Study.MEAN: "root ::= \"why: \" [^|\\n]+ \" | reach: \" reach \" | felt: \" felt \" | better: \" areas \" | worse: \" areas \" | for: \" [^|\\n]+ \" | against: \" [^|\\n]+\nareas ::= \"-\" | area (\", \" area)? (\", \" area)?\nreach ::= %s\nfelt ::= %s\narea ::= %s" % [_or(SimMade.REACH.keys()), _or(SimMade.FELT.keys()), _or(SimMade.AREAS.keys())]}
+static func _or(list: Array) -> String: return " | ".join(list.map(func(x: String) -> String: return "\"%s\"" % x))
+
+
 ## What the model is asked, with a few examples of each. Short on purpose: it reads this once and keeps it.
 const TASKS := {
 	"order": {"head": "You check whether a government decision carries out an order, in the right direction. Answer Yes or No.", "a": "Order", "b": "Decision", "like": [
@@ -181,6 +225,7 @@ const TASKS := {
 	"past": {"head": "You check whether a text speaks of an earlier government decision. Answer Yes or No.", "a": "Text", "b": "Earlier decision", "like": [
 		["Did the new trains pay off?", "Cheaper and better public transport", "Yes"], ["Did the new trains pay off?", "Higher income tax", "No"],
 		["Take back what we did to smokers", "Limits on tobacco, alcohol and gambling", "Yes"], ["Was it right to help the farmers?", "Support for families", "No"]]}}
+const PLAIN := [{"id": 0, "scale": 0.0}]   ## these questions are answered by the model as it was published
 const TURN := "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
@@ -192,12 +237,12 @@ func _ask(task: String, text: String, options: Array) -> Array:
 	head += "<|im_start|>user\n%s: %s\n%s:" % [t["a"], _plain(text), t["b"]]
 	if head != _shared:   # what all options have in common is read once
 		_shared = head
-		_call("/completion", {"prompt": head, "n_predict": 0, "cache_prompt": true})
+		_call("/completion", {"prompt": head, "n_predict": 0, "cache_prompt": true, "lora": PLAIN})
 	var out := []
 	for i in options.size():
 		if _stop: return []
 		stage = "Weighing what you could mean, %d of %d" % [i + 1, options.size()]
-		var got := _call("/completion", {"prompt": "%s %s%s" % [head, _plain(options[i]), TURN], "n_predict": 1, "temperature": 0, "n_probs": 8, "cache_prompt": true})
+		var got := _call("/completion", {"prompt": "%s %s%s" % [head, _plain(options[i]), TURN], "n_predict": 1, "temperature": 0, "n_probs": 8, "cache_prompt": true, "lora": PLAIN})
 		var p := _yes(got)
 		if p < 0.0: return []
 		out.append(p)

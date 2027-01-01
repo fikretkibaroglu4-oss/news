@@ -128,7 +128,7 @@ static func worth(sim: Sim, id: String, a: Dictionary, receives: bool) -> Dictio
 	var stake: Dictionary = a.get("stake", {})
 	if not stake.is_empty() and not a["do"] in ["money", "loan", "forgive", "trade", "unsanction", "peace", "protect", "pay", "spend"]:   # a particular case of a general kind: both views count
 		v = lerpf(v, float((GET if receives else GIVE)[stake["get" if receives else "give"]]) * (1.0 if receives else -1.0), 0.65)
-		if stake.get("why", "") != "" and not receives: why = why if a["do"] in ["reform"] else "This is not a small thing for us." if stake["give"] != "light" else why
+		if not receives and a["do"] in ["end", "allow", "ban", "require", "post", "own"]: why = {"light": "We could do that.", "serious": "That would cost us a good deal at home.", "great": "You are asking us to give up something we cannot replace."}[stake["give"]]
 	return {"v": v * float(a.get("size", 1.0)), "why": why}
 
 
@@ -425,7 +425,7 @@ static func why_not(sim: Sim, p: Dictionary) -> String:
 	if c["barred"] != "": return c["barred"]
 	if not (c["gaps"] as Array).is_empty(): return c["gaps"][0]["why"]
 	if float(weigh(sim, t, talk(sim, t["with"]))["total"]) < 0.0: return "%s does not agree to these terms." % SimText.tidy(sim.country_name(t["with"]))
-	if SimEconomy.unaffordable(sim, sim.s["player"], effects(sim, t)): return "Lenders would not finance this. Find money first."
+	if SimEconomy.unaffordable(sim, sim.s["player"], effects(sim, t)): return "The rescue allows no new spending before the money for it is found."
 	return ""
 
 
@@ -484,20 +484,21 @@ static func step(sim: Sim) -> void:
 			sim.s["pacts"].erase(p)
 			SimWorld.report_news(sim, "Your agreement with %s has run out." % sim.country_name(p["with"]), "It was made for a set time", [p["with"], sim.s["player"]], 3)
 		elif sim.rel(sim.s["player"], p["with"]) < -40.0: break_off(sim, p["id"], false)
-	if int(sim.s["cool"].get("pact_proposal", -1)) <= int(sim.s["month"]) and sim.rng.randf() < 0.08:
-		var t := proposal(sim)
+	var dice := SimMade.own_dice(sim, "pact")
+	if int(sim.s["cool"].get("pact_proposal", -1)) <= int(sim.s["month"]) and dice.randf() < 0.08:
+		var t := proposal(sim, dice)
 		if not t.is_empty():
 			sim.s["cool"]["pact_proposal"] = int(sim.s["month"]) + 9
 			sim.s["queue"].append({"id": "pact_proposal", "at": int(sim.s["month"]) + 1, "vars": {"other": t["with"], "table": t, "terms": summary(sim, t), "motive": t["why"]}})
 
 
 ## An agreement another government would like: what it needs, and something the player's country can use in return.
-static func proposal(sim: Sim) -> Dictionary:
+static func proposal(sim: Sim, dice: RandomNumberGenerator = null) -> Dictionary:
 	var me: String = sim.s["player"]
 	var near: Array = (sim.data[me]["neighbors"] as Array) + (sim.data[me].get("buyers", []) as Array).map(func(x: Array) -> String: return x[0]) + (sim.data[me].get("sellers", []) as Array).map(func(x: Array) -> String: return x[0])
 	near = near.filter(func(id: String) -> bool: return sim.data.has(id) and sim.rel(me, id) > -15.0 and not id in sim.at_war(me) and closed(sim, id) == "")
 	if near.is_empty(): return {}
-	var id: String = near[sim.rng.randi() % near.size()]
+	var id: String = near[(dice if dice != null else sim.rng).randi() % near.size()]
 	var want := wishes(sim, id, 7.0)
 	if want.is_empty(): return {}
 	for a: Dictionary in [{"do": "supply", "what": "oil", "months": 60}, {"do": "trade"}, {"do": "backing", "months": 24}, {"do": "visas"}, {"do": "research", "months": 60}]:

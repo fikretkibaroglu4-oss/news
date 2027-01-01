@@ -46,7 +46,7 @@ static func why_not(sim: Sim, id: String) -> String:
 	if not id in offers(sim):
 		return "Already built or under way."
 	if SimEconomy.unaffordable(sim, sim.s["player"], [{"m": "balance", "shift": -float(spec(sim, id)["bill"])}]):
-		return "Lenders would not finance this. Find money first."
+		return "The rescue allows no new spending before the money for it is found."
 	return ""
 
 

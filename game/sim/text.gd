@@ -63,8 +63,8 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	if "{held}" in text:
 		var h: Array = (sim.s["held"] as Array).filter(func(x: Dictionary) -> bool: return x["by"] == pid)
 		put["held"] = "the occupied land" if h.is_empty() else "the land around " + String(h[0]["site"][0])
-	if vars.has("terms"): put["terms"] = vars["terms"]   # player-written
-	if vars.has("law_title"): put.merge({"law": vars["law_title"], "group": vars.get("group", "")}, true)   # player-written
+	if "{terms}" in text: put["terms"] = vars.get("terms", "An agreement that helps both sides.")   # player-written
+	if "{law}" in text or "{group}" in text: put.merge({"law": vars.get("law_title", "your law"), "group": vars.get("group", "citizens")}, true)   # player-written
 	if vars.has("other"):
 		var o: String = vars["other"]
 		put["other"] = sim.country_name(o)

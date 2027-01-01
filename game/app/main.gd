@@ -308,7 +308,7 @@ func shown_mode() -> int:
 ## The country a page is about, other than the player's own.
 func _counterpart() -> String:
 	match view:
-		"country": return view_id if view_id != sim.s["player"] else ""
+		"country", "talks": return view_id if view_id != sim.s["player"] else ""
 		"event": return sim.desk_item(view_id).get("vars", {}).get("other", "")
 	return ""
 
@@ -343,6 +343,9 @@ func show_view(v: String, id := "", returning := false) -> void:
 	var other := _counterpart() if not start else ""
 	map.link = [sim.s["player"], other] if other != "" else []
 	if view == "event" and other != "":
+		map.select(other)
+		map.focus_pair(sim.s["player"], other)
+	elif view == "talks":   # player-written
 		map.select(other)
 		map.focus_pair(sim.s["player"], other)
 	elif view == "diplomacy":
@@ -390,6 +393,7 @@ func refresh() -> void:
 		"policy": c = Panels.policy(self, view_id)
 		"goals": c = Panels.goals(self)
 		"draft": c = Draft.new(self)
+		"talks": c = Talks.new(self, view_id)   # player-written
 		"insights": c = Offices.insights(self)
 		"rival": c = Offices.rival(self)
 		"cabinet": c = Offices.cabinet(self)
@@ -491,7 +495,7 @@ func _fill_rail() -> void:
 	_rail_list.add_child(_nav("Society", "users", "area", "society", Fmt.metric("unemployment", me["unemployment"])))
 	_rail_list.add_child(_nav("Politics", "landmark", "area", "politics", Fmt.metric("approval", me["approval"])))
 	_rail_list.add_child(_nav("Security", "shield", "area", "security", str(roundi(me["stability"]))))
-	_rail_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", "", ["country", "region"]))
+	_rail_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", "", ["country", "region", "talks"]))
 
 
 func _nav(title: String, icon: String, v: String, id := "", note := "", also: Array = []) -> Button:
@@ -671,6 +675,7 @@ func run(id: String) -> void:
 func start_game(id: String, seed_value := -1) -> void:
 	Draft.text = ""
 	Draft.results = []
+	Draft.law = {}
 	sim.new_game(id, seed_value if seed_value >= 0 else randi())
 	map_mode = 0
 	GameFiles.autosave(self)
@@ -694,6 +699,7 @@ func end_month() -> void:
 	sim.end_month()
 	Draft.text = ""
 	Draft.results = []
+	Draft.law = {}
 	GameFiles.autosave(self)
 	show_view("overview")
 	_play_month(wars_before)

@@ -12,7 +12,7 @@ bad = lambda *a: found.append("%s: %s: %s" % a)
 
 METRICS = {"growth", "inflation", "unemployment", "balance", "debt", "approval", "stability", "integrity", "freedom", "milex", "gdp"}
 effects_gd = (ROOT / "game/sim/effects.gd").read_text()
-KNOWN = set(re.findall(r'e\.has\("(\w+)"\)', effects_gd)) | set(re.findall(r'e\.get\("(\w+)"', effects_gd)) | set(re.findall(r'e\["(\w+)"\]', effects_gd))
+KNOWN = set(re.findall(r'e\.has\("(\w+)"\)', effects_gd)) | set(re.findall(r'e\.get\("(\w+)"', effects_gd)) | set(re.findall(r'e\["(\w+)"\]', effects_gd)) | {"via", "ramp", "fades"}
 TOKENS = set(re.findall(r'put\["(\w+)"\]', (ROOT / "game/sim/text.gd").read_text())) | set(re.findall(r'"(\w+)":', (ROOT / "game/sim/text.gd").read_text()))
 icons = json.loads((ROOT / "game/assets/icons.json").read_text())
 countries = json.loads((ROOT / "game/data/countries.json").read_text())

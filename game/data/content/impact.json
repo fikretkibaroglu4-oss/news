@@ -1,0 +1,849 @@
+{
+ "note": "How the size of a decision follows from the country. A factor is the country’s value divided by that of a typical country, raised to the number given. Numbers are our judgement unless a trait names a study.",
+ "traits": {
+  "taxed": {
+   "src": "level income_tax",
+   "mid": 5.2,
+   "high": "Income tax reaches most people here",
+   "low": "Income tax reaches few people here",
+   "unit": "% of GDP collected",
+   "note": "World Bank and peers: income tax as a share of GDP stands for how many pay it"
+  },
+  "spent": {
+   "src": "level sales_tax",
+   "mid": 6.7,
+   "high": "Much is taxed at the till here",
+   "low": "Little is taxed at the till here",
+   "unit": "% of GDP collected",
+   "note": "World Bank and peers"
+  },
+  "old": {
+   "src": "living old",
+   "mid": 7.5,
+   "high": "Many people are old",
+   "low": "Few people are old",
+   "unit": "% are over 65",
+   "note": "United Nations"
+  },
+  "births": {
+   "src": "living births",
+   "mid": 2.0,
+   "high": "Families are large",
+   "low": "Families are small",
+   "unit": " children per woman",
+   "note": "United Nations"
+  },
+  "farming": {
+   "src": "living farming",
+   "mid": 16,
+   "high": "Many people live from farming",
+   "low": "Few people live from farming",
+   "unit": "% work on farms",
+   "note": "International Labour Organization"
+  },
+  "cities": {
+   "src": "living cities",
+   "mid": 63,
+   "high": "Most people live in cities",
+   "low": "Few people live in cities",
+   "unit": "% live in cities",
+   "note": "United Nations"
+  },
+  "foreign": {
+   "src": "level migrants",
+   "mid": 4.4,
+   "high": "Many people were born abroad",
+   "low": "Few people were born abroad",
+   "unit": "% were born abroad",
+   "note": "United Nations"
+  },
+  "trade": {
+   "src": "fact openness",
+   "mid": 75,
+   "high": "Much of the economy depends on trade",
+   "low": "Little of the economy depends on trade",
+   "unit": "% of GDP is traded",
+   "note": "World Bank"
+  },
+  "credit": {
+   "src": "living household_credit",
+   "mid": 39,
+   "high": "Households owe a lot",
+   "low": "Households owe little",
+   "unit": "% of GDP owed by households",
+   "note": "International Monetary Fund"
+  },
+  "doctors": {
+   "src": "living doctors",
+   "mid": 17,
+   "high": "There are many doctors already",
+   "low": "Doctors are scarce",
+   "unit": " doctors per 10,000 people",
+   "note": "World Health Organization"
+  },
+  "internet": {
+   "src": "living internet",
+   "mid": 82,
+   "high": "Nearly everyone is online",
+   "low": "Few people are online",
+   "unit": "% are online",
+   "note": "World Bank"
+  },
+  "crime": {
+   "src": "level homicides",
+   "mid": 2.8,
+   "high": "Violent crime is common",
+   "low": "Violent crime is rare",
+   "unit": " homicides per 100,000 people",
+   "note": "World Bank"
+  },
+  "tourism": {
+   "src": "living tourism",
+   "mid": 4.5,
+   "high": "Visitors are a large business",
+   "low": "Visitors are a small business",
+   "unit": "% of GDP from tourism",
+   "note": "United Nations"
+  },
+  "idle": {
+   "src": "living youth_idle",
+   "mid": 18.8,
+   "high": "Many young people have no work or training",
+   "low": "Most young people work or study",
+   "unit": "% of the young",
+   "note": "International Labour Organization"
+  },
+  "slums": {
+   "src": "living slums",
+   "mid": 11.3,
+   "high": "Many people live in slums",
+   "low": "Few people live in slums",
+   "unit": "% of city dwellers",
+   "note": "United Nations"
+  },
+  "unequal": {
+   "src": "living gini",
+   "mid": 35,
+   "high": "Incomes are very unequal",
+   "low": "Incomes are fairly equal",
+   "unit": " on the Gini scale",
+   "note": "World Bank"
+  },
+  "power": {
+   "src": "living electricity",
+   "mid": 95,
+   "high": "Nearly everyone has electricity",
+   "low": "Many homes have no electricity",
+   "unit": "% have electricity",
+   "note": "World Bank"
+  },
+  "schooled": {
+   "src": "level schools",
+   "mid": 4.1,
+   "high": "Schools are well funded already",
+   "low": "Schools have little money",
+   "unit": "% of GDP for schools",
+   "note": "World Bank"
+  },
+  "cared": {
+   "src": "level health",
+   "mid": 3.2,
+   "high": "Health care is well funded already",
+   "low": "Health care has little money",
+   "unit": "% of GDP for health",
+   "note": "World Health Organization"
+  },
+  "studied": {
+   "src": "level research",
+   "mid": 0.28,
+   "high": "Research is well established",
+   "low": "There is little research to build on",
+   "unit": "% of GDP for research",
+   "note": "World Bank"
+  },
+  "supported": {
+   "src": "level transfers",
+   "mid": 8.9,
+   "high": "Many people live on benefits",
+   "low": "Few people receive benefits",
+   "unit": "% of GDP for benefits",
+   "note": "World Bank and peers"
+  },
+  "payroll": {
+   "src": "level wages",
+   "mid": 5.9,
+   "high": "The state employs many people",
+   "low": "The state employs few people",
+   "unit": "% of GDP for public pay",
+   "note": "World Bank and peers"
+  },
+  "green": {
+   "src": "level renewables",
+   "mid": 22.6,
+   "high": "Much energy is renewable already",
+   "low": "Little energy is renewable",
+   "unit": "% of energy",
+   "note": "World Bank"
+  },
+  "built": {
+   "src": "level investment",
+   "mid": 2.9,
+   "high": "The state builds a lot already",
+   "low": "The state builds little today",
+   "unit": "% of GDP for public investment",
+   "note": "World Bank and peers"
+  },
+  "smokers": {
+   "src": "living smoking",
+   "mid": 18.7,
+   "high": "Smoking is common",
+   "low": "Smoking is rare",
+   "unit": "% smoke",
+   "note": "World Health Organization"
+  },
+  "emitting": {
+   "src": "living emissions",
+   "mid": 2.5,
+   "high": "The economy burns a lot of fuel",
+   "low": "The economy burns little fuel",
+   "unit": " tonnes of carbon per person",
+   "note": "Our World in Data"
+  },
+  "jailed": {
+   "src": "living unsentenced",
+   "mid": 32,
+   "high": "Many prisoners wait for a trial",
+   "low": "Few prisoners wait for a trial",
+   "unit": "% of prisoners without a verdict",
+   "note": "United Nations"
+  },
+  "bribes": {
+   "src": "living bribery",
+   "mid": 17,
+   "high": "Bribes are common",
+   "low": "Bribes are rare",
+   "unit": "% paid a bribe",
+   "note": "United Nations"
+  },
+  "poor": {
+   "src": "poor",
+   "mid": 45,
+   "high": "Many people are poor, and food and fuel take much of what they earn",
+   "low": "Most people are well off, and food and fuel take little of what they earn",
+   "unit": " on a scale to 100",
+   "note": "Worked out from income per person: a poorer household spends more of its money on food (Engel’s law)"
+  },
+  "rooms": {
+   "src": "rooms",
+   "mid": 50,
+   "high": "There is much to catch up with",
+   "low": "The economy is among the most advanced",
+   "unit": " on a scale to 100",
+   "note": "Worked out from income per person: poorer economies can grow by catching up (Barro and Sala-i-Martin, 1992)"
+  },
+  "capacity": {
+   "src": "capacity",
+   "mid": 50,
+   "high": "The state is good at carrying things out",
+   "low": "The state is weak at carrying things out",
+   "unit": " on a scale to 100",
+   "note": "Worked out from corruption, tax take and stability. Weak states lose part of public investment (IMF, Making Public Investment More Efficient, 2015)"
+  },
+  "prices": {
+   "src": "figure inflation",
+   "mid": 5,
+   "high": "Prices are rising fast",
+   "low": "Prices are calm",
+   "unit": "% inflation",
+   "note": "The higher inflation is, the more each measure moves it"
+  },
+  "jobless": {
+   "src": "figure unemployment",
+   "mid": 6,
+   "high": "Many people are out of work",
+   "low": "Few people are out of work",
+   "unit": "% unemployment",
+   "note": "Figure of the game"
+  },
+  "voice": {
+   "src": "figure freedom",
+   "mid": 50,
+   "high": "People can speak up",
+   "low": "People cannot speak up freely",
+   "unit": " on a scale to 100",
+   "note": "World Bank, Worldwide Governance Indicators"
+  }
+ },
+ "channels": {
+  "income_tax": {
+   "approval": {
+    "taxed": 0.7
+   },
+   "growth": {
+    "taxed": 0.5
+   },
+   "balance": {
+    "take": 1
+   }
+  },
+  "business_tax": {
+   "growth": {
+    "trade": 0.3
+   },
+   "approval": {
+    "unequal": 0.8
+   },
+   "balance": {
+    "take": 1
+   }
+  },
+  "sales_tax": {
+   "approval": {
+    "poor": 0.6
+   },
+   "inflation": {
+    "spent": 0.3
+   },
+   "balance": {
+    "take": 1
+   }
+  },
+  "wealth_tax": {
+   "approval": {
+    "unequal": 1.2
+   },
+   "balance": {
+    "take": 1,
+    "unequal": 0.6
+   }
+  },
+  "tariffs": {
+   "inflation": {
+    "trade": 0.6
+   },
+   "growth": {
+    "trade": 0.7
+   },
+   "balance": {
+    "trade": 0.5
+   },
+   "unemployment": {
+    "farming": 0.2
+   }
+  },
+  "investment": {
+   "growth": {
+    "good": 1,
+    "rooms": 0.5,
+    "built": -0.15
+   },
+   "unemployment": {
+    "jobless": 0.4
+   },
+   "stability": {
+    "good": 0.5
+   },
+   "approval": {
+    "good": 0.5
+   }
+  },
+  "research": {
+   "growth": {
+    "good": 0.4,
+    "studied": 0.25
+   }
+  },
+  "energy": {
+   "inflation": {
+    "good": 0.6,
+    "green": -0.2
+   },
+   "growth": {
+    "power": -1.2
+   },
+   "approval": {
+    "poor": -0.3
+   }
+  },
+  "health": {
+   "approval": {
+    "good": 0.7,
+    "cared": -0.2,
+    "old": 0.15
+   },
+   "stability": {
+    "good": 0.7,
+    "poor": 0.3
+   },
+   "growth": {
+    "good": 0.7,
+    "cared": -0.3
+   }
+  },
+  "schools": {
+   "approval": {
+    "good": 0.5,
+    "births": 0.35
+   },
+   "growth": {
+    "good": 0.9,
+    "schooled": -0.2,
+    "rooms": 0.3
+   }
+  },
+  "universities": {
+   "approval": {
+    "internet": 0.3,
+    "idle": 0.2
+   },
+   "growth": {
+    "good": 0.6,
+    "studied": 0.1
+   }
+  },
+  "pensions": {
+   "approval": {
+    "old": 0.7
+   },
+   "balance": {
+    "old": 0.55
+   },
+   "stability": {
+    "old": 0.5
+   }
+  },
+  "support": {
+   "approval": {
+    "good": 0.4,
+    "poor": 0.5
+   },
+   "stability": {
+    "good": 0.4,
+    "poor": 0.7
+   },
+   "inflation": {
+    "poor": 0.3
+   }
+  },
+  "families": {
+   "approval": {
+    "births": 0.5,
+    "good": 0.4
+   },
+   "growth": {
+    "births": -0.5
+   }
+  },
+  "housing": {
+   "approval": {
+    "cities": 0.8,
+    "good": 0.6,
+    "slums": 0.12
+   },
+   "unemployment": {
+    "jobless": 0.4
+   },
+   "stability": {
+    "good": 0.5
+   },
+   "inflation": {
+    "cities": 0.5
+   }
+  },
+  "transport": {
+   "approval": {
+    "cities": 0.9,
+    "good": 0.5
+   },
+   "growth": {
+    "good": 0.8
+   }
+  },
+  "migration": {
+   "growth": {
+    "old": 0.4
+   },
+   "approval": {
+    "foreign": 0.15
+   },
+   "stability": {
+    "foreign": 0.3
+   },
+   "unemployment": {
+    "foreign": 0.4
+   }
+  },
+  "oversight": {
+   "integrity": {
+    "voice": 0.4
+   },
+   "stability": {
+    "bribes": 0.3
+   },
+   "growth": {
+    "bribes": 0.4
+   },
+   "approval": {
+    "bribes": 0.35
+   }
+  },
+  "liberties": {
+   "stability": {
+    "capacity": -0.5
+   },
+   "integrity": {
+    "voice": 0.3
+   }
+  },
+  "pay": {
+   "approval": {
+    "payroll": 0.6
+   },
+   "integrity": {
+    "bribes": 0.3,
+    "good": 0.3
+   },
+   "stability": {
+    "payroll": 0.5
+   },
+   "unemployment": {
+    "payroll": 0.3
+   }
+  },
+  "defence": {
+   "stability": {
+    "good": 0.5
+   }
+  },
+  "policing": {
+   "stability": {
+    "crime": 0.3,
+    "good": 0.6
+   },
+   "approval": {
+    "crime": 0.35
+   }
+  },
+  "food": {
+   "approval": {
+    "poor": 1.1
+   },
+   "inflation": {
+    "poor": 0.8
+   },
+   "stability": {
+    "poor": 1.2
+   }
+  },
+  "fuel": {
+   "approval": {
+    "poor": 0.5
+   },
+   "inflation": {
+    "poor": 0.4,
+    "emitting": 0.15
+   },
+   "stability": {
+    "poor": 1.0
+   }
+  },
+  "farms": {
+   "approval": {
+    "farming": 0.5
+   },
+   "balance": {
+    "farming": 0.3
+   },
+   "growth": {
+    "farming": 0.5,
+    "good": 0.5
+   },
+   "inflation": {
+    "poor": 0.5
+   },
+   "stability": {
+    "farming": 0.5
+   }
+  },
+  "labour": {
+   "approval": {
+    "taxed": 0.35
+   },
+   "growth": {
+    "taxed": 0.3
+   },
+   "unemployment": {
+    "taxed": 0.3
+   },
+   "inflation": {
+    "taxed": 0.2
+   }
+  },
+  "jobs": {
+   "unemployment": {
+    "good": 0.6
+   },
+   "approval": {
+    "idle": 0.4,
+    "jobless": 0.3
+   }
+  },
+  "credit": {
+   "approval": {
+    "credit": 0.5
+   },
+   "growth": {
+    "credit": 0.4
+   },
+   "inflation": {
+    "credit": 0.2
+   },
+   "unemployment": {
+    "credit": 0.3
+   }
+  },
+  "money": {
+   "growth": {
+    "credit": 0.35
+   },
+   "unemployment": {
+    "credit": 0.3
+   },
+   "approval": {
+    "credit": 0.4
+   }
+  },
+  "online": {
+   "approval": {
+    "internet": 0.8
+   },
+   "growth": {
+    "internet": -0.6,
+    "good": 0.5
+   },
+   "integrity": {
+    "internet": 0.5,
+    "good": 0.4
+   },
+   "stability": {
+    "internet": 0.4
+   },
+   "freedom": {
+    "internet": 0.3
+   }
+  },
+  "firms": {
+   "growth": {
+    "rooms": 0.3,
+    "trade": 0.15
+   },
+   "approval": {
+    "capacity": 0.1
+   }
+  },
+  "green": {
+   "growth": {
+    "emitting": 0.3
+   },
+   "inflation": {
+    "emitting": 0.25
+   },
+   "balance": {
+    "emitting": 0.3,
+    "take": 0.5
+   },
+   "approval": {
+    "rooms": -0.3
+   }
+  },
+  "oil": {
+   "approval": {
+    "rooms": -0.2
+   }
+  },
+  "tourism": {
+   "growth": {
+    "tourism": 0.5
+   },
+   "unemployment": {
+    "tourism": 0.5
+   },
+   "approval": {
+    "tourism": 0.5
+   }
+  },
+  "tobacco": {
+   "balance": {
+    "smokers": 0.5,
+    "take": 0.5
+   },
+   "approval": {
+    "smokers": 0.6
+   }
+  },
+  "justice": {
+   "integrity": {
+    "jailed": 0.25,
+    "good": 0.5
+   },
+   "stability": {
+    "jailed": 0.2,
+    "good": 0.4
+   },
+   "growth": {
+    "good": 0.5
+   }
+  },
+  "rights": {
+   "freedom": {},
+   "stability": {
+    "capacity": -0.3
+   }
+  },
+  "care": {
+   "approval": {
+    "old": 0.6,
+    "good": 0.4
+   },
+   "balance": {
+    "old": 0.4
+   },
+   "unemployment": {
+    "old": 0.3
+   }
+  },
+  "general": {}
+ },
+ "items": {
+  "levers": {
+   "income_tax": "income_tax",
+   "business_tax": "business_tax",
+   "sales_tax": "sales_tax",
+   "tariffs": "tariffs",
+   "investment": "investment",
+   "research": "research",
+   "clean_energy": "energy",
+   "health": "health",
+   "schools": "schools",
+   "pensions": "pensions",
+   "support": "support",
+   "immigration": "migration",
+   "oversight": "oversight",
+   "liberties": "liberties",
+   "public_pay": "pay",
+   "defence": "defence",
+   "policing": "policing",
+   "intelligence": "policing"
+  },
+  "policies": {
+   "fuel_relief": "fuel",
+   "tighten_money": "money",
+   "stimulus": "general",
+   "spending_cuts": "support",
+   "wealth_tax": "wealth_tax",
+   "business_tax_cut": "business_tax",
+   "infrastructure": "investment",
+   "jobs_scheme": "jobs",
+   "small_business": "firms",
+   "privatise": "firms",
+   "diversify": "firms",
+   "renewables": "energy",
+   "farm_support": "farms",
+   "health": "health",
+   "education": "schools",
+   "cash_transfers": "support",
+   "pension_reform": "pensions",
+   "housing": "housing",
+   "immigration_open": "migration",
+   "border_limits": "migration",
+   "anti_corruption": "oversight",
+   "police_reform": "policing",
+   "emergency_powers": "liberties",
+   "media_freedom": "liberties",
+   "media_control": "liberties",
+   "decentralise": "general",
+   "digital_state": "online",
+   "defence_up": "defence",
+   "defence_down": "defence",
+   "intelligence": "policing",
+   "disaster_ready": "general",
+   "veterans": "policing",
+   "fra_decentralise": "general",
+   "usa_health": "health",
+   "deu_papers": "online",
+   "jpn_hours": "labour",
+   "ind_courts": "justice",
+   "bra_tax": "firms",
+   "nga_power": "energy",
+   "chn_hukou": "migration"
+  },
+  "measures": {
+   "wealth_tax": "wealth_tax",
+   "fuel_prices": "fuel",
+   "food_prices": "food",
+   "minimum_wage": "labour",
+   "working_hours": "labour",
+   "unions": "labour",
+   "housing": "housing",
+   "rent": "housing",
+   "families": "families",
+   "universities": "universities",
+   "transport": "transport",
+   "farming": "farms",
+   "nature": "green",
+   "pollution": "green",
+   "nuclear_power": "energy",
+   "oil_gas": "oil",
+   "tourism": "tourism",
+   "small_business": "firms",
+   "banks": "credit",
+   "tech": "research",
+   "online": "online",
+   "elections": "rights",
+   "regions": "general",
+   "civil_service": "pay",
+   "privatise": "firms",
+   "drugs": "policing",
+   "alcohol_tobacco": "tobacco",
+   "guns": "policing",
+   "prisons": "policing",
+   "conscription": "defence",
+   "equality": "rights",
+   "culture": "general",
+   "disasters": "general",
+   "roads": "investment",
+   "broadband": "online",
+   "space": "research",
+   "care": "care",
+   "cyber": "general",
+   "animals": "general",
+   "integration": "migration",
+   "lobbying": "oversight",
+   "household_debt": "credit",
+   "emergency": "liberties",
+   "amnesty": "policing",
+   "nuclear_weapons": "general",
+   "foreign_aid": "general",
+   "interest": "money",
+   "spending": "general",
+   "jobs": "jobs",
+   "pension_age": "pensions",
+   "courts": "justice",
+   "basic_income": "support"
+  },
+  "projects": {
+   "rail": "investment",
+   "port": "investment",
+   "power": "energy",
+   "solar": "energy",
+   "science": "research",
+   "hospital": "health",
+   "homes": "housing",
+   "water": "health",
+   "archive": "oversight",
+   "courts": "justice",
+   "base": "defence",
+   "defence_net": "general"
+  }
+ }
+}

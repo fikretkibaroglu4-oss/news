@@ -78,15 +78,14 @@ static func behind(g: Sim, m: String) -> Array:
 		"balance":
 			out.append(["In money, a year", Fmt.money(gdp * float(c[m]) / 100.0)])
 			out.append(["Per person, a year", Fmt.per_person(g.value("income", id) * float(c[m]) / 100.0)])
-			var paid: Variant = g.data[id].get("facts", {}).get("levels", {}).get("interest", {}).get("v")
-			if paid != null: out.append(["Primary balance", Fmt.metric(m, float(c[m]) + maxf(0.0, float(paid) + SimEconomy.dearer(c, b)))])
+			out.append(["Before interest", Fmt.metric(m, float(c[m]) + SimBudget.interest(c))])
 			out.append(["Keeps the debt steady", Fmt.metric(m, SimEconomy.steady_balance(c, b))])
-			out.append(["Lenders refuse below", Fmt.metric(m, SimEconomy.lending_limit(g, id))])
+			out.append(["Lenders ask for new loans", "%s%% a year" % Fmt.num(float(c["ask"]), 1)])
+			out.append(["Nobody lends near", Fmt.metric(m, SimEconomy.lending_limit(g, id))])
 		"debt":
 			out.append(["In money", Fmt.money(gdp * float(c[m]) / 100.0)])
 			out.append(["Per person", Fmt.per_person(g.value("income", id) * float(c[m]) / 100.0)])
-			var due: Variant = g.data[id].get("facts", {}).get("levels", {}).get("interest", {}).get("v")
-			if due != null: out.append(["Interest, a year", Fmt.money(gdp * maxf(0.0, float(due) + SimEconomy.dearer(c, b)) / 100.0)])
+			out.append(["Interest, a year", "%s, at %s%%" % [Fmt.money(gdp * SimBudget.interest(c) / 100.0), Fmt.num(float(c["rate"]), 1)]])
 			out.append(["At this deficit, in a year", Fmt.metric(m, SimEconomy.debt_in(c, b, 12))])
 		"milex":
 			out.append(["In money, a year", Fmt.money(gdp * float(c[m]) / 100.0)])

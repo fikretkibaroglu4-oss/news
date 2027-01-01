@@ -63,14 +63,26 @@ static func chance(sim: Sim, id: String) -> float:
 
 
 static func move(sim: Sim, id: String, by: int) -> void:
-	sim.s["levers"][id] = at(sim, id) + by
+	var from := at(sim, id)
+	sim.s["levers"][id] = from + by
 	var title: String = sim.content["levers"][id]["title"]
+	# A step back takes away its share of what is there, whatever the country has become since. Slow influences need as long to go as to come.
+	var back := absf(float(by) / from) if from != 0 and signi(by) != signi(from) else 0.0
 	for e: Dictionary in effects(sim, id, by):
 		var lag := int(e.get("lag", 0))
-		var old: Array = (sim.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m.get("lever", "") == id and m["m"] == e["m"] and int(m["lag"]) == lag)
+		var mine: Array = (sim.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m.get("lever", "") == id and m["m"] == e["m"] and m.get("via", "") == e.get("via", ""))
+		if e.has("ramp") or e.has("fades"):
+			var k := "ramp" if e.has("ramp") else "fades"
+			var v := float(e["shift"])
+			if back > 0.0 and k == "ramp": v = -back * mine.filter(func(m: Dictionary) -> bool: return not m.has("fades")).reduce(func(sum: float, m: Dictionary) -> float: return sum + float(m["v"]), 0.0)
+			var mod := {"c": sim.s["player"], "m": e["m"], "v": v, "left": FOREVER, "lag": lag, "cause": title, "lever": id, k: int(e[k])}
+			if e.has("via"): mod["via"] = e["via"]
+			if absf(v) > 0.0001: sim.s["mods"].append(mod)
+			continue
+		var old: Array = mine.filter(func(m: Dictionary) -> bool: return int(m["lag"]) == lag and not m.has("ramp") and not m.has("fades"))
 		if old.is_empty():
 			sim.s["mods"].append({"c": sim.s["player"], "m": e["m"], "v": e["shift"], "left": FOREVER, "lag": lag, "cause": title, "lever": id})
 		else:
-			old[0]["v"] = float(old[0]["v"]) + float(e["shift"])
+			old[0]["v"] = float(old[0]["v"]) * (1.0 - back) if back > 0.0 else float(old[0]["v"]) + float(e["shift"])
 			if absf(old[0]["v"]) < 0.001:
 				sim.s["mods"].erase(old[0])
