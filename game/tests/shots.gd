@@ -39,8 +39,10 @@ func _go() -> void:
 	m.open_country("FRA")
 	await shot("02_start_selected")
 	m.start_game("FRA", 7)
-	await shot("03_first_decision")
+	await shot("03_first_briefing")
 	var e: Dictionary = m.sim.s["desk"][0]
+	m.show_view("event", e["uid"])
+	await shot("03b_event")
 	m.decide_event(e, 0, "x")
 	m.show_view("policy", m.sim.s["agenda"][0])
 	await shot("04_policy")

@@ -3,8 +3,9 @@ extends Control
 ## Window, navigation and commands. Owns the simulation and decides what each panel shows.
 
 const AUTOSAVE := "user://saves/autosave.statecraft"
-const SIDEBAR_W := 264.0
-const INSPECTOR_W := 376.0
+const SIDEBAR_W := 244.0
+const PANEL_W := 424.0
+const PANEL_WIDE := 700.0   ## the briefing, when the window has room for two columns
 const GAP := 8.0
 const BAR_H := 52.0
 const MAP_MODES := ["Relations", "Growth", "Stability"]
@@ -22,10 +23,11 @@ var map: MapView
 
 var _sidebar: Glass
 var _side_list: VBoxContainer
-var _inspector: Glass
+var _inspector: Page
 var _insp_scroll: ScrollContainer
 var _insp_body: MarginContainer
-var _title_bar: Glass
+var _bar: Glass
+var _title_bar: MarginContainer
 var _title: Txt
 var _stats: HBoxContainer
 var _tools: HBoxContainer
@@ -100,22 +102,27 @@ func _build() -> void:
 	map.empty_pressed.connect(func() -> void: map.grab_focus())
 	add_child(map)
 
+	Cover.map = map
 	_sidebar = Glass.new()
+	_sidebar.docked = true
 	_sidebar.accessibility_name = "Sidebar"
 	_side_list = UI.vbox(2)
 	var side_scroll := _scroll(UI.pad(_side_list, 10, 12, 10, 12))
 	_sidebar.add_child(side_scroll)
 	add_child(_sidebar)
 
-	_inspector = Glass.new()
+	_inspector = Page.new()
 	_inspector.accessibility_name = "Inspector"
-	_insp_body = UI.pad(Control.new(), 20, 20, 20, 24)
+	_insp_body = UI.pad(Control.new(), 24, 20, 24, 32)
 	_insp_scroll = _scroll(_insp_body)
 	_inspector.add_child(_insp_scroll)
 	add_child(_inspector)
 
-	_title_bar = Glass.new(0, 22)
-	_title = UI.text("", "Headline", "label", false)
+	_bar = Glass.new()
+	_bar.docked = true
+	add_child(_bar)
+	_title_bar = MarginContainer.new()
+	_title = UI.text("", "Title3", "label", false)
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stats = UI.hbox(UI.S1)
 	var toggle := UI.button("", "Plain", "panel-left", "Show or Hide Sidebar")
@@ -124,7 +131,7 @@ func _build() -> void:
 	add_child(_title_bar)
 
 	_tools = UI.hbox(UI.S2)
-	var group := Glass.new(0, 22)
+	var group := MarginContainer.new()
 	_search = LineEdit.new()
 	_search.placeholder_text = "Search countries"
 	_search.accessibility_name = "Search countries"
@@ -142,8 +149,7 @@ func _build() -> void:
 	group.add_child(UI.pad(UI.hbox(UI.S1, [_search, insp, more]), 6, 6, 6, 6))
 	_tools.add_child(group)
 	_end = UI.button("End Month", "Prominent")
-	_end.custom_minimum_size = Vector2(0, 44)
-	_end.add_theme_stylebox_override("focus", UI.ring(22))
+	_end.size_flags_vertical = SIZE_SHRINK_CENTER
 	_end.pressed.connect(func() -> void: run("end_month"))
 	_tools.add_child(_end)
 	add_child(_tools)
@@ -156,9 +162,12 @@ func _build() -> void:
 
 	_legend = Glass.new(0, 20)
 	add_child(_legend)
-	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, 0, 0), 0.32)}
+	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, PANEL_W, 0), 0.34)}
 	_make_commands()
-	resized.connect(_layout)
+	resized.connect(func() -> void:
+		_slide["insp"].target.y = panel_width()
+		set_process(true)
+		_layout())
 
 
 func _scroll(child: Control) -> ScrollContainer:
@@ -180,38 +189,59 @@ func _process(dt: float) -> void:
 		set_process(false)
 
 
+func panel_width() -> float:
+	return PANEL_WIDE if view == "briefing" and size.x >= 1320.0 else PANEL_W
+
+
+## Edge-to-edge sidebar, one toolbar across the top, page on the trailing side; map under everything.
 func _layout() -> void:
 	if map == null:
 		return
-	var s: float = _slide["side"].pos.x
+	var s: float = _slide["side"].pos.x if view != "start" else 0.0
 	var i: float = _slide["insp"].pos.x
-	var top := GAP
-	_sidebar.visible = s > 0.01 and view != "start"
-	_sidebar.position = Vector2(lerpf(-SIDEBAR_W - 24, GAP, s), top)
-	_sidebar.size = Vector2(SIDEBAR_W, size.y - GAP * 2)
+	var width: float = _slide["insp"].pos.y
+	var start := view == "start"
+	var top := 0.0 if start else BAR_H
+	_sidebar.visible = s > 0.01
+	_sidebar.position = Vector2(lerpf(-SIDEBAR_W - 2.0, 0.0, s), 0)
+	_sidebar.size = Vector2(SIDEBAR_W, size.y)
+	var left := maxf(0.0, _sidebar.position.x + SIDEBAR_W) if _sidebar.visible else 0.0
+	_bar.visible = not start
+	_bar.position = Vector2(left, 0)
+	_bar.size = Vector2(size.x - left, BAR_H)
 	_inspector.visible = i > 0.01
-	_inspector.position = Vector2(lerpf(size.x + 24, size.x - INSPECTOR_W - GAP, i), GAP * 2 + 44 if view != "start" else GAP)
-	_inspector.size = Vector2(INSPECTOR_W, size.y - _inspector.position.y - GAP)
-	var left := (_sidebar.position.x + SIDEBAR_W + GAP) if _sidebar.visible else GAP + (76.0 if _mac and get_window().mode != Window.MODE_FULLSCREEN else 0.0)
-	left = maxf(left, GAP)
+	_inspector.position = Vector2(lerpf(size.x + 2.0, size.x - width, i), top)
+	_inspector.size = Vector2(width, size.y - top)
 	_tools.reset_size()
-	_tools.position = Vector2(size.x - _tools.size.x - GAP, GAP)
-	_title_bar.position = Vector2(left, GAP)
+	_tools.position = Vector2(size.x - _tools.size.x - 10.0, (BAR_H - _tools.size.y) * 0.5)
+	# Keep clear of the Mac window buttons when the sidebar is hidden.
+	var buttons := 76.0 if _mac and left < 76.0 and get_window().mode != Window.MODE_FULLSCREEN else 0.0
+	_title_bar.position = Vector2(left + buttons, 0)
 	# Figures leave the toolbar, last first, when the window gets narrow. They stay in the sidebar areas.
-	var room := _tools.position.x - GAP - left - _title.get_combined_minimum_size().x - 84.0
+	var room := _tools.position.x - GAP - left - buttons - _title.get_combined_minimum_size().x - 84.0
 	for k: Control in _stats.get_children():
 		room -= k.get_combined_minimum_size().x + 4.0
 		k.visible = room > 0.0
-	_title_bar.reset_size()
+	_title_bar.size = Vector2(0, BAR_H)
 	_results.size = Vector2(300, 0)
-	_results.position = Vector2(_tools.position.x, GAP * 2 + 44)
+	_results.position = Vector2(_tools.position.x, BAR_H + GAP)
 	_legend.reset_size()
-	var right := (size.x - _inspector.position.x) if _inspector.visible else GAP
-	_legend.position = Vector2(left + maxf(0.0, (size.x - right - left - _legend.size.x) * 0.5), size.y - _legend.size.y - GAP)
-	map.insets = Rect2(left, 60, right, 56)
+	var right := (size.x - _inspector.position.x) if _inspector.visible else 0.0
+	_legend.position = Vector2(left + maxf(0.0, (size.x - right - left - _legend.size.x) * 0.5), size.y - _legend.size.y - GAP * 2)
+	map.insets = Rect2(left, top, right, 56)
 	map.set_process(true)
 	if _sheet:
 		_sheet.size = size
+
+
+## Opaque content surface. Translucency is kept for the chrome that floats over the map.
+class Page extends MarginContainer:
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED:
+			queue_redraw()
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), UI.c("page"))
+		draw_rect(Rect2(0, 0, 1, size.y), UI.c("separator"))
 
 
 # --- Views -----------------------------------------------------------------
@@ -224,14 +254,14 @@ func show_view(v: String, id := "") -> void:
 	_tools.visible = not start
 	_legend.visible = not start
 	if start:
-		_slide["insp"].jump(Vector3(1, 0, 0))
+		_slide["insp"].jump(Vector3(1, PANEL_W, 0))
 		map.select("")
 		map.set_home("")
 		map.wars = []
 		map.show_world()
 	elif v != "country":
 		map.select("")
-	_slide["insp"].target.x = 1.0
+	_slide["insp"].target = Vector3(1, panel_width(), 0)
 	set_process(true)
 	refresh()
 	_insp_scroll.scroll_vertical = 0
@@ -594,7 +624,7 @@ func start_game(id: String, seed_value := -1) -> void:
 	map_mode = 0
 	_autosave()
 	map.focus_country(id)
-	show_view("event", sim.s["desk"][0]["uid"]) if not sim.s["desk"].is_empty() else show_view("briefing")
+	show_view("briefing")
 
 
 func end_month() -> void:
@@ -767,7 +797,7 @@ func sheet(title: String, message: String, buttons: Array, body: Control = null,
 	mid.add_child(card)
 	_sheet.add_child(mid)
 	add_child(_sheet)
-	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _legend, _results]:
+	for n: Control in [map, _sidebar, _inspector, _bar, _title_bar, _tools, _legend, _results]:
 		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	main_button.grab_focus()
 	if not UI.reduce_motion:
@@ -780,7 +810,7 @@ func close_sheet() -> void:
 		return
 	_sheet.queue_free()
 	_sheet = null
-	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _legend, _results]:
+	for n: Control in [map, _sidebar, _inspector, _bar, _title_bar, _tools, _legend, _results]:
 		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	map.grab_focus()
 

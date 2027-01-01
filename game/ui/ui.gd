@@ -6,30 +6,37 @@ const S2 := 8
 const S3 := 12
 const S4 := 16
 const S6 := 24
-const RADIUS := 18.0
+const RADIUS := 16.0
 const CONTROL_H := 32
 ## name: [size, line height, weight]  (macOS text styles)
 const TYPE := {
-	"LargeTitle": [26, 32, 700], "Title1": [22, 26, 700], "Title2": [17, 22, 650], "Title3": [15, 20, 600], "Headline": [13, 17, 650],
-	"Reading": [15, 21, 400], "Body": [13, 17, 400], "Callout": [12, 16, 400], "Caption": [11, 14, 500],
+	"LargeTitle": [32, 36, 800], "Title1": [24, 28, 800], "Title2": [19, 23, 780], "Title3": [15, 19, 720], "Headline": [13, 17, 680],
+	"Reading": [15, 22, 400], "Body": [13, 17, 400], "Callout": [12, 16, 400], "Caption": [11, 14, 600],
 }
 const LIGHT := {
 	"label": Color("1c1c1e"), "secondary": Color("5b5b62"), "tertiary": Color("85858d"), "on_accent": Color.WHITE,
-	"accent": Color("1d5fd1"), "accent_hover": Color("2a6de0"), "accent_press": Color("174fae"), "accent_text": Color("1a56bf"),
-	"surface": Color("ffffff"), "glass": Color(0.975, 0.977, 0.985, 0.80), "opaque": Color("f6f6f8"), "edge": Color(1, 1, 1, 0.75), "shadow": Color(0.05, 0.08, 0.15, 0.20),
+	"accent": Color("d9163c"), "accent_hover": Color("e5294e"), "accent_press": Color("b50f30"), "accent_text": Color("c8102f"),
+	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f6f6f8"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.05, 0.08, 0.15, 0.20),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
-	"good": Color("0a6b66"), "bad": Color("ad3d0c"), "dim": Color(0.08, 0.1, 0.16, 0.28),
+	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
 	"sea": Color("cfdde8"), "land": Color("f3f1ea"), "border": Color("8f9aa6"), "coast": Color("9fb0bf"), "inert": Color("dcdcd8"), "map_text": Color("2a3037"), "map_halo": Color(1, 1, 1, 0.75),
-	"low": Color("c8590f"), "mid": Color("efece3"), "high": Color("2f6cc4"),
+	"low": Color("a8700a"), "mid": Color("efece3"), "high": Color("2f6cc4"),
 }
 const DARK := {
 	"label": Color("f4f4f6"), "secondary": Color("b2b2bb"), "tertiary": Color("85858e"), "on_accent": Color.WHITE,
-	"accent": Color("2f6be0"), "accent_hover": Color("3d78ea"), "accent_press": Color("2459c2"), "accent_text": Color("86b4ff"),
-	"surface": Color("2a2a2e"), "glass": Color(0.125, 0.13, 0.145, 0.80), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
+	"accent": Color("dc2347"), "accent_hover": Color("ea3a5c"), "accent_press": Color("b91a39"), "accent_text": Color("ff7d92"),
+	"surface": Color("2a2a2e"), "page": Color("161618"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
-	"good": Color("63d3ca"), "bad": Color("ffa274"), "dim": Color(0, 0, 0, 0.45),
+	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
 	"sea": Color("0e141a"), "land": Color("343a41"), "border": Color("0e141a"), "coast": Color("46525e"), "inert": Color("23272c"), "map_text": Color("eef1f4"), "map_halo": Color(0.05, 0.07, 0.09, 0.8),
-	"low": Color("e07a32"), "mid": Color("434a52"), "high": Color("5b97f2"),
+	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
+}
+
+## Cover art only: [light end, dark end, icon, label]. Never used for text or controls.
+const TOPICS := {
+	"economy": [Color("1b9a86"), Color("0b5d57"), "trending-up", "Economy"], "society": [Color("f0913a"), Color("c2541b"), "users", "Society"],
+	"state": [Color("6a63d8"), Color("3b3796"), "landmark", "Politics"], "security": [Color("5d7088"), Color("2b3747"), "shield", "Security"],
+	"nature": [Color("57a94f"), Color("22693f"), "globe", "Nature"], "world": [Color("3f93e6"), Color("1c55b0"), "handshake", "Diplomacy"],
 }
 
 static var dark := false
@@ -114,6 +121,7 @@ static func build_theme() -> Theme:
 		"Plain": [clear, c("fill_hover"), c("fill_press"), c("label"), c("label"), 16, 8],
 		"Link": [clear, clear, clear, c("accent_text"), c("accent_text"), 6, 0],
 		"Row": [clear, c("fill"), c("fill_press"), c("label"), c("secondary"), 10, 8],
+		"Story": [c("surface") if dark else Color("f4f4f6"), c("fill_press") if dark else Color("ececef"), c("fill_press"), c("label"), c("secondary"), 14, 0],
 		"Option": [c("fill"), c("fill_hover"), c("fill_press"), c("label"), c("secondary"), 14, 14],
 	}
 	for n: String in kinds:

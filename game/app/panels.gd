@@ -23,40 +23,86 @@ static func header(title: String, sub: String, icon := "", sub_role := "secondar
 	return UI.hbox(UI.S3, [g, t])
 
 
+static func topic_of(app: Main, kind: String, id: String) -> String:
+	if kind == "policy":
+		return app.sim.content["policies"][id]["area"]
+	return app.sim.content["events"][id].get("topic", "world")
+
+
+## Title in black, date in grey beneath, then the month as cards.
 static func briefing(app: Main) -> Control:
 	var g := app.sim
-	var r: Dictionary = g.s["report"]
-	var box := UI.vbox(UI.S4)
-	if int(g.s["month"]) == 0:
-		box.add_child(header("Your first day", "%s, %s" % [g.data[g.s["player"]]["capital"], g.date_text()]))
+	var first := int(g.s["month"]) == 0
+	var wide := app.panel_width() > 600.0
+	var box := UI.vbox(UI.S4, [UI.vbox(0, [UI.text("Briefing", "LargeTitle"), UI.text(g.date_text(), "LargeTitle", "secondary")])])
+	if first:
 		box.add_child(UI.text(_situation(app), "Reading"))
-		box.add_child(UI.text("Start with the matters that need an answer. You can make three decisions each month.", "Reading", "secondary"))
-	else:
-		box.add_child(header("What happened", g.date_text(-1)))
-		for o: Dictionary in r["outcomes"]:
-			var icon: String = {"done": "circle-check", "failed": "triangle-alert", "ignored": "minus"}[o["tone"]]
-			var role: String = {"done": "good", "failed": "bad", "ignored": "bad"}[o["tone"]]
-			var g2 := UI.glyph(icon, 16, role)
-			g2.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			box.add_child(UI.hbox(UI.S3, [g2, UI.vbox(2, [UI.text(o["title"], "Headline"), UI.text(o["text"], "Body", "secondary")])]))
-		if (r["outcomes"] as Array).is_empty():
-			box.add_child(UI.text("A month without decisions. The country moved on its own.", "Body", "secondary"))
-		box.add_child(Rows.section("What changed, and why"))
-		box.add_child(_changes(app))
-	box.add_child(Rows.section("Your goals"))
-	for goal: Dictionary in g.s["goals"]:
-		box.add_child(_goal(g, goal))
+	var desk: Array = g.s["desk"]
+	if not desk.is_empty():
+		box.add_child(Rows.section("On Your Desk", true))
+		box.add_child(story(app, "event", desk[0], true))
+		if desk.size() > 1:
+			box.add_child(_grid(desk.slice(1).map(func(e: Dictionary) -> Control: return story(app, "event", e, false)), 2 if wide and desk.size() > 2 else 1))
+	if not first:
+		box.add_child(Rows.section("What Happened in %s" % g.date_text(-1).get_slice(" ", 0)))
+		var done := []
+		for o: Dictionary in g.s["report"]["outcomes"]:
+			var tone: Array = {"done": ["circle-check", "good"], "failed": ["triangle-alert", "bad"], "ignored": ["minus", "bad"]}[o["tone"]]
+			var mark := UI.glyph(tone[0], 16, tone[1])
+			mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			done.append(UI.hbox(UI.S3, [mark, UI.vbox(2, [UI.text(o["title"], "Title3"), UI.text(o["text"], "Body", "secondary")])]))
+		if done.is_empty():
+			done.append(UI.text("A month without decisions. The country moved on its own.", "Body", "secondary"))
+		box.add_child(_grid(done, 2 if wide else 1))
+		box.add_child(Rows.section("Why Things Changed"))
+		box.add_child(_changes(app, 2 if wide else 1))
+	box.add_child(Rows.section("Your Goals"))
+	box.add_child(_grid((g.s["goals"] as Array).map(func(x: Dictionary) -> Control: return _goal(g, x)), 2 if wide else 1))
 	var news: Array = (g.s["news"] as Array).duplicate()
-	news.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["weight"]) > int(b["weight"]))
+	news.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["weight"]) > int(y["weight"]))
 	if not news.is_empty():
-		box.add_child(Rows.section("Elsewhere"))
-		for n: Dictionary in news.slice(0, 4):
-			var cell := Rows.Cell.new(UI.vbox(2, [UI.text(n["text"], "Body"), UI.text(n["cause"] + ".", "Callout", "secondary")]), "Row", 8, 6)
-			cell.accessibility_name = "%s %s" % [n["text"], n["cause"]]
-			var id: String = n["ids"][0]
-			cell.pressed.connect(func() -> void: app.open_country(id))
-			box.add_child(cell)
+		box.add_child(Rows.section("Around the World"))
+		box.add_child(_grid(news.slice(0, 4).map(func(n: Dictionary) -> Control: return _abroad(app, n)), 2 if wide else 1))
 	return box
+
+
+static func _grid(items: Array, columns: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", UI.S4)
+	grid.add_theme_constant_override("v_separation", UI.S4)
+	for i: Control in items:
+		i.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		i.size_flags_vertical = Control.SIZE_FILL
+		grid.add_child(i)
+	return grid
+
+
+## Picture, topic, headline, one line of text. The lead story is larger.
+static func story(app: Main, kind: String, e: Dictionary, lead: bool) -> Button:
+	var g := app.sim
+	var topic := topic_of(app, kind, e["id"])
+	var at := app.decision_index(kind, e["uid"])
+	var about: String = e["vars"].get("other", g.s["player"])
+	var words := UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(e["title"], "Title1" if lead else "Title3")])
+	if lead:
+		words.add_child(UI.text(e["text"], "Body", "secondary"))
+	var state := "Decided: %s" % g.s["chosen"][at]["label"] if at >= 0 else "Needs your answer"
+	words.add_child(UI.pad(UI.hbox(UI.S1, [UI.glyph("circle-check" if at >= 0 else "scroll-text", 13, "accent_text"), UI.text(state, "Caption", "accent_text")]), 0, UI.S1, 0, 0))
+	var cell := Rows.Cell.new(UI.vbox(0, [Cover.new(topic, about, 168.0 if lead else 88.0), UI.pad(words, 16, 12, 16, 14)]), "Story", 0, 0)
+	cell.accessibility_name = "%s. %s" % [e["title"], state]
+	cell.pressed.connect(func() -> void: app.show_view(kind, e["uid"]))
+	return cell
+
+
+static func _abroad(app: Main, n: Dictionary) -> Button:
+	var id: String = n["ids"][0]
+	var t := "nature" if app.sim.s["flags"].has("disaster:" + id) else ("security" if int(n["weight"]) >= 4 else "world")
+	var cell := Rows.Cell.new(UI.hbox(UI.S3, [Cover.new(t, id, 56.0, 10.0), UI.vbox(2, [UI.text(n["text"], "Title3"), UI.text(n["cause"] + ".", "Callout", "secondary")])]), "Row", 4, 4)
+	cell.accessibility_name = "%s %s" % [n["text"], n["cause"]]
+	cell.pressed.connect(func() -> void: app.open_country(id))
+	return cell
 
 
 static func _situation(app: Main) -> String:
@@ -89,11 +135,11 @@ static func _goal(g: Sim, goal: Dictionary) -> Control:
 	var icon: String = {"open": "target", "met": "circle-check", "missed": "x"}[state]
 	var gl := UI.glyph(icon, 16, {"open": "secondary", "met": "good", "missed": "bad"}[state])
 	gl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	return UI.hbox(UI.S3, [gl, UI.vbox(2, [UI.text(goal["title"] + ("" if state == "open" else (": reached" if state == "met" else ": missed")), "Headline"), UI.text(sub, "Body", "secondary")])])
+	return UI.hbox(UI.S3, [gl, UI.vbox(2, [UI.text(goal["title"] + ("" if state == "open" else (": reached" if state == "met" else ": missed")), "Title3"), UI.text(sub, "Body", "secondary")])])
 
 
 ## The metrics that moved most, each with its strongest causes.
-static func _changes(app: Main) -> Control:
+static func _changes(app: Main, columns: int) -> Control:
 	var r: Dictionary = app.sim.s["report"]
 	var rows := []
 	for m: String in ["approval", "growth", "inflation", "unemployment", "stability", "balance"]:
@@ -101,10 +147,7 @@ static func _changes(app: Main) -> Control:
 		var unit: float = {"approval": 1.0, "stability": 1.0, "growth": 0.3, "inflation": 0.35, "unemployment": 0.2, "balance": 0.3}[m]
 		rows.append([absf(d) / unit, m, d])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	var box := UI.vbox(UI.S2)
-	for row: Array in rows.slice(0, 3):
-		box.add_child(change_row(app, row[1], row[2], 2))
-	return box
+	return _grid(rows.slice(0, 4 if columns == 2 else 3).map(func(r2: Array) -> Control: return change_row(app, r2[1], r2[2], 2)), columns)
 
 
 static func causes(app: Main, m: String, n: int) -> Array:
@@ -130,7 +173,8 @@ static func change_row(app: Main, m: String, d: float, n: int) -> Control:
 static func event(app: Main, e: Dictionary) -> Control:
 	var g := app.sim
 	var ev: Dictionary = g.content["events"][e["id"]]
-	var box := UI.vbox(UI.S4, [header(e["title"], e["why"]), UI.text(e["text"], "Reading")])
+	var box := _article(topic_of(app, "event", e["id"]), e["vars"].get("other", g.s["player"]), e["title"], e["why"], e["text"])
+	box.add_child(Rows.section("Your Decision"))
 	var picked := app.decision_index("event", e["uid"])
 	var choice := -1 if picked < 0 else int(g.s["chosen"][picked]["option"])
 	var group := ButtonGroup.new()
@@ -161,11 +205,15 @@ static func event(app: Main, e: Dictionary) -> Control:
 	return box
 
 
+static func _article(topic: String, about: String, title: String, lead: String, body: String) -> VBoxContainer:
+	return UI.vbox(UI.S3, [Cover.new(topic, about, 148.0), UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
+
+
 static func policy(app: Main, pid: String) -> Control:
 	var g := app.sim
 	var p: Dictionary = g.content["policies"][pid]
 	var at := app.decision_index("policy", pid)
-	var box := UI.vbox(UI.S4, [header(p["title"], "Proposal from your cabinet"), UI.text(p["text"], "Reading")])
+	var box := _article(p["area"], g.s["player"], p["title"], "Proposal from your cabinet", p["text"])
 	var facts := UI.vbox(UI.S2, [Rows.fact("Helps", p["gain"]), Rows.fact("Costs", p["cost"]), Rows.fact("Passing it", Sim.chance_word(g.pass_chance(pid)))])
 	box.add_child(Rows.card(facts))
 	box.add_child(_act_button(app, {"kind": "policy", "id": pid, "label": p["title"]}, "Put It Forward", at))
@@ -213,7 +261,7 @@ static func diplomacy(app: Main) -> Control:
 	for id: String in g.data:
 		if id != pid:
 			rows.append([g.rel(pid, id) , id, sqrt(float(g.s["c"][id]["gdp"])) * (3.0 if id in g.data[pid]["neighbors"] else 1.0)])
-	for spec: Array in [["Closest partners", 1.0], ["Strained relations", -1.0]]:
+	for spec: Array in [["Closest Partners", 1.0], ["Strained Relations", -1.0]]:
 		var sign_: float = spec[1]
 		var top := rows.filter(func(r: Array) -> bool: return float(r[0]) * sign_ > (8.0 if sign_ > 0 else 5.0))
 		top.sort_custom(func(a: Array, b: Array) -> bool: return (float(a[0]) * sign_ + 10.0) * a[2] > (float(b[0]) * sign_ + 10.0) * b[2])

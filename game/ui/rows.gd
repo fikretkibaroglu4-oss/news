@@ -96,9 +96,8 @@ static func delta(v: float, unit: String, good_up: int, digits := 1) -> HBoxCont
 	return box
 
 
-static func section(title: String) -> Txt:
-	var t := UI.text(title, "Headline", "secondary", true)
-	return t
+static func section(title: String, accent := false) -> Control:
+	return UI.pad(UI.text(title, "Title2", "accent_text" if accent else "label"), 0, UI.S3, 0, 0)
 
 
 ## Label on the left, value on the right.
