@@ -26,3 +26,9 @@ The bar comes from the owner: 17 of 18 is not good enough. No part may be droppe
 **Cost.** Time with 2 threads on an otherwise idle machine, memory as PSS of the process at its highest, context 2048, settings as the game uses. Quality runs may use 4 threads; time is never taken from them.
 
 **Small numbers.** With 30 cases a difference of about 7 cases or fewer between two models can be chance (two-sided, 5%). Such differences are not called better or worse.
+
+## Added after the first three results, before running any of it
+Two ways to get more out of the same model, tried on part X only, for every model that fits the memory limit, results reported whatever they are:
+- `--spans`: a field can only hold words of the message. Question: how much of the failure is invention?
+- `selfcheck.py`: the model judges its own readings, shown as sentences. Useful only if AUC ≥ 0.85.
+Also `checks.py` (plain rules). Useful only if it catches ≥ 90% of wrong readings and flags ≤ 20% of right ones.

@@ -5,7 +5,7 @@ import argparse, json, math, pathlib, re, subprocess, sys, time, urllib.request,
 here = pathlib.Path(__file__).parent
 ap = argparse.ArgumentParser()
 ap.add_argument("server"); ap.add_argument("model"); ap.add_argument("out"); ap.add_argument("parts", nargs="?", default="PXMGCN")
-ap.add_argument("--budget", type=int, default=0); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--lora")
+ap.add_argument("--budget", type=int, default=0); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--lora"); ap.add_argument("--spans", action="store_true", help="X: every field must be a run of words of the message or a value of the draft, so nothing can be invented")
 a = ap.parse_args()
 with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
 cmd = [a.server + "/llama-server", "-m", a.model, "--host", "127.0.0.1", "--port", str(port), "-np", "1", "-c", "2048", "-b", "128", "-ub", "128", "--no-repack", "-cram", "0", "-t", str(a.threads), "--jinja", "--no-webui"]
@@ -37,7 +37,8 @@ def sure(system, user, yes="yes", no="no"):
     return math.log(p[yes] / p[no])
 S = {"type": "string"}
 def obj(**k): return {"type": "object", "properties": k, "required": list(k), "additionalProperties": False}
-MEASURE = obj(do={"enum": ["give", "take", "spend", "save", "forbid", "allow", "require", "limit", "take_over", "sell_off"]}, who=S, what=S, amount=S, paid_by=S, when=S, only_if=S, **{"except": S})
+def measure(s): return obj(do={"enum": ["give", "take", "spend", "save", "forbid", "allow", "require", "limit", "take_over", "sell_off"]}, who=s, what=s, amount=s, paid_by=s, when=s, only_if=s, **{"except": s})
+MEASURE = measure(S)
 X_SYS = """You turn a message from the head of government into orders as JSON. Use the words of the message. Leave a field "" if the message says nothing about it. One entry for each measure.
 kind: order; wish (a goal, but no measure); question; impossible (no government could do it).
 do: give (money or things to who), take (a tax, duty, levy or payment from who), spend (on what), save (cut spending on what), forbid, allow, require (a duty of who), limit, take_over (into public hands), sell_off.
@@ -71,6 +72,9 @@ try:
         sch = obj(kind={"enum": ["order", "wish", "question", "impossible"]}, measures={"type": "array", "items": MEASURE, "maxItems": 4}); res["X"] = []
         for c in load("extract")["cases"]:
             u = ("Draft: " + json.dumps(c["draft"]) + "\n" if "draft" in c else "") + "Message: " + c["t"]
+            if a.spans:
+                w = c["t"].split(); sp = {""} | {" ".join(w[i:j]).strip(" .,;:") for i in range(len(w)) for j in range(i + 1, min(len(w), i + 14) + 1)} | {v for m in c.get("draft", []) for v in m.values()}
+                sch = obj(kind={"enum": ["order", "wish", "question", "impossible"]}, measures={"type": "array", "items": measure({"enum": sorted(sp)}), "maxItems": 4})
             r, dt, n = chat(X_SYS, u, 420, X_SHOTS, sch); res["X"].append([c["t"], text(r), round(dt, 2), n])
     if "M" in a.parts:
         d = load("mechanism"); cs = list(d["conditions"]); sch = obj(condition={"enum": cs}, change={"enum": ["better", "worse"]}, loses={"enum": d["groups"] + ["nobody"]}); res["M"] = []
