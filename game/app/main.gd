@@ -314,7 +314,7 @@ func show_view(v: String, id := "", returning := false) -> void:
 		map.focus_pair(sim.s["player"], other)
 	elif view == "diplomacy":
 		map.show_world()
-	elif view in ["overview", "area"] and was in ["diplomacy", "country", "region"]:
+	elif view in ["overview", "area"] and (was in ["country", "region"] or not _in_sight(sim.s["player"])):
 		map.focus_country(sim.s["player"])   # back to one's own affairs
 	if start:
 		map.show_world()   # after the layout, so the Earth sits beside the card
@@ -387,6 +387,11 @@ func open_country(id: String) -> void:
 	map.select(id)
 	_reveal(id)
 	show_view("country", id)
+
+
+func _in_sight(id: String) -> bool:
+	var l: Array = map.index["countries"][id]["label"]
+	return Rect2(map.insets.position, size - map.insets.position - map.insets.size).grow(-120).has_point(map.to_screen(Vector2(l[0], l[1])))
 
 
 ## Flies only when the country is off screen or too small to see.
@@ -510,7 +515,7 @@ func move_lever(id: String, by: int) -> void:
 	if at >= 0:
 		undecide(at)
 	else:
-		decide({"kind": "lever", "id": id, "by": by, "label": "%s: %s" % [sim.content["levers"][id]["title"], SimLevers.word(sim, id, SimLevers.at(sim, id) + by).to_lower()]})
+		decide({"kind": "lever", "id": id, "by": by, "label": SimLevers.label(sim, id, SimLevers.at(sim, id) + by)})
 
 
 func decide_event(e: Dictionary, option: int, title: String) -> void:

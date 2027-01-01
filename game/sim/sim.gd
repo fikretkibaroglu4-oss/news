@@ -385,7 +385,7 @@ func _resolve(p: Dictionary) -> void:
 				SimEffects.apply(self, [{"m": "approval", "now": -1.5}], pid, {}, "Defeat in the legislature: " + String(pol["title"]))
 				s["cool"]["pol:" + String(p["id"])] = int(s["month"]) + 6
 		"lever":
-			var title := "%s: %s" % [content["levers"][p["id"]]["title"], SimLevers.word(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"])).to_lower()]
+			var title := SimLevers.label(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"]))
 			if rng.randf() < SimLevers.chance(self, p["id"]):
 				SimLevers.move(self, p["id"], int(p["by"]))
 				_outcome(title, "In force. Its effects build over the coming months.", "done")

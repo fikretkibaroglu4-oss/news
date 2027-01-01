@@ -33,6 +33,12 @@ static func word(sim: Sim, id: String, step: int) -> String:
 	return SimText.number(float(from["v"]) + float(l["step"]) * step, digits) + unit
 
 
+## Name and setting together, for plans and reports.
+static func label(sim: Sim, id: String, step: int) -> String:
+	var w := word(sim, id, step)
+	return "%s: %s" % [sim.content["levers"][id]["title"], w.left(1).to_lower() + w.substr(1)]
+
+
 static func why_not(sim: Sim, id: String, by: int) -> String:
 	var to := at(sim, id) + by
 	if absi(to) > REACH:
