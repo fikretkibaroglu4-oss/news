@@ -66,3 +66,14 @@ One line each, newest last. "Why" in brackets.
 62. Charts use one scale and one line: published years in grey, the months of the game in blue.
 63. No sound. I cannot hear what I would be adding, and silence is honest.
 64. The icon is drawn by `tools/icon/build.js` from the map's own outlines.
+65. Player feedback: nobody attacks, alliances do nothing, war has no prize. Hostile neighbours now threaten and then attack, pacts count for whoever was attacked, and the winner sets the terms.
+66. Player feedback: elections were won by sending protests. Gestures wear off (`s.stage`), and goals that are already met are no longer offered.
+67. Player feedback: more management. Ministers carry out reforms, so results vary with their skill; estimates are shown as a range. Projects are paid for over years. Briefs and war orders cost no decision, because they are settings, not acts.
+68. Choices say in words what they help and hurt. Figures come on the page of the choice.
+69. Player feedback: decisions in the player's own words, with limited local AI. The model only names the subject. Rules read direction, size and country. Anything unsure is asked back, and nothing happens without confirmation.
+70. The model is distilled, not downloaded: a general sentence model is 90 MB, this is 2.6 MB and reads a sentence in about 5 ms.
+71. Written requests for violence against people are refused in one sober sentence.
+72. Player feedback: professional, nothing that looks cheap. No jokes in texts. Sounds are recordings, quiet, four in all, and can be turned off. This replaces decision 63.
+73. Ports stand only in cities with a port: Natural Earth's list, or the country's main port named by hand.
+74. Tabular figures are off: in Inter they also widen every comma, full stop and hyphen in running text.
+75. One command checks everything (`tools/check.py`), and GitHub runs it on every push. The balance of the game has limits that fail the build like any other test.

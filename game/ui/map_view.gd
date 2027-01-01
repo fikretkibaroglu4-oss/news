@@ -15,6 +15,7 @@ var home := ""
 var hovered := ""
 var insets := Rect2()               ## x/y = left/top chrome, size = right/bottom chrome
 var wars: Array = []
+var marks: Array = []               ## what the player built, won or lost: [longitude, latitude, icon, colour role]
 var covers: Array[Rect2] = []       ## where panels float; no name is drawn half behind one
 var link := []: set = set_link      ## two countries joined by an arc, or empty
 var legend_word := func(_id: String) -> String: return ""
@@ -515,6 +516,8 @@ func _draw_overlay() -> void:
 	_draw_places("rivers", [3.0, 3.0, 4.5, 7.0], water, 11, UI.c("sea_text"), false, z, used)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
+	for m: Array in marks:
+		_badge(to_screen(Vector2(m[0], m[1])), m[2], m[3])
 	if has_focus(true):
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
 
@@ -603,12 +606,16 @@ func _draw_link() -> void:
 
 
 func _draw_war(a: String, b: String) -> void:
-	var mid := to_screen(_meeting_point(a, b))
+	_badge(to_screen(_meeting_point(a, b)), "shield", "secondary")
+
+
+## A small round sign on the ground.
+func _badge(mid: Vector2, icon: String, role: String) -> void:
 	if mid == Vector2.INF:
 		return
 	_overlay.draw_circle(mid, 9, UI.c("opaque"), true, -1, true)
 	_overlay.draw_arc(mid, 9, 0, TAU, 32, UI.c("edge"), 1.0, true)
-	_overlay.draw_texture_rect(UI.icon("shield", 11), Rect2(mid - Vector2(5.5, 5.5), Vector2(11, 11)), false, UI.c("secondary"))
+	_overlay.draw_texture_rect(UI.icon(icon, 11), Rect2(mid - Vector2(5.5, 5.5), Vector2(11, 11)), false, UI.c(role))
 
 
 ## The middle of the shared border, or halfway between the two names where there is none.

@@ -27,7 +27,3 @@ window/stretch/mode="disabled"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
-
-[audio]
-
-driver/driver="Dummy"

@@ -38,6 +38,19 @@ static func paint(app: Main) -> void:
 	if app.view != "start":
 		app.map.set_home(app.sim.s["player"])
 		app.map.wars = (app.sim.s["wars"] as Array).map(func(w: Dictionary) -> Array: return [w["a"], w["b"]])
+		# What the player has started, built, won and lost has a place on the map: [longitude, latitude, icon, colour role].
+		var g := app.sim
+		var marks := []
+		for b: Dictionary in g.s["built"]: marks.append([b["site"][1], b["site"][2], SimProjects.spec(g, b["id"])["icon"], "good"])
+		for p: Dictionary in g.s["projects"]: marks.append([p["site"][1], p["site"][2], "hammer", "accent_text"])
+		for h: Dictionary in g.s["held"]: marks.append([h["site"][1], h["site"][2], "flag", "good" if h["by"] == g.s["player"] else "bad"])
+		for w: Dictionary in g.s["wars"]:
+			if not g.s["player"] in [w["a"], w["b"]]: continue
+			var gone := SimWar.fallen(g, w)
+			for c: Array in gone["cities"]: marks.append([c[1], c[2], "flag", "good" if gone["by"] == g.s["player"] else "bad"])
+		app.map.marks = marks
+	else:
+		app.map.marks = []
 
 
 static func fill_legend(app: Main, box: Container) -> void:

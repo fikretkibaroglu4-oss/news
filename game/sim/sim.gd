@@ -6,9 +6,11 @@ extends RefCounted
 ## Every metric moves linearly toward a target made of named parts, so each monthly
 ## change can be attributed exactly to its causes (see `_move`).
 
-const STATE_VERSION := 3
+const STATE_VERSION := 4
 const FREE := 42.0   ## voice and accountability score from which elections count as free
 const MAX_DECISIONS := 3
+## 1 when more of it is better, -1 when less is.
+const BETTER := {"growth": 1, "inflation": -1, "unemployment": -1, "balance": 1, "debt": -1, "approval": 1, "stability": 1, "integrity": 1, "freedom": 1, "milex": 1, "gdp": 1, "rel": 1}
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 ## metric: [monthly adjustment rate, min, max]
 const METRICS := {
@@ -47,6 +49,7 @@ func new_game(player: String, seed_value: int) -> void:
 		"c": {}, "b": {}, "rel": {}, "links": {}, "wars": [], "mods": [], "flags": {}, "cool": {},
 		"queue": [], "desk": [], "agenda": [], "chosen": [], "levers": {}, "news": [], "report": {}, "history": [],
 		"goals": [], "world": {"oil": 0.0, "demand": 0.0, "tension": 0.0}, "office": 0, "terms": 1, "over": {}, "log": [],
+		"projects": [], "built": [], "orders": {}, "held": [], "past": [], "stage": 0.0, "vote_at": -1,
 	}
 	for id: String in data:
 		var d: Dictionary = data[id]
@@ -62,7 +65,7 @@ func new_game(player: String, seed_value: int) -> void:
 		s["b"][id] = b
 	for w: Dictionary in content.get("wars", []):
 		if data.has(w["a"]) and data.has(w["b"]):
-			s["wars"].append({"a": w["a"], "b": w["b"], "months": int(w.get("months", 1)), "front": 0.0})
+			s["wars"].append({"a": w["a"], "b": w["b"], "months": int(w.get("months", 1)), "front": 0.0, "old": true})
 			SimEffects.shift_rel(self, w["a"], w["b"], -60.0)
 	for w: Dictionary in s["wars"]:
 		for id: String in [w["a"], w["b"]]:
@@ -73,7 +76,15 @@ func new_game(player: String, seed_value: int) -> void:
 	SimParliament.setup(self)
 	s["goals"] = SimPolitics.make_goals(self)
 	_open_report()
+	_people()
 	SimDesk.prepare(self)
+
+
+## The people around a new government.
+func _people() -> void:
+	SimCabinet.setup(self)
+	SimRival.setup(self)
+	SimLegacy.setup(self)
 
 
 func date_text(offset := 0) -> String:
@@ -94,6 +105,8 @@ func restore(state: Dictionary) -> void:
 	s.erase("rng")
 	if (s["house"] as Dictionary).is_empty():
 		SimParliament.setup(self)
+	if not s.has("cabinet"):   # a game from before ministers and rivals
+		_people()
 
 
 # --- Reading --------------------------------------------------------------
@@ -254,6 +267,13 @@ func why_not(p: Dictionary) -> String:
 			return "Already decided this month."
 	if decisions_left() <= 0:
 		return "You have used all three decisions this month."
+	var same: Array = s["chosen"].filter(func(q: Dictionary) -> bool: return q["kind"] == p["kind"])
+	if p["kind"] == "rival" and not same.is_empty():
+		return "One answer a month is enough."
+	if p["kind"] == "appoint" and same.any(func(q: Dictionary) -> bool: return q["target"] == p["target"]):
+		return "Already decided this month."
+	if p["kind"] == "project" and same.size() + s["projects"].size() >= SimProjects.SLOTS:
+		return "Three projects are as many as the state can supervise."
 	if String(p["kind"]) in ["policy", "lever"]:
 		var plan: Array = content["policies"][p["id"]]["effects"] if p["kind"] == "policy" else SimLevers.effects(self, p["id"], int(p["by"]))
 		if SimEconomy.unaffordable(self, s["player"], plan):
@@ -267,6 +287,14 @@ func why_not(p: Dictionary) -> String:
 				return "Done recently. Give it time."
 		"party":
 			return SimParliament.why_not(self, int(p["id"]))
+		"own":
+			return SimOwn.why_not(self, p)
+		"rival":
+			return SimRival.why_not(self, p["id"])
+		"project":
+			return SimProjects.why_not(self, p["id"])
+		"appoint":
+			return SimCabinet.why_not(self, p["target"])
 		"lever":
 			return SimLevers.why_not(self, p["id"], int(p["by"]))
 		"action":
@@ -311,7 +339,7 @@ func pass_chance(policy_id: String) -> float:
 func passing(dispute: float) -> float:
 	if not is_democracy(s["player"]):
 		return 0.97
-	return clampf(0.42 + float(me()["approval"]) * 0.011 + seats_bonus() - dispute, 0.08, 0.98)
+	return clampf(0.42 + float(me()["approval"]) * 0.011 + seats_bonus() - dispute + (float(SimCabinet.at(self, "politics")["skill"]) - 50.0) * 0.002, 0.08, 0.98)
 
 
 ## What the balance of seats adds to the chance of a bill, or takes from it. Half the seats is neutral.
@@ -323,7 +351,9 @@ func action_chance(action_id: String, target: String) -> float:
 	var a: Dictionary = content["actions"][action_id]
 	if not a.has("accept"):
 		return 1.0
-	var v := float(a["accept"]) + rel(s["player"], target) * 0.009
+	var v := float(a["accept"]) + rel(s["player"], target) * 0.009 + (float(SimCabinet.at(self, "world")["skill"]) - 50.0) * 0.002
+	if action_id == "ceasefire":   # the side that is losing listens, and so does one that has fought for years
+		v += clampf(SimWar.front(self, target) * 0.5, -0.2, 0.5) + minf(0.25, float(SimWar.of(self, target).get("months", 0)) * 0.006)
 	var ratio := float(me()["gdp"]) / maxf(0.01, float(s["c"][target]["gdp"]))
 	v += clampf(log(ratio) * 0.05, -0.15, 0.2)
 	return clampf(v, 0.03, 0.97)
@@ -357,6 +387,7 @@ func end_month() -> Dictionary:
 			if ev.has("ignored"):
 				_outcome(e["title"], SimText.fill(self, ev["ignored"]["result"], e["vars"]), "ignored")
 				SimEffects.apply(self, ev["ignored"].get("effects", []), pid, e["vars"], "Left unanswered: " + String(e["title"]))
+	SimProjects.step(self)
 	SimWorld.step(self)
 	SimEffects.index_mods(self)
 	for id: String in data:
@@ -365,6 +396,9 @@ func end_month() -> Dictionary:
 	SimEffects.fade_relations(self)
 	SimPolitics.step(self)
 	SimPolitics.check_goals(self)
+	SimCabinet.step(self)
+	SimRival.step(self)
+	s["stage"] = float(s["stage"]) * 0.82
 	s["report"]["after"] = me().duplicate()
 	s["history"].append(_history_row())
 	s["log"].append({"month": s["month"], "chosen": s["chosen"].map(func(p: Dictionary) -> String: return String(p.get("label", p["id"])))})
@@ -372,6 +406,8 @@ func end_month() -> Dictionary:
 	s["office"] = int(s["office"]) + 1
 	if s["over"].is_empty():
 		SimDesk.prepare(self)
+	else:
+		SimLegacy.close(self)
 	return s["report"]
 
 
@@ -389,7 +425,7 @@ func _history_row() -> Dictionary:
 
 func _was_chosen(uid: String) -> bool:
 	for p: Dictionary in s["chosen"]:
-		if p["kind"] == "event" and p["id"] == uid:
+		if (p["kind"] == "event" and p["id"] == uid) or p.get("event", "") == uid:
 			return true
 	return false
 
@@ -408,22 +444,38 @@ func _resolve(p: Dictionary) -> void:
 			var branch: Dictionary = opt if good else opt["else"]
 			_outcome(e["title"], SimText.fill(self, branch["result"], e["vars"]), "done" if good else "failed")
 			SimEffects.apply(self, branch.get("effects", []), pid, e["vars"], String(e["title"]) + ": " + SimText.fill(self, opt["label"], e["vars"]))
+			SimCabinet.judge(self, opt.get("effects", []))
 		"policy":
 			var pol: Dictionary = content["policies"][p["id"]]
 			s["cool"]["pol:" + String(p["id"])] = int(s["month"]) + int(pol.get("cooldown", 18))
 			if rng.randf() < pass_chance(p["id"]):
-				_outcome(pol["title"], pol["result"], "done")
-				SimEffects.apply(self, pol["effects"], pid, {}, pol["title"])
+				var f := SimCabinet.deliver(self, pol["area"])
+				var post := SimCabinet.at(self, SimCabinet.post_of(pol["area"]))
+				_outcome(pol["title"], String(pol["result"]) + (" %s got more out of it than planned." % post["name"] if f > 1.12 else (" Under %s it fell short of the plan." % post["name"] if f < 0.88 else "")), "done")
+				SimEffects.apply(self, SimCabinet.carried_out(pol["effects"], f), pid, {}, pol["title"])
+				SimCabinet.judge(self, pol["effects"])
 			else:
 				_outcome(pol["title"], "The legislature voted it down. Support for the government was too thin to carry it.", "failed")
 				SimEffects.apply(self, [{"m": "approval", "now": -1.5}], pid, {}, "Defeat in the legislature: " + String(pol["title"]))
 				s["cool"]["pol:" + String(p["id"])] = int(s["month"]) + 6
 		"party":
 			SimParliament.seek(self, int(p["id"]))
+		"own":
+			SimOwn.resolve(self, p)
+		"rival":
+			SimRival.resolve(self, p["id"])
+		"project":
+			SimProjects.start(self, p["id"])
+			SimCabinet.judge(self, SimProjects.spec(self, p["id"])["effects"])
+		"appoint":
+			var old: String = SimCabinet.at(self, p["target"])["name"]
+			SimCabinet.appoint(self, p["target"], int(p["id"]))
+			_outcome("New %s" % SimCabinet.title(self, p["target"]).to_lower(), "%s takes over from %s." % [SimCabinet.at(self, p["target"])["name"], old], "done")
 		"lever":
 			var title := SimLevers.label(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"]))
 			if rng.randf() < SimLevers.chance(self, p["id"]):
 				SimLevers.move(self, p["id"], int(p["by"]))
+				SimCabinet.judge(self, SimLevers.effects(self, p["id"], int(p["by"])))
 				_outcome(title, "In force. Its effects build over the coming months.", "done")
 			else:
 				_outcome(title, "The legislature voted it down. You can try again.", "failed")
@@ -440,9 +492,18 @@ func resolve_action(aid: String, target: String) -> void:
 	var good := rng.randf() < action_chance(aid, target)
 	var branch: Dictionary = a if good else a["else"]
 	_outcome(title, SimText.fill(self, branch["result"], vars), "done" if good else "failed")
-	SimEffects.apply(self, branch.get("effects", []), pid, vars, title)
+	SimEffects.apply(self, applause(branch.get("effects", [])), pid, vars, title)
+	if (a.get("effects", []) as Array).any(func(e: Dictionary) -> bool: return e.get("m", "") == "approval" and float(e.get("now", 0.0)) > 0.0):
+		s["stage"] = float(s["stage"]) + 1.0
 	if good and a.has("bystanders"):
 		SimEffects.bystanders(self, pid, target, float(a["bystanders"]), title)
+
+
+## Voters tire of gestures abroad: each one in the past months makes the next worth less at home.
+func applause(effects: Array) -> Array:
+	return effects.map(func(e: Dictionary) -> Dictionary:
+		if e.get("m", "") != "approval" or e.get("to", "") == "other" or float(e.get("now", 0.0)) <= 0.0: return e
+		return e.merged({"now": float(e["now"]) / (1.0 + float(s["stage"]) * 1.5)}, true))
 
 
 ## Keep playing the same country as its next government.
@@ -452,9 +513,13 @@ func continue_as_successor() -> void:
 	s["over"] = {}
 	s["office"] = 0
 	s["terms"] = 1
-	me()["approval"] = 52.0
+	s["credit"] = 0
+	s["strain"] = 0
+	(s["flags"] as Dictionary).erase("default")   # lenders judge a new government by what it does itself
+	me()["approval"] = 49.0
 	me()["stability"] = maxf(float(me()["stability"]), 28.0)
 	s["goals"] = SimPolitics.make_goals(self)
+	_people()   # the next government brings its own ministers, and somebody new wants its job
 	SimDesk.prepare(self)
 
 
@@ -485,6 +550,8 @@ func months_to_election(id: String) -> int:
 	var e: Dictionary = data[id].get("election", {})
 	if not votes(id):
 		return 999
+	if id == s["player"] and int(s["vote_at"]) >= int(s["month"]):   # put off by a war, held once it is over
+		return int(s["vote_at"]) - int(s["month"])
 	return months_until(e, int(s["month"]))
 
 

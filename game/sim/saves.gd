@@ -71,6 +71,8 @@ static func _migrate(state: Dictionary, from: int) -> Dictionary:
 				g.merge({"since": 0, "from": float(state["b"][state["player"]].get(g["m"], g["v"]))})
 		2:   # before parliaments. The sim fills in the seats, because they come from the country data.
 			state["house"] = {}
+		3:   # before ministers, rivals, projects and war orders. The sim invents the people.
+			state.merge({"projects": [], "built": [], "orders": {}, "held": [], "past": [], "stage": 0.0, "vote_at": -1})
 		_:
 			push_error("No migration from save version %d" % from)
 	return state

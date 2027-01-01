@@ -76,7 +76,6 @@ static func font(weight: int, display := false) -> Font:
 		v.variation_opentype = {ts.name_to_tag("wght"): weight, ts.name_to_tag("opsz"): 32 if display else 14}
 		if display:
 			v.spacing_glyph = 0
-		v.opentype_features = {ts.name_to_tag("tnum"): 1}
 		_fonts[k] = v
 	return _fonts[k]
 

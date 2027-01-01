@@ -3,6 +3,8 @@ extends RefCounted
 ## Elections, the fall of governments, and the goals a government is judged on.
 ## Static functions over a Sim: the state stays in one place, `sim.s`.
 
+
+const GRACE := 10   ## months a new government is given before unrest can end it
 const GOALS := 3        ## open at once
 const DROP_COST := 2.0  ## approval points for giving up a promise
 
@@ -12,12 +14,18 @@ static func step(sim: Sim) -> void:
 	var now := int(sim.s["month"])   # the vote is counted when its own month ends
 	for id: String in sim.data:
 		var e: Dictionary = sim.data[id].get("election", {})
+		if id == pid and sim.invaded(id) and not e.is_empty() and Sim.months_until(e, now) == 0:
+			sim.s["vote_at"] = 99999   # owed: held four months after the fighting stops
 		if not sim.votes(id):
 			continue
+		if id == pid and int(sim.s["vote_at"]) == 99999:
+			sim.s["vote_at"] = now + 4
 		var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
 		var every := int(e["term"]) * 12
-		if now < at or (now - at) % every != 0:
+		var late: bool = id == pid and int(sim.s["vote_at"]) >= 0
+		if (late and now != int(sim.s["vote_at"])) or (not late and (now < at or (now - at) % every != 0)):
 			continue
+		if late: sim.s["vote_at"] = -1
 		var c: Dictionary = sim.s["c"][id]
 		var win := sim.rng.randf() < win_chance(sim, id)
 		SimParliament.vote(sim, id, "apart" if not (sim.data[id].get("renewal", {}) as Dictionary).is_empty() and win else ("kept" if win else "lost"))
@@ -27,6 +35,8 @@ static func step(sim: Sim) -> void:
 				sim.s["terms"] = int(sim.s["terms"]) + 1
 				sim._outcome("Election", "Voters returned your government to office.", "done")
 				SimEffects.bump(sim, pid, "approval", 4.0, "Election victory")
+				SimLegacy.award(sim, "Won the election", 8)
+				SimRival.setup(sim, 42.0)   # the loser goes, and somebody new steps forward
 			else:
 				end_term(sim, "election", "You lost the election", "Voters chose a new government. Approval stood at %d percent on polling day." % roundi(float(c["approval"])))
 		else:
@@ -41,7 +51,7 @@ static func step(sim: Sim) -> void:
 	var short := breaking_point(sim) - float(mine["stability"])
 	sim.s["strain"] = int(sim.s.get("strain", 0)) + 1 if short > 0.0 else 0
 	# Nobody falls overnight: the briefing warns first, and there are two months to steady things.
-	if sim.s["over"].is_empty() and int(sim.s["strain"]) > 2 and sim.rng.randf() < short * 0.02:
+	if sim.s["over"].is_empty() and int(sim.s["strain"]) > 2 and int(sim.s["office"]) >= GRACE and sim.rng.randf() < short * 0.02:
 		end_term(sim, "ousted", "Your government has fallen", "Public order had broken down and the government could no longer carry out its decisions.")
 	lenders(sim)
 
@@ -67,7 +77,8 @@ static func lenders(sim: Sim) -> void:
 static func win_chance(sim: Sim, id: String) -> float:
 	# Where voting is not free, the field tilts toward the government: it can lose, but only when it is deeply unpopular.
 	var tilt := maxf(0.0, Sim.FREE - float(sim.s["c"][id]["freedom"])) * 0.55
-	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0 + tilt) / 4.0))
+	var rival := (float(sim.s["rival"]["standing"]) - 50.0) * 0.1 if id == sim.s["player"] and sim.s.has("rival") else 0.0
+	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0 + tilt - rival) / 4.0))
 
 
 ## Stability below which a government can fall. Fragile states live with little order, so theirs is lower.
@@ -124,12 +135,16 @@ static func goal_pool(sim: Sim) -> Array:
 		pool.append([-float(c["balance"]) * 3.0, {"m": "balance", "op": ">", "v": snappedf(float(c["balance"]) * 0.6, 0.1), "title": "Cut the deficit"}])
 	if float(c["stability"]) < 85.0:
 		pool.append([60.0 - float(c["stability"]), {"m": "stability", "op": ">", "v": snappedf(float(c["stability"]) + 7.0, 1.0), "title": "Raise stability"}])
-	pool.append([12.0 - float(c["growth"]), {"m": "growth", "op": ">", "v": snappedf(maxf(1.5, float(b["growth"]) + 0.8), 0.1), "title": "Raise growth"}])
-	pool.append([5.0, {"m": "approval", "op": ">", "v": maxf(55.0, snappedf(float(b["approval"]) + 5.0, 1.0)), "title": "Raise approval"}])
+	pool.append([12.0 - float(c["growth"]), {"m": "growth", "op": ">", "v": snappedf(maxf(1.5, maxf(float(b["growth"]) + 0.8, float(c["growth"]) + 0.5)), 0.1), "title": "Raise growth"}])
+	pool.append([5.0, {"m": "approval", "op": ">", "v": minf(75.0, maxf(55.0, snappedf(maxf(float(b["approval"]), float(c["approval"])) + 5.0, 1.0))), "title": "Raise approval"}])
 	if float(c["integrity"]) < 75.0:
 		pool.append([4.0, {"m": "integrity", "op": ">", "v": snappedf(float(c["integrity"]) + 8.0, 1.0), "title": "Reduce corruption"}])
 	if float(c["freedom"]) < 75.0:
 		pool.append([3.0, {"m": "freedom", "op": ">", "v": snappedf(float(c["freedom"]) + 8.0, 1.0), "title": "Widen freedom"}])
+	# No promise that is true already, and none that was settled less than two years ago.
+	pool = pool.filter(func(x: Array) -> bool:
+		var g: Dictionary = x[1]
+		return int(sim.s["cool"].get("goal:" + String(g["m"]), -1)) <= int(sim.s["month"]) and not ((float(c[g["m"]]) < float(g["v"])) if g["op"] == "<" else (float(c[g["m"]]) > float(g["v"]))))
 	pool.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	return pool.map(func(x: Array) -> Dictionary:
 		var g: Dictionary = x[1]
@@ -185,11 +200,16 @@ static func check_goals(sim: Sim) -> void:
 			g["hold"] = int(g.get("hold", 0)) + 1
 			if int(g["hold"]) >= 3:
 				g["state"] = "met"
+				sim.s["cool"]["goal:" + String(g["m"])] = int(sim.s["month"]) + 24
+				SimLegacy.award(sim, "Promise kept: " + String(g["title"]).to_lower(), 5)
 				sim._outcome(g["title"], "Goal reached and held for three months.", "done")
 				SimEffects.bump(sim, sim.s["player"], "approval", 5.0, "Goal met: " + String(g["title"]))
 		else:
 			g["hold"] = 0
 			if int(sim.s["month"]) >= int(g["by"]):
 				g["state"] = "missed"
+				sim.s["cool"]["goal:" + String(g["m"])] = int(sim.s["month"]) + 12
+				SimLegacy.award(sim, "Promise broken: " + String(g["title"]).to_lower(), -4)
+				SimRival.shift(sim, 5.0)
 				sim._outcome(g["title"], "The deadline passed without the promised result.", "failed")
 				SimEffects.bump(sim, sim.s["player"], "approval", -5.0, "Goal missed: " + String(g["title"]))

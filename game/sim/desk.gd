@@ -13,6 +13,8 @@ static func prepare(sim: Sim) -> void:
 			due.append(q)
 	for q: Dictionary in due:
 		sim.s["queue"].erase(q)
+		if q["vars"].has("project") and SimProjects.find(sim, q["vars"]["project"]).is_empty():
+			continue   # finished or given up in the meantime
 		put(sim, q["id"], q["vars"])
 	# Dates that were already fixed on the real calendar when the game starts.
 	for eid: String in sim.content["events"]:
@@ -20,18 +22,20 @@ static func prepare(sim: Sim) -> void:
 		if ev.has("at") and int(ev["at"]) == int(sim.s["month"]) and all_true(sim, ev.get("when", []), sim.s["player"]):
 			var who: String = ev.get("vars", {}).get(sim.s["player"], "")
 			put(sim, eid, {"other": who} if sim.data.has(who) else {})
+		if ev.has("story") and int(ev["story"]) == int(sim.s["month"]) and all_true(sim, ev.get("when", []), sim.s["player"]):
+			put(sim, eid, {})
 	var rels := _player_relations(sim)
 	var pool := []
 	for eid: String in sim.content["events"]:
 		var ev: Dictionary = sim.content["events"][eid]
-		if ev.get("chained", false) or ev.has("at") or int(sim.s["cool"].get("ev:" + eid, -1)) > int(sim.s["month"]):
+		if ev.get("chained", false) or ev.has("at") or ev.has("story") or int(sim.s["cool"].get("ev:" + eid, -1)) > int(sim.s["month"]):
 			continue
 		if all_true(sim, ev.get("when", []), sim.s["player"]):
 			var vars := cast_for(sim, ev, rels)
 			if not vars.has("none"):
 				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev), eid, vars])
 	# Requests interrupt the plan, they are not the plan: about two months in three bring one.
-	var want := 1 if sim.s["month"] == 0 else int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.12)
+	var want := 1 if sim.s["month"] == 0 else int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.15)
 	while sim.s["desk"].size() < want and not pool.is_empty():
 		var i := pick(sim, pool)
 		put(sim, pool[i][1], pool[i][2])
@@ -106,6 +110,9 @@ static func all_true(sim: Sim, conds: Array, id: String) -> bool:
 
 static func test(sim: Sim, c: Array, id: String) -> bool:
 	match String(c[0]):
+		"lever": return SimLevers.at(sim, c[1]) > int(c[2]) if id == sim.s["player"] else false
+		"holds_land": return (sim.s["held"] as Array).any(func(h: Dictionary) -> bool: return h["by"] == id) == bool(c[1])
+		"rival_above": return float(SimRival.me(sim)["standing"]) > float(c[1]) if sim.s.has("rival") else false
 		"flag": return sim.s["flags"].has(c[1])
 		"no_flag": return not sim.s["flags"].has(c[1])
 		"democracy": return sim.is_democracy(id) == bool(c[1])
@@ -126,6 +133,9 @@ static func test(sim: Sim, c: Array, id: String) -> bool:
 static func pair_test(sim: Sim, c: Array, other: String) -> bool:
 	var pid: String = sim.s["player"]
 	match String(c[0]):
+		"their_land": return (sim.s["held"] as Array).any(func(h: Dictionary) -> bool: return h["by"] == pid and h["from"] == other)
+		"i_fight": return not sim.at_war(pid).is_empty()
+		"has_army": return sim.military(other) > 0.05 * sim.military(pid)
 		"no_link": return not sim.has_link(c[1], pid, other)
 		"link": return sim.has_link(c[1], pid, other)
 		"my_sanction": return sim.sanctions_by(pid, other) == pid

@@ -64,6 +64,10 @@ func fill() -> void:
 	for row: Array in suggestions():
 		grid.add_child(_tile(row[0], row[1]))
 	results.add_child(grid)
+	var best: Array = Prefs.values["best"]
+	if not best.is_empty():
+		results.add_child(Rows.section("Your Best Governments"))
+		results.add_child(Rows.list(best.slice(0, 3).map(func(b: Array) -> Control: return UI.hbox(UI.S3, [UI.vbox(1, [UI.text(SimLegacy.rank(int(b[0])), "Headline"), UI.text("%s, until %s" % [b[1], b[3]], "Callout", "secondary")]), UI.text("%d points" % int(b[0]), "Body", "secondary", false)]))))
 	results.add_child(Rows.Disclosure.new("All Countries", "all", func() -> Control: return Panels.places(app, app.matches("", 196))))
 
 

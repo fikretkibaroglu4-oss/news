@@ -9,8 +9,8 @@ const PARTS := {
 	"inflation": ["Oil prices", "Overheating economy", "Loose budget", "Sanctions", "War"],
 	"unemployment": ["Economic growth", "War"],
 	"balance": ["Tax revenue from growth", "Interest on debt", "Oil prices", "Military spending", "War"],
-	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "Large deficit", "War"],
-	"stability": ["Public mood", "Cost of living", "Jobs", "War"],
+	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "Large deficit", "War", "Opposition campaign"],
+	"stability": ["Public mood", "Cost of living", "Jobs", "War", "Opposition campaign"],
 	"integrity": [],
 	"freedom": [],
 	"milex": ["War"],
@@ -38,7 +38,7 @@ static func step(sim: Sim, id: String) -> void:
 		"growth": [
 			float(w["demand"]) * open * 1.1, float(w["oil"]) * clampf(energy * 0.12, -0.6, 2.5),
 			-0.07 * maxf(0.0, 35.0 - float(c["stability"])), -minf(4.0, hot * 0.06),
-			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)), -0.15 * excess,
+			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)), -0.3 * excess,
 			-sanction, partners(sim, id) * open, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
 		"inflation": [
 			float(w["oil"]) * 0.9, clampf(gap * 0.25, -2.0, 4.0),
@@ -53,10 +53,10 @@ static func step(sim: Sim, id: String) -> void:
 			clampf((float(b["unemployment"]) - float(c["unemployment"])) * 1.6, -14.0, 7.0),
 			-minf(9.0, float(sim.s["office"]) * 0.16) if id == sim.s["player"] else 0.0,
 			-0.7 * excess,
-			weariness],
+			weariness, SimRival.drag(sim) if id == sim.s["player"] else 0.0],
 		"stability": [
 			(float(c["approval"]) - float(b["approval"])) * 0.35, -minf(14.0, hot * 0.4),
-			minf(0.0, (float(b["unemployment"]) - float(c["unemployment"])) * 0.7), -9.0 * war_weight],
+			minf(0.0, (float(b["unemployment"]) - float(c["unemployment"])) * 0.7), -9.0 * war_weight, SimRival.plot(sim) if id == sim.s["player"] else 0.0],
 		"integrity": [], "freedom": [], "milex": [1.5 * war_weight],
 	}
 	var start := c.duplicate()

@@ -27,9 +27,12 @@ static func step(sim: Sim) -> void:
 	for war: Dictionary in sim.s["wars"].duplicate():
 		war["months"] = int(war["months"]) + 1
 		var mine: bool = war["a"] == sim.s["player"] or war["b"] == sim.s["player"]
+		var ground := SimWar.fallen(sim, war) if mine else {}
+		var o: Dictionary = SimWar.orders(sim, war["b"] if war["a"] == sim.s["player"] else war["a"]) if mine else {"stance": 1}
 		var a_str := war_strength(sim, war["a"], war["b"])
 		var b_str := war_strength(sim, war["b"], war["a"])
-		war["front"] = float(war["front"]) * 0.97 + (a_str / maxf(1e-9, a_str + b_str) - 0.5) * 0.10 + sim.rng.randfn(0.0, 0.03)
+		war["front"] = float(war["front"]) * 0.985 + (a_str / maxf(1e-9, a_str + b_str) - 0.5) * 0.13 * float(SimWar.DRIFT[o["stance"]]) + sim.rng.randfn(0.0, 0.03) * float(SimWar.LUCK[o["stance"]])
+		if mine: SimWar.report_ground(sim, war, ground)
 		if absf(float(war["front"])) >= 1.0:
 			var won: bool = float(war["front"]) > 0.0
 			settle_war(sim, war["a"] if won else war["b"], war["b"] if won else war["a"])
@@ -37,6 +40,8 @@ static func step(sim: Sim) -> void:
 			end_war(sim, war["a"], war["b"], "Exhaustion on both sides")
 	foreign_moves(sim)
 	old_quarrels(sim)
+	SimWar.menace(sim)
+	SimWar.condemn(sim)
 
 
 ## Old quarrels can turn into wars without the player. Rare, and never between two countries that both hold nuclear weapons.
@@ -99,7 +104,7 @@ static func foreign_moves(sim: Sim) -> void:
 
 
 static func deterred(sim: Sim, a: String, b: String) -> bool:
-	if sim.military(a) < sim.military(b) * 0.8 or sim.data[b].get("nuclear", false):
+	if sim.military(a) < sim.military(b) * 0.8 or sim.data[b].get("nuclear", false) or float(sim.s["c"][a]["pop"]) < float(sim.s["c"][b]["pop"]) * 0.1:
 		return true
 	var shield := sim.military(b)
 	for id: String in sim.data:
@@ -128,14 +133,18 @@ static func start_war(sim: Sim, a: String, b: String, cause: String) -> void:
 	if float(sim.data[a]["energy_exports"]) > 5.0 or float(sim.data[b]["energy_exports"]) > 5.0:
 		sim.s["world"]["oil"] = float(sim.s["world"]["oil"]) + 0.8
 	report_news(sim, "%s and %s are at war." % [sim.country_name(a), sim.country_name(b)], cause, [a, b], 6)
+	if a == sim.s["player"]: SimEffects.shift_rel(sim, a, b, -20.0)
 	for id: String in sim.data:
 		if id != a and id != b and sim.allied(id, b):
 			SimEffects.shift_rel(sim, id, a, -25.0)
 
 
-## Own forces plus a share of what allies send to the side that did not start the war.
+## Own forces, those a partner lends, and a share of what allies send to the side that did not start the war.
 static func war_strength(sim: Sim, id: String, foe: String) -> float:
-	var v := sim.military(id)
+	var v := sim.military(id) * (SimWar.effort(sim, foe) if id == sim.s["player"] else 1.0)
+	if id == sim.s["player"]:
+		for k: String in sim.s["links"]:
+			if k.begins_with("arms:"): v += sim.military(String(sim.s["links"][k]["by"])) * 0.15
 	for w: Dictionary in sim.s["wars"]:
 		if w["b"] == id and w["a"] == foe:
 			for ally: String in sim.data:
@@ -158,6 +167,11 @@ static func end_war(sim: Sim, a: String, b: String, cause: String) -> void:
 		var w: Dictionary = sim.s["wars"][i]
 		if Sim.key(w["a"], w["b"]) == Sim.key(a, b):
 			sim.s["wars"].remove_at(i)
+			var pid: String = sim.s["player"]
+			if pid in [a, b]:
+				for k: String in sim.s["links"].keys():
+					if k.begins_with("arms:") and sim.at_war(pid).is_empty(): sim.s["links"].erase(k)
+				SimWar.aftermath(sim, b if pid == a else a, float(w["front"]) * (1.0 if w["a"] == pid else -1.0))
 			SimEffects.shift_rel(sim, a, b, 18.0)
 			report_news(sim, "%s and %s agree a ceasefire." % [sim.country_name(a), sim.country_name(b)], cause, [a, b], 5)
 

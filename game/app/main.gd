@@ -45,6 +45,7 @@ var _legend: Glass
 var _sheet: Control
 var _slide: Dictionary = {}
 var commands: Commands
+var sound := Sound.new()
 
 
 func _ready() -> void:
@@ -98,6 +99,7 @@ func _restyle() -> void:
 # --- Structure -------------------------------------------------------------
 
 func _build() -> void:
+	add_child(sound)
 	map = MapView.new()
 	map.names = names.merged(REGIONS)
 	map.set_anchors_preset(PRESET_FULL_RECT)
@@ -305,7 +307,7 @@ func _counterpart() -> String:
 # --- Views -----------------------------------------------------------------
 
 ## Places in the sidebar are destinations; anything opened from them can be left again with Back.
-const PLACES := ["start", "search", "overview", "area", "diplomacy"]
+const PLACES := ["start", "search", "overview", "area", "diplomacy", "draft", "cabinet", "projects", "war"]
 
 
 func show_view(v: String, id := "", returning := false) -> void:
@@ -336,7 +338,10 @@ func show_view(v: String, id := "", returning := false) -> void:
 		map.focus_pair(sim.s["player"], other)
 	elif view == "diplomacy":
 		map.show_world()
-	elif view in ["overview", "area"] and (was in ["country", "region"] or not _in_sight(sim.s["player"])):
+	elif view == "war":
+		map.select(id)
+		map.focus_pair(sim.s["player"], id)
+	elif view in ["overview", "area", "draft", "cabinet", "projects", "project", "rival"] and (was in ["country", "region"] or not _in_sight(sim.s["player"])):
 		map.focus_country(sim.s["player"])   # back to one's own affairs
 	if start:
 		map.show_world()   # after the layout, so the Earth sits beside the card
@@ -375,6 +380,12 @@ func refresh() -> void:
 			c = Panels.overview(self) if e.is_empty() else Panels.event(self, e)
 		"policy": c = Panels.policy(self, view_id)
 		"goals": c = Panels.goals(self)
+		"draft": c = Draft.new(self)
+		"rival": c = Offices.rival(self)
+		"cabinet": c = Offices.cabinet(self)
+		"projects": c = Offices.projects(self)
+		"project": c = Offices.project(self, view_id)
+		"war": c = Offices.war(self, view_id)
 		"area": c = Panels.area(self, view_id)
 		"diplomacy": c = Panels.diplomacy(self)
 		"region": c = Panels.region(REGIONS[view_id])
@@ -459,7 +470,12 @@ func _fill_rail() -> void:
 		flag.tooltip_text = names[sim.s["player"]]
 		_rail_list.add_child(UI.pad(UI.vbox(12, [toggle, flag]), 0, 24 if commands.mac else 4, 0, 12))
 	_rail_list.add_child(_nav("Search", "search", "search"))
-	_rail_list.add_child(_nav("Overview", "house", "overview", "", str(open_desk) if open_desk > 0 else "", ["event", "goals"]))
+	_rail_list.add_child(_nav("Overview", "house", "overview", "", str(open_desk) if open_desk > 0 else "", ["event", "goals", "rival"]))
+	_rail_list.add_child(_nav("New Decision", "pen-line", "draft"))
+	_rail_list.add_child(_nav("Cabinet", "briefcase", "cabinet"))
+	_rail_list.add_child(_nav("Projects", "hammer", "projects", "", str(sim.s["projects"].size()) if not sim.s["projects"].is_empty() else "", ["project"]))
+	for foe: String in sim.at_war(sim.s["player"]):
+		_rail_list.add_child(_nav("War", "swords", "war", foe, names[foe]))
 	_rail_list.add_child(UI.pad(Rows.Line.new(), 10, 8, 10, 8))
 	var me := sim.me()
 	_rail_list.add_child(_nav("Economy", "trending-up", "area", "economy", Fmt.signed(me["growth"]) + "%"))
@@ -483,9 +499,9 @@ func _nav(title: String, icon: String, v: String, id := "", note := "", also: Ar
 	var b := Rows.Cell.new(row, "Nav", 10, 8)
 	b.toggle_mode = true
 	b.button_pressed = here
-	var says: String = {"overview": "%s waiting" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
+	var says: String = {"overview": "%s waiting" % note, "projects": "%s under way" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
 	b.accessibility_name = title + (", " + says if says != "" else "")
-	b.tooltip_text = commands.hint(id if id != "" else {"search": "find"}.get(v, v), title) if not wide else (says.left(1).to_upper() + says.substr(1))
+	b.tooltip_text = commands.hint("war" if v == "war" else (id if id != "" else {"search": "find"}.get(v, v)), title) if not wide else (says.left(1).to_upper() + says.substr(1))
 	b.set_meta("nav", v + ":" + id)
 	b.pressed.connect(func() -> void:
 		show_view(v, id)
@@ -530,6 +546,7 @@ func decide(p: Dictionary) -> void:
 	if why != "":
 		say(why)
 	else:
+		sound.play("decide")
 		say("Decided: %s. %d left this month." % [p["label"], sim.decisions_left()])
 	_keep_scroll()
 
@@ -612,7 +629,8 @@ func run(id: String) -> void:
 			if view == "start": (_insp_body.get_child(0) as StartPanel).focus_search()
 			else: show_view("search")
 		"back": go_back()
-		"overview", "goals", "diplomacy": show_view(id)
+		"overview", "goals", "diplomacy", "cabinet", "projects", "rival", "draft": show_view(id)
+		"war": show_view("war", sim.at_war(sim.s["player"])[0])
 		"economy", "society", "politics", "security": show_view("area", id)
 		"sidebar":
 			_slide["side"].target.x = 0.0 if _slide["side"].target.x > 0.5 else 1.0
@@ -633,6 +651,8 @@ func run(id: String) -> void:
 
 
 func start_game(id: String, seed_value := -1) -> void:
+	Draft.text = ""
+	Draft.results = []
 	sim.new_game(id, seed_value if seed_value >= 0 else randi())
 	map_mode = 0
 	GameFiles.autosave(self)
@@ -644,12 +664,23 @@ func end_month() -> void:
 	if not sim.s["over"].is_empty():
 		Sheets.over(self)
 		return
+	var wars_before := sim.at_war(sim.s["player"]).size()
 	sim.end_month()
+	Draft.text = ""
+	Draft.results = []
 	GameFiles.autosave(self)
 	show_view("overview")
+	_play_month(wars_before)
 	say("%s has begun." % sim.date_text())
 	if not sim.s["over"].is_empty():
 		Sheets.over(self)
+
+
+## One sound for the month.
+func _play_month(wars_before: int) -> void:
+	if sim.at_war(sim.s["player"]).size() > wars_before: sound.play("war")
+	elif not sim.s["over"].is_empty(): sound.play("over")
+	else: sound.play("month")
 
 
 func _notification(what: int) -> void:

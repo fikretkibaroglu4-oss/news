@@ -14,4 +14,6 @@ static func load_all() -> Dictionary:
 	var events: Dictionary = read_json("res://data/content/events_home.json")
 	events.merge(read_json("res://data/content/events_world.json"))
 	events.merge(read_json("res://data/content/events_calendar.json"))
-	return {"events": events, "policies": read_json("res://data/content/policies.json"), "actions": read_json("res://data/content/actions.json"), "levers": read_json("res://data/content/levers.json"), "blocs": {}, "wars": []}
+	events.merge(read_json("res://data/content/events_country.json"))
+	events.merge(read_json("res://data/content/events_office.json"))
+	return {"cabinet": read_json("res://data/content/cabinet.json"), "rivals": read_json("res://data/content/rivals.json"), "measures": read_json("res://data/content/measures.json"), "projects": read_json("res://data/content/projects.json"), "names": read_json("res://data/content/names.json"), "events": events, "policies": read_json("res://data/content/policies.json"), "actions": read_json("res://data/content/actions.json"), "levers": read_json("res://data/content/levers.json"), "blocs": {}, "wars": []}

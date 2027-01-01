@@ -46,6 +46,52 @@ func check_screen(m: Main, where: String) -> void:
 		ok(c.focus_mode != Control.FOCUS_NONE, "%s: “%s” can be reached by keyboard" % [where, said])
 
 
+## The model against sentences it was never trained on, then one decision from text to result.
+func read_decisions(m: Main) -> void:
+	var right := 0
+	var all := 0
+	var ways := 0
+	var directed := 0
+	for line in FileAccess.get_file_as_string("res://tests/decisions.txt").split("\n"):
+		if line.begins_with("#") or not " => " in line: continue
+		var said := line.get_slice(" => ", 0)
+		var want := line.get_slice(" => ", 1).split(" ")
+		var words: PackedStringArray = Reader.place(m, said)[1]
+		all += 1
+		right += int(Reader.subjects(words)[0][1] == want[0])
+		if want.size() > 1:
+			directed += 1
+			ways += int((Reader.way(words, want[0], m.sim.content["measures"].get(want[0], {}).get("against", [])) == "up") == (want[1] == "+"))
+	ok(right >= int(all * 0.9), "written decisions are understood (%d of %d)" % [right, all])
+	ok(ways >= int(directed * 0.95), "and their direction (%d of %d)" % [ways, directed])
+	print("  read %d of %d sentences, direction of %d of %d" % [right, all, ways, directed])
+	for bad: String in ["Kill the journalists", "Hang my critics", "hello", "", "asdf qwer", "😀", "Impose sanctions"]:
+		for r: Dictionary in Reader.read(m, bad): ok(r["note"] != "" or not r["sure"], "“%s” is not acted on" % bad)
+	var two := Reader.read(m, "Cut defence spending and build more affordable homes")
+	ok(two.size() == 2 and two[0]["readings"][0]["p"]["by"] == -1 and two[1]["readings"][0]["p"]["id"] == "housing", "two wishes in one sentence")
+	m.show_view("draft")
+	var page := m._insp_body.get_child(0) as Draft
+	page.field.text = "Tax the largest fortunes"
+	page.read()
+	await check_screen(m, "a written decision")
+	ok(Draft.results[0]["readings"][0]["p"]["id"] == "wealth_tax", "it is understood")
+	m.decide(Draft.results[0]["readings"][0]["p"])
+	ok(m.sim.decisions_left() == 2, "and becomes one of the three decisions")
+	m.show_view("overview")
+	await check_screen(m, "a written decision in the plan")
+	m.undecide(0)
+	# As an answer to a request: close to a prepared one, or a measure of its own.
+	var e: Dictionary = m.sim.s["desk"][0]
+	m.show_view("event", e["uid"])
+	var box := m._insp_body.find_children("*", "Draft", true, false)
+	ok(Reader.option(m.sim.fill(m.sim.content["events"][e["id"]]["options"][1]["label"], e["vars"]), m.sim.content["events"][e["id"]]["options"].map(func(o: Dictionary) -> String: return m.sim.fill(o["label"], e["vars"]))) == 1, "a prepared answer is recognised")
+	m.decide({"kind": "own", "id": "jobs", "way": "up", "size": 1.0, "words": "Create jobs.", "label": "Employment programme", "event": e["uid"]})
+	ok(m.sim._was_chosen(e["uid"]), "a written answer settles the request")
+	m.show_view("event", e["uid"])
+	await check_screen(m, "a request with a written answer")
+	m.undecide(0)
+
+
 func _go() -> void:
 	root.size = Vector2i(1440, 900)
 	GameFiles.autosave_path = "user://saves/test_ui.statecraft"
@@ -57,7 +103,7 @@ func _go() -> void:
 	for id: String in ["FRA", "TUV", "UKR", "PRK", "USA"]:
 		m.start_game(id, 4)
 		await check_screen(m, id + " briefing")
-		for v: Array in [["area", "economy"], ["area", "society"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["goals", ""], ["search", ""]]:
+		for v: Array in [["area", "economy"], ["area", "society"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["goals", ""], ["search", ""], ["cabinet", ""], ["projects", ""], ["rival", ""], ["draft", ""]]:
 			m.show_view(v[0], v[1])
 			await check_screen(m, "%s %s %s" % [id, v[0], v[1]])
 		m.show_view("event", m.sim.s["desk"][0]["uid"])
@@ -67,6 +113,32 @@ func _go() -> void:
 		for other: String in ["RUS", "DEU", "KEN"]:
 			m.open_country(other)
 			await check_screen(m, "%s looks at %s" % [id, other])
+	# A war has a page of its own.
+	m.start_game("UKR", 4)
+	m.run("war")
+	ok(m.view == "war" and m.view_id == "RUS", "the war has a page")
+	SimWar.give(m.sim, "RUS", "level", 2)
+	m.refresh()
+	await check_screen(m, "war")
+	# Decisions in the player's own words.
+	m.start_game("DEU", 4)
+	await read_decisions(m)
+	for post: String in SimCabinet.POSTS:
+		Offices.opened_post = post
+		Rows.Disclosure.opened["bench:" + post] = true
+		m.show_view("cabinet")
+		await check_screen(m, "cabinet, " + post)
+	for move: String in SimRival.moves(m.sim):
+		Offices.opened_move = move
+		m.show_view("rival")
+		await check_screen(m, "opponent, " + move)
+	m.show_view("project", SimProjects.offers(m.sim)[0])
+	await check_screen(m, "a project")
+	m.decide({"kind": "project", "id": SimProjects.offers(m.sim)[0], "label": "Building"})
+	m.end_month()
+	m.close_sheet()
+	m.show_view("projects")
+	await check_screen(m, "projects under way")
 	# The pages that open further.
 	m.start_game("DEU", 4)
 	for p: Dictionary in SimParliament.parties(m.sim, "DEU"):
@@ -156,6 +228,6 @@ func _go() -> void:
 	var left := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	ok(left == 0, "no screen parts are left in memory (%d)" % left)
 	fails += errors.count
-	print("%s test_ui" % ("PASS" if fails == 0 else "FAIL"))
-	print("%d checks, %d failures" % [checks, fails])
+	print("%s screens every_screen (%d ms)" % ["PASS" if fails == 0 else "FAIL", Time.get_ticks_msec()])
+	print("TOTAL 1 tests, %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

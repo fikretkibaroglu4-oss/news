@@ -66,6 +66,28 @@ static func apply(sim: Sim, effects: Array, id: String, vars: Dictionary, cause:
 			SimParliament.walk_out(sim, id)
 		elif e.has("war"):
 			SimWorld.start_war(sim, id, vars["other"], cause)
+		elif e.has("attacked"):   # they fired first, unless an ultimatum of yours brought it about
+			if sim.s["flags"].has("provoked:" + String(vars["other"])): SimWorld.start_war(sim, id, vars["other"], cause)
+			else: SimWorld.start_war(sim, vars["other"], id, cause)
+		elif e.has("provoke"):
+			sim.s["flags"]["provoked:" + String(vars["other"])] = int(sim.s["month"]) + 8
+		elif e.has("menace"):
+			SimWar.answer(sim, vars["other"], e["menace"])
+		elif e.has("annex"):
+			SimWar.take_land(sim, id, vars["other"])
+		elif e.has("give_back"):
+			SimWar.give_back(sim)
+		elif e.has("loyalty"):
+			var m := SimCabinet.at(sim, vars.get("post", "economy"))
+			m["loyalty"] = clampf(float(m["loyalty"]) + float(e["loyalty"]), 0.0, 100.0)
+		elif e.has("resign"):
+			SimCabinet.resign(sim, vars.get("post", "economy"))
+		elif e.has("rival"):
+			SimRival.shift(sim, float(e["rival"]))
+		elif e.has("project"):
+			SimProjects.fix(sim, vars.get("project", ""), e["project"])
+		elif e.has("legacy"):
+			SimLegacy.award(sim, cause, int(e["legacy"]))
 		elif e.has("peace"):
 			SimWorld.end_war(sim, id, vars["other"], cause)
 		elif e.has("mediate"):
@@ -109,6 +131,14 @@ static func book(sim: Sim, id: String, m: String, v: float, cause: String) -> vo
 static func shift_rel(sim: Sim, a: String, b: String, v: float) -> void:
 	var k := Sim.key(a, b)
 	sim.s["rel"][k] = clampf(float(sim.s["rel"].get(k, 0.0)) + v, -120.0, 120.0)
+
+
+## A lasting influence with one owner, such as a minister or a building site: each call replaces what that owner did before.
+static func standing(sim: Sim, owner: String, cause: String, sums: Dictionary) -> void:
+	sim.s["mods"] = (sim.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m.get("lever", "") != owner)
+	for m: String in sums:
+		if absf(float(sums[m])) > 0.001:
+			sim.s["mods"].append({"c": sim.s["player"], "m": m, "v": float(sums[m]), "left": SimLevers.FOREVER, "lag": 0, "cause": cause, "lever": owner})
 
 
 ## Running measures by country, then metric, so the country model finds its own at once.
@@ -186,6 +216,8 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 		for k: String in ["rel", "rel_foe", "allies", "everyone", "by"]:
 			if e.has(k) and (k != "by" or e.has("bloc_rel")):
 				out.append({"m": k if k != "by" else String(e["bloc_rel"]), "who": "ties", "now": float(e[k]), "later": 0.0, "months": 0, "stays": false, "p": p})
+		if e.has("rival"):
+			out.append({"m": "rival", "who": "ties", "now": float(e["rival"]), "later": 0.0, "months": 0, "stays": false, "p": p})
 		if not e.has("m"):
 			continue
 		var id := pid if who == "us" else other

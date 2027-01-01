@@ -9,6 +9,7 @@ static func settings(app: Main) -> void:
 	_choice(app, box, "Reduce motion", "motion", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Reduce transparency", "transparency", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Increase contrast", "contrast", ["auto", "on"], ["Automatic", "On"])
+	_choice(app, box, "Sound", "sound", ["on", "off"], ["On", "Off"])
 	app.sheet("Settings", "", [["Done", "Prominent", app.close_sheet]], box, 460)
 
 
@@ -70,6 +71,14 @@ static func over(app: Main) -> void:
 	var now := g.me()
 	var box := UI.vbox(UI.S4)
 	var met := (g.s["goals"] as Array).filter(func(x: Dictionary) -> bool: return x["state"] == "met").size()
+	box.add_child(Offices.record(app))
+	var place := best(app)
+	if place > 0:
+		box.add_child(UI.text("Your best government so far, in any country." if place == 1 else "Number %d of your %d governments." % [place, Prefs.values["best"].size()], "Callout", "secondary"))
+	var past: Array = g.s["past"]
+	if past.size() > 1:
+		box.add_child(Rows.section("Governments of This Game"))
+		box.add_child(Rows.list(past.map(func(p: Dictionary) -> Control: return UI.hbox(UI.S3, [UI.text("%s, %d months" % [SimLegacy.rank(int(p["points"])), int(p["months"])], "Body"), UI.text("%d points" % int(p["points"]), "Callout", "secondary", false)]))))
 	var changes := UI.vbox(UI.S2)
 	for m: String in ["approval", "growth", "inflation", "unemployment", "debt", "balance", "stability"]:
 		var d := float(now[m]) - float(first[m])
@@ -108,3 +117,15 @@ static func over(app: Main) -> void:
 		g.continue_as_successor()
 		GameFiles.autosave(app)
 		app.show_view("overview")]], scroll, 520)
+
+
+## Notes this government among the best ever led on this computer. Its place, or 0 if it made no list.
+static func best(app: Main) -> int:
+	var g := app.sim
+	var me := [SimLegacy.total(g), app.names[g.s["player"]], int(g.s["over"]["months"]), g.date_text(), int(g.s["seed"]) if g.s.has("seed") else 0]
+	var list: Array = (Prefs.values["best"] as Array).duplicate()
+	if not me in list: list.append(me)   # opening the sheet again counts once
+	list.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	list = list.slice(0, 20)
+	Prefs.put("best", list)
+	return list.find(me) + 1

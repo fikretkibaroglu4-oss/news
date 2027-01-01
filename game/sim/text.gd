@@ -42,6 +42,18 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 		put["export"] = (sim.data[pid].get("goods", []) + ["goods"])[0].replace("/", " and ")
 	if "{seats}" in text:
 		put["seats"] = "%d percent" % roundi(SimParliament.share(sim, pid) * 100.0)
+	if sim.s.has("rival"):
+		put["rival"] = sim.s["rival"]["name"]
+	if "{minister}" in text or "{post}" in text:
+		put["minister"] = SimCabinet.at(sim, vars.get("post", "economy"))["name"]
+		put["post"] = SimCabinet.title(sim, vars.get("post", "economy")).to_lower()
+	if "{project}" in text or "{site}" in text:
+		var p := SimProjects.find(sim, vars.get("project", ""))
+		put["project"] = "the building work" if p.is_empty() else "the " + String(SimProjects.spec(sim, p["id"])["title"]).to_lower()
+		put["site"] = capital(sim, pid) if p.is_empty() else p["site"][0]
+	if "{held}" in text:
+		var h: Array = (sim.s["held"] as Array).filter(func(x: Dictionary) -> bool: return x["by"] == pid)
+		put["held"] = "the occupied land" if h.is_empty() else "the land around " + String(h[0]["site"][0])
 	if vars.has("other"):
 		var o: String = vars["other"]
 		put["other"] = sim.country_name(o)
