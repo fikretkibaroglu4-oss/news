@@ -102,6 +102,10 @@ def wikidata_members():
     return sparql("wikidata_members", "VALUES ?name { " + " ".join(f'"{o}"@en' for o in ORGS) + """ } ?o rdfs:label ?name .
       { ?c p:P463 ?st . ?st ps:P463 ?o } UNION { ?o p:P527 ?st . ?st ps:P527 ?c } ?c wdt:P297 ?iso .
       OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } OPTIONAL { ?st pq:P2868|pq:P3831 ?role }""", ["name", "iso", "s", "e", "roleLabel"])
+def wikidata_capitals():
+    """Capitals in office on the start date, with where they lie."""
+    return sparql("wikidata_capitals", f"""?c wdt:P297 ?iso ; p:P36 ?st . ?st ps:P36 ?city . ?city wdt:P625 ?at . MINUS {{ ?st wikibase:rank wikibase:DeprecatedRank }}
+      OPTIONAL {{ ?st pq:P582 ?e }} OPTIONAL {{ ?st pq:P580 ?s }} ?st wikibase:rank ?rank . FILTER(!BOUND(?e) || ?e > "{START}T00:00:00Z"^^xsd:dateTime) FILTER(!BOUND(?s) || ?s < "{START}T00:00:00Z"^^xsd:dateTime)""", ["iso", "cityLabel", "at", "rank"])
 def wikidata_votes():
     """Dates of presidential elections."""
     return sparql("wikidata_votes", f"""?type rdfs:label "presidential election"@en . ?el wdt:P31/wdt:P279* ?type ; wdt:P17 ?c ; wdt:P585 ?d . ?c wdt:P297 ?iso .
@@ -109,14 +113,17 @@ def wikidata_votes():
 def ipu():
     """Dates of every parliamentary election and the length of each chamber's term."""
     base = "https://api.data.ipu.org/v1/"; val = lambda a, k: (a.get(k) or {}).get("value") if isinstance(a.get(k), dict) else a.get(k)
-    votes = {}
+    votes, rule = {}, {}
     for e in get(base + "elections?page%5Bsize%5D=3500")["data"]:
         d = (val(e["attributes"], "election_date") or {}).get("from")
-        if d: votes.setdefault(val(e["attributes"], "chamber"), []).append(d[:10])
+        if not d: continue
+        chamber = val(e["attributes"], "chamber"); votes.setdefault(chamber, []).append(d[:10])
+        parties = (val(e["attributes"], "name_of_parties_government") or {}).get("en", "")
+        if d[:10] < START and parties and d[:10] >= rule.get(chamber, ("",))[0]: rule[chamber] = (d[:10], parties)
     out = {}
     for c in get(base + "chambers?page%5Bsize%5D=400")["data"]:
         a = c["attributes"]; t = [x["value"] for x in (a.get("parliamentary_term") or []) if x.get("value")]
-        out[c["id"]] = {"kind": (val(a, "struct_parl_status") or {}).get("term"), "term": t[-1] if t else None, "elections": sorted(votes.get(c["id"], []))}
+        out[c["id"]] = {"kind": (val(a, "struct_parl_status") or {}).get("term"), "term": t[-1] if t else None, "elections": sorted(votes.get(c["id"], [])), "seats": val(a, "statutory_members_number"), "rule": rule.get(c["id"])}
     return save("ipu", base, out)
 def wb_countries():
     u = "https://api.worldbank.org/v2/country?format=json&per_page=400"
@@ -128,22 +135,32 @@ def un_votes():
     last = max(int(r["session"]) for r in rows)
     return save("un_votes", u, {"session": last, "points": {"SRB" if r["iso3c"] == "YUG" else r["iso3c"]: float(r["IdealPoint"]) for r in rows if int(r["session"]) == last}})
 def factbook():
-    """CIA World Factbook, public domain, as kept in JSON at github.com/factbook/factbook.json: who governs, and when presidents are elected."""
+    """CIA World Factbook, public domain, as kept in JSON at github.com/factbook/factbook.json. Takes the last edition before the start date,
+    so that nothing later can slip in. Text only: build.py reads the numbers out of it."""
     import html, re, tempfile
     u = "https://github.com/factbook/factbook.json"; out = {}
+    tidy = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(t or ""))).strip()
+    def texts(x):
+        """{label: text} of a field, whether it holds one text or one for each year."""
+        if not isinstance(x, dict): return {}
+        return {k: tidy(v["text"]) for k, v in x.items() if isinstance(v, dict) and v.get("text") and k != "note"} | ({"": tidy(x["text"])} if x.get("text") else {})
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run(["git", "clone", "-q", "--depth", "1", u, t + "/f"], check=True, timeout=300)
-        day = subprocess.run(["git", "-C", t + "/f", "log", "-1", "--format=%cs"], capture_output=True, text=True, check=True).stdout.strip()
+        git = lambda *a: subprocess.run(["git", "-C", t + "/f", *a], capture_output=True, text=True, check=True, timeout=300).stdout.strip()
+        subprocess.run(["git", "clone", "-q", "--shallow-since=2025-11-01", u, t + "/f"], check=True, timeout=300)
+        commit, day = git("log", "-1", "--until=" + START + "T00:00:00Z", "--format=%H %cs").split(); git("checkout", "-q", commit)
         for f in pathlib.Path(t, "f").glob("*/*.json"):
-            d = json.loads(f.read_text()); g = d.get("Government", {}); x = g.get("Executive branch", {})
+            d = json.loads(f.read_text()); g = d.get("Government", {}); x = g.get("Executive branch", {}); e = d.get("Economy", {}); m = d.get("Military and Security", {})
             tld = re.search(r"(?<![a-z])\.([a-z]{2})\b", d.get("Communications", {}).get("Internet country code", {}).get("text", ""))
-            if not tld or not x: continue
-            tidy = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(t or ""))).strip()
+            if not tld or not x and tld[1] != "ps": continue
             clean = lambda k: tidy(x.get(k, {}).get("text", ""))
-            arms = d.get("Military and Security", {}).get("Military expenditures", {})
-            out[{"uk": "GB"}.get(tld[1], tld[1].upper())] = {"state": clean("chief of state"), "government": clean("head of government"), "how": clean("election/appointment process"), "last": clean("most recent election date"), "next": clean("expected date of next election"),
-                "system": tidy(g.get("Government type", {}).get("text")), "money": tidy(d.get("Economy", {}).get("Exchange rates", {}).get("Currency", {}).get("text")), "arms": {k: tidy(v["text"]) for k, v in (arms | ({"range": {"text": arms["text"]}} if "text" in arms else {})).items() if isinstance(v, dict) and k != "note"}}
-    return save("factbook", u, {"edition": day, "countries": out})
+            arms = texts(m.get("Military expenditures")); arms = {("range" if k == "" else k): v for k, v in arms.items()}
+            houses = [texts(v) | {"kind": k} for k, v in g.items() if k.startswith("Legislative branch")]
+            out[{"uk": "GB"}.get(tld[1], tld[1].upper())] = {"state": clean("chief of state"), "government": clean("head of government"), "how": clean("election/appointment process"), "last": clean("most recent election date"), "next": clean("expected date of next election"), "result": clean("election results"), "capital": texts(g.get("Capital")),
+                "system": tidy(g.get("Government type", {}).get("text")), "money": tidy(e.get("Exchange rates", {}).get("Currency", {}).get("text")), "arms": arms, "forces": tidy(m.get("Military and security forces", {}).get("text")),
+                "budget": texts(e.get("Budget")), "debt": texts(e.get("Public debt")), "jobless": texts(e.get("Unemployment rate")), "prices": texts(e.get("Inflation rate (consumer prices)")),
+                "goods": tidy(e.get("Exports - commodities", {}).get("text")), "buyers": tidy(e.get("Exports - partners", {}).get("text")), "sellers": tidy(e.get("Imports - partners", {}).get("text")), "industries": tidy(e.get("Industries", {}).get("text")),
+                "health": texts(d.get("People and Society", {}).get("Health expenditure")), "schools": texts(d.get("People and Society", {}).get("Education expenditure")), "houses": houses}
+    return save("factbook", u + "/tree/" + commit, {"edition": day, "countries": out})
 def protocol():
     """UN Protocol list of heads of state and government, as text."""
     u = "https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf"
@@ -159,6 +176,6 @@ if __name__ == "__main__":
         except Exception as e: print("FAILED", f.__name__, *a[:1], str(e)[-160:], flush=True); return 1
     jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)] + [(un, k, c) for k, c in UN.items() if want("un_", k)]
     with cf.ThreadPoolExecutor(4) as pool: bad = sum(pool.map(lambda j: run(*j), jobs))
-    for f in (wb_countries, ipu, un_votes, factbook, protocol, wikidata_offices, wikidata_members, wikidata_votes, wikidata):
+    for f in (wb_countries, ipu, un_votes, factbook, protocol, wikidata_offices, wikidata_members, wikidata_capitals, wikidata_votes, wikidata):
         if f.__name__ in only or not only and not (OUT / f"{'un_protocol' if f is protocol else f.__name__}.json").exists(): bad += run(f)
     sys.exit(bad > 0)

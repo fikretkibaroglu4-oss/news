@@ -110,7 +110,10 @@ static func test(sim: Sim, c: Array, id: String) -> bool:
 		"no_flag": return not sim.s["flags"].has(c[1])
 		"democracy": return sim.is_democracy(id) == bool(c[1])
 		"parliamentary": return (sim.data[id].get("election", {}).get("office", "") == "parliament") == bool(c[1])
+		"partner": return (SimParliament.partner(sim, id) >= 0) == bool(c[1])
+		"parties": return SimParliament.known(sim, id) == bool(c[1])
 		"own_money": return bool(sim.data[id].get("own_money", true)) == bool(c[1])
+		"invaded": return sim.invaded(id) == bool(c[1])
 		"is_not": return not id in c[1]
 		"coastal": return bool(sim.data[id]["coastal"]) == bool(c[1])
 		"is": return id in c[1]
@@ -131,6 +134,9 @@ static func pair_test(sim: Sim, c: Array, other: String) -> bool:
 		"not_allied": return not sim.allied(pid, other)
 		"at_war": return not sim.at_war(other).is_empty()
 		"needs_aid": return sim.value("income", other) < 12000.0 or sim.s["flags"].has("disaster:" + other) or sim.invaded(other)
+		"upstream": return other in sim.data[pid].get("upstream", [])
+		"other_free": return sim.is_democracy(other) == bool(c[1])
+		"trades": return sim.trade_share(pid, other) >= float(c[1])
 		"other_flag": return sim.s["flags"].has(String(c[1]) + ":" + other)
 		"is_not": return not (other in c[1])
 		"great_power": return float(sim.s["c"][other]["gdp"]) > 1000.0 and bool(sim.data[other].get("nuclear", false))
@@ -139,6 +145,16 @@ static func pair_test(sim: Sim, c: Array, other: String) -> bool:
 			return other in sim.data[pid]["neighbors"] or (float(sim.me()["gdp"]) * float(sim.me()["milex"]) > 1000.0 and sim.military(pid) > sim.military(other) * 0.3)
 	push_error("Unknown pair test %s" % c)
 	return false
+
+
+static func _partners(sim: Sim, side: String) -> Array:
+	return (sim.data[sim.s["player"]].get(side, []) as Array).map(func(p: Array) -> String: return p[0])
+
+
+static func _sold(list: Array, id: String) -> float:
+	for p: Array in list:
+		if p[0] == id: return float(p[1])
+	return 0.0
 
 
 ## The player's relation with everyone, worked out once a month because every event with a partner asks for it.
@@ -155,13 +171,17 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 		return {}
 	var pid: String = sim.s["player"]
 	var pool := []
-	for id: String in sim.data:
+	var foes_now := sim.at_war(pid)
+	# Only neighbours, customers, suppliers or enemies can be meant by some events: no need to look at the whole world.
+	var ids: Array = {"neighbor": sim.data[pid]["neighbors"], "tense_neighbor": sim.data[pid]["neighbors"], "coastal_neighbor": sim.data[pid]["neighbors"], "attacked_neighbor": sim.data[pid]["neighbors"], "enemy": foes_now,
+		"buyer": _partners(sim, "buyers"), "seller": _partners(sim, "sellers")}.get(ev["cast"], sim.data.keys())
+	for id: String in ids:
 		if id == pid:
 			continue
 		var r: float = rels[id]
 		if r > float(ev.get("max_rel", 100.0)) or r < float(ev.get("min_rel", -100.0)):
 			continue
-		if ev["cast"] != "enemy" and id in sim.at_war(pid):
+		if ev["cast"] != "enemy" and id in foes_now:
 			continue   # countries at war with each other do not trade, ask favours or quarrel over fish
 		if not (ev.get("pair", []) as Array).all(func(c: Array) -> bool: return pair_test(sim, c, id)):
 			continue
@@ -175,7 +195,9 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 			"friend": w = maxf(0.0, r - 25.0) * size
 			"power": w = size * size if float(sim.s["c"][id]["gdp"]) > 1000.0 else 0.0
 			"coastal_neighbor": w = 1.0 if near and sim.data[id]["coastal"] else 0.0
-			"enemy": w = 1.0 if id in sim.at_war(pid) else 0.0
+			"buyer": w = _sold(sim.data[pid].get("buyers", []), id)
+			"seller": w = _sold(sim.data[pid].get("sellers", []), id)
+			"enemy": w = 1.0
 			"sanctioner": w = 1.0 if sim.sanctions_by(pid, id) == id else 0.0
 			"struck": w = (3.0 if near else 1.0) if sim.s["flags"].has("disaster:" + id) else 0.0
 			"attacked_neighbor": w = 1.0 if near and sim.invaded(id) else 0.0

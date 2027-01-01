@@ -6,7 +6,7 @@ extends RefCounted
 ## Every metric moves linearly toward a target made of named parts, so each monthly
 ## change can be attributed exactly to its causes (see `_move`).
 
-const STATE_VERSION := 2
+const STATE_VERSION := 3
 const FREE := 42.0   ## voice and accountability score from which elections count as free
 const MAX_DECISIONS := 3
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -22,12 +22,19 @@ var content: Dictionary    ## {events, policies, levers, actions}
 var s: Dictionary
 var rng := RandomNumberGenerator.new()
 var mods_by: Dictionary = {}
+var _trade: Dictionary = {}    ## id -> {partner: percent of its trade}; follows from the data, so it is not saved
 var _base: Dictionary = {}     ## relations at the start, by pair; follows from the data, so it is not saved
 
 
 func _init(static_data: Dictionary, game_content: Dictionary) -> void:
 	data = static_data
 	content = game_content
+	for id: String in data:
+		var t := {}
+		for side: String in ["buyers", "sellers"]:
+			for p: Array in data[id].get(side, []):
+				t[p[0]] = float(t.get(p[0], 0.0)) + float(p[1]) * 0.5
+		_trade[id] = t
 
 
 # --- Lifecycle ------------------------------------------------------------
@@ -63,6 +70,7 @@ func new_game(player: String, seed_value: int) -> void:
 	for p: Array in content.get("pacts", []):
 		if data.has(p[0]) and data.has(p[1]):
 			s["links"]["defence:" + key(p[0], p[1])] = {"by": p[0], "since": 0}
+	SimParliament.setup(self)
 	s["goals"] = SimPolitics.make_goals(self)
 	_open_report()
 	SimDesk.prepare(self)
@@ -84,6 +92,8 @@ func restore(state: Dictionary) -> void:
 	rng.seed = int(String(s["seed"]))
 	rng.state = int(String(s["rng"]))
 	s.erase("rng")
+	if (s["house"] as Dictionary).is_empty():
+		SimParliament.setup(self)
 
 
 # --- Reading --------------------------------------------------------------
@@ -118,7 +128,7 @@ func base_rel(a: String, b: String) -> float:
 	return _base[k]
 
 
-const TENSION := {"clash": -62.0, "standoff": -48.0}
+const TENSION := {"clash": -62.0, "standoff": -48.0, "rift": -24.0}
 
 
 func _affinity(a: String, b: String) -> float:
@@ -155,7 +165,7 @@ func affinity_parts(a: String, b: String) -> Array:
 		if key(t["a"], t["b"]) == key(a, b):
 			var sum := 0.0
 			for part: Array in out: sum += float(part[1])
-			out.append(["Conflict in 2025" if t["level"] == "clash" else "Standing dispute", minf(sum, 8.0) - sum + float(TENSION[t["level"]])])
+			out.append([t.get("what", "Standing dispute"), minf(sum, 8.0) - sum + float(TENSION[t["level"]])])
 	return out
 
 
@@ -165,6 +175,11 @@ func _taking_sides(a: String, b: String) -> float:
 		if w["a"] == b and w["b"] != a and data.has(w["b"]):
 			return -2.0 * maxf(0.0, _affinity(a, w["b"]) - _affinity(a, b))
 	return 0.0
+
+
+## Percent of `a`'s foreign trade that is done with `b`. Only the largest partners are published; the rest count as small.
+func trade_share(a: String, b: String) -> float:
+	return float(_trade[a].get(b, 1.0))
 
 
 func has_link(kind: String, a: String, b: String) -> bool:
@@ -250,6 +265,8 @@ func why_not(p: Dictionary) -> String:
 		"policy":
 			if not (p["id"] in s["agenda"]):
 				return "Done recently. Give it time."
+		"party":
+			return SimParliament.why_not(self, int(p["id"]))
 		"lever":
 			return SimLevers.why_not(self, p["id"], int(p["by"]))
 		"action":
@@ -285,14 +302,21 @@ func desk_item(uid: String) -> Dictionary:
 	return {}
 
 
-## Chance that a policy clears the legislature. Autocracies rarely refuse the leader.
+## Chance that a policy clears the legislature: public support, the seats behind you, and how divisive it is. Autocracies rarely refuse the leader.
 func pass_chance(policy_id: String) -> float:
 	var p: Dictionary = content["policies"][policy_id]
 	return 1.0 if p.get("executive", false) else passing(float(p.get("dispute", 0.0)))
 
 
 func passing(dispute: float) -> float:
-	return clampf(0.42 + float(me()["approval"]) * 0.011 - dispute, 0.1, 0.98) if is_democracy(s["player"]) else 0.97
+	if not is_democracy(s["player"]):
+		return 0.97
+	return clampf(0.42 + float(me()["approval"]) * 0.011 + seats_bonus() - dispute, 0.08, 0.98)
+
+
+## What the balance of seats adds to the chance of a bill, or takes from it. Half the seats is neutral.
+func seats_bonus() -> float:
+	return 0.7 * (clampf(SimParliament.share(self, s["player"]), 0.2, 0.75) - 0.5)
 
 
 func action_chance(action_id: String, target: String) -> float:
@@ -394,6 +418,8 @@ func _resolve(p: Dictionary) -> void:
 				_outcome(pol["title"], "The legislature voted it down. Support for the government was too thin to carry it.", "failed")
 				SimEffects.apply(self, [{"m": "approval", "now": -1.5}], pid, {}, "Defeat in the legislature: " + String(pol["title"]))
 				s["cool"]["pol:" + String(p["id"])] = int(s["month"]) + 6
+		"party":
+			SimParliament.seek(self, int(p["id"]))
 		"lever":
 			var title := SimLevers.label(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"]))
 			if rng.randf() < SimLevers.chance(self, p["id"]):
@@ -422,6 +448,7 @@ func resolve_action(aid: String, target: String) -> void:
 ## Keep playing the same country as its next government.
 func continue_as_successor() -> void:
 	assert(not s["over"].is_empty())
+	if ousted(): SimParliament.form(self, s["player"])
 	s["over"] = {}
 	s["office"] = 0
 	s["terms"] = 1
@@ -429,6 +456,11 @@ func continue_as_successor() -> void:
 	me()["stability"] = maxf(float(me()["stability"]), 28.0)
 	s["goals"] = SimPolitics.make_goals(self)
 	SimDesk.prepare(self)
+
+
+## Whether the government fell without a vote, in a way that puts other parties in charge. After a lost vote the seats have been redrawn already.
+func ousted() -> bool:
+	return s["over"]["kind"] != "election" and SimParliament.known(self, s["player"])
 
 
 func value(what: String, id: String) -> float:
@@ -443,6 +475,7 @@ func value(what: String, id: String) -> float:
 		"neighbors": return float(data[id]["neighbors"].size())
 		"overinflation": return float(s["c"][id]["inflation"]) - maxf(4.0, float(s["b"][id]["inflation"]))
 		"slump": return float(s["b"][id]["growth"]) - float(s["c"][id]["growth"])
+		"seats": return SimParliament.share(self, id) * 100.0
 		"sanctions": return SimEconomy.sanction_load(self, id)
 		"to_election": return float(months_to_election(id))
 	return float(s["c"][id][what])
@@ -452,10 +485,15 @@ func months_to_election(id: String) -> int:
 	var e: Dictionary = data[id].get("election", {})
 	if not votes(id):
 		return 999
+	return months_until(e, int(s["month"]))
+
+
+## Months from `month` to the next date of a vote that returns every `term` years.
+static func months_until(e: Dictionary, month: int) -> int:
 	var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
-	while at < int(s["month"]):
+	while at < month:
 		at += int(e["term"]) * 12
-	return at - int(s["month"])
+	return at - month
 
 
 ## No vote is held while another army is attacking.

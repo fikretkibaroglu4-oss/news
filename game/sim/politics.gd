@@ -20,6 +20,7 @@ static func step(sim: Sim) -> void:
 			continue
 		var c: Dictionary = sim.s["c"][id]
 		var win := sim.rng.randf() < win_chance(sim, id)
+		SimParliament.vote(sim, id, "apart" if not (sim.data[id].get("renewal", {}) as Dictionary).is_empty() and win else ("kept" if win else "lost"))
 		if id == pid:
 			sim.s["report"]["election"] = win
 			if win:
@@ -34,6 +35,7 @@ static func step(sim: Sim) -> void:
 				SimEffects.shift_rel(sim, id, pid, sim.rng.randf_range(-8.0, 8.0))
 			SimWorld.report_news(sim, "%s: the government %s." % [sim.country_name(id), "wins re-election" if win else "loses the election"],
 				"Approval was %d percent" % roundi(float(c["approval"])) if win else "Voters wanted a change", [id], 2 + int(float(c["gdp"]) > 1500.0))
+	SimParliament.step(sim)
 	var mine: Dictionary = sim.me()
 	# Fragile states live with little order; what topples a government is a fall below what people are used to.
 	var short := breaking_point(sim) - float(mine["stability"])
@@ -52,9 +54,13 @@ static func lenders(sim: Sim) -> void:
 	if int(sim.s["credit"]) <= 3:
 		return
 	sim.s["credit"] = 0
-	sim.s["flags"]["rescue"] = int(sim.s["month"]) + 24
+	if sim.s["flags"].has("default"):   # nobody is trusted with a second rescue
+		end_term(sim, "ousted", "Your government has fallen", "Lenders stopped for the second time in five years. The price of another rescue was a new government.")
+		return
+	sim.s["flags"]["rescue"] = int(sim.s["month"]) + 18
+	sim.s["flags"]["default"] = int(sim.s["month"]) + 60
 	sim._outcome("Lenders stop lending", "The government could not sell its bonds. Spending was cut at once as the price of a rescue.", "failed")
-	SimEffects.apply(sim, [{"m": "balance", "shift": over + 4.0, "for": 24}, {"m": "growth", "shift": -3.0, "for": 12}, {"m": "unemployment", "shift": 2.0, "for": 18}, {"m": "approval", "now": -12.0}, {"m": "stability", "now": -6.0}], pid, {}, "Lenders stop lending")
+	SimEffects.apply(sim, [{"m": "balance", "shift": over + 4.0, "for": 24}, {"m": "growth", "shift": -3.0, "for": 12}, {"m": "unemployment", "shift": 2.0, "for": 18}, {"m": "approval", "now": -12.0}, {"m": "approval", "shift": -10.0, "for": 24}, {"m": "stability", "now": -6.0}], pid, {}, "Lenders stop lending")
 
 
 ## How likely the sitting government is to win a vote held today.
@@ -80,7 +86,7 @@ static func warnings(sim: Sim) -> Array:
 		out.append(["Order is wearing thin", "A little less stability and the government would be in danger.", "security", true])
 	var room := float(sim.me()["balance"]) - SimEconomy.lending_limit(sim, pid)
 	if room < 0.0:
-		out.append(["Lenders are losing patience", "The deficit is larger than they will finance. Cut it within %d months or they will stop." % maxi(1, 4 - int(sim.s.get("credit", 0))), "economy", true])
+		out.append(["Lenders are losing patience", "The deficit is larger than they will finance. Cut it within %d months or %s" % [maxi(1, 4 - int(sim.s.get("credit", 0))), "your government will fall." if sim.s["flags"].has("default") else "they will stop."], "economy", true])
 	elif room < 1.5:
 		out.append(["Borrowing is near its limit", "Lenders will finance a deficit of about %s of GDP." % SimText.percent(-SimEconomy.lending_limit(sim, pid)), "economy", false])
 	var left := sim.months_to_election(pid)
@@ -88,6 +94,9 @@ static func warnings(sim: Sim) -> Array:
 		var when := "this month" if left == 0 else "in %d month%s" % [left, "" if left == 1 else "s"]
 		var odds := win_chance(sim, pid)
 		out.append(["Election " + when, "On today’s approval, winning is %s." % Sim.chance_word(odds).to_lower(), "politics", odds < 0.4])
+	var renewal := SimParliament.months_to_renewal(sim, pid)
+	if renewal <= 6:
+		out.append(["Legislative election " + ("this month" if renewal == 0 else "in %d month%s" % [renewal, "" if renewal == 1 else "s"]), "The seats behind you decide which bills pass. You hold %d percent." % roundi(SimParliament.share(sim, pid) * 100.0), "politics", false])
 	return out
 
 

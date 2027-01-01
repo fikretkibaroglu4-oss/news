@@ -118,6 +118,254 @@
    "what": "Military exercises around Taiwan, 29 to 31 December 2025",
    "source": "USNI News, 31 December 2025",
    "url": "https://news.usni.org/2025/12/31/china-wraps-justice-mission-taiwan-blockade-drills"
+  },
+  {
+   "a": "ISR",
+   "b": "PSE",
+   "level": "clash",
+   "what": "War in Gaza since October 2023, under a ceasefire since October 2025",
+   "source": "UN Security Council resolution 2803, 17 November 2025",
+   "url": "https://www.un.org/unispal/document/security-council-resolution-on-president-donald-j-trumps-comprehensive-plan-to-end-the-gaza-conflict-s-res-2803-2025/"
+  },
+  {
+   "a": "ISR",
+   "b": "YEM",
+   "level": "clash",
+   "what": "Exchanges of strikes between Israel and the Houthi forces in 2025",
+   "source": "Al Jazeera, 25 September 2025",
+   "url": "https://www.aljazeera.com/news/2025/9/25/israeli-strikes-pound-yemens-capital-as-houthi-leader-decries-gaza-war"
+  },
+  {
+   "a": "ISR",
+   "b": "LBN",
+   "level": "standoff",
+   "what": "Israeli strikes in Lebanon despite the ceasefire of November 2024",
+   "source": "Al Jazeera, 8 September 2025",
+   "url": "https://www.aljazeera.com/news/2025/9/8/israeli-strikes-kill-five-in-lebanon-in-latest-ceasefire-breach"
+  },
+  {
+   "a": "ISR",
+   "b": "SYR",
+   "level": "standoff",
+   "what": "Israeli strikes on Damascus in July 2025",
+   "source": "UN News, 17 July 2025",
+   "url": "https://news.un.org/en/story/2025/07/1165426"
+  },
+  {
+   "a": "ISR",
+   "b": "TUR",
+   "level": "standoff",
+   "what": "Türkiye halted trade and closed its ports to Israel",
+   "source": "Al Jazeera, 29 August 2025",
+   "url": "https://www.aljazeera.com/news/2025/8/29/turkiye-closes-airspace-to-israel-entirely-cutting-ties-over-gaza-war"
+  },
+  {
+   "a": "DZA",
+   "b": "MAR",
+   "level": "standoff",
+   "what": "Diplomatic relations cut since 2021, border closed since 1994",
+   "source": "Crisis Group, October 2025",
+   "url": "https://www.crisisgroup.org/brf/middle-east-north-africa/western-sahara/b96-window-diplomacy-western-sahara"
+  },
+  {
+   "a": "IND",
+   "b": "CHN",
+   "level": "rift",
+   "what": "Undecided border; patrols agreed in 2024 and flights resumed in October 2025",
+   "source": "Al Jazeera, 3 October 2025",
+   "url": "https://www.aljazeera.com/news/2025/10/3/india-china-to-resume-direct-flights-after-5-years-as-relations-thaw"
+  },
+  {
+   "a": "SRB",
+   "b": "XKX",
+   "level": "standoff",
+   "what": "Normalisation deadlocked",
+   "source": "UN Security Council, 21 October 2025",
+   "url": "https://press.un.org/en/2025/sc16196.doc.htm"
+  },
+  {
+   "a": "ARM",
+   "b": "AZE",
+   "level": "rift",
+   "what": "Peace agreement initialled in August 2025, not signed",
+   "source": "Caucasus Watch, August 2025",
+   "url": "https://caucasuswatch.de/news/12355"
+  },
+  {
+   "a": "ARM",
+   "b": "TUR",
+   "level": "rift",
+   "what": "Border closed since 1993, talks under way",
+   "source": "Clingendael, September 2025",
+   "url": "https://www.clingendael.org/sites/default/files/2025-09/PB_Armenia_and_Azerbaijan_Peace_or_Pause.pdf"
+  },
+  {
+   "a": "UKR",
+   "b": "BLR",
+   "level": "standoff",
+   "what": "The General Assembly deplored the part Belarus took in the attack on Ukraine",
+   "source": "UN General Assembly, 2 March 2022",
+   "url": "https://press.un.org/en/2022/ga12407.doc.htm"
+  },
+  {
+   "a": "LTU",
+   "b": "BLR",
+   "level": "standoff",
+   "what": "Lithuania closed the border over balloons in October 2025",
+   "source": "Al Jazeera, 29 October 2025",
+   "url": "https://www.aljazeera.com/news/2025/10/29/lithuania-extends-belarus-border-closure-over-balloon-attack"
+  },
+  {
+   "a": "GEO",
+   "b": "RUS",
+   "level": "standoff",
+   "what": "Talks on the occupied regions ended without agreement",
+   "source": "European Union statement, November 2025",
+   "url": "https://www.eeas.europa.eu/delegations/vienna-international-organisations/eu-statement-65th-round-geneva-international-discussions_en"
+  },
+  {
+   "a": "CYP",
+   "b": "TUR",
+   "level": "standoff",
+   "what": "The island is divided, with UN peacekeepers between the sides",
+   "source": "UN Security Council, 31 January 2025",
+   "url": "https://media.un.org/photo/en/asset/oun7/oun71084917"
+  },
+  {
+   "a": "CHN",
+   "b": "PHL",
+   "level": "standoff",
+   "what": "Water cannon and collisions at Scarborough Shoal",
+   "source": "USNI News, 16 September 2025",
+   "url": "https://news.usni.org/2025/09/16/video-philippine-sailor-injured-in-chinese-water-cannon-attack-near-scarborough-shoal"
+  },
+  {
+   "a": "CHN",
+   "b": "JPN",
+   "level": "rift",
+   "what": "Quarrel over remarks about Taiwan, November 2025",
+   "source": "NBC News, November 2025",
+   "url": "https://www.nbcnews.com/world/asia/japan-china-exchange-barbs-sanae-takaichi-remarks-taiwan-rcna243396"
+  },
+  {
+   "a": "SDN",
+   "b": "ARE",
+   "level": "standoff",
+   "what": "Sudan cut relations in May 2025",
+   "source": "Sudan Tribune, 6 May 2025",
+   "url": "https://sudantribune.com/article/300578"
+  },
+  {
+   "a": "SDN",
+   "b": "TCD",
+   "level": "rift",
+   "what": "Sudan accuses Chad of helping its opponents",
+   "source": "Sudan Tribune, 6 May 2025",
+   "url": "https://sudantribune.com/article/300578"
+  },
+  {
+   "a": "ETH",
+   "b": "ERI",
+   "level": "standoff",
+   "what": "Warnings of war over access to the sea",
+   "source": "Chatham House, November 2025",
+   "url": "https://www.chathamhouse.org/2025/11/de-escalation-needed-prevent-ethiopia-and-eritrea-going-war"
+  },
+  {
+   "a": "ETH",
+   "b": "EGY",
+   "level": "rift",
+   "what": "Dispute over the dam on the Blue Nile",
+   "source": "Chatham House, November 2025",
+   "url": "https://www.chathamhouse.org/2025/11/de-escalation-needed-prevent-ethiopia-and-eritrea-going-war"
+  },
+  {
+   "a": "RWA",
+   "b": "BDI",
+   "level": "standoff",
+   "what": "Burundi warned the Security Council of a direct confrontation",
+   "source": "ChimpReports, December 2025",
+   "url": "https://chimpreports.com/burundi-to-un-direct-escalation-with-rwanda-cant-be-ruled-out/"
+  },
+  {
+   "a": "VEN",
+   "b": "GUY",
+   "level": "standoff",
+   "what": "Venezuela claims the Essequibo region",
+   "source": "Caribbean National Weekly, May 2025",
+   "url": "https://www.caribbeannationalweekly.com/posts/venezuela-rejects-icj-ruling-to-halt-elections-in-guyana-essequibo-region"
+  },
+  {
+   "a": "VEN",
+   "b": "TTO",
+   "level": "standoff",
+   "what": "Venezuela declared the prime minister unwelcome",
+   "source": "MercoPress, 29 October 2025",
+   "url": "https://en.mercopress.com/2025/10/29/venezuela-declares-trinidad-and-tobago-prime-minister-persona-non-grata"
+  },
+  {
+   "a": "MLI",
+   "b": "DZA",
+   "level": "standoff",
+   "what": "Ambassadors recalled and airspace closed over a drone in April 2025",
+   "source": "Al Jazeera, 7 April 2025",
+   "url": "https://www.aljazeera.com/news/2025/4/7/alliance-of-sahel-states-recall-ambassadors-as-tension-with-algeria-rises"
+  },
+  {
+   "a": "NER",
+   "b": "DZA",
+   "level": "rift",
+   "what": "Ambassadors recalled in April 2025",
+   "source": "Xinhua, 7 April 2025",
+   "url": "https://english.news.cn/20250407/6fbd777535054029be9543cf0b0cd66b/c.html"
+  },
+  {
+   "a": "BFA",
+   "b": "DZA",
+   "level": "rift",
+   "what": "Ambassador recalled in April 2025",
+   "source": "Xinhua, 7 April 2025",
+   "url": "https://english.news.cn/20250407/6fbd777535054029be9543cf0b0cd66b/c.html"
+  },
+  {
+   "a": "PER",
+   "b": "MEX",
+   "level": "standoff",
+   "what": "Peru cut relations in November 2025",
+   "source": "Al Jazeera, 4 November 2025",
+   "url": "https://www.aljazeera.com/news/2025/11/4/peru-cuts-ties-with-mexico-over-asylum-for-ex-prime-minister"
+  },
+  {
+   "a": "ECU",
+   "b": "MEX",
+   "level": "standoff",
+   "what": "Mexico cut relations after the raid on its embassy in April 2024",
+   "source": "Courthouse News, 2024",
+   "url": "https://www.courthousenews.com/ecuador-embassy-raid-crossed-line-top-un-court-told/"
+  },
+  {
+   "a": "CUB",
+   "b": "USA",
+   "level": "standoff",
+   "what": "Embargo since 1962, condemned by the General Assembly in October 2025",
+   "source": "UN News, 29 October 2025",
+   "url": "https://news.un.org/en/story/2025/10/1166213"
+  },
+  {
+   "a": "COL",
+   "b": "USA",
+   "level": "rift",
+   "what": "United States sanctions on President Petro",
+   "source": "Anadolu, October 2025",
+   "url": "https://www.aa.com.tr/en/americas/us-sanctions-colombian-president-petro-over-drug-trafficking-claims/3726191"
+  },
+  {
+   "a": "ZAF",
+   "b": "USA",
+   "level": "rift",
+   "what": "Ambassador expelled and G20 summit boycotted in 2025",
+   "source": "CNN, 22 November 2025",
+   "url": "https://us.cnn.com/2025/11/22/africa/g20-south-africa-us-boycott-intl"
   }
  ],
  "leaders": [
@@ -242,6 +490,172 @@
    "term": 4,
    "note": "Last vote held on 28 December 2025, four-year term",
    "url": "https://www.osw.waw.pl/en/publikacje/analyses/2025-12-30/snap-elections-kosovo-kurti-regains-support"
+  }
+ ],
+ "figures": [
+  {
+   "c": "CUB",
+   "k": "inflation",
+   "v": 14.1,
+   "date": "December 2025",
+   "source": "National Office of Statistics and Information of Cuba (ONEI), consumer prices",
+   "url": "https://tradingeconomics.com/cuba/inflation-cpi"
+  },
+  {
+   "c": "CUB",
+   "k": "balance",
+   "v": -5.4,
+   "date": "2025",
+   "source": "National Assembly of Cuba, 2025 budget accounts",
+   "url": "https://www.directoriocubano.info/cuba/deficit-fiscal-cuba-2025/"
+  },
+  {
+   "c": "VEN",
+   "k": "debt",
+   "v": 180,
+   "date": "2025",
+   "source": "IMF, reported by Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/2/20/imf-warns-venezuelas-economy-and-humanitarian-situation-is-quite-fragile"
+  },
+  {
+   "c": "SOM",
+   "k": "debt",
+   "v": 9.2,
+   "date": "2024",
+   "source": "IMF, Somalia country report 25/335",
+   "url": "https://www.imf.org/en/publications/cr/issues/2025/12/15/somalia-fourth-review-under-the-extended-credit-facility-arrangement-and-request-for-572583/index.md"
+  },
+  {
+   "c": "YEM",
+   "k": "debt",
+   "v": 128,
+   "date": "2024, areas under the recognised government",
+   "source": "IMF, staff report for the 2025 consultation with Yemen",
+   "url": "https://www.imf.org/-/media/files/publications/cr/2026/english/1yemea2026001-source-pdf.pdf"
+  },
+  {
+   "c": "SYR",
+   "k": "debt",
+   "v": 104,
+   "date": "2025, external debt only",
+   "source": "World Bank, reported by Enab Baladi",
+   "url": "https://english.enabbaladi.net/archives/2025/10/world-bank-security-challenges-hamper-syrias-economic-growth/"
+  },
+  {
+   "c": "SYR",
+   "k": "balance",
+   "v": 1.4,
+   "date": "2025",
+   "source": "World Bank, Macro Poverty Outlook for Syria",
+   "url": "https://thedocs.worldbank.org/en/doc/65cf93926fdb3ea23b72f277fc249a72-0500042021/related/mpo-syr.pdf"
+  },
+  {
+   "c": "MCO",
+   "k": "debt",
+   "v": 0,
+   "date": "2025",
+   "source": "Government of Monaco, managing public finances",
+   "url": "https://www.gouv.mc/en/policy-practice/ensuring-economic-policy-is-fit-for-the-challenges-ahead/a-renewed-financial-and-economic-strategy-for-monaco/managing-public-finances"
+  },
+  {
+   "c": "MCO",
+   "k": "balance",
+   "v": 1.9,
+   "date": "2024, surplus of 192.7 million euros",
+   "source": "Monaco Statistics, Focus on public finances 2024",
+   "url": "https://www.monacostatistics.mc/News/Focus-Public-finances-2024"
+  }
+ ],
+ "governments": [
+  {
+   "c": "DEU",
+   "parties": [
+    "CDU",
+    "CSU",
+    "SPD"
+   ],
+   "source": "deutschland.de, 6 May 2025",
+   "url": "https://www.deutschland.de/en/news/friedrich-merz-federal-chancellor-of-germany"
+  },
+  {
+   "c": "JPN",
+   "parties": [
+    "LDP",
+    "Nippon Ishin"
+   ],
+   "source": "Al Jazeera, 20 October 2025",
+   "url": "https://www.aljazeera.com/news/2025/10/20/coalition-deal-set-to-make-takaichi-japans-first-female-pm"
+  },
+  {
+   "c": "FRA",
+   "parties": [
+    "Ensemble"
+   ],
+   "source": "Al Jazeera, 16 October 2025",
+   "url": "https://www.aljazeera.com/news/2025/10/16/french-pm-lecornu-survives-no-confidence-parliament-vote-now-eyes-budget"
+  },
+  {
+   "c": "AUT",
+   "parties": [
+    "ÖVP",
+    "SPÖ",
+    "NEOS"
+   ],
+   "source": "Euronews, 3 March 2025",
+   "url": "https://www.euronews.com/my-europe/2025/03/03/centre-right-ovps-christian-stocker-sworn-in-as-new-austrian-chancellor"
+  },
+  {
+   "c": "POL",
+   "parties": [
+    "KO",
+    "The Third Way",
+    "The New Left"
+   ],
+   "source": "Polish Press Agency, December 2023",
+   "url": "https://pap.pl/en/news/donald-tusk-cabinet-sworn-president"
+  },
+  {
+   "c": "THA",
+   "parties": [
+    "Bhumjaithai"
+   ],
+   "source": "The Nation, September 2025",
+   "url": "https://www.nationthailand.com/news/politics/40054947"
+  },
+  {
+   "c": "ARG",
+   "parties": [
+    "LLA"
+   ],
+   "source": "World Factbook, 2023 election of Javier Milei",
+   "url": "https://github.com/factbook/factbook.json"
+  },
+  {
+   "c": "COL",
+   "parties": [
+    "Historic Pact"
+   ],
+   "source": "World Factbook, 2022 election of Gustavo Petro",
+   "url": "https://github.com/factbook/factbook.json"
+  },
+  {
+   "c": "GTM",
+   "parties": [
+    "Seed Movement"
+   ],
+   "source": "World Factbook, 2023 election of Bernardo Arévalo",
+   "url": "https://github.com/factbook/factbook.json"
+  }
+ ],
+ "members": [
+  {
+   "c": "PSE",
+   "blocs": [
+    "Arab League",
+    "OIC"
+   ],
+   "source": "Member lists of the League of Arab States and the Organisation of Islamic Cooperation",
+   "url": "https://www.oic-oci.org/states/?lan=en"
   }
  ]
 }

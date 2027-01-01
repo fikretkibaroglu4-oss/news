@@ -109,9 +109,9 @@ func _build() -> void:
 	add_child(map)
 
 	Cover.map = map
-	# Natural Earth gives the places, the World Bank the current names and moved capitals.
-	for id: String in map.index["capitals"]:
-		if sim.data.has(id) and sim.data[id].has("capital_at") and (map.index["capitals"][id] as Array).size() == 1:
+	# One source for where a government sits, so that the map and the pages agree. Countries with several capitals keep them all.
+	for id: String in sim.data:
+		if sim.data[id].has("capital_at") and (map.index["capitals"].get(id, []) as Array).size() < 2:
 			map.index["capitals"][id] = [{"name": sim.data[id]["capital"], "x": sim.data[id]["capital_at"][0], "y": sim.data[id]["capital_at"][1]}]
 	# Two panels floating over the Earth, each as tall as what it holds: where you can go, and what you are looking at.
 	_inspector = Glass.new(0, 20, "sheet")

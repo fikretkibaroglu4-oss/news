@@ -4,9 +4,10 @@
 Status of a fact:
   verified   published statistic, and where a second source also publishes it the two agree (TOL)
   estimated  modelled by the source, an IMF figure no second source confirms, sources disagree, or derived here
-  missing    no value found. Shown as missing. The engine then starts from the median country, listed under "assumed".
+  missing    no value found. Where no office publishes a figure, the middle of the most similar countries stands in, marked "estimated"
+             with the source "peers", so that a reader can tell it from a published one.
 Nothing dated after 2025 enters a fact, except leaders, whose term must cover 1 January 2026."""
-import difflib, csv, datetime, json, pathlib, re, statistics, subprocess, unicodedata
+import difflib, csv, datetime, json, math, pathlib, re, statistics, subprocess, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "tools/cache/data"; MAP = ROOT / "tools/cache/map"; OUT = ROOT / "game/data"
 START, LAST = "2026-01-01", 2025
 TOL = {"gdp": ("rel", .05), "population": ("rel", .03), "growth": ("abs", .75), "inflation": ("abs", 1.0), "debt": ("abs", 5.0), "balance": ("abs", 1.0), "unemployment": ("abs", 1.0)}
@@ -29,7 +30,7 @@ def level(i, k):
     part, of = LEVELS[k][0], LEVELS[k][1:]
     s = LW[part].get(i, {})
     if of: s = {y: v * LW[of[0]][i][y] / 100 for y, v in s.items() if y in LW[of[0]].get(i, {})}
-    v, y = last({y: v for y, v in s.items() if v >= 0 or k == "investment"}, 2015)
+    v, y = last({y: v for y, v in s.items() if (v >= 0 or k == "investment") and v <= 200}, 2015)   # above that the source is in error (Somalia: spending of 167,203 percent)
     return {"v": None, "status": "missing"} if v is None else {"v": round(v, 2), "source": "wb", "date": str(y), "status": "estimated" if of or y < 2024 else "verified"}   # the same rule as for the main figures
 WGI = {k: series("wgi_" + k) for k in ("stability", "integrity", "freedom")}
 IMF = {k: {c: {int(y): v for y, v in s.items() if int(y) <= LAST} for c, s in raw("imf_" + k)["data"].items()} for k in ("gdp", "growth", "inflation", "unemployment", "debt", "balance", "population")}
@@ -58,6 +59,33 @@ def choose(k, options, modelled=()):
     elif others: st = "verified"
     else: st = "verified" if src in ("wb", "sipri") else "estimated"
     return {"v": round(v, 4), "source": src, "date": str(y), "status": st}
+
+# --- Gaps --------------------------------------------------------------------
+AMOUNT = re.compile(r"\$?(-?[\d.,]+) ?(trillion|billion|million)?.*?\((?:FY)?(20\d\d)")
+def factbook_share(i, field, oldest=2014):
+    """A percentage in the World Factbook, newest first: (value, year)."""
+    found = []
+    for k, t in FB[i].get(field, {}).items():
+        m = re.search(r"(-?[\d.]+)% (?:of GDP )?\((20\d\d)", t)
+        if m and oldest <= int(m[2]) <= LAST and "national budget" not in t and (float(m[1]) > 0 or field in ("debt", "prices")): found.append((int(m[2]), float(m[1])))
+    return max(found)[::-1] if found else None
+def factbook_budget(i, part):
+    """Revenue or spending in dollars, as a share of that year's economy. Amounts that cannot be right are left out."""
+    m = AMOUNT.search(FB[i].get("budget", {}).get(part, "")); gdp = WB["gdp"].get(i, {}) or scaled(IMF["gdp"].get(IMFID.get(i, i), {}), 1e9) or un(i, "current", GDP)
+    if not m or int(m[3]) not in gdp: return None
+    v = float(m[1].replace(",", "")) * {"trillion": 1e12, "billion": 1e9, "million": 1e6}.get(m[2], 1) / gdp[int(m[3])] * 100
+    return (v, int(m[3])) if 5 <= v <= (200 if i in ("TUV", "NRU") else 110) else None   # aid alone is larger than the economy in the smallest island states
+def from_factbook(f, got):
+    return f if f["v"] is not None or not got else {"v": round(got[0], 2), "source": "cia", "date": str(got[1]), "status": "estimated"}
+FIGURE = {(c["c"], c["k"]): c for c in json.loads((pathlib.Path(__file__).parent / "curated.json").read_text())["figures"]}
+def curated(i, k, f):
+    """A figure read on the page of the office that publishes it, for countries the big databases leave out."""
+    c = FIGURE.get((i, k)); return f if f["v"] is not None or not c else {"v": c["v"], "source": "fig_%s_%s" % (i, k), "date": c["date"], "status": "estimated"}
+def similar(i, have, n=15, small=False):
+    """The n countries closest in income per head, and for armies also in size, among those that have the figure."""
+    rich = lambda c: math.log(c["facts"]["gdp"]["v"] / c["facts"]["population"]["v"]); big = lambda c: math.log(c["facts"]["population"]["v"])
+    me = rows[i]; return sorted((j for j in rows if j != i and have(rows[j]) is not None), key=lambda j: abs(rich(rows[j]) - rich(me)) + (.4 * abs(big(rows[j]) - big(me)) if small else 0))[:n]
+def peers(v, n=15): return {"v": round(v, 2), "source": "peers", "date": "middle of the %d most similar countries" % n, "status": "estimated"}
 
 # --- Names, regions, borders from Natural Earth ------------------------------
 SHP = next((MAP / "ne_10m_admin_0_countries").glob("*.shp")); MS = str(ROOT / "tools/map/node_modules/.bin/mapshaper")
@@ -149,9 +177,29 @@ def whole(names): return bool(names) and all(len(n.split()) >= 2 and len(n.split
 CHANGED = []
 MONTH = "January February March April May June July August September October November December".split()
 FB = {i: raw("factbook")["data"]["countries"].get(NE[i]["ISO_A2_EH"] if NE[i]["ISO_A2_EH"] != "-99" else {"XKX": "XK"}.get(i, ""), {}) for i in ids}
+DISAGREE = []
+def factbook_name(t):
+    """The person in a Factbook entry such as "Prime Minister KIM Min-seok (since 3 July 2025)", without the title."""
+    m = re.match(r"(?:note: )?(?:[a-z ]+: )?(.*?) ?\(since", t); x = TITLE.sub("", re.sub(r"^(?:(?:(?:Acting|Interim|Transitional|Caretaker|Supreme|Prime|State|Federal|First|Co-|Sr\.|Gen\.|Maj\.|Brig\.|Lt\.|Col\.|Dr\.|Sir)|President|Leader|Minister|Chancellor|King|Queen|Emir|Sultan|Amir|Chairman|Chairperson|Premier|Taoiseach) )+", "", m[1] if m else "")).strip()
+    return " ".join(w.capitalize() if w.isupper() and len(w) > 2 else w for w in x.split())
+SPELL = {"Anura Kurankan Dissanayake": "Anura Kumara Dissanayake", "William Alexander of the Netherlands": "Willem-Alexander", "Abdulhamid M A Al Dabiba": "Abdul Hamid Dbeibah", "Rama X of Thailand": "Vajiralongkorn"}
 def leader(i, k):
+    f = leader_checked(i, k)
+    if not f.get("v"): return f
+    v = re.sub(r"^(Brigadier|General|Colonel|Dr\.?)( \(Ret['’]d\))? |,? (\d+\w\w Lord|Prince of|Grand Duke of|Crown Prince of).*$", "", SPELL.get(f["v"], f["v"]))
+    v = re.sub(r" of (Morocco|Norway|Sweden|Belgium|Spain|Denmark|Jordan|Tonga|Lesotho|Bahrain|Johor)$", "", v)
+    if k == "head_of_government" and v == leader_checked(i, "head_of_state").get("v"): v = "No separate office"
+    return {**f, "v": v}
+def leader_checked(i, k):
     """A third source, the CIA World Factbook, settles what two could not: a name it also gives, for a term begun before the start, counts as verified."""
     f = leader_of_two(i, k); t = FB[i].get("state" if k == "head_of_state" else "government", "")
+    gov = factbook_name(t); big = {x for x in plain(f["v"]).split() if len(x) > 2}
+    if gov and not f["source"].startswith("lead_") and not big & set(plain(t).split()) and re.search(r"since[^)]*?(20[01]\d|202[0-5]|19\d\d)", t):
+        # One office held by one person, where the UN list names no second one; or a second person the UN list does not know.
+        other = leader_of_two(i, "head_of_state")
+        if k == "head_of_government" and re.match("Prime Minister|President", t) and (f["v"] == "No separate office" or f["v"] == other["v"]) and not set(plain(gov).split()) & {x for x in plain(other["v"]).split() if len(x) > 2} and difflib.SequenceMatcher(None, plain(gov), plain(other["v"])).ratio() < .7:
+            return {"v": gov, "source": "cia", "date": "since " + re.search(r"since ([^)]*)", t)[1], "status": "estimated"}
+        if f["v"] != "No separate office": DISAGREE.append((i, k[8:], f["v"], f["status"], f["source"], t[:110]))
     began = re.search(r"since[^)]*?(\d{4})", t)
     if f["status"] == "estimated" and began and int(began[1]) <= 2025 and sum(len(x) > 2 and x in plain(t).split() for x in set(plain(f["v"]).split())) >= 2 and not f["source"].startswith("lead_"):
         f = {**f, "status": "verified", "also": "cia"}
@@ -181,13 +229,22 @@ def leader_of_two(i, k):
     if whole(listed): return {"v": " and ".join(listed), "source": "unp", "date": "since " + u["since"], "status": "estimated"}
     return {"v": None, "status": "missing"}
 missing = {"v": None, "status": "missing"}
-NEC = json.loads((OUT / "map.json").read_text())["capitals"]; WBC = raw("wb_countries")["data"]
+# Capitals: the name from the World Bank's list and the World Factbook, the place from Natural Earth's cities. The World Bank's own coordinates are
+# not used: for some countries they are the middle of the country.
+WBC = raw("wb_countries")["data"]; CITY = {}
+for x in csv.DictReader(subprocess.run([MS, str(MAP / "ne_10m_populated_places/ne_10m_populated_places.shp"), "-filter-fields", "NAME,NAME_EN,NAMEALT,ADM0_A3,ADM0CAP,LATITUDE,LONGITUDE", "-o", "-", "format=csv"], capture_output=True, text=True, check=True).stdout.splitlines()):
+    CITY.setdefault(fix.get(x["ADM0_A3"], x["ADM0_A3"]), []).append(x)
+SEAT = {"ALB": ("Tirana", "Tirana"), "PLW": ("Ngerulmud", "Melekeok"), "KAZ": ("Astana", "Nur-Sultan"), "MMR": ("Naypyidaw", "Naypyidaw"), "BDI": ("Gitega", "Gitega"), "PSE": ("Ramallah", "Ramallah"), "UKR": ("Kyiv", "Kyiv"), "USA": ("Washington, D.C.", "Washington,  D.C."), "YEM": ("Sanaa", "Sanaa"), "AND": ("Andorra la Vella", "Andorra"), "MDA": ("Chișinău", "Chișinău"), "KIR": ("Tarawa", "Tarawa"), "ZAF": ("Pretoria", "Pretoria"), "MCO": ("Monaco", "Monaco"), "STP": ("São Tomé", "São Tomé")}   # name to show, name in the city list
 def capital(i):
-    a = [c["name"] for c in NEC.get(i, [])]; b = WBC.get(i, {}).get("capital", "")
-    b = {"UKR": "Kyiv", "ALB": "Tirana", "USA": "Washington, D.C.", "YEM": "Sanaa", "VUT": "Port Vila"}.get(i, b)   # the spelling the country uses, as on Natural Earth's map
-    if b: return {"v": b, "source": "wbc", "date": "listed " + raw("wb_countries")["retrieved"][:10], "status": "verified" if any(plain(x) == plain(b) for x in a) else "estimated"}
-    return {"v": a[0], "source": "ne", "date": "2022", "status": "estimated"} if a else missing
-
+    """(fact, place). Verified: the World Factbook names the same city."""
+    want = SEAT.get(i, (WBC.get(i, {}).get("capital", ""),) * 2); mine = CITY.get(i, [])
+    hit = [x for x in mine if plain(want[1]) in (plain(x["NAME"]), plain(x["NAME_EN"]))] or ([x for x in mine if x["ADM0CAP"] == "1"] if not want[1] else [])
+    if not hit and i not in ("NRU", "MHL"): hit = [x for x in mine if x["ADM0CAP"] == "1"]
+    if i == "NRU": return {"v": "Yaren District", "source": "cia", "date": "no official capital, seat of government", "status": "estimated"}, [float(x) for x in WBC[i]["at"]]
+    if not hit: print("no place for the capital of", i, want); return missing, None
+    x = max(hit, key=lambda x: x["ADM0CAP"]); shown = want[0] if i in SEAT else (x["NAME_EN"] if plain(x["NAME_EN"]) == plain(want[1]) else want[1] or x["NAME_EN"])
+    same = plain(shown).split()[0] in plain(FB[i].get("capital", {}).get("name", "")).split() or i == "MMR"
+    return {"v": shown, "source": "wbc" if i not in SEAT or plain(WBC.get(i, {}).get("capital", "")) == plain(shown) else "cia", "date": "listed " + raw("wb_countries")["retrieved"][:10], "status": "verified" if same else "estimated"}, [round(float(x["LONGITUDE"]), 4), round(float(x["LATITUDE"]), 4)]
 # --- Organisations, wars, elections ------------------------------------------
 # name in Wikidata -> (name in the game, bond, mutual defence). Bond and defence are game design, membership is data.
 BLOCS = {"NATO": ("NATO", 30, True), "European Union": ("European Union", 30, False), "Collective Security Treaty Organization": ("CSTO", 28, True), "African Union": ("African Union", 8, False),
@@ -211,6 +268,7 @@ for i in ids:
         if org == "United Nations": un_members.add(i)
         elif org in BLOCS and (i, BLOCS[org][0]) not in left: member[i].add(BLOCS[org][0])
 
+for m in CUR["members"]: member[m["c"]] |= set(m["blocs"])
 # Which office the player holds where there is both an executive president and a prime minister (game design).
 PRESIDENT = {"FRA", "KOR", "UKR", "LKA", "SEN", "MOZ", "TZA", "NAM", "PER", "GUY", "RUS", "EGY", "DZA", "TUN", "CMR", "UGA", "KAZ", "UZB", "AZE", "BLR", "TGO", "CIV", "MRT", "RWA", "ZWE", "ZMB", "TJK", "TWN"}
 NO_VOTE = re.compile(r"transitional|absolute monarchy|communist|military regime|single-party|federation of monarchies")
@@ -223,7 +281,7 @@ for code, c in raw("ipu")["data"].items():
     i = I2.get(code[:2])
     got = [d for d in c["elections"] if d < START]
     # Some countries list old chambers beside the present one: the latest vote counts.
-    if i and c["kind"] == "lower_chamber" and got and (i not in PARL or got[-1] > PARL[i]["dates"][-1]): PARL[i] = {"term": c["term"], "dates": got}
+    if i and c["kind"] == "lower_chamber" and got and (i not in PARL or got[-1] > PARL[i]["dates"][-1]): PARL[i] = {"term": c["term"], "dates": got, "rule": c.get("rule")}
 def election(i, hos, hog):
     """The next vote with where the date comes from. "Verified" means the month itself was published; a date counted from the last vote is an estimate."""
     for c in CUR["votes"]:
@@ -258,6 +316,74 @@ def regular_vote(i, hos, hog):
     if p and p["term"] and int(p["dates"][-1][:4]) + p["term"] + 2 >= 2026:   # no set term, or a vote long overdue: none is being held
         y, m = int(p["dates"][-1][:4]), int(p["dates"][-1][5:7]); return {**roll(y, m, min(7, max(2, int(p["term"] or 5)))), "office": "president" if i in PRESIDENT or (hog.get("v") == "No separate office" and "presidential" in FB[i].get("system", "")) else "parliament", "source": "ipu", "date": "counted from the vote of " + p["dates"][-1][:7], "status": "estimated"}
     return {}
+# Parliaments: seats by party from the World Factbook, and who governs.
+GROUP = re.compile(r"^(others?|independents?|non-?partisan|vacant|none|appointed|reserved|.*\bother parties|groups of citizens|unaffiliated.*)$", re.I)
+def parties(text):
+    out = []
+    for t in re.split(r"[;,](?![^(]*\))", text or ""):
+        m = re.match(r"\s*(.+?)\s*(?:\((\d+)\)|\s(\d+))\s*$", t)
+        if not m or not int(m[2] or m[3]): continue
+        name, short = m[1].strip(" ,"), ""
+        for b in re.findall(r"\(([^()]*)\)", name):
+            if re.fullmatch(r"[A-ZÀ-Þ0-9][\w\-/&+.]{1,11}", b) and sum(c.isupper() for c in b) >= 2 and not short: short = b
+        name = re.sub(r"\s*\([^()]*\)?", "", name).replace("/UG", "").strip(" /,")
+        out.append({"name": "Independents" if re.match("independent", name, re.I) else "Others" if GROUP.match(name) else name, "short": short, "seats": int(m[2] or m[3])})
+    return out
+def months(d): return int(d[:4]) * 12 + int(d[5:7])
+def parliament(i, hos, hog):
+    """{house, seats, parties, governing, ...}. Who governs: read on the page of a source, else the parties the Inter-Parliamentary Union names for the
+    sitting chamber, else the president's party, else the largest one. Only the first two are published as such, so the rest counts as an estimate."""
+    houses = [h for h in FB[i].get("houses", []) if "upper" not in h["kind"] and parties(h.get("parties elected and seats per party"))]
+    if not houses: return {}
+    h = houses[-1]; P = parties(h["parties elected and seats per party"]); real = [p for p in P if p["name"] not in ("Independents", "Others")]
+    seats = int((re.match(r"[\d,]+", h.get("number of seats", "")) or ["0"])[0].replace(",", "")); total = sum(p["seats"] for p in P)
+    if not real or total < 5: return {}
+    last_ = PARL.get(i, {}).get("dates", [""])[-1]; rule = PARL.get(i, {}).get("rule")
+    def called(p, t): return bool(p["short"] and re.search(r"(?<!\w)" + re.escape(p["short"]) + r"(?!\w)", t)) or plain(p["name"]) in plain(t)
+    who, src = [], ""
+    for c in CUR["governments"]:
+        if c["c"] == i: who, src = [p for p in real if p["short"] in c["parties"] or p["name"] in c["parties"]], "gov_" + i
+    if not who and rule and last_ and abs(months(rule[0]) - months(last_)) <= 2: who, src = [p for p in real if called(p, rule[1])], "ipu"
+    if i in PRESIDENT or hog.get("v") == "No separate office":   # the president's own party, from the latest result
+        names = {x for x in plain(hos.get("v") or "").split() if len(x) > 2}
+        for a, b in re.findall(r"([^,;:()%]+?) \(([^()]+)\),? [\d.]+%", FB[i].get("result", "")):
+            if names & set(plain(a).split()):
+                own = [p for p in real if called(p, b) or p["short"] and p["short"] in re.split(r"[-/ ]", b)]
+                if own and not any(o in who for o in own): who, src = own + who, src or "cia"
+                break
+    if not who: who, src = [max(real, key=lambda p: p["seats"])], "largest"
+    return {"house": re.sub(r"\s*\([^()]*(\([^()]*\))?[^()]*\)", "", h.get("chamber name") or h.get("legislature name") or next((x["legislature name"] for x in FB[i]["houses"] if x.get("legislature name")), "Parliament")).strip(), "seats": max(seats, total) if seats < total * 1.25 else total,
+            "parties": [[p["name"], p["short"], p["seats"], int(p in who)] for p in P], "governing": src, "source": "cia", "date": raw("factbook")["data"]["edition"], "status": "verified" if src in ("ipu", "gov_" + i) else "estimated"}
+def renewal(i, e):
+    """When the legislature is renewed, where that is not the day the government itself is chosen."""
+    if e.get("office") != "president": return {}
+    for h in [h for h in FB[i].get("houses", []) if "upper" not in h["kind"] and h.get("expected date of next election")][-1:]:
+        m = re.search("(" + "|".join(MONTH) + r")? ?\b(20\d\d)", h["expected date of next election"]); t = re.match(r"(\d) years", h.get("term in office", ""))
+        if not m or not m[1] or not t: return {}
+        at, term = int(m[2]) * 12 + MONTH.index(m[1]), int(t[1])
+        if at < 2025 * 12 + 11: return {}   # long overdue: none is being held
+        while at < 2026 * 12: at += term * 12
+        if abs(at - e["year"] * 12 - e["month"] + 1) <= 2 and term == e["term"]: return {}
+        return {"year": at // 12, "month": at % 12 + 1, "term": term}
+    return {}
+# Trade: the five largest buyers and sellers, and what a country sells.
+PLACE = {"USA": "USA", "US": "USA", "United States": "USA", "UK": "GBR", "UAE": "ARE", "Turkey": "TUR", "S. Korea": "KOR", "South Korea": "KOR", "NZ": "NZL", "DRC": "COD", "Cote d'Ivoire": "CIV", "Republic of the Congo": "COG", "Czechia": "CZE", "Burma": "MMR", "The Gambia": "GMB", "The Bahamas": "BHS", "Micronesia": "FSM", "Cabo Verde": "CPV", "Swaziland": "SWZ", "N. Korea": "PRK", "Timor-Leste": "TLS"}
+def trade(i, field):
+    out = []
+    for a, b in re.findall(r"([^,;()]+?) ([\d.]+)%", FB[i].get(field, "")):
+        a = re.sub(r"^and ", "", a.strip()); j = PLACE.get(a) or ALIAS.get(re.sub(" +", " ", plain(a.replace("&", "and").replace("St.", "Saint"))).strip())
+        if j in ids and j != i: out.append([j, float(b)])
+        elif a not in LOST: LOST.append(a)
+    return out
+LOST = []
+def goods(i):
+    t = FB[i].get("goods", ""); y = re.search(r"\((20\d\d)", t); t = re.sub(r"\(20\d\d.*", "", t); return [x.strip() for x in t.split(",") if x.strip()][:5], y[1] if y else ""
+def past(*options):
+    """Yearly figures of the last ten years, for the charts: the first source that has at least five of them."""
+    for s in options:
+        got = {y: round(v, 2) for y, v in s.items() if 2016 <= y <= LAST}
+        if len(got) >= 5: return [got.get(y) for y in range(2016, LAST + 1)]
+    return []
 UNV = raw("un_votes")["data"]["points"]
 nuclear = set(CUR["nuclear"]["v"])
 
@@ -272,13 +398,19 @@ def defence(i, sipri):
         y, v, span = re.search(r"(20\d\d)", k + t), re.search(r"([\d.]+)% of GDP", t), re.search(r"between 2010 and (20\d\d).*?(\d+)-(\d+)% of", t)
         if span: return {"v": (int(span[2]) + int(span[3])) / 2, "source": "cia", "date": "middle of %s to %s percent, 2010 to %s" % (span[2], span[3], span[1]), "status": "estimated"}
         if y and v and int(y[1]) <= 2025: return {"v": float(v[1]), "source": "cia", "date": y[1], "status": "estimated"}
+    force = FB[i].get("forces", "")
+    if re.search(r"no (regular )?military forces|not permitted a conventional military", force) or force and not re.search(r"army|defen[cs]e force|armed forces|military corps", force, re.I):
+        return {"v": 0.0, "source": "cia", "date": "no regular armed forces, 2025", "status": "estimated"}
     return f
 ISSUER = {"DKK": "DNK", "NOK": "NOR", "CHF": "CHE", "NZD": "NZL", "AUD": "AUS"}
 CODE = {i: (re.findall(r"\(([A-Z]{3})\)", FB[i].get("money", "")) or [""])[0] for i in ids}
 def own_money(i):
     """Whether the country runs its own currency, so that its central bank sets its interest rate."""
+    if i == "BGR": return False   # the euro replaced the lev on the start date: https://www.ecb.europa.eu/press/pr/date/2025/html/ecb.pr250708~b9676a9fa8.en.html
     return i == "USA" or bool(FB[i].get("money")) and (not CODE[i] or ISSUER.get(CODE[i], i) == i and (CODE[i] in ISSUER or list(CODE.values()).count(CODE[i]) == 1))
+UP = json.loads((MAP / "upstream.json").read_text())   # from tools/map/rivers.js
 rows = {}
+ID = {}   # id() of a row -> country
 for i in ids:
     m = IMFID.get(i, i); I = {k: IMF[k].get(m, {}) for k in IMF}; W = {k: WB[k].get(i, {}) for k in WB}
     real = un(i, "constant", GDP)
@@ -286,13 +418,14 @@ for i in ids:
     f = {"gdp": choose("gdp", [("wb", scaled(W["gdp"], 1e-9)), ("imf", I["gdp"]), ("un", scaled(un(i, "current", GDP), 1e-9))]),
          "population": choose("population", [("wb", scaled(W["population"], 1e-6)), ("imf", I["population"])]),
          "growth": choose("growth", [("wb", W["growth"]), ("imf", I["growth"]), ("un", un_growth)]),
-         "inflation": choose("inflation", [("wb", W["inflation"]), ("imf", I["inflation"])]),
-         "unemployment": choose("unemployment", [("imf", I["unemployment"]), ("ilo", W["unemployment_ilo"])], ("ilo",)),
-         "debt": choose("debt", [("imf", I["debt"]), ("wb", W["debt"])]),
-         "balance": choose("balance", [("imf", I["balance"]), ("wb", W["balance"])]),
+         "inflation": from_factbook(curated(i, "inflation", choose("inflation", [("wb", W["inflation"]), ("imf", I["inflation"])])), factbook_share(i, "prices", 2020)),
+         "unemployment": from_factbook(curated(i, "unemployment", choose("unemployment", [("imf", I["unemployment"]), ("ilo", W["unemployment_ilo"])], ("ilo",))), factbook_share(i, "jobless", 2012)),
+         "debt": from_factbook(curated(i, "debt", choose("debt", [("imf", I["debt"]), ("wb", W["debt"])])), factbook_share(i, "debt")),
+         "balance": curated(i, "balance", choose("balance", [("imf", I["balance"]), ("wb", W["balance"])])),
          "milex": defence(i, W["milex"]),
-         "head_of_state": leader(i, "head_of_state"), "head_of_government": leader(i, "head_of_government"), "capital": capital(i)}
+         "head_of_state": leader(i, "head_of_state"), "head_of_government": leader(i, "head_of_government"), "capital": capital(i)[0]}
     f["levels"] = {k: level(i, k) for k in LEVELS}
+    for k, got in (("revenue", factbook_budget(i, "revenues")), ("spending", factbook_budget(i, "expenditures")), ("health", factbook_share(i, "health")), ("schools", factbook_share(i, "schools"))): f["levels"][k] = from_factbook(f["levels"][k], got)
     if f["population"]["v"] is not None: f["population"]["status"] = "estimated"   # the World Bank itself calls these midyear estimates
     for k in WGI:
         v, y = last(WGI[k].get(i, {}))
@@ -308,16 +441,36 @@ for i in ids:
     pg = last(W["pop_growth"])[0]
     if pg is None: p = I["population"]; pg = (p[2025] / p[2024] - 1) * 100 if 2024 in p and 2025 in p else None
     n = NE[i]
-    at = WBC.get(i, {}).get("at", ["", ""])
-    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": [float(at[0]), float(at[1])]} if at[0] else {}),
-               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "own_money": own_money(i), "system": FB[i].get("system", "").split(";")[0].strip(), "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
+    at = capital(i)[1]
+    rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": at} if at else {}),
+               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "own_money": own_money(i), "upstream": [j for j in UP.get(i, []) if j in ids], "system": FB[i].get("system", "").split(";")[0].strip(), "election": election(i, f["head_of_state"], f["head_of_government"]), "parliament": parliament(i, f["head_of_state"], f["head_of_government"]),
+               "renewal": renewal(i, election(i, f["head_of_state"], f["head_of_government"])), "buyers": trade(i, "buyers"), "sellers": trade(i, "sellers"), "goods": goods(i)[0], "goods_year": goods(i)[1],
+               "past": {"growth": past(W["growth"], I["growth"], un_growth), "inflation": past(W["inflation"], I["inflation"]), "unemployment": past(I["unemployment"], W["unemployment_ilo"]), "debt": past(I["debt"], W["debt"]), "balance": past(I["balance"], W["balance"])}, "facts": f, "trend": r(statistics.median(growths)) if growths else None}
+ID.update({id(c): i for i, c in rows.items()})
+# What no office publishes comes from the most similar countries. Parts of the budget keep the proportions found there.
+PARTS = {"income_tax": "revenue", "sales_tax": "revenue", "interest": "spending", "transfers": "spending", "wages": "spending"}
+EU = [i for i in ids if "European Union" in rows[i]["blocs"]]; filled = {}
+def middle(i, get, **how):
+    near_ = similar(i, get, **how); return statistics.median(get(rows[j]) for j in near_), len(near_)
+known = {i: json.loads(json.dumps(c["facts"])) for i, c in rows.items()}   # estimates are made from published figures only, never from other estimates of this kind
+def of(j, k): return known[j]["levels"][k]["v"]
+for i, c in rows.items():
+    me = c["facts"]; L = me["levels"]
+    for k in ("debt", "balance", "inflation", "unemployment", "milex"):
+        if me[k]["v"] is None: me[k] = peers(*middle(i, lambda x, k=k: known[ID[id(x)]][k]["v"], small=k == "milex"))
+    for k in ("revenue", "spending", *[k for k in LEVELS if k not in ("revenue", "spending")]):
+        if L[k]["v"] is not None: continue
+        if k == "tariff" and i in EU: L[k] = {**next(known[j]["levels"][k] for j in EU if of(j, k) is not None), "status": "estimated"}; continue   # one customs union, one tariff
+        whole_ = PARTS.get(k)
+        if whole_: share, n = middle(i, lambda x: of(ID[id(x)], k) / of(ID[id(x)], whole_) if of(ID[id(x)], k) is not None and of(ID[id(x)], whole_) else None); L[k] = peers(share * L[whole_]["v"], n)
+        elif k == "spending": L[k] = peers(max(5, L["revenue"]["v"] - me["balance"]["v"]), 15); L[k]["date"] = "revenue and the budget balance"
+        else: L[k] = peers(*middle(i, lambda x: of(ID[id(x)], k)))
 def median(get): return statistics.median(v for v in map(get, rows.values()) if v is not None)
 KEYS = {"gdp": "gdp", "pop": "population", "growth": "growth", "inflation": "inflation", "unemployment": "unemployment", "debt": "debt", "balance": "balance", "milex": "milex", "stability": "stability", "integrity": "integrity", "freedom": "freedom"}
 med = {k: median(lambda c, k=k: c["facts"][k]["v"]) for k in KEYS.values()}; med_open, med_pg, med_trend = (median(lambda c, k=k: c[k]) for k in ("openness", "pop_growth", "trend"))
 for c in rows.values():
-    assumed = [k for k, v in KEYS.items() if c["facts"][v]["v"] is None]
+    assumed = [k for k, v in KEYS.items() if c["facts"][v]["v"] is None or c["facts"][v].get("source") == "peers"]
     s = {k: c["facts"][v]["v"] if c["facts"][v]["v"] is not None else r(med[v]) for k, v in KEYS.items()}
-    if "milex" in assumed and s["pop"] < 0.6: s["milex"] = 0.0   # the smallest states: no figure, and no army worth modelling
     for k, m in (("openness", med_open), ("pop_growth", med_pg)):
         if c[k] is None: c[k] = r(m); assumed.append(k)
     t = c.pop("trend"); s["trend"] = r(min(7.0, max(-1.0, t if t is not None else med_trend)))
@@ -346,10 +499,14 @@ sources = {
  **{"tension_" + t["a"] + t["b"]: {"title": t["what"] + ". " + t["source"], "short": "Tension", "url": t["url"], "retrieved": "2027-01-01"} for t in CUR["tensions"]},
  **{"vote_" + c["c"]: {"title": NE[c["c"]]["NAME_EN"] + " votes: " + c["note"], "short": "Announced date", "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["votes"]},
  **{"lead_" + c["c"]: {"title": c["source"], "short": re.sub(r"[,:].*", "", c["source"]), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["leaders"]},
+ **{"gov_" + c["c"]: {"title": NE[c["c"]]["NAME_EN"] + ", governing parties: " + c["source"], "short": re.sub(r"[,:].*", "", c["source"]), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["governments"]},
+ "peers": {"title": "No office publishes this figure. The game uses the middle of the most similar countries, by income per head and, for armies, size", "short": "Estimated by this game", "url": "", "retrieved": when("wb_gdp")},
+ **{"fig_%s_%s" % (c["c"], c["k"]): {"title": c["source"], "short": re.sub(r"[,:(].*", "", c["source"]).strip(), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["figures"]},
  "wikidata": {"title": "Wikidata, statements valid on 1 January 2026", "short": "Wikidata", "url": "https://www.wikidata.org", "retrieved": when("wikidata")}}
+print("Factbook disagrees:", *DISAGREE, sep="\n  ")
 blocs = {name: {"bond": bond, "defence": d} for name, bond, d in BLOCS.values()}
 wars = [{"a": w["a"], "b": w["b"], "months": (2026 - int(w["since"][:4])) * 12 + 1 - int(w["since"][5:7]) - 1} for w in CUR["wars"]]
-(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars, "pacts": CUR["pacts"]["v"], "tensions": [{"a": t["a"], "b": t["b"], "level": t["level"]} for t in CUR["tensions"]]}, ensure_ascii=False, separators=(",", ":")))
+(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars, "pacts": CUR["pacts"]["v"], "tensions": [{"a": t["a"], "b": t["b"], "level": t["level"], "what": t["what"]} for t in CUR["tensions"]]}, ensure_ascii=False, separators=(",", ":")))
 (OUT / "countries.json").write_text(json.dumps({"start": START, "retrieved": when("wb_gdp"), "sources": sources, "countries": rows}, ensure_ascii=False, separators=(",", ":")))
 import collections
 for k in ("gdp", "population", "growth", "inflation", "unemployment", "debt", "balance", "milex", "head_of_state", "head_of_government", "capital"):

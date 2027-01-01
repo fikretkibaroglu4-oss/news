@@ -379,7 +379,9 @@ func test_deficits_have_a_limit() -> void:
 			for p: String in g.s["agenda"]:
 				if g.decisions_left() > 0: g.choose({"kind": "policy", "id": p})
 			g.end_month()
-			g.s["over"] = {}
+			if not g.s["over"].is_empty():   # play on, to see where borrowing ends
+				g.s["over"] = {}
+				SimDesk.prepare(g)
 		ok(float(g.me()["balance"]) > SimEconomy.lending_limit(g, id) - 5.0, "%s cannot borrow without end (%.1f, limit %.1f)" % [id, g.me()["balance"], SimEconomy.lending_limit(g, id)])
 	var broke := Sim.new(d.countries, content)
 	broke.new_game("FRA", 2)
@@ -415,7 +417,14 @@ func test_stated_effects_come_true() -> void:
 				for mod: Dictionary in a.s["mods"]:
 					if mod["c"] == spec[0] and (mod["m"] == row["m"] or (row["m"] == "balance" and mod["m"] == "milex")) and t >= int(mod["lag"]):
 						target += float(mod["v"]) * (-1.0 if mod["m"] == "milex" and row["m"] == "balance" else 1.0)
-				x += rate * (target * SimEconomy.diminish(a, spec[0], row["m"], target) - x)
+				var push := 0.0   # a deficit and faster growth move prices too
+				if row["m"] == "inflation":
+					for mod: Dictionary in a.s["mods"]:
+						if mod["c"] == spec[0] and mod["m"] in ["balance", "milex", "growth"] and t >= int(mod["lag"]) and (row["stays"] or t < int(mod["left"]) + int(mod["lag"])):
+							var m2 := "growth" if mod["m"] == "growth" else "balance"
+							var v2 := float(mod["v"]) * (-1.0 if mod["m"] == "milex" else 1.0)
+							push += v2 * SimEconomy.diminish(a, spec[0], m2, v2) * (0.25 if m2 == "growth" else -0.3)
+				x += rate * (target * SimEconomy.diminish(a, spec[0], row["m"], target) + push - x)
 			ok(absf(x - row["later"]) < 0.03 + absf(row["later"]) * 0.2, "%s %s: %s stated %.2f, happened %.2f" % [spec[0], spec[2], row["m"], row["later"], x])
 
 
@@ -499,13 +508,7 @@ func test_map_territories() -> void:
 			["Essequibo", -59.5, 5.1, "GUY"], ["Srinagar", 74.80, 34.10, "IND"], ["Gilgit", 74.31, 35.92, "PAK"], ["Kota Kinabalu area", 116.3, 5.9, "MYS"], ["Arunachal Pradesh", 94.3, 28.1, "IND"], ["Laayoune area", -13.0, 27.0, "ESH"],
 			["Golan Heights", 35.80, 33.0, "SYR"], ["Nuuk area", -50.5, 64.5, "DNK"], ["Kaliningrad", 20.9, 54.7, "RUS"]]:
 		var w := Vector2(spec[1], spec[2])
-		var hit := ""
-		for id: String in m.ids:
-			var v: PackedVector2Array = m._tri_v[id]
-			var t: PackedInt32Array = m._tri_i[id]
-			for i in range(0, t.size(), 3):
-				if Geometry2D.point_is_inside_triangle(w, v[t[i]], v[t[i + 1]], v[t[i + 2]]):
-					hit = id
+		var hit := m.country_over(w)
 		ok(hit == spec[3], "%s belongs to %s, map says %s" % [spec[0], spec[3], hit])
 	ok(Array(m.ids).filter(func(i: String) -> bool: return not i in ["ATA", "ESH", "VAT", "ZZZ"]).size() == 196, "exactly 196 playable countries")
 	m.free()
@@ -552,16 +555,32 @@ func test_country_data() -> void:
 			ok(id in d.countries[n]["neighbors"], "%s and %s border each other both ways" % [id, n])
 		for k: String in ["head_of_state", "head_of_government", "capital", "population", "gdp", "growth", "inflation", "unemployment", "debt", "balance", "milex"]:
 			var f: Dictionary = c["facts"][k]
-			ok(f["status"] in ["verified", "estimated", "missing"], "%s %s has a status" % [id, k])
-			ok((f["status"] == "missing") == (f["v"] == null), "%s %s: missing means no value" % [id, k])
+			ok(f["status"] in ["verified", "estimated"] and f["v"] != null, "%s %s has a value and a status" % [id, k])
+			ok(f["source"] != "peers" or f["status"] == "estimated" and k in c["assumed"] + ["population"], "%s %s: the game's own estimate is labelled as one" % [id, k])
 			if f["v"] != null:
 				ok(d.sources.has(f["source"]) and String(f["date"]) != "", "%s %s has a source and a date" % [id, k])
-				if not k in ["capital"] and f["v"] is float:
+				if not k in ["capital"] and f["v"] is float and f["source"] != "peers":
 					ok(int(year.search(String(f["date"])).get_string()) <= 2025, "%s %s is from before the start: %s" % [id, k, f["date"]])
 				if String(f["date"]).begins_with("since "):
 					ok(String(f["date"]).trim_prefix("since ") <= "2026-01-01", "%s %s took office before the start" % [id, k])
-			elif {"population": "pop"}.get(k, k) in c["start"]:
-				ok({"population": "pop"}.get(k, k) in c["assumed"], "%s %s: the assumed starting value is listed" % [id, k])
+		for spec: Array in CountryData.LEVELS:
+			var f: Dictionary = c["facts"]["levels"][spec[1]]
+			ok(f["v"] != null and d.sources.has(f["source"]) and f["status"] in ["verified", "estimated"], "%s %s has a value, a source and a status" % [id, spec[1]])
+			ok(float(f["v"]) >= 0.0 and float(f["v"]) <= (200.0 if spec[2] == "% of GDP" else 100.0) or spec[1] == "investment", "%s %s is possible: %s" % [id, spec[1], f["v"]])
+		for side: String in ["buyers", "sellers"]:
+			var all := 0.0
+			for p: Array in c[side]:
+				ok(d.countries.has(p[0]) and p[0] != id and float(p[1]) > 0.0, "%s trades with a real partner: %s" % [id, p])
+				all += float(p[1])
+			ok(all <= 101.0, "%s %s add up to no more than everything" % [id, side])
+		for k: String in c["past"]:
+			ok((c["past"][k] as Array).size() in [0, 10], "%s %s: ten years or none" % [id, k])
+		var house: Dictionary = c["parliament"]
+		if not house.is_empty():
+			var seats := 0
+			for p: Array in house["parties"]: seats += int(p[2])
+			ok(seats <= int(house["seats"]) and seats * 4 >= int(house["seats"]) * 3, "%s: %d of %d seats belong to a party" % [id, seats, house["seats"]])
+			ok((house["parties"] as Array).any(func(p: Array) -> bool: return int(p[3]) == 1), "%s: someone governs" % id)
 
 
 ## Every country can be governed for two years with the real data, and every month offers something to decide.
@@ -612,3 +631,76 @@ func _check_casting(g: Sim, e: Dictionary) -> void:
 		"fishing": ok(g.data[other]["coastal"] and g.data[pid]["coastal"], "fishing needs two coasts: %s, %s" % [pid, other])
 		"refugees": ok(g.invaded(other), "refugees leave a country under attack, not %s" % other)
 		"transit_fees": ok(g.data[other]["coastal"], "%s has ports" % other)
+
+
+## Seats decide how easily bills pass, always add up, and change hands when a government loses.
+func test_parliament() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	for id: String in ["DEU", "USA", "ARG", "IND", "JPN"]:
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, 3)
+		var all := SimParliament.total(g, id)
+		var before := g.passing(0.2)
+		var gov: Array = g.s["house"][id]["gov"].duplicate()
+		for i in gov.size(): g.s["house"][id]["gov"][i] = 1
+		ok(g.passing(0.2) >= before, "%s: more seats make bills easier" % id)
+		g.s["house"][id]["gov"] = gov
+		var old := SimParliament.leader(g, id)
+		for outcome: String in ["kept", "apart", "lost"]:
+			SimParliament.vote(g, id, outcome)
+			ok(SimParliament.total(g, id) == all, "%s: a vote fills every seat (%s)" % [id, outcome])
+		ok(SimParliament.leader(g, id) != old, "%s: another party leads after a defeat" % id)
+	var us := Sim.new(d.countries, content)
+	us.new_game("USA", 5)
+	ok(SimParliament.months_to_renewal(us, "USA") == 10, "the midterms are in November 2026")
+	var other := -1
+	for p: Dictionary in SimParliament.parties(us, "USA"):
+		if p["role"] == "opposition": other = p["i"]
+	us.me()["approval"] = 55.0
+	var chance := us.passing(0.3)
+	for i in 30:   # until they agree
+		us.s["cool"] = {}
+		if not SimParliament.backs(us, "USA", other): SimParliament.seek(us, other)
+	ok(SimParliament.backs(us, "USA", other) and us.passing(0.3) > chance, "a party that was won over helps to pass bills")
+	ok(us.why_not({"kind": "party", "id": str(other)}) != "", "and is not asked twice")
+	us.s["month"] = int(us.s["month"]) + 14
+	ok(not SimParliament.backs(us, "USA", other), "the agreement ends after a year")
+
+
+## A slump abroad reaches the countries that sell there, and sanctions hurt most between close partners.
+func test_trade_ties() -> void:
+	var d := CountryData.load_file()
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("AUS", 1)
+	var calm := SimEconomy.partners(g, "AUS")
+	g.s["c"]["CHN"]["growth"] = -6.0
+	ok(SimEconomy.partners(g, "AUS") < calm - 0.5, "Australia feels a Chinese slump")
+	ok(absf(SimEconomy.partners(g, "MEX")) < 0.6, "Mexico, which sells elsewhere, hardly does")
+	ok(g.trade_share("MEX", "USA") > 40.0 and g.trade_share("MEX", "KEN") <= 1.0, "trade shares follow the published figures")
+
+
+## What the briefing says about quarrels, dams and detentions has to fit the two countries.
+func test_disputes_and_rivers() -> void:
+	var d := CountryData.load_file()
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("FRA", 1)
+	for p: Array in [["ISR", "PSE", -50], ["DZA", "MAR", -30], ["SRB", "XKX", -30], ["ARM", "AZE", -5], ["UKR", "BLR", -30], ["IND", "CHN", 0], ["VEN", "GUY", -30], ["ETH", "ERI", -30]]:
+		ok(g.rel(p[0], p[1]) <= float(p[2]), "%s and %s are at odds: %d" % [p[0], p[1], roundi(g.rel(p[0], p[1]))])
+	ok("SDN" in d.countries["EGY"]["upstream"] and "ETH" in d.countries["SDN"]["upstream"] and "TUR" in d.countries["SYR"]["upstream"], "great rivers flow the right way")
+	ok(not "ISR" in d.countries["PSE"]["upstream"] and not "KHM" in d.countries["THA"]["upstream"], "no dams where no river arrives")
+	ok(not d.countries["BGR"]["own_money"] and d.countries["SWE"]["own_money"], "Bulgaria uses the euro")
+
+
+## Lenders rescue a country once. The second time they stop, the government is gone.
+func test_second_default_ends_the_government() -> void:
+	var g := Sim.new(Fixture.countries(), Fixture.content())
+	g.new_game("T02", 4)
+	for i in 60:
+		if not g.s["over"].is_empty(): break
+		g.me()["balance"] = -40.0
+		g.me()["stability"] = 80.0
+		SimPolitics.lenders(g)
+		g.s["month"] = int(g.s["month"]) + 1
+		SimEffects.age_mods(g)
+	ok(g.s["over"].get("kind", "") == "ousted", "two defaults in five years end the government")

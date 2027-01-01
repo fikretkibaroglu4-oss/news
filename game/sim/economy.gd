@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What pushes each metric, in the order `step` works the numbers out.
 const PARTS := {
-	"growth": ["World demand", "Oil prices", "Instability", "High inflation", "Debt burden", "Costly borrowing", "Sanctions", "War", "Ordinary fluctuation"],
+	"growth": ["World demand", "Oil prices", "Instability", "High inflation", "Debt burden", "Costly borrowing", "Sanctions", "Trade partners", "War", "Ordinary fluctuation"],
 	"inflation": ["Oil prices", "Overheating economy", "Loose budget", "Sanctions", "War"],
 	"unemployment": ["Economic growth", "War"],
 	"balance": ["Tax revenue from growth", "Interest on debt", "Oil prices", "Military spending", "War"],
@@ -39,7 +39,7 @@ static func step(sim: Sim, id: String) -> void:
 			float(w["demand"]) * open * 1.1, float(w["oil"]) * clampf(energy * 0.12, -0.6, 2.5),
 			-0.07 * maxf(0.0, 35.0 - float(c["stability"])), -minf(4.0, hot * 0.06),
 			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)), -0.15 * excess,
-			-sanction, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
+			-sanction, partners(sim, id) * open, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
 		"inflation": [
 			float(w["oil"]) * 0.9, clampf(gap * 0.25, -2.0, 4.0),
 			clampf((float(b["balance"]) - float(c["balance"])) * 0.3, -1.5, 8.0),
@@ -147,6 +147,14 @@ static func unaffordable(sim: Sim, id: String, effects: Array) -> bool:
 	return cost < -0.05 and minf(heading(sim, id), float(sim.s["c"][id]["balance"])) + cost < lending_limit(sim, id)
 
 
+## A slump in the countries that buy your goods is felt at home, in proportion to what they buy.
+static func partners(sim: Sim, id: String) -> float:
+	var pull := 0.0
+	for p: Array in sim.data[id].get("buyers", []):
+		pull += float(p[1]) / 100.0 * clampf(float(sim.s["c"][p[0]]["growth"]) - float(sim.s["b"][p[0]]["growth"]), -12.0, 6.0)
+	return clampf(pull * 0.5, -2.5, 1.0)
+
+
 ## Growth points lost to sanctions, by the combined size of the countries imposing them.
 static func sanction_load(sim: Sim, id: String) -> float:
 	var load_sum := 0.0
@@ -156,6 +164,6 @@ static func sanction_load(sim: Sim, id: String) -> float:
 			continue
 		var pair := k.trim_prefix("sanction:").split("|")
 		var foe := pair[0] if pair[1] == id else pair[1]
-		var hit := sqrt(float(sim.s["c"][foe]["gdp"]) / maxf(0.01, mine)) * 0.45
+		var hit := sqrt(float(sim.s["c"][foe]["gdp"]) / maxf(0.01, mine)) * 0.45 * clampf(0.6 + sim.trade_share(id, foe) * 0.05, 0.6, 2.2)   # it hurts more where there was more trade
 		load_sum += minf(2.0, hit) if sim.s["links"][k]["by"] == foe else minf(0.8, hit * 0.35)
 	return minf(load_sum, 5.0)

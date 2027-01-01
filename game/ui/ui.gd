@@ -19,7 +19,7 @@ const LIGHT := {
 	"surface": Color("ffffff"), "glass": Color(0.99, 0.99, 0.995, 0.82), "sheet": Color(0.972, 0.974, 0.974, 0.95), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
-	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "sea_text": Color("06294a"), "map_halo": Color(1, 1, 1, 0.8),
+	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "land_text": Color("5c5138"), "river": Color("6fb9ee"), "sea_text": Color("06294a"), "map_halo": Color(1, 1, 1, 0.8),
 	"haze": Color("ffffff", 0.5),
 	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }
@@ -29,7 +29,7 @@ const DARK := {
 	"surface": Color("2c2c2e"), "glass": Color(0.14, 0.145, 0.16, 0.80), "sheet": Color(0.11, 0.112, 0.122, 0.94), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
-	"sea": Color("15273a"), "shallow": Color("1d3449"), "land": Color("32363a"), "border": Color("767079"), "coast": Color("2b4a61"), "map_text": Color("d9dce1"), "sea_text": Color("7fb0d6"), "map_halo": Color(0.08, 0.09, 0.11, 0.75),
+	"sea": Color("15273a"), "shallow": Color("1d3449"), "land": Color("32363a"), "border": Color("767079"), "coast": Color("2b4a61"), "map_text": Color("d9dce1"), "land_text": Color("b9ae95"), "river": Color("28506e"), "sea_text": Color("7fb0d6"), "map_halo": Color(0.08, 0.09, 0.11, 0.75),
 	"haze": Color("6d9fdc", 0.22),
 	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
 }

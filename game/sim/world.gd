@@ -36,6 +36,22 @@ static func step(sim: Sim) -> void:
 		elif not mine and sim.rng.randf() < 0.012 + 0.0006 * float(war["months"]):
 			end_war(sim, war["a"], war["b"], "Exhaustion on both sides")
 	foreign_moves(sim)
+	old_quarrels(sim)
+
+
+## Old quarrels can turn into wars without the player. Rare, and never between two countries that both hold nuclear weapons.
+static func old_quarrels(sim: Sim) -> void:
+	for t: Dictionary in sim.content.get("tensions", []):
+		if sim.rng.randf() >= 0.012:   # the dice first: in most months there is nothing more to look at
+			continue
+		if not sim.data.has(t["a"]) or not sim.data.has(t["b"]) or sim.s["player"] in [t["a"], t["b"]] or t["b"] in sim.at_war(t["a"]):
+			continue
+		if sim.s["wars"].size() >= 4 or not t["b"] in sim.data[t["a"]]["neighbors"] or (sim.data[t["a"]].get("nuclear", false) and sim.data[t["b"]].get("nuclear", false)):
+			continue
+		if float(sim.s["c"][t["a"]]["milex"]) < 0.1 or float(sim.s["c"][t["b"]]["milex"]) < 0.1 or deterred(sim, t["a"], t["b"]):
+			continue
+		if sim.rng.randf() < maxf(0.0, -40.0 - sim.rel(t["a"], t["b"])) * 0.005 * (1.0 + 0.3 * float(sim.s["world"]["tension"])):
+			start_war(sim, t["a"], t["b"], "An old dispute turned violent")
 
 
 ## Other governments act for their own reasons. Only notable moves reach the briefing.

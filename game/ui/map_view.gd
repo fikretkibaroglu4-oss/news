@@ -21,9 +21,9 @@ var legend_word := func(_id: String) -> String: return ""
 
 var _cam: Spring                    ## x = longitude, y = latitude, z = log2(zoom)
 var _globe := Globe.new()
-var _tri_v: Dictionary = {}
-var _tri_i: Dictionary = {}
 var _rings: Dictionary = {}
+var _ring_boxes: Dictionary = {}  ## id -> the box around each ring, so a click tests only a few
+var _places: Dictionary = {}      ## "cities", "rivers", "lands" -> [[name, place on the sphere, rank], ...]
 var _sea := ColorRect.new()
 var _air := ColorRect.new()
 var _spots: Dictionary = {}        ## id -> label position on the sphere
@@ -31,6 +31,8 @@ var _lakes := MeshInstance2D.new()
 var _fill := MeshInstance2D.new()
 var _coast := MeshInstance2D.new()
 var _border := MeshInstance2D.new()
+var _disputed := MeshInstance2D.new()
+var _river := MeshInstance2D.new()
 var _outline := MeshInstance2D.new()
 var _home_outline := MeshInstance2D.new()
 var _palette := Image.create(256, 2, false, Image.FORMAT_RGBA8)
@@ -47,6 +49,7 @@ var _moved := 0.0
 var _speed := Vector2.ZERO
 var _overlay := Control.new()
 var _pictures: Dictionary = {}     ## "id size dark" -> SubViewport, drawn once
+var _pattern := PackedInt32Array()
 var _blank := ImageTexture.create_from_image(Image.create(256, 2, false, Image.FORMAT_RGBA8))
 var _tip_font: Font
 
@@ -61,7 +64,7 @@ func _init() -> void:
 		n.set_anchors_preset(Control.PRESET_FULL_RECT)
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sea)
-	for n: MeshInstance2D in [_fill, _lakes, _coast, _border, _home_outline, _outline]:
+	for n: MeshInstance2D in [_fill, _river, _lakes, _coast, _border, _disputed, _home_outline, _outline]:
 		add_child(n)
 		# The shader places the vertices, so the engine must not cull by their raw positions.
 		RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, Rect2(-1e5, -1e5, 2e5, 2e5))
@@ -71,12 +74,18 @@ func _init() -> void:
 	_sea.material = _shader("res://ui/map_sea.gdshader", {"floor_map": load("res://assets/map/sea.webp")})
 	_lakes.material = _shader("res://ui/map_lake.gdshader")
 	_air.material = _shader("res://ui/map_air.gdshader")
-	for n: MeshInstance2D in [_coast, _border, _outline, _home_outline]:
+	for n: MeshInstance2D in _line_nodes():
 		n.material = _shader("res://ui/map_line.gdshader")
+	(_disputed.material as ShaderMaterial).set_shader_parameter("dashed", 1.0)
+	(_river.material as ShaderMaterial).set_shader_parameter("rivers", 1.0)
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_draw_overlay)
 	add_child(_overlay)
+
+
+func _line_nodes() -> Array:
+	return [_river, _coast, _border, _disputed, _home_outline, _outline]
 
 
 func _shader(path: String, textures := {}) -> ShaderMaterial:
@@ -93,7 +102,6 @@ func _load() -> void:
 	var all_v := PackedVector2Array()
 	var all_uv := PackedVector2Array()
 	var all_i := PackedInt32Array()
-	var ring_lines: Array[PackedVector2Array] = []
 	ids = PackedStringArray(index["countries"].keys())
 	for n in ids.size():
 		var c: Dictionary = index["countries"][ids[n]]
@@ -108,17 +116,19 @@ func _load() -> void:
 		for t in tri:
 			all_i.append(t + base)
 		_spots[ids[n]] = Globe.at(Vector2(c["label"][0], c["label"][1]))
-		_tri_v[ids[n]] = v
-		_tri_i[ids[n]] = tri
 		var rings: Array[PackedVector2Array] = []
+		var boxes: Array[Rect2] = []
 		var at := 0
 		for len_ in bin.slice(int(c["r"][0]), int(c["r"][0]) + int(c["r"][1]) * 4).to_int32_array():
 			var r := v.slice(at, at + len_)
 			r.append(r[0])
 			rings.append(r)
+			var box := Rect2(r[0], Vector2.ZERO)
+			for q in r: box = box.expand(q)
+			boxes.append(box)
 			at += len_
 		_rings[ids[n]] = rings
-		ring_lines.append_array(rings)
+		_ring_boxes[ids[n]] = boxes
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = all_v
@@ -127,40 +137,28 @@ func _load() -> void:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_fill.mesh = m
-	_coast.mesh = _line_mesh(ring_lines)
 	arr[Mesh.ARRAY_VERTEX] = _points(bin, index["lakes"]["v"])
 	arr[Mesh.ARRAY_TEX_UV] = null
 	arr[Mesh.ARRAY_INDEX] = bin.slice(int(index["lakes"]["i"][0]), int(index["lakes"]["i"][0]) + int(index["lakes"]["i"][1]) * 4).to_int32_array()
 	var lake_mesh := ArrayMesh.new()
 	lake_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_lakes.mesh = lake_mesh
-	var lines: Array[PackedVector2Array] = []
-	var bf := _points(bin, index["borders"]["v"])
-	var p := 0
-	for len_ in bin.slice(int(index["borders"]["l"][0]), int(index["borders"]["l"][0]) + int(index["borders"]["l"][1]) * 4).to_int32_array():
-		lines.append(bf.slice(p, p + len_))
-		p += len_
-	_border.mesh = _line_mesh(lines)
+	# Long lines come ready to draw from the map file.
+	for spec: Array in [[_coast, "coast"], [_border, "border"], [_disputed, "disputed"], [_river, "river"]]:
+		var l: Dictionary = index["lines"][spec[1]]
+		(spec[0] as MeshInstance2D).mesh = _quads(_points(bin, l["v"]), _points(bin, l["uv"]))
+	for k: String in ["cities", "rivers", "lands"]:
+		_places[k] = (index[k] as Array).map(func(x: Array) -> Array: return [x[0], Globe.at(Vector2(x[1], x[2])), int(x[3])])
 
 
 func _points(bin: PackedByteArray, span: Array) -> PackedVector2Array:
 	return bin.slice(int(span[0]), int(span[0]) + int(span[1]) * 4).to_vector2_array()
 
 
+## Outlines of a country, made when it is picked.
 func _line_mesh(lines: Array[PackedVector2Array]) -> ArrayMesh:
-	var most := 0
-	for l in lines:
-		most += maxi(0, l.size() - 1)
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
-	var col := PackedColorArray()
-	var idx := PackedInt32Array()
-	v.resize(most * 4)
-	uv.resize(most * 4)
-	col.resize(most * 4)
-	idx.resize(most * 6)
-	var k := 0
-	var n := 0
 	for l in lines:
 		for i in l.size() - 1:
 			var a := l[i]
@@ -168,24 +166,26 @@ func _line_mesh(lines: Array[PackedVector2Array]) -> ArrayMesh:
 			if a == b or (absf(a.x) > 179.99 and a.x == b.x) or (a.y < -89.99 and b.y < -89.99):
 				continue   # no line where the data is merely cut, at the date line and the South Pole
 			var side := (b - a).normalized()
-			v[k] = a; v[k + 1] = a; v[k + 2] = b; v[k + 3] = b
-			uv[k] = side; uv[k + 1] = side; uv[k + 2] = side; uv[k + 3] = side
-			col[k] = Color(0, 1, 0); col[k + 1] = Color(1, 1, 0); col[k + 2] = Color(0, 0, 0); col[k + 3] = Color(1, 0, 0)
-			idx[n] = k; idx[n + 1] = k + 1; idx[n + 2] = k + 2; idx[n + 3] = k + 1; idx[n + 4] = k + 3; idx[n + 5] = k + 2
-			k += 4
-			n += 6
-	v.resize(k)
-	uv.resize(k)
-	col.resize(k)
-	idx.resize(n)
+			v.append_array([a, a, b, b])
+			uv.append_array([side, side, side, side])
+	return _quads(v, uv)
+
+
+## Four corners for every segment become two triangles. The shader in map_line.gdshader gives them their width.
+func _quads(v: PackedVector2Array, uv: PackedVector2Array) -> ArrayMesh:
 	if v.is_empty():
 		return null
+	while _pattern.size() < v.size() / 4 * 6:   # the same six numbers for every segment, doubled until there are enough
+		var half := _pattern.duplicate() if not _pattern.is_empty() else PackedInt32Array([0, 1, 2, 1, 3, 2])
+		var from := _pattern.size() / 6 * 4
+		for i in half.size():
+			half[i] += from
+		_pattern.append_array(half)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_COLOR] = col
-	arr[Mesh.ARRAY_INDEX] = idx
+	arr[Mesh.ARRAY_INDEX] = _pattern.slice(0, v.size() / 4 * 6)
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
@@ -319,7 +319,7 @@ func picture(id: String, px: Vector2i) -> Texture2D:
 	var far := Globe.widest(px, Vector2(px) * 0.5)
 	var g := Globe.new()
 	g.aim(mid, clampf(minf(px.x / maxf(extent.x, 1.0), px.y / maxf(extent.y, 1.0)) * 0.8, far, 40.0), Vector2(px) * 0.5, px.y, INF)
-	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _outline]:
+	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _disputed, _outline]:
 		var twin: CanvasItem = ColorRect.new() if n == _sea else MeshInstance2D.new()
 		var m: ShaderMaterial = n.material.duplicate()
 		twin.material = m
@@ -396,14 +396,17 @@ func _place() -> void:
 	_aim(_globe, _cam.pos)
 	var z := zoom()
 	var ball := 1.0 - Globe.closeness(z, _widest())
-	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _outline, _home_outline, _air]:
+	for n: CanvasItem in [_sea, _fill, _lakes, _air] + _line_nodes():
 		_globe.send(n.material)
+	for n: CanvasItem in _line_nodes():
+		(n.material as ShaderMaterial).set_shader_parameter("zoom", z)
 	for n: CanvasItem in [_sea, _fill, _lakes]:
 		(n.material as ShaderMaterial).set_shader_parameter("ball", ball)
 	# Lines thin out with distance so small islands stay islands.
 	var near := clampf(z / 2.0, 0.45, 1.0)
 	(_coast.material as ShaderMaterial).set_shader_parameter("width_px", 1.0 * near)
 	(_border.material as ShaderMaterial).set_shader_parameter("width_px", 1.1 * near)
+	(_disputed.material as ShaderMaterial).set_shader_parameter("width_px", 1.1 * near)
 	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.0 * near)
 	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.3 * near)
 	_overlay.queue_redraw()
@@ -419,7 +422,7 @@ func _spot(p: Vector3) -> Vector2:
 
 
 func _restyle() -> void:
-	for spec: Array in [[_coast, "coast"], [_border, "border"], [_outline, "accent_text"], [_home_outline, "accent_text"]]:
+	for spec: Array in [[_river, "river"], [_coast, "coast"], [_border, "border"], [_disputed, "border"], [_outline, "accent_text"], [_home_outline, "accent_text"]]:
 		((spec[0] as MeshInstance2D).material as ShaderMaterial).set_shader_parameter("line_color", UI.c(spec[1]))
 	for n: CanvasItem in [_sea, _lakes, _air]:
 		for k: String in {_sea: ["deep", "shallow"], _lakes: ["shallow"], _air: ["haze"]}[n]:
@@ -498,10 +501,33 @@ func _draw_overlay() -> void:
 		var at := to_screen(Vector2(sea[1], sea[2]))
 		if view.has_point(at):
 			_label(sea[0], at, 0.0, water, clampi(int((13 if rank == 0 else 11) + z * 0.5), 11, 15), UI.c("sea_text"), used, false)
+	# Then the great rivers, ranges and deserts, and the largest cities, each from the distance where there is room for it.
+	_draw_places("lands", [1.5, 1.5, 2.4], water, 11, UI.c("land_text"), false, z, used)
+	_draw_places("cities", [2.4, 3.4, 5.0, 8.0], small, 11, UI.c("map_text"), true, z, used)
+	_draw_places("rivers", [3.0, 3.0, 4.5, 7.0], water, 11, UI.c("sea_text"), false, z, used)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
 	if has_focus(true):
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
+
+
+func _draw_places(kind: String, from: Array, font: Font, fs: int, color: Color, dot: bool, z: float, used: Array[Rect2]) -> void:
+	var view := Rect2(Vector2.ZERO, size)
+	for it: Array in _places[kind]:   # sorted by rank
+		if z < float(from[it[2]]):
+			return
+		var at := _spot(it[1])
+		if not view.has_point(at):
+			continue
+		if not dot:
+			_label(it[0], at, 0.0, font, fs, color, used, false)
+			continue
+		var mark := Rect2(at - Vector2(4, 4), Vector2(8, 8))
+		if used.any(func(u: Rect2) -> bool: return u.grow(-3).intersects(mark)):
+			continue
+		if _label(it[0], at, 15.0, font, fs, color, used, false) or _label(it[0], at, -7.0, font, fs, color, used, false):
+			_overlay.draw_circle(at, 2.5, UI.c("map_text"), true, -1, true)
+			used.append(mark)
 
 
 func _pin(at: Vector2, fill: Color) -> void:
@@ -623,15 +649,22 @@ func country_at(p: Vector2) -> String:
 	var w := _globe.place_at(p)
 	if w == Vector2.INF:
 		return ""
-	for id: String in names:
+	var id := country_over(w)
+	return id if names.has(id) else ""
+
+
+## The country at a longitude and latitude, or "".
+func country_over(w: Vector2) -> String:
+	for id: String in ids:
 		var b: Array = index["countries"][id]["bbox"]
 		if w.x < b[0] or w.y < b[1] or w.x > b[2] or w.y > b[3]:
 			continue
-		var v: PackedVector2Array = _tri_v[id]
-		var t: PackedInt32Array = _tri_i[id]
-		for i in range(0, t.size(), 3):
-			if Geometry2D.point_is_inside_triangle(w, v[t[i]], v[t[i + 1]], v[t[i + 2]]):
-				return id
+		var inside := false
+		for i in (_rings[id] as Array).size():   # an odd number of rings around a point: inside. Lakes and enclaves are rings of their own.
+			if (_ring_boxes[id][i] as Rect2).has_point(w) and Geometry2D.is_point_in_polygon(w, _rings[id][i]):
+				inside = not inside
+		if inside:
+			return id
 	return ""
 
 

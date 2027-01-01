@@ -36,6 +36,12 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	put["stability"] = str(roundi(float(c["stability"])))
 	put["income"] = "$%s" % rounded(sim.value("income", pid))
 	put["jobs"] = rounded(clampf(float(c["pop"]) * 120.0, 40.0, 6000.0))
+	if "{partner}" in text and SimParliament.partner(sim, pid) >= 0:
+		put["partner"] = SimParliament.party_name(sim, pid, SimParliament.partner(sim, pid))
+	if "{export}" in text:
+		put["export"] = (sim.data[pid].get("goods", []) + ["goods"])[0].replace("/", " and ")
+	if "{seats}" in text:
+		put["seats"] = "%d percent" % roundi(SimParliament.share(sim, pid) * 100.0)
 	if vars.has("other"):
 		var o: String = vars["other"]
 		put["other"] = sim.country_name(o)
@@ -43,6 +49,8 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 		var near: bool = o in sim.data[pid]["neighbors"]
 		put["clash"] = ("at the border with " if near else "at sea with ") + sim.country_name(o)
 		put["outpost"] = "border post" if near else "patrol ship"
+		if "{sold}" in text: put["sold"] = "%d percent" % roundi(SimDesk._sold(sim.data[pid].get("buyers", []), o))
+		if "{bought}" in text: put["bought"] = "%d percent" % roundi(SimDesk._sold(sim.data[pid].get("sellers", []), o))
 		put["relation"] = sim.relation_word(sim.rel(pid, o)).to_lower()
 		for w: Dictionary in sim.s["wars"]:
 			if Sim.key(w["a"], w["b"]) == Sim.key(pid, o):

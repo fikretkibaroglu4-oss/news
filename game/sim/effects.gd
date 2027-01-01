@@ -62,6 +62,8 @@ static func apply(sim: Sim, effects: Array, id: String, vars: Dictionary, cause:
 			sim.s["queue"].append({"id": e["event"], "at": int(sim.s["month"]) + sim.rng.randi_range(int(e["in"][0]), int(e["in"][1])), "vars": vars.duplicate()})
 		elif e.has("world"):
 			sim.s["world"][e["world"]] = clampf(float(sim.s["world"][e["world"]]) + float(e["by"]), -5.0, 5.0)
+		elif e.has("partner_out"):
+			SimParliament.walk_out(sim, id)
 		elif e.has("war"):
 			SimWorld.start_war(sim, id, vars["other"], cause)
 		elif e.has("peace"):
@@ -157,7 +159,7 @@ static func fade_relations(sim: Sim) -> void:
 
 ## The effect of a foreign act scales with the weight of the country it comes from.
 static func size_of(sim: Sim, e: Dictionary, who: String, sender: String) -> float:
-	return clampf(sqrt(float(sim.s["c"][sender]["gdp"]) / maxf(0.01, float(sim.s["c"][who]["gdp"]))) * float(e["size"]), 0.02, 1.6) if e.has("size") else 1.0
+	return clampf(sqrt(float(sim.s["c"][sender]["gdp"]) / maxf(0.01, float(sim.s["c"][who]["gdp"]))) * float(e["size"]) * (clampf(0.7 + sim.trade_share(who, sender) * 0.03, 0.7, 1.5) if e.has("m") and e["m"] == "growth" else 1.0), 0.02, 1.6) if e.has("size") else 1.0
 
 
 ## What one more measure adds on top of those already taken.
@@ -178,6 +180,7 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 	for e: Dictionary in effects:   # the armed forces are paid from the budget
 		if e.get("m", "") == "milex" and e.has("shift") and e.get("to", "") != "other":
 			all.append(e.merged({"m": "balance", "shift": -float(e["shift"])}, true))
+	out.append_array(_knock_on(sim, all, other))
 	for e: Dictionary in all:
 		var who := "them" if e.get("to", "") == "other" else "us"
 		var p := float(e.get("p", 1.0))
@@ -198,7 +201,39 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 			row["months"] = (ceili(log(0.1) / log(1.0 - rate)) if standing else n) + int(e.get("lag", 0))
 			row["stays"] = standing
 		out.append(row)
+	return _merged(out)
+
+
+## One line for each figure: prices moved by a measure and by its deficit are one number to the reader.
+static func _merged(rows: Array) -> Array:
+	var out := []
+	for r: Dictionary in rows:
+		var same := out.filter(func(o: Dictionary) -> bool: return r["who"] == "us" and o["who"] == "us" and o["m"] == r["m"] and o["p"] == r["p"] and r["m"] == "inflation")
+		if same.is_empty():
+			out.append(r)
+		else:
+			same[0]["now"] = float(same[0]["now"]) + float(r["now"])
+			same[0]["later"] = float(same[0]["later"]) + float(r["later"])
+			same[0]["months"] = maxi(same[0]["months"], r["months"])
+			same[0]["stays"] = same[0]["stays"] or r["stays"]
 	return out
+
+
+## A wider deficit and a hotter economy push prices up, and growth brings jobs. Shown with the rest, because the month ahead will include it.
+static func _knock_on(sim: Sim, effects: Array, other: String) -> Array:
+	var push := 0.0
+	var months := 0
+	var standing := false
+	for e: Dictionary in effects:
+		if e.get("to", "") == "other" or not e.has("shift") or not e["m"] in ["balance", "growth"] or e.has("p"):
+			continue
+		var v := marginal(sim, sim.s["player"], e["m"], float(e["shift"]) * (size_of(sim, e, sim.s["player"], other) if other != "" else 1.0))
+		push += v * (-0.3 if e["m"] == "balance" else 0.25)
+		months = maxi(months, int(e.get("for", 0)))
+		standing = standing or not e.has("for")
+	if absf(push) < 0.2:
+		return []
+	return [{"m": "inflation", "who": "us", "now": 0.0, "later": push * (1.0 if standing else 1.0 - pow(1.0 - float(Sim.METRICS["inflation"][0]), months)), "months": 24 if standing else months, "stays": standing, "p": 1.0}]
 
 
 ## What a set of effects should do at home, strongest first: [[metric or "rel", size with sign], ...]. For showing before a choice.
