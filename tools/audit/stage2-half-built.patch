@@ -1,0 +1,906 @@
+diff --git a/game/app/panels.gd b/game/app/panels.gd
+index a45e75d..574f9e6 100644
+--- a/game/app/panels.gd
++++ b/game/app/panels.gd
+@@ -731,7 +731,7 @@ static func _lever(app: Main, id: String) -> Control:
+ 		more.add_child(expected(g, SimLevers.effects(g, id, by if by != 0 else 1)))
+ 		if open: more.add_child(here(g, "levers", id, SimLevers.effects(g, id, by if by != 0 else 1)))
+ 		if g.is_democracy(g.s["player"]):
+-			more.add_child(UI.hbox(UI.S3, [UI.text("Chance to pass", "Callout", "secondary"), _right(odds(SimLevers.chance(g, id)))]))
++			more.add_child(UI.hbox(UI.S3, [UI.text("Chance to pass", "Callout", "secondary"), _right(odds(SimLevers.chance(g, id, by if by != 0 else 1)))]))
+ 		if open:
+ 			more.add_child(UI.text(_origin(app, id), "Caption", "secondary"))
+ 		box.add_child(UI.pad(more, 8, 2, 8, 6))
+diff --git a/game/data/content/voters.json b/game/data/content/voters.json
+new file mode 100644
+index 0000000..8494296
+--- /dev/null
++++ b/game/data/content/voters.json
+@@ -0,0 +1 @@
++{"groups":{"low_paid":{"title":"Low earners","text":"Live from one pay to the next. Prices and jobs decide their vote.","at":[-0.6,0.05],"turnout":0.55,"cares":{"inflation":1.5,"unemployment":1.4,"growth":0.8,"balance":0.3}},"workers":{"title":"Workers","text":"Employees with a steady job and an average wage.","at":[-0.3,0.1],"turnout":0.68,"cares":{"inflation":1.1,"unemployment":1.3,"growth":1.0,"balance":0.8}},"middle":{"title":"Professionals","text":"Well educated, mostly in cities. They mind corruption and rights as much as their wallet.","at":[0.1,-0.45],"turnout":0.78,"cares":{"inflation":0.8,"unemployment":0.7,"growth":1.1,"balance":1.4,"integrity":1.5,"freedom":1.6}},"small_firms":{"title":"Business owners","text":"From market stalls to family firms. They want customers, low taxes and order.","at":[0.65,0.15],"turnout":0.72,"cares":{"inflation":0.8,"unemployment":0.4,"growth":1.7,"balance":1.5,"stability":1.3}},"officials":{"title":"Public employees","text":"Teachers, nurses, clerks and police. The state pays them, and they know when it is short of money.","at":[-0.3,-0.15],"turnout":0.76,"cares":{"inflation":1.0,"unemployment":0.6,"growth":0.8,"balance":0.9,"integrity":1.1}},"pensioners":{"title":"Pensioners","text":"Live from a fixed income, and vote more often than anyone else.","at":[-0.05,0.4],"turnout":0.8,"cares":{"inflation":1.3,"unemployment":0.3,"growth":0.7,"balance":1.1,"stability":1.4}},"rural":{"title":"Rural people","text":"Farmers and villages. They feel far from the capital.","at":[0.1,0.55],"turnout":0.66,"cares":{"inflation":1.0,"unemployment":0.9,"growth":0.9,"balance":0.8,"stability":1.1}},"young":{"title":"Young people","text":"Look for a first job and a first home. Many stay at home on election day.","at":[-0.2,-0.55],"turnout":0.46,"cares":{"inflation":0.9,"unemployment":1.9,"growth":1.1,"balance":0.5,"freedom":1.4}}},"felt":{"income_tax":{"low_paid":0.4,"workers":1.2,"middle":1.8,"small_firms":1.7,"officials":1.1,"pensioners":0.4,"rural":0.8,"young":0.6},"business_tax":{"small_firms":4,"low_paid":-0.4,"workers":0.4,"middle":1,"officials":0.2,"young":0.2},"sales_tax":{"low_paid":1.7,"pensioners":1.3,"small_firms":1.3,"middle":0.6},"wealth_tax":{"small_firms":-2.5,"middle":0.3,"low_paid":2,"workers":1.6,"officials":1.4,"young":1.6,"rural":0.9},"tariffs":{"workers":0.6,"small_firms":1.4,"middle":1.6,"rural":0.5},"investment":{"workers":1.4,"rural":1.4,"pensioners":0.7},"research":{"middle":2.5,"young":1.8,"low_paid":0.4,"rural":0.4,"pensioners":0.5},"energy":{"rural":0.3,"young":1.9,"middle":1.5,"low_paid":0.8},"green":{"young":2.2,"middle":1.8,"rural":-0.6,"low_paid":0.5},"health":{"pensioners":2,"low_paid":1.3,"small_firms":0.5,"officials":1.3,"young":0.6},"schools":{"young":1.9,"officials":1.8,"workers":1.1,"pensioners":0.3,"middle":1.2},"universities":{"young":3.2,"middle":1.6,"rural":0.3,"pensioners":0.2,"low_paid":0.5},"pensions":{"pensioners":4.5,"low_paid":0.9,"workers":0.8,"young":0.1,"small_firms":0.3,"middle":0.5},"support":{"low_paid":3.2,"young":1.2,"pensioners":0.8,"small_firms":-0.5,"middle":0.3},"families":{"workers":1.6,"young":1.6,"low_paid":1.5,"pensioners":0.3,"small_firms":0.5},"housing":{"young":2.4,"low_paid":1.9,"workers":1.1,"rural":0.3,"pensioners":0.4,"small_firms":0.4},"transport":{"young":1.6,"middle":1.4,"rural":0.4},"migration":{"rural":1.8,"pensioners":1.6,"workers":1.3,"middle":0.2,"young":-0.2,"small_firms":0.3},"oversight":{"middle":2,"small_firms":1.2,"low_paid":0.7,"officials":0.6},"liberties":{"young":2,"middle":2.2,"rural":0.2,"pensioners":0.4},"rights":{"young":2,"middle":2.2,"rural":0.2,"pensioners":0.4},"pay":{"officials":5.5,"small_firms":-0.4,"low_paid":0.6,"pensioners":0.5},"defence":{"rural":1.7,"pensioners":1.6,"young":0.2,"middle":0.8},"policing":{"pensioners":1.8,"rural":1.4,"small_firms":1.5,"young":0.1},"food":{"low_paid":2.2,"pensioners":1.3,"middle":0.4,"small_firms":0.5},"fuel":{"rural":1.9,"low_paid":1.3,"workers":1.3,"young":0.5,"middle":0.6},"farms":{"rural":5,"low_paid":0.7,"middle":0.3,"young":0.3},"labour":{"workers":2,"low_paid":1.8,"small_firms":-2.2,"pensioners":0.4},"jobs":{"young":2.2,"low_paid":1.8,"workers":1.3,"pensioners":0.3},"credit":{"middle":1.4,"workers":1.2,"young":1.3},"firms":{"small_firms":4,"rural":1.1,"officials":0.3,"low_paid":0.5},"care":{"pensioners":3.2,"middle":0.8,"young":0.3},"online":{"young":2.2,"middle":1.4,"pensioners":0.3},"tobacco":{"low_paid":1.6,"workers":1.2,"middle":0.3},"justice":{"pensioners":1.4,"middle":1.3,"young":0.6}},"stands":{"levers":{"income_tax":[-0.6,0],"business_tax":[-0.7,0],"sales_tax":[0.2,0],"tariffs":[-0.3,0.5],"investment":[-0.3,0],"research":[0,-0.3],"clean_energy":[-0.3,-0.6],"health":[-0.6,0],"schools":[-0.5,-0.2],"pensions":[-0.4,0.3],"support":[-0.8,-0.1],"immigration":[0,-0.9],"oversight":[0,-0.4],"liberties":[0.1,-0.9],"public_pay":[-0.6,0],"defence":[0.1,0.6],"policing":[0.1,0.7],"intelligence":[0,0.6]},"policies":{"fuel_relief":[-0.3,0.2],"tighten_money":[0.5,0.1],"stimulus":[-0.5,0],"spending_cuts":[0.8,0.1],"wealth_tax":[-0.9,-0.1],"business_tax_cut":[0.9,0.1],"infrastructure":[-0.3,0],"jobs_scheme":[-0.6,0],"small_business":[0.5,0.1],"privatise":[0.9,0],"diversify":[0.1,0],"renewables":[-0.3,-0.6],"farm_support":[-0.2,0.5],"health":[-0.6,0],"education":[-0.4,-0.2],"cash_transfers":[-0.8,-0.1],"pension_reform":[0.7,0.1],"housing":[-0.5,-0.1],"immigration_open":[0.1,-0.9],"border_limits":[0,0.9],"anti_corruption":[0,-0.3],"police_reform":[0,-0.5],"emergency_powers":[0,0.9],"media_freedom":[0,-0.8],"media_control":[0,0.9],"decentralise":[0.1,-0.2],"digital_state":[0.1,-0.2],"defence_up":[0.1,0.6],"defence_down":[-0.2,-0.5],"intelligence":[0,0.6],"disaster_ready":[-0.1,0],"veterans":[-0.1,0.5],"fra_decentralise":[0.1,-0.2],"usa_health":[-0.9,-0.2],"deu_papers":[0.3,-0.1],"jpn_hours":[-0.5,-0.2],"ind_courts":[0,-0.1],"bra_tax":[0.2,0],"nga_power":[0.4,0],"chn_hukou":[-0.2,-0.5]},"measures":{"wealth_tax":[-0.9,-0.1],"fuel_prices":[0.2,-0.4],"food_prices":[-0.6,0.1],"minimum_wage":[-0.8,0],"working_hours":[-0.6,-0.1],"unions":[-0.8,-0.1],"housing":[-0.5,-0.1],"rent":[-0.8,-0.1],"families":[-0.4,0.4],"universities":[-0.3,-0.4],"transport":[-0.4,-0.3],"farming":[-0.2,0.5],"nature":[-0.3,-0.6],"pollution":[-0.3,-0.6],"nuclear_power":[0.2,0.3],"oil_gas":[0.5,0.4],"tourism":[0.4,0],"small_business":[0.5,0.1],"banks":[-0.7,0],"tech":[0.3,-0.2],"online":[-0.2,0.3],"elections":[0,-0.6],"regions":[0.1,-0.2],"civil_service":[-0.4,0],"privatise":[0.9,0],"drugs":[0,0.8],"alcohol_tobacco":[-0.2,0.4],"guns":[0.1,0.6],"prisons":[0,0.7],"conscription":[-0.1,0.8],"equality":[-0.2,-0.9],"culture":[-0.4,-0.4],"disasters":[-0.1,0],"roads":[-0.1,0.2],"broadband":[-0.1,-0.1],"space":[0,0.1],"care":[-0.5,0.1],"cyber":[0,0.2],"animals":[-0.2,-0.5],"integration":[-0.2,-0.6],"lobbying":[-0.3,-0.4],"household_debt":[-0.5,0],"emergency":[0,0.9],"amnesty":[0,-0.5],"nuclear_weapons":[0.1,0.8],"foreign_aid":[-0.2,-0.7],"interest":[0.5,0.1],"spending":[-0.7,0],"jobs":[-0.6,0],"pension_age":[0.7,0.1],"courts":[0,-0.3],"basic_income":[-0.9,-0.4]}},"pillars":{"army":{"title":"The army","text":"Officers want pay, equipment and order, and no war that is being lost.","cares":{"stability":1.2,"milex":1.5},"at":[0.1,0.7]},"circle":{"title":"The ruling circle","text":"Those who share power want to keep it, and what comes with it.","cares":{"growth":0.9,"stability":1.0,"freedom":-1.0,"integrity":-0.7},"at":[0.2,0.5]},"clergy":{"title":"The clergy","text":"Religious leaders judge whether the country keeps to its faith.","cares":{"stability":0.8,"freedom":-0.8},"at":[-0.1,0.95]},"owners":{"title":"Large owners","text":"Those who own the big firms want contracts, calm and a way to the world market.","cares":{"growth":1.6,"stability":0.8,"inflation":0.6},"at":[0.8,0.2]},"streets":{"title":"The streets","text":"Nobody asks the people, but enough of them together end a government.","cares":{"inflation":1.6,"unemployment":1.4,"growth":0.8},"at":[-0.4,0.0]}}}
+\ No newline at end of file
+diff --git a/game/data/people.json b/game/data/people.json
+new file mode 100644
+index 0000000..a03d89d
+--- /dev/null
++++ b/game/data/people.json
+@@ -0,0 +1 @@
++{"date":"2026-01-01","sources":{"systems":"World Factbook, edition of 2025-12-11"},"countries":{"AFG":{},"AGO":{"system":"pr","threshold":3.0},"ALB":{"system":"pr","threshold":1},"AND":{"system":"mixed"},"ARE":{},"ARG":{"system":"pr","threshold":3},"ARM":{"system":"pr","president":"two_rounds","threshold":4},"ATG":{"system":"majority"},"AUS":{"system":"majority"},"AUT":{"system":"pr","president":"two_rounds","threshold":4},"AZE":{"system":"majority","president":"two_rounds"},"BDI":{"system":"pr","president":"two_rounds","threshold":3.0},"BEL":{"system":"pr","threshold":5},"BEN":{"system":"pr","president":"two_rounds","threshold":3.0},"BFA":{"system":"pr","president":"two_rounds","threshold":3.0},"BGD":{},"BGR":{"system":"pr","president":"two_rounds","threshold":4},"BHR":{"system":"majority"},"BHS":{"system":"majority"},"BIH":{"system":"pr","president":"plurality","threshold":3.0},"BLR":{"system":"majority","president":"two_rounds"},"BLZ":{"system":"majority"},"BOL":{"system":"mixed"},"BRA":{"system":"pr","president":"two_rounds","threshold":2},"BRB":{"system":"majority"},"BRN":{"system":"majority"},"BTN":{"system":"majority"},"BWA":{"system":"majority"},"CAF":{"system":"majority"},"CAN":{"system":"majority"},"CHE":{"system":"pr","threshold":0.1},"CHL":{"system":"pr","president":"two_rounds","threshold":3.0},"CHN":{},"CIV":{"system":"majority","president":"two_rounds"},"CMR":{"system":"pr","president":"plurality","threshold":3.0},"COD":{"system":"mixed"},"COG":{"system":"majority","president":"two_rounds"},"COL":{"system":"pr","president":"two_rounds","threshold":3.0},"COM":{"system":"majority","president":"two_rounds"},"CPV":{"system":"pr","president":"two_rounds","threshold":3.0},"CRI":{"system":"pr","threshold":3.0},"CUB":{},"CYP":{"system":"pr","president":"two_rounds","threshold":3.6},"CZE":{"system":"pr","president":"two_rounds","threshold":5},"DEU":{"system":"mixed","threshold":5},"DJI":{"system":"mixed","president":"two_rounds"},"DMA":{"system":"pr","threshold":3.0},"DNK":{"system":"pr","threshold":2},"DOM":{"system":"pr","president":"two_rounds","threshold":3.0},"DZA":{"system":"pr","president":"two_rounds","threshold":3.0},"ECU":{"system":"pr","president":"two_rounds","threshold":3.0},"EGY":{"system":"mixed","president":"two_rounds"},"ERI":{},"ESP":{"system":"pr","threshold":3},"EST":{"system":"pr","threshold":5},"ETH":{"system":"majority"},"FIN":{"system":"pr","president":"two_rounds","threshold":0.1},"FJI":{"system":"pr","threshold":3.0},"FRA":{"system":"majority","president":"two_rounds"},"FSM":{"system":"majority"},"GAB":{"system":"majority","president":"plurality"},"GBR":{"system":"majority"},"GEO":{"system":"pr","threshold":5},"GHA":{"system":"majority","president":"two_rounds"},"GIN":{"system":"mixed","president":"two_rounds"},"GMB":{"system":"majority","president":"plurality"},"GNB":{"system":"pr","president":"two_rounds","threshold":3.0},"GNQ":{"system":"pr","president":"plurality","threshold":3.0},"GRC":{"system":"pr","threshold":3},"GRD":{"system":"majority"},"GTM":{"system":"mixed","president":"two_rounds"},"GUY":{"system":"pr","threshold":3.0},"HND":{"system":"pr","president":"plurality","threshold":3.0},"HRV":{"system":"pr","president":"two_rounds","threshold":5},"HTI":{"system":"majority","president":"two_rounds"},"HUN":{"system":"mixed","threshold":5},"IDN":{"system":"pr","threshold":4},"IND":{"system":"majority"},"IRL":{"system":"pr","threshold":3.0},"IRN":{"system":"majority","president":"two_rounds"},"IRQ":{},"ISL":{"system":"pr","president":"plurality","threshold":5},"ISR":{"system":"pr","threshold":3.25},"ITA":{"system":"mixed","threshold":3},"JAM":{"system":"majority"},"JOR":{"system":"mixed"},"JPN":{"system":"mixed"},"KAZ":{"system":"mixed","president":"plurality"},"KEN":{"system":"majority"},"KGZ":{"president":"two_rounds"},"KHM":{"system":"pr","threshold":3.0},"KIR":{"system":"majority","president":"plurality"},"KNA":{"system":"majority"},"KOR":{"system":"mixed","president":"plurality","threshold":3},"KWT":{},"LAO":{"system":"majority"},"LBN":{"system":"pr","president":"plurality","threshold":3.0},"LBR":{"system":"majority","president":"two_rounds"},"LBY":{},"LCA":{"system":"majority"},"LIE":{"system":"pr","threshold":3.0},"LKA":{"system":"pr","threshold":3.0},"LSO":{"system":"mixed"},"LTU":{"system":"mixed","president":"two_rounds","threshold":5},"LUX":{"system":"pr","threshold":3.0},"LVA":{"system":"pr","threshold":5},"MAR":{"system":"pr","threshold":3.0},"MCO":{"system":"pr","threshold":3.0},"MDA":{"system":"pr","threshold":5},"MDG":{"system":"mixed","president":"two_rounds"},"MDV":{"system":"majority","president":"two_rounds"},"MEX":{"system":"mixed","president":"plurality"},"MHL":{"system":"majority"},"MKD":{"system":"mixed"},"MLI":{"system":"majority","president":"two_rounds"},"MLT":{"system":"pr","threshold":3.0},"MMR":{},"MNE":{"system":"pr","president":"two_rounds","threshold":3},"MNG":{"system":"mixed","president":"plurality"},"MOZ":{"system":"pr","president":"two_rounds","threshold":3.0},"MRT":{"system":"mixed","president":"two_rounds"},"MUS":{"system":"majority"},"MWI":{"system":"majority","president":"plurality"},"MYS":{"system":"majority"},"NAM":{"system":"pr","president":"two_rounds","threshold":3.0},"NER":{"system":"mixed","president":"two_rounds"},"NGA":{"system":"majority"},"NIC":{"system":"pr","president":"plurality","threshold":3.0},"NLD":{"system":"pr","threshold":0.67},"NOR":{"system":"pr","threshold":4},"NPL":{"system":"mixed"},"NRU":{"system":"majority"},"NZL":{"system":"mixed","threshold":5},"OMN":{},"PAK":{"system":"majority","president":"college"},"PAN":{"system":"mixed","president":"plurality"},"PER":{"system":"pr","president":"two_rounds","threshold":5},"PHL":{"system":"mixed","president":"plurality"},"PLW":{"system":"majority","president":"two_rounds"},"PNG":{"system":"majority"},"POL":{"system":"pr","president":"two_rounds","threshold":5},"PRK":{"system":"majority"},"PRT":{"system":"pr","president":"two_rounds","threshold":0.1},"PRY":{"system":"pr","president":"plurality","threshold":3.0},"PSE":{},"QAT":{"system":"majority"},"ROU":{"system":"pr","president":"two_rounds","threshold":5},"RUS":{"system":"mixed","president":"two_rounds","threshold":5},"RWA":{"system":"pr","president":"plurality","threshold":3.0},"SAU":{},"SDN":{},"SEN":{"system":"mixed","president":"two_rounds"},"SGP":{"system":"majority","president":"plurality"},"SLB":{"system":"majority"},"SLE":{"system":"pr","president":"two_rounds","threshold":3.0},"SLV":{"system":"pr","threshold":3.0},"SMR":{"system":"pr","threshold":3.0},"SOM":{"president":"two_rounds"},"SRB":{"system":"pr","president":"two_rounds","threshold":3},"SSD":{"president":"plurality"},"STP":{"system":"pr","president":"two_rounds","threshold":3.0},"SUR":{"system":"pr","threshold":3.0},"SVK":{"system":"pr","president":"two_rounds","threshold":5},"SVN":{"system":"pr","president":"two_rounds","threshold":4},"SWE":{"system":"pr","threshold":4},"SWZ":{"system":"majority"},"SYC":{"system":"mixed","president":"two_rounds"},"SYR":{"system":"majority","president":"plurality"},"TCD":{"system":"mixed","president":"two_rounds"},"TGO":{"system":"pr","threshold":3.0},"THA":{"system":"mixed"},"TJK":{"system":"mixed","president":"plurality"},"TKM":{"system":"majority","president":"two_rounds"},"TLS":{"system":"pr","president":"two_rounds","threshold":3.0},"TON":{"system":"majority"},"TTO":{"system":"majority"},"TUN":{"system":"majority","president":"two_rounds"},"TUR":{"system":"pr","president":"two_rounds","threshold":7},"TUV":{"system":"majority"},"TWN":{"system":"majority","president":"plurality","threshold":5},"TZA":{"system":"majority","president":"plurality"},"UGA":{"system":"majority","president":"two_rounds"},"UKR":{"system":"mixed","president":"two_rounds","threshold":5},"URY":{"system":"pr","president":"two_rounds","threshold":3.0},"USA":{"system":"majority","president":"college"},"UZB":{"system":"mixed","president":"two_rounds"},"VCT":{"system":"majority"},"VEN":{"system":"mixed","president":"plurality"},"VNM":{"system":"majority"},"VUT":{"system":"pr","threshold":3.0},"WSM":{"system":"majority"},"XKX":{"system":"pr","threshold":3.0},"YEM":{"system":"majority","president":"two_rounds"},"ZAF":{"system":"pr","threshold":0.1},"ZMB":{"system":"majority","president":"two_rounds"},"ZWE":{"system":"mixed","president":"two_rounds"}}}
+\ No newline at end of file
+diff --git a/game/sim/content.gd b/game/sim/content.gd
+index 52537de..c52764d 100644
+--- a/game/sim/content.gd
++++ b/game/sim/content.gd
+@@ -16,4 +16,4 @@ static func load_all() -> Dictionary:
+ 	events.merge(read_json("res://data/content/events_calendar.json"))
+ 	events.merge(read_json("res://data/content/events_country.json"))
+ 	events.merge(read_json("res://data/content/events_office.json"))
+-	return {"cabinet": read_json("res://data/content/cabinet.json"), "rivals": read_json("res://data/content/rivals.json"), "measures": read_json("res://data/content/measures.json"), "projects": read_json("res://data/content/projects.json"), "names": read_json("res://data/content/names.json"), "events": events, "policies": read_json("res://data/content/policies.json"), "actions": read_json("res://data/content/actions.json"), "levers": read_json("res://data/content/levers.json"), "needs": read_json("res://data/content/needs.json"), "impact": read_json("res://data/content/impact.json"), "circumstances": read_json("res://data/circumstances.json"), "blocs": {}, "wars": []}
++	return {"cabinet": read_json("res://data/content/cabinet.json"), "rivals": read_json("res://data/content/rivals.json"), "measures": read_json("res://data/content/measures.json"), "projects": read_json("res://data/content/projects.json"), "names": read_json("res://data/content/names.json"), "events": events, "policies": read_json("res://data/content/policies.json"), "actions": read_json("res://data/content/actions.json"), "levers": read_json("res://data/content/levers.json"), "needs": read_json("res://data/content/needs.json"), "impact": read_json("res://data/content/impact.json"), "voters": read_json("res://data/content/voters.json"), "people": read_json("res://data/people.json"), "circumstances": read_json("res://data/circumstances.json"), "blocs": {}, "wars": []}
+diff --git a/game/sim/council.gd b/game/sim/council.gd
+index 10f7d1c..9a71c0e 100644
+--- a/game/sim/council.gd
++++ b/game/sim/council.gd
+@@ -14,7 +14,7 @@ static func choices(sim: Sim) -> Array:
+ 		for by: int in [-1, 1]:
+ 			if SimLevers.why_not(sim, id, by) == "":
+ 				var label := SimLevers.label(sim, id, SimLevers.at(sim, id) + by)
+-				out.append({"p": {"kind": "lever", "id": id, "by": by, "label": label}, "title": label, "effects": SimLevers.effects(sim, id, by), "chance": SimLevers.chance(sim, id), "area": sim.content["levers"][id]["area"]})
++				out.append({"p": {"kind": "lever", "id": id, "by": by, "label": label}, "title": label, "effects": SimLevers.effects(sim, id, by), "chance": SimLevers.chance(sim, id, by), "area": sim.content["levers"][id]["area"]})
+ 	for id: String in sim.s["agenda"]:
+ 		var d: Dictionary = sim.content["policies"][id]
+ 		out.append({"p": {"kind": "policy", "id": id, "label": d["title"]}, "title": d["title"], "effects": d["effects"], "chance": sim.pass_chance(id), "area": d["area"]})
+diff --git a/game/sim/economy.gd b/game/sim/economy.gd
+index 960355c..2590c7b 100644
+--- a/game/sim/economy.gd
++++ b/game/sim/economy.gd
+@@ -9,7 +9,7 @@ const PARTS := {
+ 	"inflation": ["Oil prices", "Overheating economy", "Loose budget", "Sanctions", "War", "Ordinary fluctuation"],
+ 	"unemployment": ["Economic growth", "War"],
+ 	"balance": ["Tax revenue from growth", "Interest on debt", "Oil prices", "Military spending", "War", "Ordinary fluctuation"],
+-	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "Large deficit", "War", "Opposition campaign"],
++	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "Large deficit", "War", "Opposition campaign", "Direction of the term", "Broken promises"],
+ 	"stability": ["Public mood", "Cost of living", "Jobs", "War", "Opposition campaign"],
+ 	"integrity": [],
+ 	"freedom": [],
+@@ -60,7 +60,7 @@ static func step(sim: Sim, id: String) -> void:
+ 		"approval": [
+ 			clampf(gap * 1.7, -14.0, 9.0), -minf(22.0, hot * 1.1),
+ 			clampf((float(b["unemployment"]) - float(c["unemployment"])) * 1.6, -14.0, 7.0),
+-			-minf(9.0, float(sim.s["office"]) * 0.16) if id == sim.s["player"] else 0.0,
++			-minf(8.0, float(sim.s["office"]) * 0.13) if id == sim.s["player"] else 0.0,
+ 			-0.7 * excess,
+ 			weariness, SimRival.drag(sim) if id == sim.s["player"] else 0.0],
+ 		"stability": [
+@@ -68,6 +68,7 @@ static func step(sim: Sim, id: String) -> void:
+ 			minf(0.0, (float(b["unemployment"]) - float(c["unemployment"])) * 0.7), -9.0 * war_weight, SimRival.plot(sim) if id == sim.s["player"] else 0.0],
+ 		"integrity": [], "freedom": [], "milex": [1.5 * war_weight],
+ 	}
++	if id == sim.s["player"] and SimVoters.on(sim): parts["approval"] = SimVoters.step(sim, parts["approval"]).map(func(r: Array) -> float: return r[1])
+ 	var start := c.duplicate()
+ 	for m: String in Sim.METRICS:
+ 		move(sim, id, c, b, m, parts[m])
+diff --git a/game/sim/effects.gd b/game/sim/effects.gd
+index fe9116b..57f0cb4 100644
+--- a/game/sim/effects.gd
++++ b/game/sim/effects.gd
+@@ -4,7 +4,7 @@ extends RefCounted
+ ## Static functions over a Sim: the state stays in one place, `sim.s`.
+ 
+ 
+-const SLOW := ["ramp", "fades", "via"]   ## how an influence comes and goes, and what it builds up: infrastructure, skills or state capacity
++const SLOW := ["ramp", "fades", "via", "felt"]   ## how an influence comes and goes, and what it builds up: infrastructure, skills or state capacity; and which voters feel it (SimVoters.felt)
+ 
+ 
+ ## How much of an influence is at work: some build up over `ramp` months, some are felt less and less over `fades` months.
+@@ -40,8 +40,11 @@ static func apply(sim: Sim, effects: Array, id: String, vars: Dictionary, cause:
+ 			continue
+ 		var scale := size_of(sim, e, who, id if who != id else String(vars.get("other", id)))
+ 		if e.has("m"):
++			var opinion: bool = e["m"] == "approval" and who == sim.s["player"] and SimVoters.on(sim)
++			if opinion: scale *= SimVoters.thanks(sim, float(e.get("now", e.get("shift", 0.0))))
+ 			if e.has("now"):
+ 				bump(sim, who, e["m"], float(e["now"]) * scale, cause)
++				if opinion: SimVoters.stroke(sim, float(e["now"]) * scale, e.get("felt"))
+ 			if e.has("shift"):
+ 				var mod := {"c": who, "m": e["m"], "v": float(e["shift"]) * scale, "left": int(e.get("for", 12)), "lag": int(e.get("lag", 0)), "cause": cause}
+ 				for k: String in SLOW:
+@@ -159,7 +162,7 @@ static func index_mods(sim: Sim) -> void:
+ 	for mod: Dictionary in sim.s["mods"]:
+ 		if int(mod["lag"]) <= 0:
+ 			var mine: Dictionary = sim.mods_by.get_or_add(mod["c"], {})
+-			(mine.get_or_add(mod["m"], []) as Array).append({"v": float(mod["v"]) * at_work(mod), "cause": mod["cause"]} if mod.has("ramp") or mod.has("fades") else mod)
++			(mine.get_or_add(mod["m"], []) as Array).append(({"v": float(mod["v"]) * at_work(mod), "cause": mod["cause"], "felt": mod["felt"]} if mod.has("felt") else {"v": float(mod["v"]) * at_work(mod), "cause": mod["cause"]}) if mod.has("ramp") or mod.has("fades") else mod)
+ 
+ 
+ ## Two steps of one standing policy become one entry once both are at work, and none if they cancel out.
+@@ -241,6 +244,7 @@ static func estimate(sim: Sim, effects: Array, other := "") -> Array:
+ 		var id := pid if who == "us" else other
+ 		if id == "": continue
+ 		var scale := size_of(sim, e, id, (pid if who == "them" else other)) if other != "" else 1.0
++		if e["m"] == "approval" and who == "us": scale *= SimVoters.thanks(sim, float(e.get("now", e.get("shift", 0.0))))
+ 		var row := {"m": e["m"], "who": who, "now": float(e.get("now", 0.0)) * scale, "later": 0.0, "months": 0, "stays": true, "p": p}
+ 		if e.has("shift"):
+ 			var rate := float(Sim.METRICS[e["m"]][0])
+diff --git a/game/sim/impact.gd b/game/sim/impact.gd
+index 7ea86f7..a8e5795 100644
+--- a/game/sim/impact.gd
++++ b/game/sim/impact.gd
+@@ -29,9 +29,11 @@ static func localise(sim: Sim) -> void:
+ 		for id: String in raw[kind]:
+ 			var d: Dictionary = (raw[kind][id] as Dictionary).duplicate()
+ 			var ch := channel(c, kind, id)
+-			if d.has("effects"): d["effects"] = fit(sim, d["effects"], ch, seen)
++			var who: String = c["impact"]["items"].get(kind, {}).get(id, "")
++			if not (c.get("voters", {}).get("felt", {}) as Dictionary).has(who): who = ""
++			if d.has("effects"): d["effects"] = fit(sim, d["effects"], ch, seen, who)
+ 			for way: String in ["up", "down"]:
+-				if d.has(way): d[way] = (d[way] as Dictionary).merged({"effects": fit(sim, d[way]["effects"], ch, seen)}, true)
++				if d.has(way): d[way] = (d[way] as Dictionary).merged({"effects": fit(sim, d[way]["effects"], ch, seen, who)}, true)
+ 			list[id] = d
+ 		out[kind] = list
+ 	sim.content = out
+@@ -41,7 +43,8 @@ static func channel(content: Dictionary, kind: String, id: String) -> Dictionary
+ 	return content["impact"]["channels"].get(content["impact"]["items"].get(kind, {}).get(id, "general"), {})
+ 
+ 
+-static func fit(sim: Sim, effects: Array, ch: Dictionary, seen := {}) -> Array:
++## Effects as written for a typical country, in the size they have here. `who` says which voters feel it, as in SimVoters.felt.
++static func fit(sim: Sim, effects: Array, ch: Dictionary, seen := {}, who: Variant = "") -> Array:
+ 	var slow := clampf(1.5 - 0.01 * capacity(sim, sim.s["player"]), 0.6, 1.5)
+ 	return effects.map(func(e: Dictionary) -> Dictionary:
+ 		if not e.has("m") or e.get("to", "") == "other": return e
+@@ -50,6 +53,7 @@ static func fit(sim: Sim, effects: Array, ch: Dictionary, seen := {}) -> Array:
+ 		var out := e.duplicate()
+ 		for k: String in ["now", "shift"]:
+ 			if e.has(k): out[k] = snappedf(float(e[k]) * f, 0.001)
++		if e["m"] == "approval" and who is Dictionary or e["m"] == "approval" and str(who) != "": out["felt"] = who
+ 		if e.has("ramp"): out["ramp"] = maxi(2, roundi(float(e["ramp"]) * slow))   # a weak state takes longer
+ 		return out)
+ 
+diff --git a/game/sim/levers.gd b/game/sim/levers.gd
+index 9fd9e81..eeed920 100644
+--- a/game/sim/levers.gd
++++ b/game/sim/levers.gd
+@@ -58,8 +58,8 @@ static func effects(sim: Sim, id: String, by: int) -> Array:
+ 		return out)
+ 
+ 
+-static func chance(sim: Sim, id: String) -> float:
+-	return sim.passing(float(sim.content["levers"][id].get("dispute", 0.0)))
++static func chance(sim: Sim, id: String, by := 1) -> float:
++	return sim.passing(float(sim.content["levers"][id].get("dispute", 0.0)), SimVoters.stand_of(sim, {"kind": "lever", "id": id, "by": by}))
+ 
+ 
+ static func move(sim: Sim, id: String, by: int) -> void:
+@@ -69,6 +69,7 @@ static func move(sim: Sim, id: String, by: int) -> void:
+ 	# A step back takes away its share of what is there, whatever the country has become since. Slow influences need as long to go as to come.
+ 	var back := absf(float(by) / from) if from != 0 and signi(by) != signi(from) else 0.0
+ 	for e: Dictionary in effects(sim, id, by):
++		if e["m"] == "approval" and back == 0.0: e["shift"] = float(e["shift"]) * SimVoters.thanks(sim, float(e["shift"]))
+ 		var lag := int(e.get("lag", 0))
+ 		var mine: Array = (sim.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m.get("lever", "") == id and m["m"] == e["m"] and m.get("via", "") == e.get("via", ""))
+ 		if e.has("ramp") or e.has("fades"):
+@@ -76,12 +77,15 @@ static func move(sim: Sim, id: String, by: int) -> void:
+ 			var v := float(e["shift"])
+ 			if back > 0.0 and k == "ramp": v = -back * mine.filter(func(m: Dictionary) -> bool: return not m.has("fades")).reduce(func(sum: float, m: Dictionary) -> float: return sum + float(m["v"]), 0.0)
+ 			var mod := {"c": sim.s["player"], "m": e["m"], "v": v, "left": FOREVER, "lag": lag, "cause": title, "lever": id, k: int(e[k])}
+-			if e.has("via"): mod["via"] = e["via"]
++			for s: String in ["via", "felt"]:
++				if e.has(s): mod[s] = e[s]
+ 			if absf(v) > 0.0001: sim.s["mods"].append(mod)
+ 			continue
+ 		var old: Array = mine.filter(func(m: Dictionary) -> bool: return int(m["lag"]) == lag and not m.has("ramp") and not m.has("fades"))
+ 		if old.is_empty():
+-			sim.s["mods"].append({"c": sim.s["player"], "m": e["m"], "v": e["shift"], "left": FOREVER, "lag": lag, "cause": title, "lever": id})
++			var mod := {"c": sim.s["player"], "m": e["m"], "v": e["shift"], "left": FOREVER, "lag": lag, "cause": title, "lever": id}
++			if e.has("felt"): mod["felt"] = e["felt"]
++			sim.s["mods"].append(mod)
+ 		else:
+ 			old[0]["v"] = float(old[0]["v"]) * (1.0 - back) if back > 0.0 else float(old[0]["v"]) + float(e["shift"])
+ 			if absf(old[0]["v"]) < 0.001:
+diff --git a/game/sim/own.gd b/game/sim/own.gd
+index bad7930..7a276e9 100644
+--- a/game/sim/own.gd
++++ b/game/sim/own.gd
+@@ -24,7 +24,7 @@ static func effects(sim: Sim, p: Dictionary) -> Array:
+ 
+ 
+ static func chance(sim: Sim, p: Dictionary) -> float:
+-	return sim.passing(float(sim.content["measures"][p["id"]]["dispute"]) * (0.6 + 0.4 * float(p["size"])))
++	return sim.passing(float(sim.content["measures"][p["id"]]["dispute"]) * (0.6 + 0.4 * float(p["size"])), SimVoters.stand_of(sim, p))
+ 
+ 
+ ## Whether there is anything to end: some things exist in a country only once its government has brought them in.
+@@ -82,3 +82,4 @@ static func resolve(sim: Sim, p: Dictionary) -> void:
+ 	sim._outcome(title, "“%s” Now in force, under %s." % [p["words"], who["name"]], "done")
+ 	SimEffects.apply(sim, SimCabinet.carried_out(all, SimCabinet.deliver(sim, area)), sim.s["player"], {}, title)
+ 	SimCabinet.judge(sim, all)
++	SimVoters.seen_doing(sim, p)
+diff --git a/game/sim/parliament.gd b/game/sim/parliament.gd
+index c1f652f..d8f5e4c 100644
+--- a/game/sim/parliament.gd
++++ b/game/sim/parliament.gd
+@@ -75,6 +75,94 @@ static func partner(sim: Sim, id: String) -> int:
+ 	return out
+ 
+ 
++# --- What parties stand for ----------------------------------------------------
++# Positions are [the market against the state, order against openness], each from -1 to 1. They follow from the ideologies on record for a
++# party (people.json, made by tools/data/people.py). Where none are on record a party counts as neither.
++
++static func facts(sim: Sim, id: String) -> Dictionary:
++	return sim.content.get("people", {}).get("countries", {}).get(id, {})
++
++
++## {leader, since, at, ideas} of a party, as far as known.
++static func party_facts(sim: Sim, id: String, i: int) -> Dictionary:
++	return (facts(sim, id).get("parties", {}) as Dictionary).get(party_name(sim, id, i), {})
++
++
++static func at(sim: Sim, id: String, i: int) -> Array:
++	return party_facts(sim, id, i).get("at", [0.0, 0.0])
++
++
++## Where the government stands when nobody has seen it decide anything yet: the middle of its parties, or what fits the kind of regime.
++static func creed(sim: Sim, id: String) -> Array:
++	if known(sim, id) and sim.is_democracy(id):
++		var sum := Vector2.ZERO
++		var n := 0.0
++		for p: Dictionary in parties(sim, id):
++			if p["role"] != "government" or not party_facts(sim, id, p["i"]).has("at"): continue
++			var x := at(sim, id, p["i"])
++			sum += Vector2(float(x[0]), float(x[1])) * float(p["seats"])
++			n += float(p["seats"])
++		return [snappedf(sum.x / n, 0.01), snappedf(sum.y / n, 0.01)] if n > 0.0 else [0.0, 0.0]
++	var system := String(sim.data[id].get("system", "")).to_lower()
++	if "communist" in system: return [-0.5, 0.6]
++	if "monarchy" in system or "emirate" in system or "theocra" in system: return [0.25, 0.7]
++	return [0.1, 0.4] if not sim.is_democracy(id) else [0.0, 0.0]
++
++
++## How likely a party is to vote for a bill that stands at `stand`, 0 to 1. Governments hold together, unless a bill goes against what one of
++## their parties believes. The opposition votes for what it believes in, more so under a popular government.
++static func favour(sim: Sim, p: Dictionary, dispute: float, stand: Array) -> float:
++	var pid: String = sim.s["player"]
++	var x := at(sim, pid, p["i"])
++	var fit := float(x[0]) * float(stand[0]) + float(x[1]) * float(stand[1])
++	var mood := (float(sim.me()["approval"]) - 45.0) * 0.01
++	var whip := (float(SimCabinet.at(sim, "politics")["skill"]) - 50.0) * 0.002 if sim.s.has("cabinet") else 0.0
++	match String(p["role"]):
++		"government": return clampf(0.97 - dispute * 0.35 + minf(0.0, fit) * 0.6 + minf(0.0, mood) * 0.5 + whip, 0.3, 0.99)
++		"support": return clampf(0.88 - dispute * 0.5 + minf(0.0, fit) * 0.7 + mood * 0.5 + whip, 0.15, 0.97)
++	var first := not p["name"] in LOOSE and p["i"] == opponent(sim, pid)
++	return clampf(0.34 + fit * 0.9 - dispute * 0.7 + mood + whip - (0.12 if first else 0.0), 0.03, 0.9)
++
++
++## The largest party outside the government, or -1.
++static func opponent(sim: Sim, id: String) -> int:
++	if not known(sim, id): return -1
++	for p: Dictionary in parties(sim, id):
++		if p["role"] == "opposition" and not p["name"] in LOOSE: return p["i"]
++	return -1
++
++
++## The chance that more than half the seats vote for it. The largest parties vote as one, each with its own likelihood; the small ones and the
++## independents split.
++static func chance(sim: Sim, dispute: float, stand: Array) -> float:
++	var all := parties(sim, sim.s["player"])
++	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["seats"] > b["seats"] if a["seats"] != b["seats"] else a["i"] < b["i"])
++	var need := total(sim, sim.s["player"]) * 0.5
++	var sure := 0.0
++	var ways := [[1.0, 0.0]]   # [likelihood, seats]
++	var n := 0
++	for p: Dictionary in all:
++		var f := favour(sim, p, dispute, stand)
++		if n >= 7 or p["name"] in LOOSE:
++			sure += f * float(p["seats"])
++			continue
++		n += 1
++		var next := []
++		for w: Array in ways:
++			next.append([w[0] * f, w[1] + float(p["seats"])])
++			next.append([w[0] * (1.0 - f), w[1]])
++		ways = next
++	var out := 0.0
++	for w: Array in ways:
++		if float(w[1]) + sure > need: out += float(w[0])
++	return clampf(out, 0.03, 0.98)
++
++
++## Who votes how: [[party, favour], ...] in the order of `parties`. For showing before a bill.
++static func count(sim: Sim, dispute: float, stand: Array) -> Array:
++	return parties(sim, sim.s["player"]).map(func(p: Dictionary) -> Array: return [p, favour(sim, p, dispute, stand)])
++
++
+ static func party_name(sim: Sim, id: String, i: int) -> String:
+ 	return String(sim.data[id]["parliament"]["parties"][i][0])
+ 
+@@ -93,7 +181,12 @@ static func deal_chance(sim: Sim, i: int) -> float:
+ 	var rival := true
+ 	for p: Dictionary in parties(sim, pid):
+ 		if p["role"] == "opposition" and not p["name"] in LOOSE and int(p["seats"]) > int(sim.s["house"][pid]["seats"][i]): rival = false
+-	return clampf(0.5 + (float(sim.me()["approval"]) - 45.0) * 0.012 - (0.3 if rival else 0.0), 0.05, 0.9)
++	var near := 0.0
++	if SimVoters.on(sim):   # a party that wants the opposite of what you do gains nothing by being seen with you
++		var x := at(sim, pid, i)
++		var mine: Array = sim.s["voters"]["stand"]
++		near = 0.25 - 0.35 * Vector2(float(x[0]) - float(mine[0]), float(x[1]) - float(mine[1])).length() if party_facts(sim, pid, i).has("at") else 0.0
++	return clampf(0.5 + near + (float(sim.me()["approval"]) - 45.0) * 0.012 - (0.3 if rival else 0.0), 0.05, 0.9)
+ 
+ 
+ static func why_not(sim: Sim, i: int) -> String:
+@@ -131,6 +224,39 @@ static func walk_out(sim: Sim, id: String) -> void:
+ 
+ 
+ # --- Elections --------------------------------------------------------------
++# How votes become seats and offices follows the system on record (World Factbook): "pr" proportional with a threshold, "majority" by
++# constituency, "mixed", and for the head of state "two_rounds", "college" or "plurality".
++
++## How far a result can stray from the polls. Shares come out close to them in a proportional vote, less so by constituency or state by state.
++static func surprise(sim: Sim, id: String) -> float:
++	var f := facts(sim, id)
++	if sim.data[id].get("election", {}).get("office", "") == "president": return {"college": 0.145, "two_rounds": 0.12}.get(f.get("president", ""), 0.125)
++	return {"pr": 0.11, "majority": 0.135}.get(f.get("system", ""), 0.12)
++
++
++## Shares of the vote as shares of the seats.
++static func _seats_from(sim: Sim, id: String, w: Array) -> Array:
++	var f := facts(sim, id)
++	var all: float = w.reduce(func(a: float, b: float) -> float: return a + b, 0.0)
++	var least := float(f.get("threshold", 0.0)) / 100.0
++	var most: float = w.max()
++	return w.map(func(x: float) -> float:
++		var s := x / maxf(0.001, all)
++		if s < least and x < most: return 0.0
++		return pow(s, {"majority": 1.18, "mixed": 1.06}.get(f.get("system", ""), 1.0)))
++
++
++## How a party does with the player's voters, against the last vote: those close to it come, and a government answers for itself.
++static func _pull(sim: Sim, id: String, i: int, gov: bool) -> float:
++	var x := at(sim, id, i)
++	var sum := 0.0
++	var size: Dictionary = sim.s["voters"]["size"]
++	for g: String in size:
++		var to: Array = SimVoters.groups(sim)[g]["at"]
++		var near := float(to[0]) * float(x[0]) + float(to[1]) * float(x[1])
++		var angry := clampf((47.0 - SimVoters.view(sim, g)) * 0.022, -0.4, 0.6)
++		sum += float(size[g]) / 100.0 * (exp(-angry) if gov else exp(angry * 0.5 * (1.0 + near)))
++	return sum
+ 
+ ## Redraws the seats after a vote. `outcome` is "kept", "lost", or "apart" when the government itself was not up for election.
+ static func vote(sim: Sim, id: String, outcome: String) -> void:
+@@ -142,9 +268,11 @@ static func vote(sim: Sim, id: String, outcome: String) -> void:
+ 	var was := 0.0
+ 	var mood := exp(clampf((float(sim.s["c"][id]["approval"]) - 47.0) * 0.022, -0.6, 0.35))
+ 	var w := []
++	var mine_here := id == sim.s["player"] and SimVoters.on(sim)
+ 	for i in n:
+-		w.append(float(h["seats"][i]) * exp(sim.rng.randfn(0.0, 0.12)) * (mood if int(h["gov"][i]) == 1 else 1.0))
++		w.append(float(h["seats"][i]) * exp(sim.rng.randfn(0.0, 0.12)) * (_pull(sim, id, i, int(h["gov"][i]) == 1) if mine_here else (mood if int(h["gov"][i]) == 1 else 1.0)))
+ 		if int(h["gov"][i]) == 1: was += float(h["seats"][i]) / all
++	w = _seats_from(sim, id, w)
+ 	var mine := 0.0
+ 	var sum := 0.0
+ 	for i in n:
+diff --git a/game/sim/politics.gd b/game/sim/politics.gd
+index 03bd76f..da0ea15 100644
+--- a/game/sim/politics.gd
++++ b/game/sim/politics.gd
+@@ -36,6 +36,7 @@ static func step(sim: Sim) -> void:
+ 				sim._outcome("Election", "Voters returned your government to office.", "done")
+ 				SimEffects.bump(sim, pid, "approval", 4.0, "Election victory")
+ 				SimLegacy.award(sim, "Won the election", 8)
++				SimVoters.start_term(sim)
+ 				SimRival.setup(sim, 42.0)   # the loser goes, and somebody new steps forward
+ 			else:
+ 				end_term(sim, "election", "You lost the election", "Voters chose a new government. Approval stood at %d percent on polling day." % roundi(float(c["approval"])))
+@@ -88,6 +89,7 @@ static func win_chance(sim: Sim, id: String) -> float:
+ 	# Where voting is not free, the field tilts toward the government: it can lose, but only when it is deeply unpopular.
+ 	var tilt := maxf(0.0, Sim.FREE - float(sim.s["c"][id]["freedom"])) * 0.55
+ 	var rival := (float(sim.s["rival"]["standing"]) - 50.0) * 0.1 if id == sim.s["player"] and sim.s.has("rival") else 0.0
++	if id == sim.s["player"] and SimVoters.on(sim): return 1.0 / (1.0 + exp(-(SimVoters.poll(sim, tilt - rival) - 0.5) / SimParliament.surprise(sim, id)))
+ 	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0 + tilt - rival) / 5.5))   # approval tells much about a vote, not everything
+ 
+ 
+@@ -222,4 +224,5 @@ static func check_goals(sim: Sim) -> void:
+ 				SimLegacy.award(sim, "Promise broken: " + String(g["title"]).to_lower(), -4)
+ 				SimRival.shift(sim, 5.0)
+ 				sim._outcome(g["title"], "The deadline passed without the promised result.", "failed")
++				SimMemory.broke(sim, g["m"], String(g["title"]))
+ 				SimEffects.bump(sim, sim.s["player"], "approval", -5.0, "Goal missed: " + String(g["title"]))
+diff --git a/game/sim/reason.gd b/game/sim/reason.gd
+index 523b6f3..f1261e4 100644
+--- a/game/sim/reason.gd
++++ b/game/sim/reason.gd
+@@ -20,6 +20,7 @@ var _g: Sim
+ var _pid := ""
+ var _c := {}
+ var _b := {}
++var _v := {}
+ var _mods := []
+ var _need := {}
+ var _was := {}
+@@ -38,6 +39,7 @@ func _init(sim: Sim, ahead := MONTHS) -> void:
+ 	_g.s.erase("rng")
+ 	_c = (_g.s["c"][_pid] as Dictionary).duplicate()
+ 	_b = (_g.s["b"][_pid] as Dictionary).duplicate()
++	_v = (_g.s.get("voters", {}) as Dictionary).duplicate(true)
+ 	_mods = (_g.s["mods"] as Array).filter(func(m: Dictionary) -> bool: return m["c"] == _pid)
+ 	_was = {"month": _g.s["month"], "office": _g.s["office"], "flags": _g.s["flags"], "world": _g.s["world"]}
+ 	# Each decision already in the plan belongs to what is expected anyway.
+@@ -52,7 +54,7 @@ var _given := []
+ 
+ static func chance_of(sim: Sim, p: Dictionary) -> float:
+ 	match String(p["kind"]):
+-		"lever": return SimLevers.chance(sim, p["id"])
++		"lever": return SimLevers.chance(sim, p["id"], int(p.get("by", 1)))
+ 		"policy": return sim.pass_chance(p["id"])
+ 		"own": return SimOwn.chance(sim, p)
+ 		"event":
+@@ -91,6 +93,7 @@ static func _sure(effects: Array, chance: float) -> Array:
+ func _play(list: Array) -> Array:
+ 	_g.s["c"][_pid] = _c.duplicate()
+ 	_g.s["b"][_pid] = _b.duplicate()
++	if not _v.is_empty(): _g.s["voters"] = _v.duplicate(true)
+ 	_g.s["mods"] = _mods.map(func(m: Dictionary) -> Dictionary: return m.duplicate())
+ 	_g.s["month"] = _was["month"]
+ 	_g.s["office"] = _was["office"]
+diff --git a/game/sim/sim.gd b/game/sim/sim.gd
+index 8f927ed..21a92f5 100644
+--- a/game/sim/sim.gd
++++ b/game/sim/sim.gd
+@@ -95,6 +95,7 @@ func new_game(player: String, seed_value: int) -> void:
+ 
+ ## The people around a new government.
+ func _people() -> void:
++	SimVoters.setup(self)
+ 	SimCabinet.setup(self)
+ 	SimRival.setup(self)
+ 	SimLegacy.setup(self)
+@@ -349,12 +350,14 @@ func desk_item(uid: String) -> Dictionary:
+ ## Chance that a policy clears the legislature: public support, the seats behind you, and how divisive it is. Autocracies rarely refuse the leader.
+ func pass_chance(policy_id: String) -> float:
+ 	var p: Dictionary = content["policies"][policy_id]
+-	return 1.0 if p.get("executive", false) else passing(float(p.get("dispute", 0.0)))
++	return 1.0 if p.get("executive", false) else passing(float(p.get("dispute", 0.0)), SimVoters.stand_of(self, {"kind": "policy", "id": policy_id}))
+ 
+ 
+-func passing(dispute: float) -> float:
++## The chance of a bill. `stand` is where it stands, [market, order] as in SimVoters.stand_of: parties vote by what they believe in.
++func passing(dispute: float, stand := [0.0, 0.0]) -> float:
+ 	if not is_democracy(s["player"]):
+ 		return 0.97
++	if SimParliament.known(self, s["player"]): return SimParliament.chance(self, dispute, stand)
+ 	return clampf(0.42 + float(me()["approval"]) * 0.011 + seats_bonus() - dispute + (float(SimCabinet.at(self, "politics")["skill"]) - 50.0) * 0.002, 0.08, 0.98)
+ 
+ 
+@@ -482,6 +485,7 @@ func _resolve(p: Dictionary) -> void:
+ 				_outcome(pol["title"], String(pol["result"]) + (" %s got more out of it than planned." % post["name"] if f > 1.12 else (" Under %s it fell short of the plan." % post["name"] if f < 0.88 else "")), "done")
+ 				SimEffects.apply(self, SimCabinet.carried_out(pol["effects"], f), pid, {}, pol["title"])
+ 				SimCabinet.judge(self, pol["effects"])
++				SimVoters.seen_doing(self, p)
+ 			else:
+ 				_outcome(pol["title"], "The legislature voted it down. Support for the government was too thin to carry it.", "failed")
+ 				SimEffects.apply(self, [{"m": "approval", "now": -1.5}], pid, {}, "Defeat in the legislature: " + String(pol["title"]))
+@@ -503,9 +507,10 @@ func _resolve(p: Dictionary) -> void:
+ 			_outcome("New %s" % SimCabinet.title(self, p["target"]).to_lower(), "%s takes over from %s." % [SimCabinet.at(self, p["target"])["name"], old], "done")
+ 		"lever":
+ 			var title := SimLevers.label(self, p["id"], SimLevers.at(self, p["id"]) + int(p["by"]))
+-			if rng.randf() < SimLevers.chance(self, p["id"]):
++			if rng.randf() < SimLevers.chance(self, p["id"], int(p["by"])):
+ 				SimLevers.move(self, p["id"], int(p["by"]))
+ 				SimCabinet.judge(self, SimLevers.effects(self, p["id"], int(p["by"])))
++				SimVoters.seen_doing(self, p)
+ 				_outcome(title, "In force. Its effects build over the coming months.", "done")
+ 			else:
+ 				_outcome(title, "The legislature voted it down. You can try again.", "failed")
+diff --git a/game/sim/voters.gd b/game/sim/voters.gd
+new file mode 100644
+index 0000000..094b466
+--- /dev/null
++++ b/game/sim/voters.gd
+@@ -0,0 +1,367 @@
++class_name SimVoters
++extends RefCounted
++## Who stands behind the approval figure. Eight groups of voters (content/voters.json), as large as the country's data make them, each with its
++## own view of the government. They care about different things, a decision reaches some of them more than others, and they remember.
++## Approval is the sum of their views, so what it loses with one group it can win with another.
++##
++## Where no free vote decides, the pillars of the regime count as well: army, ruling circle, clergy, owners and the streets.
++##
++## Only the player's country has groups. Elsewhere one figure stands for all.
++## Static functions over a Sim: the state stays in one place, `sim.s`. `s.voters` is {size {group: percent}, off {group: points above or below
++## approval}, then {figure: value when this government took over}, stand [market, order], gifts, pillars {pillar: 0 to 100}}.
++
++const PACE := 0.15            ## the same as for approval as a whole, so that the parts add up
++const LATE := 8               ## months before a vote in which a present looks like one
++const SEEN_THROUGH := 0.4     ## what such a present is still worth
++const WORN := 14.0            ## points of presents after which the next one is worth half
++const CREED := 9.0            ## how much it matters where a government stands
++const MEMORY := 60            ## months a broken promise is held against a government
++const WANTS := {"stability": 0.20, "integrity": 0.22, "freedom": 0.22, "milex": 6.0, "growth": 1.7, "inflation": 1.1, "unemployment": 1.6}   ## approval points for one unit of a figure
++
++
++static func setup(sim: Sim) -> void:
++	if not sim.content.has("voters"): return
++	var v := {"size": sizes(sim), "off": {}, "then": {}, "stand": [0.0, 0.0], "gifts": 0.0, "pillars": {}}
++	sim.s["voters"] = v
++	v["stand"] = SimParliament.creed(sim, sim.s["player"])
++	start_term(sim)
++	for g: String in groups(sim): v["off"][g] = clampf(_creed(sim, g, v["stand"]), -18.0, 18.0)
++	_even(sim)
++	for p: String in pillars_here(sim): v["pillars"][p] = clampf(52.0 + _creed_of(sim, sim.content["voters"]["pillars"][p]["at"], v["stand"]) * 0.5, 30.0, 75.0)
++
++
++static func on(sim: Sim) -> bool:
++	return sim.s.has("voters")
++
++
++static func groups(sim: Sim) -> Dictionary:
++	return sim.content["voters"]["groups"]
++
++
++static func start_term(sim: Sim) -> void:
++	if not on(sim): return
++	for m: String in Sim.METRICS: sim.s["voters"]["then"][m] = float(sim.me()[m])
++
++
++## How many of a hundred voters belong to each group, from the age, the towns, the farms, the incomes and the payroll of the country.
++static func sizes(sim: Sim) -> Dictionary:
++	var pid: String = sim.s["player"]
++	var life: Dictionary = sim.content.get("circumstances", {}).get("countries", {}).get(pid, {})
++	var of := func(k: String, other: float) -> float: return float(life[k][0]) if not (life.get(k, []) as Array).is_empty() else other
++	var rich := SimImpact.riches(sim.value("income", pid))
++	var old: float = of.call("old", lerpf(3.0, 19.0, rich))
++	var births: float = of.call("births", lerpf(4.5, 1.5, rich))
++	var adults := 100.0 - clampf(births * 9.0 + 2.0, 12.0, 46.0)   # children do not vote
++	var out := {
++		"pensioners": clampf(old / adults * 105.0, 3.0, 36.0),
++		"rural": clampf(float(of.call("farming", lerpf(40.0, 2.0, rich))) * 0.35 + (100.0 - float(of.call("cities", lerpf(35.0, 82.0, rich)))) * 0.22 + 2.0, 2.0, 34.0),
++		"young": clampf(5.0 + births * 4.2, 9.0, 24.0),
++		"officials": clampf(lerpf(4.0, 13.0, rich) * (0.7 + 0.3 * SimImpact.capacity(sim, pid) / 60.0), 3.0, 16.0),
++		"small_firms": lerpf(13.0, 7.0, rich),
++		"middle": lerpf(4.0, 21.0, rich),
++		"low_paid": clampf(lerpf(30.0, 8.0, rich) + (float(of.call("gini", 37.0)) - 35.0) * 0.35, 6.0, 38.0),
++	}
++	var sum: float = out.values().reduce(func(a: float, b: float) -> float: return a + b, 0.0)
++	out["workers"] = maxf(12.0, 100.0 - sum)
++	sum += out["workers"]
++	for g: String in out: out[g] = float(out[g]) / sum * 100.0
++	return out
++
++
++## How a group sees the government, 0 to 100.
++static func view(sim: Sim, g: String) -> float:
++	return clampf(float(sim.me()["approval"]) + float(sim.s["voters"]["off"][g]), 1.0, 99.0)
++
++
++# --- Month by month ----------------------------------------------------------
++
++## What moves each group beside decisions: [[cause, {group: points}], ...]. `parts` are the causes for the country as a whole, by name.
++static func causes(sim: Sim, parts: Array) -> Array:
++	var names: Array = SimEconomy.PARTS["approval"]
++	var care := {"Economic growth": "growth", "Cost of living": "inflation", "Jobs": "unemployment", "Large deficit": "balance"}
++	var out := []
++	var all := groups(sim)
++	for i in parts.size():
++		var row := {}
++		var k: String = care.get(names[i], "")
++		for g: String in all: row[g] = float(parts[i]) * (float((all[g]["cares"] as Dictionary).get(k, 1.0)) if k != "" else 1.0)
++		out.append([names[i], row])
++	out.append(["Direction of the term", _direction(sim)])
++	var late := -1.4 * _broken(sim)
++	var row2 := {}
++	for g: String in all: row2[g] = late
++	out.append(["Broken promises", row2])
++	return out
++
++
++## Voters compare with the day this government took over, and the more so the longer it governs. Only what a group cares about counts for it.
++static func _direction(sim: Sim) -> Dictionary:
++	var v: Dictionary = sim.s["voters"]
++	var c := sim.me()
++	var k := clampf(float(sim.s["office"]) / 24.0, 0.0, 1.0)
++	var out := {}
++	for g: String in groups(sim):
++		var cares: Dictionary = groups(sim)[g]["cares"]
++		var sum := 0.0
++		for m: String in ["growth", "inflation", "unemployment", "stability", "integrity", "freedom"]:
++			if not cares.has(m) and not m in ["stability", "integrity", "freedom"]: continue
++			sum += clampf((float(c[m]) - float(v["then"].get(m, c[m]))) * float(Sim.BETTER[m]) * float(WANTS[m]), -9.0, 6.0) * float(cares.get(m, 0.5)) * (0.5 if m in ["growth", "inflation", "unemployment"] else 1.0)
++		out[g] = clampf(sum, -16.0, 11.0) * k
++	return out
++
++
++static func _broken(sim: Sim) -> float:
++	var n := 0.0
++	for b: Array in SimMemory.mind(sim)["broken"]: n += clampf(1.0 - (float(sim.s["month"]) - float(b[0])) / MEMORY, 0.0, 1.0)
++	return minf(n, 4.0)
++
++
++## Moves every group, and gives back what the groups together make of it, as the causes of approval: [[name, points], ...].
++static func step(sim: Sim, parts: Array) -> Array:
++	var v: Dictionary = sim.s["voters"]
++	var all := groups(sim)
++	var rows := causes(sim, parts)
++	var out := []
++	var push := {}
++	for g: String in all: push[g] = _creed(sim, g, v["stand"])
++	for r: Array in rows:
++		var mean := _mean(v["size"], r[1])
++		out.append([r[0], mean])
++		for g: String in all: push[g] = float(push[g]) + float(r[1][g]) - mean
++	var mods: Array = (sim.mods_by.get(sim.s["player"], {}) as Dictionary).get("approval", [])
++	if not mods.is_empty():
++		var sum := 0.0
++		for mod: Dictionary in mods: sum += float(mod["v"])
++		var fade := SimEconomy.diminish(sim, sim.s["player"], "approval", sum)
++		for mod: Dictionary in mods:
++			if not mod.has("felt"): continue
++			var share := felt(sim, mod["felt"])
++			for g: String in all: push[g] = float(push[g]) + float(mod["v"]) * fade * (float(share[g]) - 1.0)
++	for g: String in all: v["off"][g] = clampf(float(v["off"][g]) + PACE * (float(push[g]) - float(v["off"][g])), -45.0, 45.0)
++	_even(sim)
++	v["gifts"] = float(v["gifts"]) * 0.93
++	_hold(sim)
++	return out
++
++
++static func _mean(size: Dictionary, by: Dictionary) -> float:
++	var sum := 0.0
++	for g: String in size: sum += float(size[g]) * float(by[g]) / 100.0
++	return sum
++
++
++## The groups together are the approval figure: what is above it in one place is below it in another.
++static func _even(sim: Sim) -> void:
++	var v: Dictionary = sim.s["voters"]
++	var mean := _mean(v["size"], v["off"])
++	for g: String in v["off"]: v["off"][g] = float(v["off"][g]) - mean
++
++
++## Sympathy for where a government stands, above or below that of the average voter.
++static func _creed(sim: Sim, g: String, stand: Array) -> float:
++	var mean := 0.0
++	var size: Dictionary = sim.s["voters"]["size"]
++	for o: String in size: mean += float(size[o]) / 100.0 * _creed_of(sim, groups(sim)[o]["at"], stand)
++	return _creed_of(sim, groups(sim)[g]["at"], stand) - mean
++
++
++static func _creed_of(_sim: Sim, at: Array, stand: Array) -> float:
++	return -CREED * (Vector2(float(at[0]), float(at[1])) - Vector2(float(stand[0]), float(stand[1]))).length()
++
++
++# --- Decisions ---------------------------------------------------------------
++
++## Who feels an effect on approval how much: {group: weight}, on average 1. `of` is an entry of voters.json, or {group: weight} with the groups of
++## this game or those of society.json.
++static func felt(sim: Sim, of: Variant) -> Dictionary:
++	var size: Dictionary = sim.s["voters"]["size"]
++	var w := {}
++	var by: Dictionary = of if of is Dictionary else sim.content["voters"]["felt"].get(of, {})
++	var near := {}
++	for k: String in by:
++		for g: String in NEAR.get(k, {k: 1.0}): near[g] = float(near.get(g, 0.0)) + float(by[k]) * float(NEAR.get(k, {k: 1.0})[g])
++	for g: String in size: w[g] = float(near.get(g, 1.0 if not of is Dictionary else 0.15))
++	var mean := _mean(size, w)
++	if absf(mean) < 0.25: mean = 0.25 * (signf(mean) if mean != 0.0 else 1.0)   # what one half wants and the other hates moves the sum little, and both halves a lot
++	for g: String in w: w[g] = clampf(float(w[g]) / mean, -8.0, 8.0)
++	return w
++
++
++## Groups a law can name (society.json) and the voters they belong to.
++const NEAR := {
++	"everyone": {"low_paid": 1.0, "workers": 1.0, "middle": 1.0, "small_firms": 1.0, "officials": 1.0, "pensioners": 1.0, "rural": 1.0, "young": 1.0},
++	"families": {"workers": 1.2, "low_paid": 1.1, "middle": 0.9, "young": 0.8}, "children": {"workers": 1.2, "low_paid": 1.2, "middle": 0.9, "young": 0.8}, "mothers": {"workers": 1.1, "low_paid": 1.1, "young": 1.2},
++	"single_parents": {"low_paid": 1.5, "workers": 0.6}, "students": {"young": 1.6, "middle": 0.6}, "apprentices": {"young": 1.4, "workers": 0.6},
++	"poor": {"low_paid": 1.6, "pensioners": 0.5, "rural": 0.5}, "unemployed": {"low_paid": 1.4, "young": 0.8}, "rich": {"small_firms": 1.0, "middle": 0.6}, "disabled": {"low_paid": 0.9, "pensioners": 0.9},
++	"sick": {"pensioners": 1.3, "low_paid": 0.7}, "homeless": {"low_paid": 1.0, "young": 0.4}, "veterans": {"rural": 0.9, "pensioners": 0.9}, "soldiers": {"officials": 1.0, "rural": 0.7}, "teachers": {"officials": 1.4}, "nurses": {"officials": 1.4},
++	"police_officers": {"officials": 1.2}, "politicians": {"officials": 0.3}, "farmers": {"rural": 1.6}, "firms": {"small_firms": 1.3, "middle": 0.3}, "banks": {"small_firms": 0.5, "middle": 0.5}, "landlords": {"small_firms": 1.0, "pensioners": 0.5, "middle": 0.6},
++	"tenants": {"low_paid": 1.2, "young": 1.2, "workers": 0.8}, "commuters": {"workers": 1.2, "middle": 0.9, "rural": 0.8}, "drivers": {"rural": 1.3, "workers": 1.1, "middle": 0.8}, "migrants": {"low_paid": 1.0, "young": 0.7}, "refugees": {"low_paid": 0.5, "young": 0.4},
++	"minorities": {"low_paid": 0.8, "young": 0.7}, "women": {"low_paid": 1.0, "workers": 1.0, "middle": 1.1, "officials": 1.3, "pensioners": 1.0, "young": 1.1}, "men": {"small_firms": 1.2, "workers": 1.1, "rural": 1.1}, "artists": {"middle": 0.7, "young": 0.6}, "journalists": {"middle": 1.0}, "prisoners": {"low_paid": 0.3},
++}
++
++
++## What a present is still worth: little in the months before a vote, and less the more of them there were. Losses count in full.
++static func thanks(sim: Sim, v: float) -> float:
++	if v <= 0.0 or not on(sim): return 1.0
++	var late := sim.months_to_election(sim.s["player"]) <= LATE
++	return (SEEN_THROUGH if late else 1.0) / (1.0 + float(sim.s["voters"]["gifts"]) / WORN)
++
++
++## A change of approval at one stroke, shared out among those it concerns.
++static func stroke(sim: Sim, v: float, of: Variant) -> void:
++	if v > 0.0: sim.s["voters"]["gifts"] = float(sim.s["voters"]["gifts"]) + v
++	if of == null: return
++	var share := felt(sim, of)
++	for g: String in share: sim.s["voters"]["off"][g] = clampf(float(sim.s["voters"]["off"][g]) + v * (float(share[g]) - 1.0), -45.0, 45.0)
++	_even(sim)
++
++
++## Where a decision stands, [market, order], or [0, 0] if it takes no side.
++static func stand_of(sim: Sim, p: Dictionary) -> Array:
++	var table: Dictionary = sim.content.get("voters", {}).get("stands", {})
++	var at: Array = [0.0, 0.0]
++	var k := 1.0
++	match String(p["kind"]):
++		"lever":
++			at = table.get("levers", {}).get(p["id"], at)
++			k = float(p.get("by", 1))
++		"policy": at = table.get("policies", {}).get(p["id"], at)
++		"own":
++			at = table.get("measures", {}).get(p["id"], at)
++			k = (1.0 if p.get("way", "up") == "up" else -1.0) * float(p.get("size", 1.0))
++		"made": at = p.get("stand", at)
++	return [float(at[0]) * k, float(at[1]) * k]
++
++
++## A government is known by what it does: each decision moves the picture people have of it a little.
++static func seen_doing(sim: Sim, p: Dictionary) -> void:
++	if not on(sim): return
++	var at := stand_of(sim, p)
++	for i in 2: sim.s["voters"]["stand"][i] = clampf(float(sim.s["voters"]["stand"][i]) + 0.07 * float(at[i]), -1.0, 1.0)
++
++
++## Who would welcome a set of effects and who would mind, strongest first: {for: [[group, points], ...], against: [...]}.
++static func sides(sim: Sim, effects: Array, stand: Array = [0.0, 0.0]) -> Dictionary:
++	var sum := {}
++	var v: Dictionary = sim.s["voters"]
++	for g: String in groups(sim):
++		var at: Array = groups(sim)[g]["at"]
++		sum[g] = 2.2 * (float(at[0]) * float(stand[0]) + float(at[1]) * float(stand[1]))
++	for e: Dictionary in effects:
++		if e.get("m", "") != "approval" or e.get("to", "") == "other": continue
++		var size := float(e.get("now", 0.0)) + float(e.get("shift", 0.0))
++		var share: Dictionary = felt(sim, e["felt"]) if e.has("felt") else {}
++		for g: String in sum: sum[g] = float(sum[g]) + size * float(share.get(g, 1.0))
++	for e: Dictionary in effects:   # and what it does to the figures they watch
++		if not e.get("m", "") in ["inflation", "unemployment", "growth"] or e.get("to", "") == "other": continue
++		for g: String in sum: sum[g] = float(sum[g]) + float(e.get("now", 0.0) + e.get("shift", 0.0)) * float(Sim.BETTER[e["m"]]) * float((groups(sim)[g]["cares"] as Dictionary).get(e["m"], 1.0)) * (1.6 if e["m"] != "inflation" else 1.0)
++	var out := {"for": [], "against": []}
++	for g: String in sum:
++		if absf(float(sum[g])) >= 0.6 and float(v["size"][g]) > 0.0: out["for" if float(sum[g]) > 0.0 else "against"].append([g, float(sum[g])])
++	for k: String in out: (out[k] as Array).sort_custom(func(a: Array, b: Array) -> bool: return absf(a[1]) > absf(b[1]))
++	return out
++
++
++# --- The vote ----------------------------------------------------------------
++
++## The share of votes the government could expect today, 0 to 1, from every group's view and how many of it go to vote.
++static func poll(sim: Sim, lead := 0.0) -> float:
++	var mine := 0.0
++	var all := 0.0
++	for g: String in groups(sim):
++		var here := float(sim.s["voters"]["size"][g]) * float(groups(sim)[g]["turnout"])
++		all += here
++		mine += here / (1.0 + exp(-(view(sim, g) - 46.0 + lead) / 11.0))
++	return mine / all
++
++
++# --- Those who hold up a regime ------------------------------------------------
++
++## The pillars of this regime, {pillar: weight}, or {} where a free vote decides.
++static func pillars_here(sim: Sim) -> Dictionary:
++	var pid: String = sim.s["player"]
++	if sim.is_democracy(pid) or not sim.content.has("voters"): return {}
++	var system := String(sim.data[pid].get("system", "")).to_lower()
++	var out := {"army": 1.0, "circle": 1.0, "owners": 0.6, "streets": 0.8}
++	if "theocra" in system or "islamic" in String(sim.data[pid].get("official", "")).to_lower(): out["clergy"] = 1.3 if "theocra" in system else 0.5
++	if "absolute monarchy" in system or "emirate" in system or "sultanate" in system or "federation of monarchies" in system:
++		out.merge({"circle": 1.5, "clergy": 0.8, "army": 0.8}, true)
++	if "communist" in system or "single-party" in system: out.merge({"circle": 1.7, "army": 1.0}, true)
++	if "military" in system or "junta" in system or "transition" in system: out["army"] = 1.8
++	return out
++
++
++## What the ruling circle is called here.
++static func pillar_title(sim: Sim, p: String) -> String:
++	var system := String(sim.data[sim.s["player"]].get("system", "")).to_lower()
++	if p == "circle":
++		if "communist" in system or "single-party" in system: return "The party"
++		if "absolute monarchy" in system or "emirate" in system or "sultanate" in system or "federation of monarchies" in system: return "The ruling family"
++	return sim.content["voters"]["pillars"][p]["title"]
++
++
++static func _hold(sim: Sim) -> void:
++	var v: Dictionary = sim.s["voters"]
++	var here := pillars_here(sim)
++	for p: String in (v["pillars"] as Dictionary).keys():
++		if not here.has(p): v["pillars"].erase(p)
++	for p: String in here:
++		var spec: Dictionary = sim.content["voters"]["pillars"][p]
++		var want := 52.0 + _creed_of(sim, spec["at"], v["stand"]) * 0.8 + 4.0
++		for m: String in spec["cares"]:
++			want += clampf((float(sim.me()[m]) - float(v["then"].get(m, sim.me()[m]))) * float(Sim.BETTER[m]) * float(WANTS[m]) * (1.5 if m != "milex" else 1.0), -18.0, 14.0) * float(spec["cares"][m])
++		if p == "army":
++			for foe: String in sim.at_war(sim.s["player"]): want += clampf(SimWar.front(sim, foe) * 20.0, -20.0, 10.0)
++		if p == "streets": want += (float(sim.me()["approval"]) - float(sim.s["b"][sim.s["player"]]["approval"])) * 0.6
++		v["pillars"][p] = clampf(lerpf(float(v["pillars"].get(p, 50.0)), want, 0.08), 0.0, 100.0)
++
++
++## How firmly the regime is held up, 0 to 100, or 100 where a free vote decides.
++static func grip(sim: Sim) -> float:
++	var here := pillars_here(sim)
++	if here.is_empty() or not on(sim): return 100.0
++	var sum := 0.0
++	var all := 0.0
++	for p: String in here:
++		sum += float(here[p]) * float(sim.s["voters"]["pillars"].get(p, 50.0))
++		all += float(here[p])
++	return sum / all
++
++
++## The pillar most likely to turn: [id, view], or [].
++static func weakest(sim: Sim) -> Array:
++	var out := []
++	for p: String in sim.s.get("voters", {}).get("pillars", {}):
++		var x := float(sim.s["voters"]["pillars"][p])
++		if out.is_empty() or x < float(out[1]): out = [p, x]
++	return out
++
++
++# --- For the page --------------------------------------------------------------
++
++## Every group, the largest first: [{id, title, text, size, view, why}]. `why` names what sets it apart most, in a few words.
++static func rows(sim: Sim) -> Array:
++	var v: Dictionary = sim.s["voters"]
++	var out := []
++	for g: String in groups(sim):
++		var spec: Dictionary = groups(sim)[g]
++		out.append({"id": g, "title": spec["title"], "text": spec["text"], "size": float(v["size"][g]), "view": view(sim, g), "why": why(sim, g)})
++	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["size"] > b["size"])
++	return out
++
++
++## What weighs on a group beyond what weighs on everybody: [[cause, points], ...], strongest first.
++static func why(sim: Sim, g: String) -> Array:
++	var v: Dictionary = sim.s["voters"]
++	var out := [["Where your government stands", _creed(sim, g, v["stand"])]]
++	var at := _direction(sim)
++	out.append(["The term so far", float(at[g])])
++	var by := {}
++	for mod: Dictionary in sim.s["mods"]:
++		if mod["c"] != sim.s["player"] or mod["m"] != "approval" or int(mod["lag"]) > 0: continue
++		var x := float(mod["v"]) * SimEffects.at_work(mod) * (float(felt(sim, mod["felt"])[g]) if mod.has("felt") else 1.0)
++		by[mod["cause"]] = float(by.get(mod["cause"], 0.0)) + x
++	for k: String in by: out.append([k, float(by[k])])
++	out = out.filter(func(r: Array) -> bool: return absf(float(r[1])) >= 0.5)
++	out.sort_custom(func(a: Array, b: Array) -> bool: return absf(a[1]) > absf(b[1]))
++	return out.slice(0, 4)
+diff --git a/game/sim/voters.gd.uid b/game/sim/voters.gd.uid
+new file mode 100644
+index 0000000..a23cd5d
+--- /dev/null
++++ b/game/sim/voters.gd.uid
+@@ -0,0 +1 @@
++uid://ycn2vqn7umv2
+diff --git a/tools/data/people.py b/tools/data/people.py
+index 19fb7df..9c7db42 100644
+--- a/tools/data/people.py
++++ b/tools/data/people.py
+@@ -45,3 +45,24 @@ def fetch(only=None, size=14):
+         print(*save("people_" + name, "https://query.wikidata.org/", rows))
+ 
+ if __name__ == "__main__" and sys.argv[1:2] == ["fetch"]: fetch(*sys.argv[2:3]); sys.exit()
++
++def systems():
++    """How each country votes, from the World Factbook: the lower or only chamber, and the head of state where one is elected."""
++    fb = json.loads((OUT / "factbook.json").read_text())["data"]; codes = json.loads((ROOT / "game/data/codes.json").read_text()); out = {}
++    for i, c in codes.items():
++        x = fb["countries"].get(c[0], {}); how = x.get("how", "").lower()
++        text = next((h["electoral system"] for h in x.get("houses", []) if "electoral system" in h and "upper" not in h["kind"]), "")
++        kind = {"prop": "pr", "plur": "majority", "mixe": "mixed"}.get(text[:4].lower(), "")
++        head = "college" if "by the electoral college" in how else "two_rounds" if "2 rounds" in how or "two rounds" in how else "plurality" if "simple majority popular" in how or "simple-majority popular" in how or "plurality" in how else ""
++        out[i] = {k: v for k, v in {"system": kind, "president": head, "threshold": THRESHOLD.get(i, 3.0 if kind == "pr" else 0)}.items() if v}
++    return fb["edition"], out
++# The share of votes a party needs for seats, where it is well known; elsewhere a proportional vote is taken to ask for 3 percent. Checked by hand against the electoral laws in force in 2025.
++THRESHOLD = {"DEU": 5, "AUT": 4, "POL": 5, "CZE": 5, "SVK": 5, "HUN": 5, "ROU": 5, "BGR": 4, "EST": 5, "LVA": 5, "LTU": 5, "SWE": 4, "NOR": 4, "DNK": 2, "NLD": 0.67, "BEL": 5, "ITA": 3, "ESP": 3, "GRC": 3, "TUR": 7, "RUS": 5, "UKR": 5,
++    "ISR": 3.25, "NZL": 5, "KOR": 3, "ARG": 3, "HRV": 5, "SVN": 4, "SRB": 3, "MNE": 3, "MDA": 5, "GEO": 5, "ARM": 4, "PER": 5, "IDN": 4, "TWN": 5, "ZAF": 0.1, "PRT": 0.1, "FIN": 0.1, "CHE": 0.1, "BRA": 2, "ISL": 5, "ALB": 1, "CYP": 3.6}
++
++def build():
++    edition, out = systems()
++    (ROOT / "game/data/people.json").write_text(json.dumps({"date": "2026-01-01", "sources": {"systems": "World Factbook, edition of " + edition}, "countries": out}, ensure_ascii=False, separators=(",", ":")))
++    print(len(out), "countries,", sum("system" in v for v in out.values()), "electoral systems,", sum("president" in v for v in out.values()), "elected heads of state")
++
++if __name__ == "__main__": build()
