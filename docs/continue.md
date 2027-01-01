@@ -44,7 +44,7 @@ Real-world data: never treat links between countries as causes. Grades A to D an
 - Literature search for causal sizes (grade A).
 - Seats and parties against real votes; rates of wars and sanctions against real ones.
 - Most runs use one or two seeds.
-- Talk to the AI session about the new form of effects before step 1.
+- Agree the new form of effects with the AI session before step 1. Talked once (1 January 2027): it wants custom laws to feed the same inputs as prepared decisions, no second economy or parliament, and four separate results (feasible, sustainable, popular, passes). It needs: votes party by party, tax bases and limits of cuts in `SimBudget` (the ledger only displays today), sizing by money and people reached, one shared read-only table of population groups and branches. Its findings: `docs/custom-laws-audit.md` on its branch. Who builds the table is for the owner to decide.
 
 ## Next, after approval only
 
