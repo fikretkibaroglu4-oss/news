@@ -4,7 +4,7 @@ For a fresh session working on the overhaul outside the AI. Short on purpose; ev
 
 ## Now
 
-**Investigation only. Do not change the game** until the owner has reviewed the audit and the proposed design. Then: implement step by step, re-measure, report real results.
+**The investigation is complete.** The owner closed it on 1 January 2027 and moves to a fresh session. The proposed design and the trial slice are **not approved**. Change nothing in the game until the owner says so there. Then: step by step, re-measure, report real results.
 
 ## What the owner wants
 
@@ -27,15 +27,17 @@ For a fresh session working on the overhaul outside the AI. Short on purpose; ev
 | What | Where |
 |---|---|
 | Stages 0 and 1 | committed (`166d027`, `d18a350`) |
-| Stage 1 repairs and reworked reasoning (version C) | uncommitted; backup `tools/audit/stage1-uncommitted.patch` on top of `d18a350`. Not reviewed, test suites not run on all of it |
-| Stage 2, half built (voter groups, real people) | git stash; backup `tools/audit/stage2-half-built.patch` |
+| Stage 1 repairs and reworked reasoning (version C) | only as `tools/audit/stage1-uncommitted.patch`, on top of `d18a350`. **Unapproved**, test suites not run on all of it |
+| Stage 2, half built (voter groups, real people) | only as `tools/audit/stage2-half-built.patch`, on top of `d18a350`. **Unapproved**, had a parse error |
 | Stages 4, 5, 6 | open |
+
+Leave both patches as they are. A fresh checkout holds the game as of stage 1, without them.
 
 Backup of everything needed to repeat the measurements: branch `claude/simulation-audit-backup` (never merge it), start at `tools/audit/README.md`. The documents are edited here and copied there.
 
 ## Investigated
 
-All simulation systems, versions A, B and C: findings F1 to F18, proposed design, order of work and tests are in the audit. **Waiting for the owner’s review.**
+All simulation systems, versions A, B and C: findings F1 to F18, proposed design, order of work and tests are in the audit. The owner has not yet said what they think of the design.
 
 Real-world data: never treat links between countries as causes. Grades A to D and the rule are in F17.
 
@@ -44,8 +46,27 @@ Real-world data: never treat links between countries as causes. Grades A to D an
 - Literature search for causal sizes (grade A).
 - Seats and parties against real votes; rates of wars and sanctions against real ones.
 - Most runs use one or two seeds.
-- Agree the new form of effects with the AI session before step 1. Talked once (1 January 2027): it wants custom laws to feed the same inputs as prepared decisions, no second economy or parliament, and four separate results (feasible, sustainable, popular, passes). It needs: votes party by party, tax bases and limits of cuts in `SimBudget` (the ledger only displays today), sizing by money and people reached, one shared read-only table of population groups and branches. Its findings: `docs/custom-laws-audit.md` on its branch. Who builds the table is for the owner to decide.
+
+## Coordination with the AI session
+
+Its handover is `docs/continue-ai.md`, its findings and its own proposed architecture `docs/custom-laws-audit.md`, both on its branch (read at `c7017f1`; not approved by the owner either). Its branch holds our stage 0 and 1, not the patches. It asked four questions on 1 January 2027. We answered the same day; its handover was written before the answer and still says "no answer yet".
+
+| Its question | Our answer, all of it only if the owner approves |
+|---|---|
+| Does `passing(dispute)` stay one number? | No: votes party by party. A start is in the stage 2 patch (`SimParliament.favour`, `chance`, `count`; `stand` = [market, order]). It then drops its own `chance()`; `passing` stays as a wrapper |
+| Is `SimBudget.ledger` the one place for taxes and spending? | It should be, but today it only displays: three income rows, seven spending rows, partly estimated, player’s country only. Tax bases, rates and limits of cuts are missing and belong in the budget module, once |
+| Will effects be sized by money and people reached? | Yes: decision → condition → figures. Repeated laws do not stack. The form of effects changes and is agreed with it before building. `estimate`, `apply`, `survey` keep their names; `diminish` goes |
+| Shared data on people and branches? | Yes, one read-only table, source and year per value, unknown stays unknown. The stage 2 patch has eight voter groups, no branches |
+
+Agreed: no second economy, no second parliament; four separate results (possible, affordable over time, liked, passes); custom laws give the engine the same inputs as prepared decisions.
+
+To settle before anyone builds:
+- **Two proposals overlap.** Its `sim/accounts.gd` (people, household spending, branches, budget and taxes) and our conditions and population for all 196 countries describe the same countries. They must become one design with one owner for each part.
+- It would mark missing values as estimated or assumed; we proposed to leave them unknown. One rule is needed.
+- Who builds the shared table: the owner decides.
+- It notes that parties have no positions in the data. The stage 2 patch has a first attempt (`creed`, `party_facts`), unproven.
 
 ## Next, after approval only
 
-Step 1 of "Order of work": the trial slice, then stop and show results.
+1. The owner reviews both audits together and decides on one shared design.
+2. Step 1 of "Order of work" in the audit: the trial slice, then stop and show results.
