@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads raw country data from primary sources into tools/cache/data. Prints one line per file.
 No value is typed in here: only series codes, item ids found by label, and query text."""
-import concurrent.futures as cf, datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, csv, datetime, io, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 OUT = pathlib.Path(__file__).resolve().parent.parent / "cache/data"; OUT.mkdir(parents=True, exist_ok=True)
 UA = "data-pipeline/1.0 AI-Scraper (84ade25)"
 START = "2026-01-01"
@@ -41,10 +41,21 @@ def save(name, url, payload):
 def wb(k, code, src=2):
     u = f"https://api.worldbank.org/v2/country/all/indicator/{code}?format=json&per_page=20000&date=2014:2025&source={src}"
     d = get(u); assert d[0]["pages"] == 1
-    return save(("wgi_" if src == 3 else "wb_") + k, u, {"updated": d[0]["lastupdated"], "rows": [[r["countryiso3code"], int(r["date"]), r["value"]] for r in d[1] if r["value"] is not None and r["countryiso3code"]]})
+    return save(("wgi_" if src == 3 else "wb_") + k, u, {"updated": d[0]["lastupdated"], "rows": [[iso, int(r["date"]), r["value"]] for r in d[1] if r["value"] is not None and (iso := r["countryiso3code"] or ISO_BY_NAME.get(r["country"]["value"]))]})
 def imf(k, code):
     u = f"https://www.imf.org/external/datamapper/api/v1/{code}"; d = get(u)["values"][code]
     return save("imf_" + k, u, {c: {y: v for y, v in s.items() if 2014 <= int(y) <= 2025} for c, s in d.items()})   # later years are forecasts: dropped here
+ISO_BY_NAME = {"Taiwan, China": "TWN"}   # the World Bank lists it without a code
+# UN national accounts (SNAAMA), for what the World Bank and the IMF do not publish. Group 101: current USD, 102: constant 2015 USD.
+UN = {"PRK":408,"CUB":192,"MCO":492,"LIE":438,"ERI":232,"VEN":862,"YEM":887,"SUR":740,"GUY":328,"LBR":430,"NGA":566,"BDI":108,"MMR":104,"AND":20,"JOR":400,"PNG":598,
+      "SMR":674,"TKM":795,"SYR":760,"SSD":728,"BHS":44,"TTO":780,"MHL":584,"TUV":798,"NRU":520,"FSM":583,"PLW":585,"KNA":659,"ATG":28,"DMA":212,"GRD":308,"LCA":662,"VCT":670}
+def un(iso, code):
+    out = {}
+    for name, grp, cur in (("current", 101, "currID:USD;pcFlag:0"), ("constant", 102, "currID:USD;pcFlag:0")):
+        u = f"https://data.un.org/legacy/Handlers/DownloadHandler.ashx?DataFilter=grID:{grp};{cur};crID:{code}&DataMartId=SNAAMA&Format=csv"
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60) as r: z = zipfile.ZipFile(io.BytesIO(r.read()))
+        out[name] = [[r["Item"], int(r["Year"]), float(r["Value"])] for r in csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8")) if r["Year"].isdigit() and int(r["Year"]) >= 2014]
+    return save("un_" + iso, "https://data.un.org/legacy/Data.aspx?d=SNAAMA", out)
 def wd(k, q):
     d = get("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}), "application/sparql-results+json", 6, 60)
     return save("wd_" + k, "https://query.wikidata.org/", [{a: b["value"].replace("http://www.wikidata.org/entity/", "") for a, b in r.items()} for r in d["results"]["bindings"]])
@@ -55,7 +66,7 @@ if __name__ == "__main__":
     def run(f, *a):
         try: print(*f(*a), flush=True); return 0
         except Exception as e: print("FAILED", f.__name__, a[0], str(e)[-160:], flush=True); return 1
-    jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)]
+    jobs = [(wb, k, c) for k, c in WB.items() if want("wb_", k)] + [(wb, k, c, 3) for k, c in WGI.items() if want("wgi_", k)] + [(imf, k, c) for k, c in IMF.items() if want("imf_", k)] + [(un, k, c) for k, c in UN.items() if want("un_", k)]
     with cf.ThreadPoolExecutor(4) as pool: bad = sum(pool.map(lambda j: run(*j), jobs))
     for i, (k, q) in enumerate([x for x in Q.items() if want("wd_", x[0])]):   # one at a time, spaced out
         if i: time.sleep(15)

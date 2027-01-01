@@ -104,10 +104,15 @@ func base_rel(a: String, b: String) -> float:
 	var da: Dictionary = data[a]
 	var db: Dictionary = data[b]
 	var v := 8.0
+	var votes: Dictionary = content.get("votes", {})
+	var k := key(a, b)
 	for bloc: String in da["blocs"]:
 		if bloc in db["blocs"]:
 			v += float(content["blocs"].get(bloc, {}).get("bond", 0.0))
-	v -= absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"])) * 0.22
+	if votes.has(k):   # how often the two really voted alike at the UN, in standard deviations from the usual pair
+		v += float(votes[k]) * 16.0
+	else:
+		v -= absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"])) * 0.22
 	if da["region"] == db["region"]:
 		v += 5.0
 	if b in da["neighbors"]:
@@ -379,6 +384,21 @@ func _apply(effects: Array, id: String, vars: Dictionary, cause: String) -> void
 				s["mods"].append({"c": who, "m": e["m"], "v": float(e["shift"]) * scale, "left": int(e.get("for", 12)), "lag": int(e.get("lag", 0)), "cause": cause})
 		elif e.has("rel"):
 			_shift_rel(id, String(vars["other"]), float(e["rel"]))
+		elif e.has("rel_foe"):
+			if vars.has("foe"):
+				_shift_rel(id, String(vars["foe"]), float(e["rel_foe"]))
+		elif e.has("allies"):
+			for o: String in data:
+				if o != id and allied(id, o):
+					_shift_rel(id, o, float(e["allies"]))
+		elif e.has("bloc_rel"):
+			for o: String in data:
+				if o != id and e["bloc_rel"] in data[o]["blocs"]:
+					_shift_rel(id, o, float(e["by"]))
+		elif e.has("my_front"):
+			for w: Dictionary in s["wars"]:
+				if w["a"] == id or w["b"] == id:
+					w["front"] = float(w["front"]) + float(e["my_front"]) * (1.0 if w["a"] == id else -1.0)
 		elif e.has("link"):
 			s["links"][String(e["link"]) + ":" + key(id, vars["other"])] = {"by": id if e.get("by", "me") == "me" else String(vars["other"]), "since": s["month"]}
 		elif e.has("unlink"):
@@ -812,10 +832,16 @@ func _prepare_month() -> void:
 	for q: Dictionary in due:
 		s["queue"].erase(q)
 		_put_on_desk(q["id"], q["vars"])
+	# Dates that were already fixed on the real calendar when the game starts.
+	for eid: String in content["events"]:
+		var ev: Dictionary = content["events"][eid]
+		if ev.has("at") and int(ev["at"]) == int(s["month"]) and _all(ev.get("when", []), s["player"]):
+			var who: String = ev.get("vars", {}).get(s["player"], "")
+			_put_on_desk(eid, {"other": who} if data.has(who) else {})
 	var pool := []
 	for eid: String in content["events"]:
 		var ev: Dictionary = content["events"][eid]
-		if ev.get("chained", false) or int(s["cool"].get("ev:" + eid, -1)) > int(s["month"]):
+		if ev.get("chained", false) or ev.has("at") or int(s["cool"].get("ev:" + eid, -1)) > int(s["month"]):
 			continue
 		if _all(ev.get("when", []), s["player"]):
 			var vars := _cast(ev)
@@ -884,6 +910,8 @@ func _value(what: String, id: String) -> float:
 		"wars": return float(at_war(id).size())
 		"oil", "demand", "tension": return float(s["world"][what])
 		"energy": return float(data[id]["energy_exports"])
+		"pop_growth": return float(data[id]["pop_growth"])
+		"neighbors": return float(data[id]["neighbors"].size())
 		"overinflation": return float(s["c"][id]["inflation"]) - maxf(4.0, float(s["b"][id]["inflation"]))
 		"slump": return float(s["b"][id]["growth"]) - float(s["c"][id]["growth"])
 		"sanctions": return _sanction_load(id)
@@ -914,6 +942,7 @@ func _test(c: Array, id: String) -> bool:
 		"no_flag": return not s["flags"].has(c[1])
 		"democracy": return is_democracy(id) == bool(c[1])
 		"coastal": return bool(data[id]["coastal"]) == bool(c[1])
+		"is": return id in c[1]
 		"bloc": return c[1] in data[id]["blocs"]
 		"region": return data[id]["region"] in c[1]
 	var v := _value(c[0], id)
@@ -954,17 +983,72 @@ func _cast(ev: Dictionary) -> Dictionary:
 			"rival": w = maxf(0.0, -10.0 - r) * (4.0 if near else 1.0) * size
 			"friend": w = maxf(0.0, r - 25.0) * size
 			"power": w = size * size if float(s["c"][id]["gdp"]) > 1000.0 else 0.0
+			"coastal_neighbor": w = 1.0 if near and data[id]["coastal"] else 0.0
 			"enemy": w = 1.0 if id in at_war(pid) else 0.0
 			"sanctioner": w = 1.0 if sanctions_by(pid, id) == id else 0.0
 			"struck": w = (3.0 if near else 1.0) if s["flags"].has("disaster:" + id) else 0.0
 			"warring_neighbor": w = 1.0 if near and not at_war(id).is_empty() else 0.0
 		if w > 0.0:
 			pool.append([w, id])
-	return {"none": true} if pool.is_empty() else {"other": pool[_pick(pool)][1]}
+	if pool.is_empty():
+		return {"none": true}
+	var vars := {"other": pool[_pick(pool)][1]}
+	if ev.get("foe", false):
+		# The country the other one is really at odds with: an enemy at war first, then the worst relation of weight.
+		var foes := []
+		for id: String in data:
+			var r := rel(vars["other"], id)
+			if id != pid and id != vars["other"] and (r < -12.0 or id in at_war(vars["other"])):
+				foes.append([(400.0 if id in at_war(vars["other"]) else 0.0) - r * sqrt(float(s["c"][id]["gdp"])), id])
+		if foes.is_empty():
+			return {"none": true}
+		foes.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+		vars["foe"] = foes[0][1]
+	return vars
 
 
 func fill(text: String, vars: Dictionary) -> String:
-	var out := text.replace("{country}", country_name(s["player"])).replace("{capital}", String(data[s["player"]]["capital"]))
+	if not "{" in text:
+		return text
+	var pid: String = s["player"]
+	var c: Dictionary = s["c"][pid]
+	var put := {"country": country_name(pid), "capital": String(data[pid]["capital"]), "forces": "army" if float(c["milex"]) > 0.05 else "police"}
+	if "{election}" in text:
+		put["election"] = date_text(months_to_election(pid))
+	for m: String in ["inflation", "growth", "unemployment"]:
+		put[m] = _percent(float(c[m]))
+	put["inflation_usual"] = _percent(maxf(0.0, float(s["b"][pid]["inflation"])))
+	put["pop_growth"] = _percent(float(data[pid]["pop_growth"]))
+	put["debt"] = _percent(float(c["debt"])) + " of GDP"
+	put["milex"] = _percent(float(c["milex"])) + " of GDP"
+	put["balance"] = ("a deficit of %s of GDP" if float(c["balance"]) < 0.0 else "a surplus of %s of GDP") % _percent(absf(float(c["balance"])))
+	put["approval"] = "%d percent" % roundi(float(c["approval"]))
+	put["stability"] = str(roundi(float(c["stability"])))
+	put["income"] = "$%s" % _rounded(_value("income", pid))
+	put["jobs"] = _rounded(clampf(float(c["pop"]) * 120.0, 40.0, 6000.0))
 	if vars.has("other"):
-		out = out.replace("{other}", country_name(vars["other"])).replace("{other_capital}", String(data[vars["other"]]["capital"]))
-	return out
+		var o: String = vars["other"]
+		put["other"] = country_name(o)
+		put["other_capital"] = String(data[o]["capital"])
+		put["relation"] = relation_word(rel(pid, o)).to_lower()
+		for w: Dictionary in s["wars"]:
+			if key(w["a"], w["b"]) == key(pid, o):
+				var f := float(w["front"]) * (1.0 if w["a"] == pid else -1.0)
+				put["war_months"] = str(int(w["months"]) + 1)
+				put["front"] = "Your forces are advancing." if f > 0.2 else ("The enemy is advancing." if f < -0.2 else "The front has barely moved.")
+	if vars.has("foe"):
+		put["foe"] = country_name(vars["foe"])
+	return text.format(put)
+
+
+static func _percent(v: float) -> String:
+	return ("%.1f" % v).trim_suffix(".0").replace("-", "−") + " percent"
+
+
+## 1834 -> "1,800": two significant digits, grouped.
+static func _rounded(v: float) -> String:
+	var step := pow(10.0, maxf(0.0, floorf(log(maxf(v, 1.0)) / log(10.0)) - 1.0))
+	var t := str(int(roundf(v / step) * step))
+	for i in range(t.length() - 3, 0, -3):
+		t = t.insert(i, ",")
+	return t

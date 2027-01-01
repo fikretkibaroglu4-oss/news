@@ -20,3 +20,8 @@ One line each, newest last. "Why" in brackets.
 16. Story pictures are drawn from the game map [no licensed photos needed, nothing that looks like real reporting].
 17. Data scripts identify themselves honestly as automated clients, as Wikidata's access policy asks.
 18. Player feedback, 1 Jan 2027: cleaner. Six sidebar rows, one figure in the toolbar, search as an icon, decisions as three dots. Causes, goals, minor actions and sources sit behind disclosures. Nothing was removed from the game.
+19. Player feedback, 1 Jan 2027: map first. The map fills the window; panels are one floating card no taller than its content, closed with Esc, the close button or a click on open sea. The sidebar starts hidden.
+20. Crimea is drawn as Ukraine, Somaliland as Somalia, Northern Cyprus and the buffer zone as Cyprus [player request, matches UN positions]. Golan Heights is drawn as Syria and Western Sahara whole for the same reason. Antarctica is a named region nobody can play.
+21. This replaces decision 3: the map now uses Natural Earth's default edition plus those rules [its ISO edition has no Crimea at all].
+22. Scenarios: an event quotes the country's own figures, and appears only where it makes sense (EU deficit rule, NATO target, OPEC quotas, transit ports for landlocked states, debt talks, aid cuts, war mobilisation, coalition or security-service trouble by type of government).
+23. Events fixed on the real calendar use only sources published before 1 January 2026, shown with the event. What really happened later in 2026 is never used.

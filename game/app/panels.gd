@@ -202,10 +202,12 @@ static func event(app: Main, e: Dictionary) -> Control:
 		cell.toggle_mode = true
 		cell.button_group = group
 		cell.button_pressed = i == choice
-		cell.accessibility_name = "%s. %s" % [title, o["hint"]]
+		cell.accessibility_name = "%s. %s" % [title, g.fill(o["hint"], e["vars"])]
 		cell.pressed.connect(func() -> void: app.decide_event(e, i, title))
 		list.add_child(cell)
 	box.add_child(list)
+	if ev.has("source"):
+		box.add_child(UI.text("On the real calendar before the game starts. Source: %s, %s." % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
 	if ev.has("cast") or e["vars"].has("other"):
 		var id: String = e["vars"]["other"]
 		var b := UI.button("Show %s" % g.country_name(id), "Link", "map-pin")

@@ -13,4 +13,5 @@ static func read_json(path: String) -> Variant:
 static func load_all() -> Dictionary:
 	var events: Dictionary = read_json("res://data/content/events_home.json")
 	events.merge(read_json("res://data/content/events_world.json"))
+	events.merge(read_json("res://data/content/events_calendar.json"))
 	return {"events": events, "policies": read_json("res://data/content/policies.json"), "actions": read_json("res://data/content/actions.json"), "blocs": {}, "wars": []}
