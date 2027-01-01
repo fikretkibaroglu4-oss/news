@@ -72,10 +72,12 @@ func suggestions() -> Array:
 	var out := []
 	var used := {}
 	for spec: Array in [["Largest economy", "gdp", 1.0], ["Most people", "pop", 1.0], ["Fastest growth", "growth", 1.0], ["Highest public debt", "debt", 1.0],
-			["Highest inflation", "inflation", 1.0], ["Fewest people", "pop", -1.0]]:
+			["Highest inflation", "inflation", 1.0], ["Most stable", "stability", 1.0]]:
 		var best := ""
 		for id: String in app.names:
 			var s: Dictionary = app.sim.data[id]["start"]
+			var f: Array = app.map.index["countries"][id]["frame"]
+			if f[3] - f[1] < 2.0: continue   # too small to make a picture of
 			if not used.has(id) and (spec[1] in ["pop", "gdp"] or float(s["gdp"]) > 20.0) and (best == "" or float(s[spec[1]]) * float(spec[2]) > float(app.sim.data[best]["start"][spec[1]]) * float(spec[2])):
 				best = id
 		if best != "":

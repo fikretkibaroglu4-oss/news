@@ -473,8 +473,12 @@ func _draw_overlay() -> void:
 			continue
 		for c: Dictionary in index["capitals"][id]:
 			var at := to_screen(Vector2(c["x"], c["y"]))
-			if view.has_point(at) and _label(c["name"], at, 16.0, small, 11, UI.c("map_text"), used, false):
+			var mark := Rect2(at - Vector2(5, 5), Vector2(10, 10))
+			if not view.has_point(at) or used.any(func(u: Rect2) -> bool: return u.grow(-3).intersects(mark)):
+				continue   # the country's own name lies there
+			if _label(c["name"], at, 16.0, small, 11, UI.c("map_text"), used, false) or _label(c["name"], at, -8.0, small, 11, UI.c("map_text"), used, false):
 				_pin(at, Color.TRANSPARENT)
+				used.append(mark)
 	var water := UI.sea_font()
 	for sea: Array in index["seas"]:
 		var rank := int(sea[3])
@@ -502,10 +506,10 @@ func _width(font: Font, text: String, fs: int) -> float:
 	return _widths[k]
 
 
-## Centred text with a soft halo, skipped when it would cover another name.
+## Centred text with a soft halo, below the point, above it (negative) or on it (0). Skipped when it would cover another name.
 func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color: Color, used: Array[Rect2], always: bool) -> bool:
 	var w := _width(font, text, fs)
-	var pos := (at + Vector2(-w * 0.5, below if below > 0.0 else fs * 0.36)).round()
+	var pos := (at + Vector2(-w * 0.5, below if below != 0.0 else fs * 0.36)).round()
 	var box := Rect2(pos - Vector2(4, fs + 1), Vector2(w + 8, fs + 7))
 	if not always and not Rect2(Vector2.ZERO, size).encloses(box):
 		return false   # no half names at the edge of the window
