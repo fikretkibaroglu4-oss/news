@@ -47,6 +47,7 @@ func content() -> Dictionary:
 	c["blocs"] = world["blocs"]
 	c["wars"] = world["wars"]
 	c["pacts"] = world["pacts"]
+	c["sanctions"] = world["sanctions"]
 	c["tensions"] = world["tensions"]
 	c["cities"] = world["cities"]
 	c["ports"] = world["ports"]

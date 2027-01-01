@@ -43,8 +43,8 @@ static func step(sim: Sim) -> void:
 			if not win:
 				c["approval"] = 54.0
 				SimEffects.shift_rel(sim, id, pid, sim.rng.randf_range(-8.0, 8.0))
-			SimWorld.report_news(sim, "%s: the government %s." % [sim.country_name(id), "wins re-election" if win else "loses the election"],
-				"Approval was %d percent" % roundi(float(c["approval"])) if win else "Voters wanted a change", [id], 2 + int(float(c["gdp"]) > 1500.0))
+			SimWorld.report_news(sim, SimText.vary(sim, id, ["%s: the government wins re-election.", "%s returns its government to office.", "%s: voters stay with the government."] if win else ["%s: the government loses the election.", "%s votes its government out.", "%s: the opposition wins the election."]) % sim.country_name(id),
+				"Approval was %d percent" % roundi(float(c["approval"])) if win else _reason(sim, id), [id], 2 + int(float(c["gdp"]) > 1500.0))
 	SimParliament.step(sim)
 	var mine: Dictionary = sim.me()
 	# Fragile states live with little order; what topples a government is a fall below what people are used to.
@@ -54,6 +54,16 @@ static func step(sim: Sim) -> void:
 	if sim.s["over"].is_empty() and int(sim.s["strain"]) > 2 and int(sim.s["office"]) >= GRACE and sim.rng.randf() < short * 0.02:
 		end_term(sim, "ousted", "Your government has fallen", "Public order had broken down and the government could no longer carry out its decisions.")
 	lenders(sim)
+
+
+## What weighed most on a government that lost.
+static func _reason(sim: Sim, id: String) -> String:
+	var c: Dictionary = sim.s["c"][id]
+	var b: Dictionary = sim.s["b"][id]
+	if float(c["inflation"]) > maxf(5.0, float(b["inflation"]) + 2.0): return "Prices had risen faster than wages"
+	if float(c["unemployment"]) > float(b["unemployment"]) + 1.0: return "Too many people had lost their jobs"
+	if float(c["growth"]) < float(b["growth"]) - 1.0: return "The economy had slowed"
+	return SimText.vary(sim, id, ["Voters wanted a change", "The campaign turned on trust in the government", "Turnout among its own supporters fell"])
 
 
 ## Nobody lends without end. Three months past the limit, lenders stop, and the budget is cut by force.
@@ -78,7 +88,7 @@ static func win_chance(sim: Sim, id: String) -> float:
 	# Where voting is not free, the field tilts toward the government: it can lose, but only when it is deeply unpopular.
 	var tilt := maxf(0.0, Sim.FREE - float(sim.s["c"][id]["freedom"])) * 0.55
 	var rival := (float(sim.s["rival"]["standing"]) - 50.0) * 0.1 if id == sim.s["player"] and sim.s.has("rival") else 0.0
-	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0 + tilt - rival) / 4.0))
+	return 1.0 / (1.0 + exp(-(float(sim.s["c"][id]["approval"]) - 46.0 + tilt - rival) / 5.5))   # approval tells much about a vote, not everything
 
 
 ## Stability below which a government can fall. Fragile states live with little order, so theirs is lower.

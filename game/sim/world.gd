@@ -40,6 +40,7 @@ static func step(sim: Sim) -> void:
 			end_war(sim, war["a"], war["b"], "Exhaustion on both sides")
 	foreign_moves(sim)
 	old_quarrels(sim)
+	SimMinds.step(sim)
 	SimWar.menace(sim)
 	SimWar.condemn(sim)
 
@@ -73,10 +74,10 @@ static func foreign_moves(sim: Sim) -> void:
 			sim.s["flags"]["coup:" + id] = int(sim.s["month"]) + 60
 			SimEffects.apply(sim, [{"m": "stability", "now": -6.0}, {"m": "growth", "shift": -4.0, "for": 9}, {"m": "freedom", "shift": -8.0, "for": 36}], id, {}, "Coup")
 			c["approval"] = 45.0
-			report_news(sim, "The army seizes power in %s." % sim.country_name(id), "Stability had been collapsing for months", [id], 5)
+			report_news(sim, SimText.vary(sim, id, ["The army seizes power in %s.", "Officers overthrow the government in %s.", "The military takes control in %s."]) % sim.country_name(id), SimText.vary(sim, id, ["Stability had been collapsing for months", "The government had lost control of the streets", "Soldiers had gone unpaid and unrest had spread"]), [id], 5)
 		elif float(c["debt"]) > 95.0 and float(c["balance"]) < -5.0 and float(c["growth"]) < 0.5 and sim.rng.randf() < 0.01:
 			SimEffects.apply(sim, [{"m": "growth", "shift": -5.0, "for": 12}, {"m": "inflation", "shift": 9.0, "for": 12}, {"m": "debt", "now": -18.0}], id, {}, "Default")
-			report_news(sim, "%s stops paying its debts." % sim.country_name(id), "Deficits met shrinking growth and wary lenders", [id], 4)
+			report_news(sim, SimText.vary(sim, id, ["%s stops paying its debts.", "%s misses a payment on its bonds.", "%s asks its lenders for relief."]) % sim.country_name(id), "Deficits met shrinking growth and wary lenders", [id], 4)
 			if float(c["gdp"]) > 800.0:
 				sim.s["world"]["demand"] = float(sim.s["world"]["demand"]) - 0.6
 		elif sim.rng.randf() < 0.004:
@@ -86,14 +87,14 @@ static func foreign_moves(sim: Sim) -> void:
 		var a: String = ids[sim.rng.randi() % ids.size()]
 		if a == pid or sim.data[a]["neighbors"].is_empty():
 			continue
-		var near: Array = sim.data[a]["neighbors"]
-		var b: String = near[sim.rng.randi() % near.size()]
+		var b := SimMinds.concern(sim, a)
 		var r := sim.rel(a, b)
 		if r < -40.0 and sim.sanctions_by(a, b) == "" and sim.rng.randf() < 0.2:
 			sim.s["links"]["sanction:" + Sim.key(a, b)] = {"by": a, "since": sim.s["month"]}
 			SimEffects.shift_rel(sim, a, b, -8.0)
 			report_news(sim, "%s imposes sanctions on %s." % [sim.country_name(a), sim.country_name(b)], "Relations have been hostile", [a, b], 4 if b == pid else 2)
-		elif r < -55.0 and b != pid and not (b in sim.at_war(a)) and not deterred(sim, a, b) and sim.rng.randf() < 0.03 + 0.01 * float(sim.s["world"]["tension"]):
+			if b != pid: SimMinds.follow(sim, a, b)
+		elif r < -55.0 and b != pid and not (b in sim.at_war(a)) and not deterred(sim, a, b) and sim.rng.randf() < 0.015 + 0.005 * float(sim.s["world"]["tension"]):
 			start_war(sim, a, b, "A long hostility with no one willing to mediate")
 		elif r < 0.0 and sim.rng.randf() < 0.3:
 			SimEffects.shift_rel(sim, a, b, sim.rng.randf_range(-9.0, 5.0))

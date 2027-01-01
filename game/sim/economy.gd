@@ -30,7 +30,7 @@ static func step(sim: Sim, id: String) -> void:
 	var fighting := not sim.at_war(id).is_empty()
 	var war_weight := SimWorld.war_weight(sim, id) - float(b.get("war", 0.0))
 	var weariness := (4.0 - 0.9 * minf(20.0, SimWorld.war_months(sim, id) if b.get("war", 0.0) == 0.0 else float(sim.s["month"]) * 0.35 + 5.0)) if fighting else (5.0 if b.get("war", 0.0) > 0.0 else 0.0)
-	var sanction := sanction_load(sim, id)
+	var sanction := maxf(-1.5, sanction_load(sim, id) - float(sim.s["b"][id].get("sanctions", 0.0)))   # lifting old ones helps
 	# A deficit well beyond the usual one raises interest rates for everyone and worries voters.
 	var excess := clampf(float(b["balance"]) - 3.0 - float(c["balance"]), 0.0, 20.0)
 	var energy := float(d["energy_exports"])   # + exporter, - importer, as a share of GDP
@@ -62,22 +62,33 @@ static func step(sim: Sim, id: String) -> void:
 	var start := c.duplicate()
 	for m: String in Sim.METRICS:
 		move(sim, id, c, b, m, parts[m])
-	var real := float(c["growth"]) / 1200.0
+	var real := monthly(float(c["growth"]))
 	var old_gdp := float(c["gdp"])
 	c["gdp"] = maxf(0.001, old_gdp * (1.0 + real))
 	SimEffects.book(sim, id, "gdp", float(c["gdp"]) - old_gdp, "Economic growth")
-	# Debt-to-GDP: deficits add, nominal growth erodes. Erosion is capped: runaway inflation also raises borrowing costs.
-	var nominal := minf(float(start["growth"]) + clampf(float(start["inflation"]), 0.0, 12.0), 16.0)
-	var steady := float(b["debt"]) * (float(b["growth"]) + clampf(float(b["inflation"]), 0.0, 12.0)) / 1200.0
+	# Debt as a share of GDP: this month's deficit adds to it, and a larger economy divides it. Inflation counts only up to 12 percent, because
+	# beyond that lenders ask for more.
+	var wider := 1.0 + monthly(nominal(float(start["growth"]), float(start["inflation"])))
+	var usual := 1.0 + monthly(nominal(float(b["growth"]), float(b["inflation"])))
+	var steady := float(b["debt"]) * (1.0 - 1.0 / usual)
 	var borrow := -float(c["balance"]) / 12.0
-	var erode := -float(c["debt"]) * nominal / 1200.0
 	var old_debt := float(c["debt"])
 	# Structural gap between reported deficits and debt paths (grants, asset sales) is held constant.
-	var residual := clampf(steady + float(b["balance"]) / 12.0, -0.15, 0.15)
-	c["debt"] = clampf(old_debt + borrow + erode + residual, 0.0, 600.0)
+	var residual := clampf(steady + float(b["balance"]) / 12.0 / usual, -0.15, 0.15)
+	c["debt"] = clampf((old_debt + borrow) / wider + residual, 0.0, 600.0)
 	SimEffects.book(sim, id, "debt", borrow, "Budget deficit" if borrow > 0.0 else "Budget surplus")
 	SimEffects.book(sim, id, "debt", float(c["debt"]) - old_debt - borrow, "Growth and inflation")
-	c["pop"] = float(c["pop"]) * (1.0 + float(d["pop_growth"]) / 1200.0)
+	c["pop"] = float(c["pop"]) * (1.0 + monthly(float(d["pop_growth"])))
+
+
+## The growth of one month that makes `percent` in a year.
+static func monthly(percent: float) -> float:
+	return pow(1.0 + percent / 100.0, 1.0 / 12.0) - 1.0
+
+
+## Real growth and inflation together, in percent a year.
+static func nominal(growth: float, inflation: float) -> float:
+	return ((1.0 + growth / 100.0) * (1.0 + clampf(inflation, -5.0, 12.0) / 100.0) - 1.0) * 100.0
 
 
 ## Moves metric m toward base + parts + modifiers; books each part's exact share of the change.

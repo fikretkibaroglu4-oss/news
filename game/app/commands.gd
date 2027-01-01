@@ -18,14 +18,14 @@ func _init(main: Main) -> void:
 		"back": ["Back", KEY_BRACKETLEFT | KEY_MASK_CMD_OR_CTRL, false], "goals": ["Goals…", KEY_G | KEY_MASK_CMD_OR_CTRL, true],
 		"overview": ["Overview", KEY_1 | KEY_MASK_CMD_OR_CTRL, true], "economy": ["Economy", KEY_2 | KEY_MASK_CMD_OR_CTRL, true], "society": ["Society", KEY_3 | KEY_MASK_CMD_OR_CTRL, true], "politics": ["Politics", KEY_4 | KEY_MASK_CMD_OR_CTRL, true],
 		"security": ["Security", KEY_5 | KEY_MASK_CMD_OR_CTRL, true], "diplomacy": ["Diplomacy", KEY_6 | KEY_MASK_CMD_OR_CTRL, true],
-		"draft": ["New Decision…", KEY_D | KEY_MASK_CMD_OR_CTRL, true], "cabinet": ["Cabinet", KEY_7 | KEY_MASK_CMD_OR_CTRL, true], "projects": ["Projects", KEY_8 | KEY_MASK_CMD_OR_CTRL, true], "war": ["War", KEY_9 | KEY_MASK_CMD_OR_CTRL, true], "rival": ["Your Opponent", KEY_R | KEY_MASK_CMD_OR_CTRL, true],
+		"insights": ["Insights", KEY_E | KEY_MASK_CMD_OR_CTRL, true], "draft": ["New Decision…", KEY_D | KEY_MASK_CMD_OR_CTRL, true], "cabinet": ["Cabinet", KEY_7 | KEY_MASK_CMD_OR_CTRL, true], "projects": ["Projects", KEY_8 | KEY_MASK_CMD_OR_CTRL, true], "war": ["War", KEY_9 | KEY_MASK_CMD_OR_CTRL, true], "rival": ["Your Opponent", KEY_R | KEY_MASK_CMD_OR_CTRL, true],
 		"sidebar": ["Narrow or Widen the Sidebar", alt_toggle, true], "inspector": ["Show or Hide Details", KEY_I | KEY_MASK_CMD_OR_CTRL | KEY_MASK_ALT, true],
 		"zoom_in": ["Zoom In", KEY_EQUAL | KEY_MASK_CMD_OR_CTRL, false], "zoom_out": ["Zoom Out", KEY_MINUS | KEY_MASK_CMD_OR_CTRL, false], "world": ["Show Whole World", KEY_0 | KEY_MASK_CMD_OR_CTRL, false],
 		"home": ["Show Your Country", KEY_H | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
 		"fullscreen": ["Full Screen", KEY_F | KEY_MASK_CTRL | KEY_MASK_META if mac else KEY_F11, false], "settings": ["Settings…", KEY_COMMA | KEY_MASK_CMD_OR_CTRL, false],
 		"about": ["Sources and Licences", 0, false], "quit": ["Quit Statecraft" if mac else "Exit", KEY_Q | KEY_MASK_CMD_OR_CTRL, false],
 	}
-	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["back", "find", "", "overview", "goals", "rival", "", "draft", "cabinet", "projects", "war", "", "economy", "society", "politics", "security", "diplomacy"]}
+	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["back", "find", "", "overview", "goals", "rival", "insights", "", "draft", "cabinet", "projects", "war", "", "economy", "society", "politics", "security", "diplomacy"]}
 	if NativeMenu.has_feature(NativeMenu.FEATURE_GLOBAL_MENU):
 		var bar := MenuBar.new()
 		for title: String in layout:

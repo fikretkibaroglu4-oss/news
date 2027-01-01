@@ -7,6 +7,11 @@ extends RefCounted
 const WITH_ARTICLE := ["NLD", "USA", "GBR", "ARE", "PHL", "MDV", "BHS", "GMB", "COM", "SLB", "MHL", "DOM", "CAF"]
 
 
+## One of several ways to say the same. The choice follows from the month and the country, never from the dice, so wording cannot change a game.
+static func vary(sim: Sim, about: String, ways: Array) -> String:
+	return ways[absi(hash("%s %d" % [about, int(sim.s["month"])])) % ways.size()]
+
+
 ## Sentences start with a capital letter and names in s take a plain apostrophe.
 static func tidy(t: String) -> String:
 	t = t.replace("s’s ", "s’ ")

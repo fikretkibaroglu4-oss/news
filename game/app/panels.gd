@@ -127,12 +127,24 @@ static func topic_of(app: Main, kind: String, id: String) -> String:
 
 
 ## Where a month starts: how the country stands, what you promised, what you plan, and only then what others want from you.
+const OVERVIEW := [["This Month", "overview"], ["Insights", "insights"]]
+const GOVERNMENT := [["Ministers", "cabinet"], ["Projects", "projects"]]
+
+
+## Pages that belong together share one place in the sidebar and a switch at the top.
+static func tabs(app: Main, pages: Array) -> Control:
+	var seg := Rows.Segmented.new(pages.map(func(p: Array) -> String: return p[0]), pages.find(pages.filter(func(p: Array) -> bool: return p[1] == app.view)[0]) if pages.any(func(p: Array) -> bool: return p[1] == app.view) else 0, "Page")
+	seg.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	seg.picked.connect(func(i: int) -> void: app.show_view(pages[i][1]))
+	return seg
+
+
 static func overview(app: Main) -> Control:
 	var g := app.sim
 	var first := int(g.s["month"]) == 0
 	var c := g.me()
 	var month := g.date_text().get_slice(" ", 0)
-	var box := UI.vbox(UI.S4, [UI.pad(UI.vbox(0, [UI.text("Overview", "LargeTitle"), UI.text(g.date_text(), "Reading", "secondary")]), 0, 0, 40, 0)])
+	var box := UI.vbox(UI.S4, [UI.pad(UI.vbox(0, [UI.text("Overview", "LargeTitle"), UI.text(g.date_text(), "Reading", "secondary")]), 0, 0, 40, 0), tabs(app, OVERVIEW)])
 	box.add_child(Offices.front_page(app))
 	var strip := []
 	for m: String in ["approval", "growth", "inflation", "stability"]:
@@ -142,12 +154,10 @@ static func overview(app: Main) -> Control:
 		box.add_child(UI.text(_situation(app), "Body"))
 	for w: Array in SimPolitics.warnings(g):
 		box.add_child(_warning(app, w))
-	var open := SimPolitics.open_goals(g)
-	box.add_child(_section_with("Your Goals", "Change" if open.size() == SimPolitics.GOALS else "Add", func() -> void: app.show_view("goals")))
-	if open.is_empty():
-		box.add_child(Rows.card(UI.text("No goals set. Choose what this government should be judged by.", "Body", "secondary")))
-	else:
-		box.add_child(Rows.group(open.map(func(x: Dictionary) -> Control: return _goal(app, x))))
+	var desk: Array = g.s["desk"]
+	if not desk.is_empty():
+		box.add_child(Rows.section("Waiting for You"))
+		box.add_child(Rows.group(desk.map(func(e: Dictionary) -> Control: return _request(app, e))))
 	box.add_child(Rows.section("Plan for %s" % month))
 	if (g.s["chosen"] as Array).is_empty():
 		box.add_child(UI.text("Nothing planned yet. You can decide up to three things a month.", "Body", "secondary"))
@@ -155,10 +165,6 @@ static func overview(app: Main) -> Control:
 		box.add_child(Rows.group(range(g.s["chosen"].size()).map(func(n: int) -> Control: return _planned(app, n))))
 	if g.decisions_left() > 0:
 		box.add_child(Rows.group([_row(app, UI.glyph("pen-line", 18, "accent_text"), "Write your own decision", UI.text("In your own words", "Callout", "secondary"), "chevron-right", func() -> void: app.show_view("draft"))]))
-	var desk: Array = g.s["desk"]
-	if not desk.is_empty():
-		box.add_child(Rows.section("Waiting for You"))
-		box.add_child(Rows.group(desk.map(func(e: Dictionary) -> Control: return _request(app, e))))
 	var ideas := (g.s["agenda"] as Array).slice(0, 3)
 	if not ideas.is_empty() and g.decisions_left() > 0:
 		box.add_child(Rows.section("Suggested by Your Cabinet"))
@@ -173,6 +179,12 @@ static func overview(app: Main) -> Control:
 			return _marked(tone[0], tone[1], o["title"], o["text"]))
 		rows.append_array(_changes(app))
 		box.add_child(Rows.list(rows))
+	var open := SimPolitics.open_goals(g)
+	box.add_child(_section_with("Your Goals", "Change" if open.size() == SimPolitics.GOALS else "Add", func() -> void: app.show_view("goals")))
+	if open.is_empty():
+		box.add_child(Rows.card(UI.text("No goals set. Choose what this government should be judged by.", "Body", "secondary")))
+	else:
+		box.add_child(Rows.group(open.map(func(x: Dictionary) -> Control: return _goal(app, x))))
 	var news: Array = (g.s["news"] as Array).filter(func(n: Dictionary) -> bool: return int(n["weight"]) >= 3)
 	news.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["weight"]) > int(y["weight"]))
 	if not news.is_empty():
@@ -212,7 +224,7 @@ static func _planned(app: Main, n: int) -> Control:
 		sub = app.sim.desk_item(p["id"])["title"]
 	elif p["kind"] == "project":
 		sub = "New project"
-	elif p["kind"] == "own":
+	elif p["kind"] in ["own", "statement"]:
 		sub = "“%s”" % p["words"]
 	elif p["kind"] == "appoint":
 		sub = "Change in the cabinet"
@@ -228,10 +240,10 @@ static func _request(app: Main, e: Dictionary) -> Control:
 	var at := app.decision_index("event", e["uid"])
 	for n: int in app.sim.s["chosen"].size():
 		if app.sim.s["chosen"][n].get("event", "") == e["uid"]: at = n
-	var sub := "Answered: %s" % app.sim.s["chosen"][at]["label"] if at >= 0 else String(e["why"])
+	var sub := "Answered: %s" % app.sim.s["chosen"][at]["label"] if at >= 0 else ("Waits until next month" if e.get("wait", false) else String(e["why"]))
 	var lead: Control = Flag.new(about, 16.0) if about != "" else UI.glyph({"economy": "trending-up", "society": "users", "state": "landmark", "security": "shield", "world": "globe", "nature": "triangle-alert"}[topic_of(app, "event", e["id"])], 18, "secondary")
 	lead.custom_minimum_size.x = maxf(lead.custom_minimum_size.x, 21.0)
-	var row := _row(app, lead, e["title"], UI.text(sub, "Callout", "accent_text" if at >= 0 else "secondary"), "chevron-right", func() -> void: app.show_view("event", e["uid"]))
+	var row := _row(app, lead, e["title"], UI.text(sub, "Callout", "accent_text" if at >= 0 or e.get("wait", false) else "secondary"), "chevron-right", func() -> void: app.show_view("event", e["uid"]))
 	if about != "": _points_to(app, row, about)
 	return row
 
@@ -383,6 +395,8 @@ static func event(app: Main, e: Dictionary) -> Control:
 	var g := app.sim
 	var ev: Dictionary = g.content["events"][e["id"]]
 	var box := _article(app, topic_of(app, "event", e["id"]), e["vars"].get("other", g.s["player"]), e["title"], e["why"], e["text"])
+	var before := SimDesk.last_time(g, e)
+	if before != "": box.add_child(UI.text(before, "Body", "secondary"))
 	if (ev["options"] as Array).size() > 1 and not (e["id"] in ["minister_quits", "cabinet_feud"]):
 		box.add_child(Offices.advice(app, e["uid"], topic_of(app, "event", e["id"]), ev["options"], e["vars"]))
 	box.add_child(Rows.section("Your Decision"))
@@ -413,6 +427,14 @@ static func event(app: Main, e: Dictionary) -> Control:
 		box.add_child(Rows.card(UI.vbox(UI.S2, [UI.text("Your own answer", "Caption", "secondary"), UI.text(own[0]["label"], "Headline"), _act_button(app, own[0], "", (g.s["chosen"] as Array).find(own[0]))])))
 	if ev.has("ignored") and choice < 0 and own.is_empty():
 		box.add_child(UI.pad(UI.vbox(2, [UI.text("If you leave it to your ministers", "Caption", "secondary"), outlook(g, ev["ignored"].get("effects", []), e["vars"].get("other", ""))]), 16, 0, 16, 0))
+	if SimDesk.can_wait(g, e) and choice < 0 and own.is_empty():
+		var later := UI.button("Decide This Month After All" if e.get("wait", false) else "Decide Next Month", "Link")
+		later.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		later.tooltip_text = "A request can wait once."
+		later.pressed.connect(func() -> void:
+			e["wait"] = not e.get("wait", false)
+			app._keep_scroll())
+		box.add_child(later)
 	if ev.has("source"):
 		box.add_child(UI.text(("Source: %s, %s." if ev["source"].get("kind", "") == "fact" else "On the real calendar before the game starts. Source: %s, %s.") % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
 	if ev.has("cast") or e["vars"].has("other"):
@@ -831,6 +853,10 @@ static func country(app: Main, id: String) -> Control:
 		now.append(Rows.fact(Fmt.NAMES[m], Fmt.metric(m, c[m])))
 	for foe: String in g.at_war(id):
 		if foe != pid: now.append(Rows.fact("At war with", g.country_name(foe)))
+	var punishers: Array = g.data.keys().filter(func(o: String) -> bool: return o != id and g.sanctions_by(o, id) == o)
+	punishers.sort_custom(func(a: String, b: String) -> bool: return float(g.s["c"][a]["gdp"]) > float(g.s["c"][b]["gdp"]))
+	if not punishers.is_empty():
+		now.append(Rows.fact("Under sanctions by", "%d countr%s" % [punishers.size(), "y" if punishers.size() == 1 else "ies"], ", ".join(punishers.slice(0, 4).map(func(o: String) -> String: return SimText.tidy(g.country_name(o)))) + (" and others" if punishers.size() > 4 else "")))
 	box.add_child(Rows.list(now))
 	if SimParliament.known(g, id):
 		box.add_child(Rows.section(d["parliament"]["house"]))

@@ -4,7 +4,7 @@ extends SceneTree
 ## `attacks K` leaves a quarter of all countries without decisions for five years and counts who was threatened and attacked.
 ## godot --headless --path game -s res://tests/balance.gd -- [idle|protest|random|approval|sensible] [country ...]
 
-const STYLES := ["idle", "protest", "random", "approval", "sensible", "builder", "gestures"]
+const STYLES := ["idle", "protest", "random", "approval", "sensible", "builder", "gestures", "delegate", "advised"]
 const IDS := ["FRA", "USA", "BRA", "NGA", "DEU", "KEN", "JPN", "IND"]
 const GAMES := 3
 const MONTHS := 60
@@ -66,6 +66,10 @@ func play(d: CountryData, content: Dictionary, style: String, ids: Array) -> voi
 				match style:
 					"protest": everyone(g, "protest")
 					"random": at_random(g)
+					"delegate":   # everything left to the ministers
+						for post: String in SimCabinet.POSTS: SimDelegation.allow(g, post, 2)
+					"advised":    # whatever the ministers propose
+						for x: Dictionary in SimCouncil.proposals(g): g.choose(x["p"])
 					"gestures":
 						for a: String in ["visit", "aid", "protest"]: everyone(g, a)
 					"builder":

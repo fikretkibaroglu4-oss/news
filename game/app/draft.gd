@@ -7,11 +7,12 @@ static var text := ""          ## what was written last, so that the page can be
 static var results := []
 
 var app: Main
-var field := LineEdit.new()
+var field := TextEdit.new()
 var event: Dictionary           ## the request this answers, or {}
 var _list := UI.vbox(UI.S4)
 
-const EXAMPLES := ["Raise taxes on the largest fortunes", "Free public transport", "Recruit more nurses", "Propose a trade agreement with Japan"]
+const EXAMPLES := ["Raise taxes on the largest fortunes, and recruit more nurses", "Promise to lower unemployment", "Why is approval falling?", "How do I lower inflation?"]
+const KEPT := 4         ## texts that can be called up again
 
 
 func _init(main: Main, for_event := {}) -> void:
@@ -20,12 +21,28 @@ func _init(main: Main, for_event := {}) -> void:
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", UI.S4 if event.is_empty() else UI.S3)
 	if event.is_empty():
-		add_child(Panels.header("New Decision", "Write what your government should do."))
-	SearchPanel.style(field, "For example: %s" % EXAMPLES[int(app.sim.s["month"]) % EXAMPLES.size()] if event.is_empty() else "Answer in your own words")
+		add_child(Panels.header("New Decision", "Write what your government should do, or ask a question."))
+	field.placeholder_text = "Several wishes in one text are fine" if event.is_empty() else "Answer in your own words"
+	field.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	field.scroll_fit_content_height = true
+	field.custom_minimum_size.y = 84 if event.is_empty() else 44
+	field.tooltip_text = "Return reviews the text. Shift and Return start a new line."
 	field.accessibility_name = "Your decision" if event.is_empty() else "Your own answer"
-	field.max_length = 160
-	field.right_icon = null
-	field.text_submitted.connect(func(_t: String) -> void: read())
+	field.gui_input.connect(func(ev: InputEvent) -> void:
+		if not (ev is InputEventKey and ev.pressed): return
+		if ev.keycode in [KEY_ENTER, KEY_KP_ENTER] and not ev.shift_pressed:
+			field.accept_event()
+			if not ev.is_command_or_control_pressed(): read.call_deferred()
+			else: app.run.call_deferred("end_month")
+		elif ev.keycode == KEY_TAB:   # Tab moves on, as everywhere else
+			field.accept_event()
+			var next := field.find_prev_valid_focus() if ev.shift_pressed else field.find_next_valid_focus()
+			if next != null: next.grab_focus())
+	field.text_changed.connect(func() -> void:
+		if field.text.length() > Reader.LETTERS:
+			field.text = field.text.left(Reader.LETTERS)
+			field.set_caret_line(field.get_line_count() - 1)
+			field.set_caret_column(field.get_line(field.get_line_count() - 1).length()))
 	add_child(field)
 	var go := UI.button("Review", "Bordered" if not event.is_empty() else "Prominent")
 	go.size_flags_horizontal = SIZE_SHRINK_BEGIN
@@ -35,8 +52,17 @@ func _init(main: Main, for_event := {}) -> void:
 	if event.is_empty():
 		field.text = text
 		if results.is_empty():
-			_list.add_child(UI.text("Name one change, such as a tax, a service, a right or a country to approach. You see the cost and the likely effect before you decide. Your text is read on this computer and is not sent anywhere.", "Body", "secondary"))
+			_list.add_child(_start())
 		else: _fill()
+
+
+## Before anything is written: what was written lately, or examples. A press fills in the text and reads it.
+func _start() -> Control:
+	var kept: Array = app.sim.s.get("said", [])
+	var list := Rows.group((EXAMPLES if kept.is_empty() else kept).map(func(t: String) -> Control: return Panels._row(app, null, t, null, "chevron-right", func() -> void:
+		field.text = t
+		read())))
+	return UI.vbox(UI.S3, [UI.text("For Example" if kept.is_empty() else "Written Lately", "Headline"), list, UI.text("Your text is read on this computer and is not sent anywhere.", "Callout", "secondary")])
 
 
 func read() -> void:
@@ -46,6 +72,10 @@ func read() -> void:
 	if event.is_empty():
 		text = said
 		results = Reader.read(app, said)
+		var kept: Array = app.sim.s.get("said", [])
+		kept.erase(said)
+		kept.push_front(said)
+		app.sim.s["said"] = kept.slice(0, KEPT)
 		_fill()
 	else:
 		_answer(said)
@@ -65,6 +95,9 @@ func _fill() -> void:
 		if r["note"] != "":
 			_list.add_child(Rows.card(UI.text(r["note"], "Body")))
 			continue
+		if not (r["answer"] as Dictionary).is_empty():
+			_list.add_child(_answer_card(r["answer"]))
+			continue
 		var readings: Array = r["readings"]
 		if r["sure"]:
 			_list.add_child(_card(readings[0], true))
@@ -74,6 +107,24 @@ func _fill() -> void:
 			_list.add_child(UI.text("This can be read in more than one way. Choose what you mean.", "Body", "secondary"))
 			_list.add_child(Rows.group(readings.map(func(x: Dictionary) -> Control: return _pick(r, x))))
 	app.set_process(true)
+
+
+## The answer to a question: figures, then decisions that would help.
+func _answer_card(a: Dictionary) -> Control:
+	var box := UI.vbox(UI.S3, [UI.text(a["title"], "Title2")])
+	if a["text"] != "": box.add_child(UI.text(a["text"], "Body", "secondary"))
+	for f: Array in a["facts"]: box.add_child(Rows.fact(f[0], f[1]))
+	if a.has("go"):
+		var b := UI.button(a["go"][0], "Bordered")
+		b.pressed.connect(func() -> void:
+			if a["go"][1] == "country": app.open_country(a["go"][2])
+			else: app.show_view(a["go"][1], a["go"][2]))
+		box.add_child(b)
+	var out := UI.vbox(UI.S3, [Rows.card(box)])
+	if not (a.get("choices", []) as Array).is_empty():
+		out.add_child(UI.text("What would help", "Headline"))
+		out.add_child(Offices.choices(app, a["choices"]))
+	return out
 
 
 ## Another reading of the same words. A press puts it first.
@@ -127,6 +178,9 @@ func _answer(said: String) -> void:
 		return
 	if r["note"] != "":
 		_list.add_child(Rows.card(UI.text(r["note"], "Body")))
+		return
+	if (r["readings"] as Array).is_empty():
+		_list.add_child(Rows.card(UI.text("This is a question. Ask it under New Decision. Here, write what you decide.", "Body")))
 		return
 	var x: Dictionary = r["readings"][0]
 	if not x.has("p") or x["p"]["kind"] != "own" or SimCabinet.post_of(x["area"]) != SimCabinet.post_of(ev.get("topic", "world")):

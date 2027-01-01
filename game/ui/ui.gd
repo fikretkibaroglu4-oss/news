@@ -185,6 +185,12 @@ static func build_theme() -> Theme:
 	t.set_color("selection_color", "LineEdit", Color(c("accent"), 0.3))
 	t.set_color("clear_button_color", "LineEdit", c("secondary"))
 	t.set_icon("clear", "LineEdit", icon("x", 14))
+	t.set_stylebox("normal", "TextEdit", box(c("fill"), 10, 12))
+	t.set_stylebox("focus", "TextEdit", ring(10))
+	t.set_color("font_color", "TextEdit", c("label"))
+	t.set_color("font_placeholder_color", "TextEdit", c("secondary"))
+	t.set_color("caret_color", "TextEdit", c("accent_text"))
+	t.set_color("selection_color", "TextEdit", Color(c("accent"), 0.3))
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	t.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
 	for bar: String in ["VScrollBar", "HScrollBar"]:

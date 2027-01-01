@@ -73,6 +73,13 @@ func new_game(player: String, seed_value: int) -> void:
 	for p: Array in content.get("pacts", []):
 		if data.has(p[0]) and data.has(p[1]):
 			s["links"]["defence:" + key(p[0], p[1])] = {"by": p[0], "since": 0}
+	for x: Dictionary in content.get("sanctions", []):
+		for by: String in data:
+			if data.has(x["on"]) and by != x["on"] and (by in x["by"] or (data[by]["blocs"] as Array).any(func(bloc: String) -> bool: return bloc in x["by"])):
+				s["links"]["sanction:" + key(by, x["on"])] = {"by": by, "since": 0}
+	for id: String in data:   # the published figures already hold what these sanctions cost
+		var cost := SimEconomy.sanction_load(self, id)
+		if cost > 0.0: s["b"][id]["sanctions"] = cost
 	SimParliament.setup(self)
 	s["goals"] = SimPolitics.make_goals(self)
 	_open_report()
@@ -289,6 +296,8 @@ func why_not(p: Dictionary) -> String:
 			return SimParliament.why_not(self, int(p["id"]))
 		"own":
 			return SimOwn.why_not(self, p)
+		"statement":
+			return SimStatement.why_not(self, p)
 		"rival":
 			return SimRival.why_not(self, p["id"])
 		"project":
@@ -382,11 +391,16 @@ func end_month() -> Dictionary:
 	for p: Dictionary in s["chosen"]:
 		_resolve(p)
 	for e: Dictionary in s["desk"]:
-		if not _was_chosen(e["uid"]):
+		if _was_chosen(e["uid"]): continue
+		if e.get("wait", false) and SimDesk.can_wait(self, e):
+			s["queue"].append({"id": e["id"], "at": int(s["month"]) + 1, "vars": (e["vars"] as Dictionary).merged({"waited": true})})
+		elif not SimDelegation.answer(self, e):
 			var ev: Dictionary = content["events"][e["id"]]
 			if ev.has("ignored"):
 				_outcome(e["title"], SimText.fill(self, ev["ignored"]["result"], e["vars"]), "ignored")
 				SimEffects.apply(self, ev["ignored"].get("effects", []), pid, e["vars"], "Left unanswered: " + String(e["title"]))
+	SimDelegation.step(self)
+	SimStatement.step(self)
 	SimProjects.step(self)
 	SimWorld.step(self)
 	SimEffects.index_mods(self)
@@ -440,6 +454,7 @@ func _resolve(p: Dictionary) -> void:
 		"event":
 			var e := desk_item(p["id"])
 			var opt: Dictionary = content["events"][e["id"]]["options"][int(p["option"])]
+			SimDesk.remember(self, e["id"], SimText.fill(self, opt["label"], e["vars"]))
 			var good := rng.randf() < float(opt.get("chance", 1.0))
 			var branch: Dictionary = opt if good else opt["else"]
 			_outcome(e["title"], SimText.fill(self, branch["result"], e["vars"]), "done" if good else "failed")
@@ -462,6 +477,8 @@ func _resolve(p: Dictionary) -> void:
 			SimParliament.seek(self, int(p["id"]))
 		"own":
 			SimOwn.resolve(self, p)
+		"statement":
+			SimStatement.resolve(self, p)
 		"rival":
 			SimRival.resolve(self, p["id"])
 		"project":

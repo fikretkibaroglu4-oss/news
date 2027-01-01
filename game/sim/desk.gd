@@ -33,7 +33,7 @@ static func prepare(sim: Sim) -> void:
 		if all_true(sim, ev.get("when", []), sim.s["player"]):
 			var vars := cast_for(sim, ev, rels)
 			if not vars.has("none"):
-				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev), eid, vars])
+				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev) * pow(0.4, mini(3, int((sim.s.get("met", {}) as Dictionary).get(eid, [0])[0]))), eid, vars])   # what has been on the desk before gives way to what has not
 	# Requests interrupt the plan, they are not the plan: about two months in three bring one.
 	var want := 1 if sim.s["month"] == 0 else int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.15)
 	while sim.s["desk"].size() < want and not pool.is_empty():
@@ -42,6 +42,24 @@ static func prepare(sim: Sim) -> void:
 		pool.remove_at(i)
 	sim.s["desk"] = sim.s["desk"].slice(0, 3)
 	sim.s["agenda"] = make_agenda(sim)
+
+
+## Whether a request can be left for a month without harm: only once, and never a threat, a follow-up or a fixed date.
+static func can_wait(sim: Sim, e: Dictionary) -> bool:
+	var ev: Dictionary = sim.content["events"][e["id"]]
+	return not ev.get("chained", false) and not ev.has("at") and not ev.has("story") and not (e["vars"] as Dictionary).has("waited")
+
+
+## Remembers what was decided, for the next time the same question comes up.
+static func remember(sim: Sim, eid: String, label: String) -> void:
+	var met: Dictionary = sim.s.get_or_add("met", {})
+	met[eid] = [int(met.get(eid, [1])[0]), int(sim.s["month"]), label]
+
+
+## "You faced this in March 2027 and chose “Raise pay”.", or "".
+static func last_time(sim: Sim, e: Dictionary) -> String:
+	var was: Array = (sim.s.get("met", {}) as Dictionary).get(e["id"], [0])
+	return "You faced this in %s and chose “%s”." % [sim.date_text(int(was[1]) - int(sim.s["month"])), was[2]] if was.size() == 3 and int(was[1]) < int(sim.s["month"]) else ""
 
 
 static func urgency(sim: Sim, ev: Dictionary) -> float:
@@ -66,7 +84,10 @@ static func pick(sim: Sim, pool: Array) -> int:
 static func put(sim: Sim, eid: String, vars: Dictionary) -> void:
 	var ev: Dictionary = sim.content["events"][eid]
 	sim.s["cool"]["ev:" + eid] = int(sim.s["month"]) + int(ev.get("cooldown", 24))
-	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": SimText.fill(sim, ev.get("why", ""), vars)})
+	if not vars.has("waited"):
+		var met: Dictionary = sim.s.get_or_add("met", {})
+		met[eid] = [int(met.get(eid, [0])[0]) + 1] + (met.get(eid, [0]) as Array).slice(1)   # [times, month of the last answer, what it was]
+	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": SimText.fill(sim, vars.get("motive", ev.get("why", "")), vars)})
 
 
 ## Every reform that fits the country now. The five that matter most come first, no more than two of them from one area.

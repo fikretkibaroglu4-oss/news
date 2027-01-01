@@ -25,6 +25,8 @@ func _go() -> void:
 	await shot("o05_plan")
 	m.show_view("event", m.sim.s["desk"][0]["uid"])
 	await shot("o06_event")
+	m.show_view("insights")
+	await shot("o06b_insights")
 	m.show_view("cabinet")
 	await shot("o07_cabinet")
 	Offices.opened_post = "economy"

@@ -681,5 +681,13 @@
    "source": "Member lists of the League of Arab States and the Organisation of Islamic Cooperation",
    "url": "https://www.oic-oci.org/states/?lan=en"
   }
+ ],
+ "sanctions": [
+  {"on": "RUS", "by": ["European Union", "USA", "GBR", "CAN", "JPN", "AUS", "CHE", "KOR", "UKR"], "what": "Trade, finance and oil since 2022", "source": "European Commission: sanctions adopted following Russia's military aggression against Ukraine; Reuters, 23 October 2025; Global Affairs Canada", "url": "https://finance.ec.europa.eu/eu-and-world/sanctions-restrictive-measures/sanctions-adopted-following-russias-military-aggression-against-ukraine_en"},
+  {"on": "BLR", "by": ["European Union"], "what": "Potash, transit and finance", "source": "OSW Centre for Eastern Studies, 15 December 2025", "url": "https://www.osw.waw.pl/en/publikacje/analyses/2025-12-15/eased-sanctions-release-123-prisoners-us-belarus-relations-continue"},
+  {"on": "IRN", "by": ["European Union", "USA", "GBR", "JPN"], "what": "Nuclear sanctions, back in force since September 2025", "source": "Debevoise & Plimpton, 5 November 2025; Ministry of Foreign Affairs of Japan, 28 September 2025", "url": "https://www.debevoise.com/insights/publications/2025/11/united-nations-european-union-and-united-kingdom"},
+  {"on": "PRK", "by": ["USA", "CAN"], "what": "A ban on nearly all trade", "source": "Global Affairs Canada: current sanctions; US Treasury: sanctions programs", "url": "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/current-actuelles.aspx?lang=eng"},
+  {"on": "CUB", "by": ["USA"], "what": "Trade embargo", "source": "US Treasury, Office of Foreign Assets Control: sanctions programs", "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information"},
+  {"on": "VEN", "by": ["USA"], "what": "Oil and finance", "source": "Congressional Research Service, IF10715, 5 December 2025", "url": "https://www.everycrsreport.com/reports/IF10715.html"}
  ]
 }

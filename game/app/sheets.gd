@@ -10,6 +10,8 @@ static func settings(app: Main) -> void:
 	_choice(app, box, "Reduce transparency", "transparency", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Increase contrast", "contrast", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Sound", "sound", ["on", "off"], ["On", "Off"])
+	_choice(app, box, "Online figures (experimental)", "online", ["off", "on"], ["Off", "On"])
+	box.add_child(UI.text("When on, Insights can ask the World Bank for your country’s newest figures. The game contacts no other site, and what you write is never sent.", "Callout", "secondary"))
 	app.sheet("Settings", "", [["Done", "Prominent", app.close_sheet]], box, 460)
 
 

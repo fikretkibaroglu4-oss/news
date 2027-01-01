@@ -46,6 +46,8 @@ var _sheet: Control
 var _slide: Dictionary = {}
 var commands: Commands
 var sound := Sound.new()
+var live := Live.new()
+var ahead := Ahead.new()
 
 
 func _ready() -> void:
@@ -100,9 +102,17 @@ func _restyle() -> void:
 
 func _build() -> void:
 	add_child(sound)
+	add_child(live)
+	add_child(ahead)
+	ahead.ready_now.connect(func() -> void:
+		if view == "insights": _keep_scroll())
+	live.done.connect(func(text: String) -> void:
+		if view == "insights": _keep_scroll()
+		say(text if text != "" else "The latest figures have arrived."))
 	map = MapView.new()
 	map.names = names.merged(REGIONS)
 	map.set_anchors_preset(PRESET_FULL_RECT)
+	map.about = func(id: String) -> String: return MapModes.about(self, id)
 	map.legend_word = func(id: String) -> String: return MapModes.word(self, id)
 	map.country_pressed.connect(open_country)
 	map.empty_pressed.connect(func() -> void:
@@ -307,7 +317,7 @@ func _counterpart() -> String:
 # --- Views -----------------------------------------------------------------
 
 ## Places in the sidebar are destinations; anything opened from them can be left again with Back.
-const PLACES := ["start", "search", "overview", "area", "diplomacy", "draft", "cabinet", "projects", "war"]
+const PLACES := ["start", "search", "overview", "area", "diplomacy", "insights", "draft", "cabinet", "projects", "war"]
 
 
 func show_view(v: String, id := "", returning := false) -> void:
@@ -341,7 +351,7 @@ func show_view(v: String, id := "", returning := false) -> void:
 	elif view == "war":
 		map.select(id)
 		map.focus_pair(sim.s["player"], id)
-	elif view in ["overview", "area", "draft", "cabinet", "projects", "project", "rival"] and (was in ["country", "region"] or not _in_sight(sim.s["player"])):
+	elif view in ["overview", "area", "insights", "draft", "cabinet", "projects", "project", "rival"] and (was in ["country", "region"] or not _in_sight(sim.s["player"])):
 		map.focus_country(sim.s["player"])   # back to one's own affairs
 	if start:
 		map.show_world()   # after the layout, so the Earth sits beside the card
@@ -381,6 +391,7 @@ func refresh() -> void:
 		"policy": c = Panels.policy(self, view_id)
 		"goals": c = Panels.goals(self)
 		"draft": c = Draft.new(self)
+		"insights": c = Offices.insights(self)
 		"rival": c = Offices.rival(self)
 		"cabinet": c = Offices.cabinet(self)
 		"projects": c = Offices.projects(self)
@@ -470,10 +481,9 @@ func _fill_rail() -> void:
 		flag.tooltip_text = names[sim.s["player"]]
 		_rail_list.add_child(UI.pad(UI.vbox(12, [toggle, flag]), 0, 24 if commands.mac else 4, 0, 12))
 	_rail_list.add_child(_nav("Search", "search", "search"))
-	_rail_list.add_child(_nav("Overview", "house", "overview", "", str(open_desk) if open_desk > 0 else "", ["event", "goals", "rival"]))
+	_rail_list.add_child(_nav("Overview", "house", "overview", "", str(open_desk) if open_desk > 0 else "", ["event", "goals", "rival", "insights"]))
 	_rail_list.add_child(_nav("New Decision", "pen-line", "draft"))
-	_rail_list.add_child(_nav("Cabinet", "briefcase", "cabinet"))
-	_rail_list.add_child(_nav("Projects", "hammer", "projects", "", str(sim.s["projects"].size()) if not sim.s["projects"].is_empty() else "", ["project"]))
+	_rail_list.add_child(_nav("Government", "briefcase", "cabinet", "", "", ["projects", "project"]))
 	for foe: String in sim.at_war(sim.s["player"]):
 		_rail_list.add_child(_nav("War", "swords", "war", foe, names[foe]))
 	_rail_list.add_child(UI.pad(Rows.Line.new(), 10, 8, 10, 8))
@@ -499,7 +509,7 @@ func _nav(title: String, icon: String, v: String, id := "", note := "", also: Ar
 	var b := Rows.Cell.new(row, "Nav", 10, 8)
 	b.toggle_mode = true
 	b.button_pressed = here
-	var says: String = {"overview": "%s waiting" % note, "projects": "%s under way" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
+	var says: String = {"overview": "%s waiting" % note, "economy": "growth %s" % note, "society": "unemployment %s" % note, "politics": "approval %s" % note, "security": "stability %s of 100" % note}.get(id if id != "" else v, "") if note != "" else ""
 	b.accessibility_name = title + (", " + says if says != "" else "")
 	b.tooltip_text = commands.hint("war" if v == "war" else (id if id != "" else {"search": "find"}.get(v, v)), title) if not wide else (says.left(1).to_upper() + says.substr(1))
 	b.set_meta("nav", v + ":" + id)
@@ -618,7 +628,14 @@ func run(id: String) -> void:
 	if not commands.can(id):
 		return
 	match id:
-		"end_month": end_month()
+		"end_month":
+			var open := unanswered()
+			if open.is_empty(): end_month()
+			else: sheet("%d request%s left open" % [open.size(), "" if open.size() == 1 else "s"], "%s Your ministers will settle what you leave open, and not always in your interest." % ("“%s”." % open[0]["title"] if open.size() == 1 else ""), [["End Month", "Bordered", func() -> void:
+				close_sheet()
+				end_month()], ["Review", "Prominent", func() -> void:
+				close_sheet()
+				show_view("event", open[0]["uid"])]])
 		"undo": undecide(sim.s["chosen"].size() - 1)
 		"new": sheet("Start a new game?", "Your current game stays in the autosave until the new one begins.", [["Cancel", "Bordered", close_sheet], ["New Game", "Prominent", func() -> void:
 			close_sheet()
@@ -629,7 +646,7 @@ func run(id: String) -> void:
 			if view == "start": (_insp_body.get_child(0) as StartPanel).focus_search()
 			else: show_view("search")
 		"back": go_back()
-		"overview", "goals", "diplomacy", "cabinet", "projects", "rival", "draft": show_view(id)
+		"overview", "goals", "diplomacy", "cabinet", "projects", "rival", "draft", "insights": show_view(id)
 		"war": show_view("war", sim.at_war(sim.s["player"])[0])
 		"economy", "society", "politics", "security": show_view("area", id)
 		"sidebar":
@@ -658,6 +675,14 @@ func start_game(id: String, seed_value := -1) -> void:
 	GameFiles.autosave(self)
 	map.focus_country(id)
 	show_view("overview")
+
+
+## Requests that will be settled without the player, and not by a minister who was told to.
+func unanswered() -> Array:
+	return (sim.s["desk"] as Array).filter(func(e: Dictionary) -> bool:
+		var ev: Dictionary = sim.content["events"][e["id"]]
+		var post := SimCabinet.post_of(ev.get("topic", "world"))
+		return ev.has("ignored") and decision_index("event", e["uid"]) < 0 and not e.get("wait", false) and not (sim.s["chosen"] as Array).any(func(q: Dictionary) -> bool: return q.get("event", "") == e["uid"]) and not (post in SimCabinet.POSTS and SimDelegation.hand(sim, post) == 2))
 
 
 func end_month() -> void:

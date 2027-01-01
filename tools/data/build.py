@@ -501,6 +501,7 @@ sources = {
  "cia": {"title": "Central Intelligence Agency, The World Factbook (public domain), JSON edition of " + raw("factbook")["data"]["edition"], "short": "World Factbook", "url": raw("factbook")["url"], "retrieved": when("factbook")},
  "unv": {"title": "Bailey, Strezhnev and Voeten (2017), Estimating dynamic state preferences from United Nations voting data; estimates to 2019", "short": "UN votes", "url": "https://github.com/evoeten/United-Nations-General-Assembly-Votes-and-Ideal-Points", "retrieved": when("un_votes")},
  "pacts": {"title": CUR["pacts"]["source"], "short": "Avalon Project", "url": CUR["pacts"]["url"], "retrieved": "2027-01-01"},
+ **{"sanctions_" + x["on"]: {"title": "Sanctions on " + NE[x["on"]]["NAME_EN"] + ": " + x["source"], "short": "Sanctions", "url": x["url"], "retrieved": "2027-01-01"} for x in CUR["sanctions"]},
  **{"tension_" + t["a"] + t["b"]: {"title": t["what"] + ". " + t["source"], "short": "Tension", "url": t["url"], "retrieved": "2027-01-01"} for t in CUR["tensions"]},
  **{"vote_" + c["c"]: {"title": NE[c["c"]]["NAME_EN"] + " votes: " + c["note"], "short": "Announced date", "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["votes"]},
  **{"lead_" + c["c"]: {"title": c["source"], "short": re.sub(r"[,:].*", "", c["source"]), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["leaders"]},
@@ -511,7 +512,7 @@ sources = {
 print("Factbook disagrees:", *DISAGREE, sep="\n  ")
 blocs = {name: {"bond": bond, "defence": d} for name, bond, d in BLOCS.values()}
 wars = [{"a": w["a"], "b": w["b"], "months": (2026 - int(w["since"][:4])) * 12 + 1 - int(w["since"][5:7]) - 1} for w in CUR["wars"]]
-(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars, "pacts": CUR["pacts"]["v"], "tensions": [{"a": t["a"], "b": t["b"], "level": t["level"], "what": t["what"]} for t in CUR["tensions"]]}, ensure_ascii=False, separators=(",", ":")))
+(OUT / "world.json").write_text(json.dumps({"blocs": blocs, "wars": wars, "pacts": CUR["pacts"]["v"], "sanctions": [{"on": x["on"], "by": x["by"], "what": x["what"]} for x in CUR["sanctions"]], "tensions": [{"a": t["a"], "b": t["b"], "level": t["level"], "what": t["what"]} for t in CUR["tensions"]]}, ensure_ascii=False, separators=(",", ":")))
 (OUT / "countries.json").write_text(json.dumps({"start": START, "retrieved": when("wb_gdp"), "sources": sources, "countries": rows}, ensure_ascii=False, separators=(",", ":")))
 import collections
 for k in ("gdp", "population", "growth", "inflation", "unemployment", "debt", "balance", "milex", "head_of_state", "head_of_government", "capital"):

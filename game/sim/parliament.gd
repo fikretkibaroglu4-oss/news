@@ -221,4 +221,4 @@ static func step(sim: Sim) -> void:
 		if id == pid:
 			sim._outcome("Legislative election", "The government’s side now holds %d percent of the seats, %s %d before." % [roundi(now * 100.0), "up from" if now > before else "against", roundi(before * 100.0)], "done" if now >= minf(before, 0.5) else "failed")
 		else:
-			SimWorld.report_news(sim, "%s elects a new legislature." % sim.country_name(id), "The government’s side holds %d percent of the seats" % roundi(now * 100.0), [id], 2 + int(float(sim.s["c"][id]["gdp"]) > 1500.0))
+			SimWorld.report_news(sim, SimText.vary(sim, id, ["%s elects a new legislature.", "Legislative elections in %s.", "A new legislature for %s."]) % sim.country_name(id), "The government’s side holds %d percent of the seats" % roundi(now * 100.0), [id], 2 + int(float(sim.s["c"][id]["gdp"]) > 1500.0))

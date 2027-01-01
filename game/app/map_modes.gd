@@ -1,14 +1,42 @@
 class_name MapModes
 extends RefCounted
-## What the map shows: plain terrain, or countries tinted by relations, growth or stability.
+## What the map shows: plain terrain, or countries tinted by relations, ties, growth or stability.
 
-const NAMES := ["Map", "Relations", "Growth", "Stability"]
+const NAMES := ["Map", "Relations", "Growth", "Stability", "Ties"]
+
+
+## The closest tie, or the worst, between you and a country: [words, place on the colour scale].
+static func tie(g: Sim, id: String) -> Array:
+	var pid: String = g.s["player"]
+	if id in g.at_war(pid): return ["At war with you", -1.0]
+	var by := g.sanctions_by(pid, id)
+	if by != "": return ["Under your sanctions" if by == pid else "Has sanctions against you", -0.5]
+	if g.allied(pid, id): return ["Bound to defend you", 1.0]
+	if g.has_link("trade", pid, id) or SimMinds._same_market(g, pid, id): return ["Trade agreement", 0.45]
+	return ["", 0.0]
+
+
+## What pointing at a country tells: how you stand, its size, and what it is going through.
+static func about(app: Main, id: String) -> String:
+	if Main.REGIONS.has(id) or app.view == "start" or app.sim.s.is_empty(): return word(app, id)
+	var g := app.sim
+	var c: Dictionary = g.s["c"][id]
+	var first := word(app, id)
+	var bond: String = "" if id == g.s["player"] else tie(g, id)[0]
+	if bond != "" and bond != first: first += ", " + bond.to_lower()
+	var lines := [first, "%s people, economy of %s" % [Fmt.people(float(c["pop"])), Fmt.money(float(c["gdp"]))]]
+	var foes := g.at_war(id).filter(func(f: String) -> bool: return f != g.s["player"])
+	if not foes.is_empty(): lines.append("At war with %s" % ", ".join(foes.map(func(f: String) -> String: return g.country_name(f))))
+	if float(c["growth"]) < 0.0: lines.append("Economy shrinking")
+	elif float(c["stability"]) < 20.0: lines.append("Close to collapse")
+	return "\n".join(lines)
 
 
 static func _value(app: Main, id: String) -> float:
 	match app.shown_mode():
 		1: return app.sim.rel(app.sim.s["player"], id) / 70.0
 		2: return float(app.sim.s["c"][id]["growth"]) / 6.0
+		4: return tie(app.sim, id)[1]
 	return (float(app.sim.s["c"][id]["stability"]) - 50.0) / 45.0
 
 
@@ -19,6 +47,7 @@ static func word(app: Main, id: String) -> String:
 		return ""
 	match app.shown_mode():
 		0, 1: return "Your country" if id == app.sim.s["player"] else app.sim.relation_word(app.sim.rel(app.sim.s["player"], id))
+		4: return "Your country" if id == app.sim.s["player"] else str(tie(app.sim, id)[0]) if tie(app.sim, id)[0] != "" else "No special tie"
 		2: return "Growth " + Fmt.metric("growth", app.sim.s["c"][id]["growth"])
 	return "Stability " + Fmt.metric("stability", app.sim.s["c"][id]["stability"])
 
@@ -28,7 +57,7 @@ static func paint(app: Main) -> void:
 	for id: String in app.names:
 		if app.view == "start":
 			break
-		if app.shown_mode() == 0 or (id == app.sim.s["player"] and app.shown_mode() == 1):
+		if app.shown_mode() == 0 or (id == app.sim.s["player"] and app.shown_mode() in [1, 4]):
 			if id == app.sim.s["player"]:
 				out[id] = Color(UI.c("accent"), 0.16 if app.shown_mode() == 0 else 0.7)
 			continue
@@ -59,7 +88,7 @@ static func fill_legend(app: Main, box: Container) -> void:
 		k.queue_free()
 	if app.view == "start" or app.shown_mode() == 0:
 		return
-	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"]][app.shown_mode() - 1]
+	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"], ["War", "Alliance"]][app.shown_mode() - 1]
 	box.add_child(UI.pad(UI.hbox(UI.S2, [UI.text(NAMES[app.shown_mode()], "Headline", "label", false), UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 14, 8, 14, 8))
 
 

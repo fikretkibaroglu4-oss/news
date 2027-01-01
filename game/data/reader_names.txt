@@ -1,0 +1,115 @@
+# What else a country is called: its people, its adjective, older or shorter names. The names, official names and capitals come from countries.json.
+USA: the us | usa | u s | america | american | americans | the united states | the states
+GBR: uk | the uk | britain | great britain | england | british | the british | britons | scotland | wales
+CHN: chinese | the chinese | prc
+RUS: russian | russians | the kremlin | kremlin
+DEU: german | germans
+FRA: french | the french
+JPN: japanese
+IND: indian | indians
+TUR: turkey | turkish | turks
+KOR: south korea | south korean | south koreans
+PRK: north korea | north korean | north koreans
+CIV: ivory coast | ivorian
+MMR: burma | burmese
+ARE: uae | emirates | the emirates | emirati
+CZE: czech republic | czech | czechs
+ISR: israeli | israelis
+UKR: ukrainian | ukrainians
+IRN: iranian | iranians | persia
+POL: polish | poles | the poles
+ITA: italian | italians
+ESP: spanish | spaniards
+PRT: portuguese
+MEX: mexican | mexicans
+CAN: canadian | canadians
+BRA: brazilian | brazilians
+ARG: argentine | argentinian | argentinians
+CHL: chilean | chileans
+COL: colombian | colombians
+VEN: venezuelan | venezuelans
+PER: peruvian | peruvians
+CUB: cuban | cubans
+SAU: saudi | saudis
+PSE: palestinian | palestinians
+SYR: syrian | syrians
+IRQ: iraqi | iraqis
+AFG: afghan | afghans
+PAK: pakistani | pakistanis
+BGD: bangladeshi
+LKA: sri lankan
+NPL: nepali | nepalese
+EGY: egyptian | egyptians
+MAR: moroccan | moroccans
+DZA: algerian | algerians
+TUN: tunisian | tunisians
+LBY: libyan | libyans
+SDN: sudanese
+ETH: ethiopian | ethiopians
+KEN: kenyan | kenyans
+TZA: tanzanian
+UGA: ugandan
+RWA: rwandan
+SOM: somali | somalis
+NGA: nigerian | nigerians
+GHA: ghanaian
+SEN: senegalese
+ZAF: south african | south africans
+ZWE: zimbabwean
+AGO: angolan
+COD: congolese
+NLD: holland | dutch | the dutch
+BEL: belgian | belgians
+LUX: luxembourgish
+CHE: swiss | the swiss
+AUT: austrian | austrians
+HUN: hungarian | hungarians
+SVK: slovak | slovaks
+SVN: slovenian | slovenes
+HRV: croatian | croats
+SRB: serbian | serbs
+BIH: bosnia | bosnian | bosnians
+MNE: montenegrin
+ALB: albanian | albanians
+GRC: greek | greeks
+BGR: bulgarian | bulgarians
+ROU: romanian | romanians
+MDA: moldovan | moldovans
+BLR: belarusian | belarusians
+LTU: lithuanian | lithuanians
+LVA: latvian | latvians
+EST: estonian | estonians
+FIN: finnish | finns
+SWE: swedish | swedes
+NOR: norwegian | norwegians
+DNK: danish | danes
+ISL: icelandic | icelanders
+IRL: irish | the irish
+GEO: georgian | georgians
+ARM: armenian | armenians
+AZE: azerbaijani | azeri
+KAZ: kazakh
+UZB: uzbek
+MNG: mongolian
+VNM: vietnamese
+THA: thai | thais
+KHM: cambodian | cambodians
+LAO: laos | laotian
+MYS: malaysian | malaysians
+SGP: singaporean
+IDN: indonesian | indonesians
+PHL: filipino | filipinos | philippine
+AUS: australian | australians
+NZL: new zealander | new zealanders
+TWN: taiwanese
+QAT: qatari
+KWT: kuwaiti
+JOR: jordanian | jordanians
+LBN: lebanese
+YEM: yemeni
+OMN: omani
+MKD: macedonia | macedonian
+VAT: the vatican | holy see
+SWZ: swaziland
+CPV: cape verde
+TLS: east timor

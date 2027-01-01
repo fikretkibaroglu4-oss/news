@@ -52,6 +52,77 @@ static func _campaign(sim: Sim) -> void:
 	r["since"] = int(sim.s["month"])
 	var lines: Array = sim.content["rivals"]["lines"][r["issue"]]
 	r["said"] = lines[sim.rng.randi() % lines.size()]
+	if not r.has("plan") or r["plan"] == "":
+		r["plan"] = choose_plan(sim)
+		r["plan_at"] = int(sim.s["month"]) + 3
+
+
+# --- Plans -------------------------------------------------------------------
+# The opponent picks what promises most, two or three months ahead. The player sees it coming and can take the ground away.
+
+const PLANS := ["minister", "rally", "pledge", "statesman"]
+
+
+## What each plan would bring now, judged as the opponent judges it.
+static func weigh(sim: Sim, plan: String) -> float:
+	var gap := float(me(sim)["standing"]) - float(sim.me()["approval"])
+	match plan:
+		"minister": return (62.0 - float(SimCabinet.at(sim, wavering(sim))["loyalty"])) * 0.16 + 1.0
+		"rally": return gap * 0.18 + (48.0 - float(sim.me()["stability"])) * 0.05 + (1.2 if me(sim)["style"] in ["tribune", "general"] else 0.0)
+		"pledge":
+			var vote := sim.months_to_election(sim.s["player"])
+			return 5.0 if vote > 3 and vote <= 12 else 1.4
+		"statesman": return -gap * 0.14 + (1.0 if me(sim)["style"] in ["professor", "prosecutor"] else 0.0)
+	return 0.0
+
+
+static func choose_plan(sim: Sim) -> String:
+	if not sim.s.has("cabinet"): return ""
+	var best := ""
+	var top := -INF
+	for p: String in PLANS:
+		var v := weigh(sim, p) + sim.rng.randf_range(0.0, 1.0) - (2.5 if p == me(sim).get("last", "") else 0.0)
+		if v > top:
+			top = v
+			best = p
+	return best
+
+
+## The minister easiest to win over.
+static func wavering(sim: Sim) -> String:
+	var out: String = SimCabinet.POSTS[0]
+	for post: String in SimCabinet.POSTS:
+		if float(SimCabinet.at(sim, post)["loyalty"]) < float(SimCabinet.at(sim, out)["loyalty"]): out = post
+	return out
+
+
+## Whether the ground is still there when the day comes.
+static func works(sim: Sim, plan: String) -> bool:
+	match plan:
+		"minister": return float(SimCabinet.at(sim, wavering(sim))["loyalty"]) < 62.0
+		"rally": return float(sim.me()["approval"]) < 50.0
+		"pledge": return improvement(sim) < 0.25
+		"statesman": return float(me(sim)["standing"]) < float(sim.me()["approval"]) + 5.0
+	return false
+
+
+static func carry_out(sim: Sim) -> void:
+	var r := me(sim)
+	var plan: String = r["plan"]
+	r["plan"] = ""
+	r["last"] = plan
+	var spec: Dictionary = sim.content["rivals"]["plans"][plan]
+	var part: Dictionary = spec["works"] if works(sim, plan) else spec["fails"]
+	var vars := {"post": wavering(sim)}
+	if plan == "minister" and works(sim, plan): SimCabinet.at(sim, wavering(sim))["loyalty"] = maxf(0.0, float(SimCabinet.at(sim, wavering(sim))["loyalty"]) - 14.0)
+	sim._outcome(SimText.fill(sim, spec["title"], vars), SimText.fill(sim, part["result"], vars), "failed" if part == spec["works"] else "done")
+	SimEffects.apply(sim, part["effects"], sim.s["player"], vars, "Opposition campaign")
+
+
+## How far the figure the campaign is about has moved the right way since it began. 0.5 ends the argument.
+static func improvement(sim: Sim) -> float:
+	var r := me(sim)
+	return (float(sim.me()[r["issue"]]) - float(r["from"])) * float(Sim.BETTER[r["issue"]]) / float(ISSUES[r["issue"]])
 
 
 static func step(sim: Sim) -> void:
@@ -59,7 +130,8 @@ static func step(sim: Sim) -> void:
 	for o: Dictionary in sim.s["report"]["outcomes"]:
 		if o["tone"] != "done": shift(sim, 1.0)
 	shift(sim, (50.0 + (46.0 - float(sim.me()["approval"])) * 1.3 - float(r["standing"])) * 0.10)
-	var better := (float(sim.me()[r["issue"]]) - float(r["from"])) * float(Sim.BETTER[r["issue"]]) / float(ISSUES[r["issue"]])
+	if r.get("plan", "") != "" and int(sim.s["month"]) >= int(r["plan_at"]): carry_out(sim)
+	var better := improvement(sim)
 	if better >= 0.5:
 		shift(sim, -6.0)
 		sim._outcome("%s loses an argument" % r["name"], "The campaign on %s fell flat: the figures have improved." % NAMES[r["issue"]], "done")
@@ -74,7 +146,7 @@ const NAMES := {"growth": "the economy", "inflation": "prices", "unemployment": 
 
 ## Approval points the campaign costs every month it runs.
 static func drag(sim: Sim) -> float:
-	return -maxf(0.0, float(me(sim)["standing"]) - 45.0) * 0.05 if sim.s.has("rival") else 0.0
+	return -maxf(0.0, float(me(sim)["standing"]) - 45.0) * 0.035 if sim.s.has("rival") else 0.0
 
 
 ## Where nobody votes, a strong rival gathers people who would act.

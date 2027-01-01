@@ -162,11 +162,16 @@ static func menace(sim: Sim) -> void:
 		if int(sim.s["cool"].get("menace:" + foe, -1)) > int(sim.s["month"]) or sim.rng.randf() >= 0.1:
 			continue
 		var r := sim.rel(pid, foe)
-		if r > -35.0 or foe in sim.at_war(pid) or sim.s["wars"].size() >= 6 or not sim.at_war(foe).is_empty() or float(sim.s["c"][foe]["milex"]) < 0.1 or SimWorld.deterred(sim, foe, pid):
+		if r > (-35.0 if quarrel(sim, pid, foe) else -60.0) or foe in sim.at_war(pid) or sim.s["wars"].size() >= 6 or not sim.at_war(foe).is_empty() or float(sim.s["c"][foe]["milex"]) < 0.1 or SimWorld.deterred(sim, foe, pid):
 			continue
 		if sim.rng.randf() < (-18.0 - r) * 0.02 * (1.0 + 0.3 * float(sim.s["world"]["tension"])):
 			sim.s["cool"]["menace:" + foe] = int(sim.s["month"]) + 20
 			sim.s["queue"].append({"id": "troops_massing", "at": int(sim.s["month"]) + 1, "vars": {"other": foe}})
+
+
+## Whether there is a documented dispute between two countries. Without one, only open hostility leads to an attack.
+static func quarrel(sim: Sim, a: String, b: String) -> bool:
+	return (sim.content.get("tensions", []) as Array).any(func(t: Dictionary) -> bool: return t["level"] != "rift" and [a, b] in [[t["a"], t["b"]], [t["b"], t["a"]]])
 
 
 ## Chance that they attack after all, by what was done about it.

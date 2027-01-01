@@ -31,7 +31,7 @@ func press(code: Key, ctrl := false) -> void:
 func controls(n: Node, out: Array) -> Array:
 	if n is Control and not (n as Control).visible:
 		return out
-	if n is BaseButton or n is LineEdit:
+	if n is BaseButton or n is LineEdit or n is TextEdit:
 		out.append(n)
 	for k in n.get_children():
 		controls(k, out)
@@ -68,6 +68,10 @@ func read_decisions(m: Main) -> void:
 	for bad: String in ["Kill the journalists", "Hang my critics", "hello", "", "asdf qwer", "😀", "Impose sanctions"]:
 		for r: Dictionary in Reader.read(m, bad): ok(r["note"] != "" or not r["sure"], "“%s” is not acted on" % bad)
 	var two := Reader.read(m, "Cut defence spending and build more affordable homes")
+	longer_texts(m)
+	questions(m)
+	camera(m)
+	online(m)
 	ok(two.size() == 2 and two[0]["readings"][0]["p"]["by"] == -1 and two[1]["readings"][0]["p"]["id"] == "housing", "two wishes in one sentence")
 	m.show_view("draft")
 	var page := m._insp_body.get_child(0) as Draft
@@ -92,6 +96,85 @@ func read_decisions(m: Main) -> void:
 	m.undecide(0)
 
 
+func first(m: Main, text: String) -> Dictionary:
+	var r: Dictionary = Reader.read(m, text)[0]
+	return r["readings"][0].get("p", {}) if not (r["readings"] as Array).is_empty() else {}
+
+
+## Several wishes, slips of the pen, sizes, negations, names, and sentences that lean on the one before.
+func longer_texts(m: Main) -> void:
+	var all := Reader.read(m, "Build more affordable homes. Raise the minimum wage by 2 percent; recruit more nurses, and abolish tuition fees. Cut military spending and plant a million trees.")
+	ok(all.size() == 6, "six wishes in one text (%d)" % all.size())
+	ok(all[1]["readings"][0]["p"].get("size", 1.0) == 0.5, "two percent is a small step")
+	ok(Reader.read(m, "raise taxes ".repeat(4000)).size() <= Reader.WISHES, "a very long text is cut, not refused")
+	var t := Time.get_ticks_usec()
+	for i in 5: Reader.read(m, "Build more affordable homes. Raise the minimum wage by 2 percent; recruit more nurses, and abolish tuition fees. Cut military spending and plant a million trees.")
+	var ms := (Time.get_ticks_usec() - t) / 30000.0
+	print("  one wish takes %.1f ms to read" % ms)
+	ok(ms < 60.0, "reading is quick (%.1f ms a wish)" % ms)
+	ok(first(m, "Do not raise the retirement age").get("way", "") == "down", "a negation turns the direction")
+	ok(first(m, "Incrase the minumum wage").get("id", "") == "minimum_wage", "slips of the pen are repaired")
+	ok(Reader.place(m, "Improve relations with Moscow")[0] == "RUS", "a capital stands for its country")
+	ok(Reader.place(m, "Sign a pact with the Poles")[0] == "POL", "a people stands for its country")
+	for w: String in ["privatise", "tuition", "railways"]: ok(w in Reader.place(m, "we " + w + " now")[1], "“%s” is left as written" % w)
+	var p := first(m, "Build more affordable homes")
+	ok(p.get("id", "") == "housing", "a first wish")
+	ok(first(m, "Make that bigger").get("size", 0.0) == 1.5, "and a second that refers to it")
+	ok(first(m, "Do the opposite of that").get("way", "") == "down", "or turns it round")
+	ok(first(m, "Invite Macron")["target"] == "FRA" if m.sim.s["player"] != "FRA" else true, "a leader stands for the country")
+	p = first(m, "Promise to bring down unemployment")
+	ok(p.get("kind", "") == "statement" and p.get("pledge", false) and p.get("id", "") == "unemployment", "a promise to the public")
+	p = first(m, "Thank Poland for its friendship")
+	ok(p.get("kind", "") == "statement" and p.get("target", "") == "POL" and p.get("tone", "") == "warm", "a word to another country")
+
+
+## A country in focus stands in the middle of the open map and fits it, as far as the map can widen. Two neighbours are seen together.
+func camera(m: Main) -> void:
+	var map := m.map
+	var g := Globe.new()
+	var room := map.open_room()
+	for id: String in m.sim.data:
+		map.focus_country(id)
+		map._aim(g, map._cam.target)
+		var box := Rect2(g.project(map._shape(id)[0]), Vector2.ZERO)
+		for p: Vector3 in map._shape(id): box = box.expand(g.project(p))
+		ok(box.get_center().distance_to(room.get_center()) < minf(room.size.x, room.size.y) * 0.1, "%s stands in the middle" % id)
+		ok(room.grow(4.0).encloses(box) or exp2(map._cam.target.z) < map._widest() * 1.01, "%s fits the open map" % id)
+	for pair: Array in [["DEU", "FRA"], ["DEU", "RUS"], ["CHL", "ARG"], ["FJI", "NZL"], ["JPN", "CHN"], ["USA", "CAN"], ["EGY", "ISR"]]:
+		map.focus_pair(pair[0], pair[1])
+		map._aim(g, map._cam.target)
+		for id: String in pair: ok(room.grow(30.0).has_point(g.project(map._seat(id))), "%s is in view with its counterpart" % id)
+	map.focus_country("FRA")
+	var cam: Vector3 = map._cam.target
+	map.focus_country("FRA")
+	ok(map._cam.target == cam, "no needless movement")
+
+
+func exp2(v: float) -> float:
+	return pow(2.0, v)
+
+
+func questions(m: Main) -> void:
+	for q: Array in [["Why is approval falling?", "Approval"], ["How do I lower inflation?", "Inflation"], ["Who could attack us?", ""], ["What should I do next?", "What your ministers propose"], ["What does Poland think of us?", "Poland"], ["When is the next election?", "The next election"], ["How are my goals?", "Your goals"]]:
+		var r: Dictionary = Reader.read(m, q[0])[0]
+		ok(not (r["answer"] as Dictionary).is_empty() and (q[1] == "" or r["answer"]["title"] == q[1]), "“%s” is answered (%s)" % [q[0], r["answer"].get("title", "no answer")])
+	var how: Dictionary = Reader.read(m, "How do I lower inflation?")[0]["answer"]
+	ok(not (how["choices"] as Array).is_empty(), "with decisions that would help")
+	for x: Dictionary in how["choices"]: ok(SimCouncil.worth(x["effects"], {"inflation": 1.0}) > 0.0 and m.sim.why_not(x["p"]) == "", "“%s” helps and is open" % x["title"])
+
+
+## The network is off unless asked for, and only one sane figure for the right country is believed.
+func online(m: Main) -> void:
+	ok(Prefs.values["online"] == "off", "online figures are off by default")
+	m.live.fetch(m.sim)
+	ok(not m.live.busy and m.live.get_child_count() == 0 and not m.sim.s.has("live"), "and then nothing is requested")
+	ok(Live.HOST == "https://api.worldbank.org", "only the World Bank is asked, over a secure connection")
+	var good := '[{"page":1},[{"countryiso3code":"DEU","date":"2025","value":2.17}]]'
+	ok(Live.read(good, "DEU") == {"v": 2.17, "date": "2025"}, "a figure is read")
+	for bad: String in ["", "[]", "{}", "<html>", good.replace("DEU", "FRA"), good.replace("2.17", "null"), good.replace("2.17", '"2.17"'), good.replace("2.17", "1e99"), good.replace('"2025"', '"2025; rm"'), '[{"message":[{"id":"120"}]}]']:
+		ok(Live.read(bad, "DEU").is_empty(), "anything else is not: %s" % bad.left(40))
+
+
 func _go() -> void:
 	root.size = Vector2i(1440, 900)
 	GameFiles.autosave_path = "user://saves/test_ui.statecraft"
@@ -103,7 +186,7 @@ func _go() -> void:
 	for id: String in ["FRA", "TUV", "UKR", "PRK", "USA"]:
 		m.start_game(id, 4)
 		await check_screen(m, id + " briefing")
-		for v: Array in [["area", "economy"], ["area", "society"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["goals", ""], ["search", ""], ["cabinet", ""], ["projects", ""], ["rival", ""], ["draft", ""]]:
+		for v: Array in [["area", "economy"], ["area", "society"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["goals", ""], ["search", ""], ["insights", ""], ["cabinet", ""], ["projects", ""], ["rival", ""], ["draft", ""]]:
 			m.show_view(v[0], v[1])
 			await check_screen(m, "%s %s %s" % [id, v[0], v[1]])
 		m.show_view("event", m.sim.s["desk"][0]["uid"])
@@ -192,6 +275,12 @@ func _go() -> void:
 	m.refresh()
 	await check_screen(m, "an open action")
 	m.show_view("overview")
+	if not m.unanswered().is_empty():
+		await press(KEY_ENTER, true)
+		ok(m._sheet != null and int(m.sim.s["month"]) == 0, "requests left open are mentioned before the month ends")
+		await check_screen(m, "requests left open")
+		m.close_sheet()
+		for e: Dictionary in m.unanswered(): m.decide({"kind": "event", "id": e["uid"], "option": 0, "label": "Answer"})
 	await press(KEY_ENTER, true)
 	ok(int(m.sim.s["month"]) == 1, "Ctrl+Return ends the month")
 	await press(KEY_COMMA, true)

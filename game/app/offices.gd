@@ -90,6 +90,8 @@ static func rival(app: Main) -> Control:
 	box.add_child(Rows.section("The Campaign"))
 	var goal := float(r["from"]) + 0.5 * float(SimRival.ISSUES[m]) * float(Sim.BETTER[m])
 	box.add_child(Rows.card(UI.vbox(UI.S2, [UI.text(r["said"], "Reading"), Rows.fact("Subject", SimText.tidy(SimRival.NAMES[m]).trim_suffix(".")), Rows.fact(Fmt.NAMES[m], Fmt.metric(m, g.me()[m])), Rows.fact("Effective until", Fmt.metric(m, goal))])))
+	box.add_child(Rows.section("What to Expect"))
+	box.add_child(Rows.card(UI.text(Answers.plan_text(g), "Body")))
 	box.add_child(Rows.section("Your Answer"))
 	box.add_child(UI.text("One a month. Each takes one of your three decisions.", "Body", "secondary"))
 	box.add_child(Rows.group(SimRival.moves(g).map(func(k: String) -> Control: return _move(app, k))))
@@ -122,10 +124,44 @@ static func _move(app: Main, k: String) -> Control:
 
 static func cabinet(app: Main) -> Control:
 	var g := app.sim
-	var box := UI.vbox(UI.S4, [Panels.header("Cabinet", "Your ministers carry out what you decide.")])
+	var box := UI.vbox(UI.S4, [Panels.header("Government", "Your ministers carry out what you decide."), Panels.tabs(app, Panels.GOVERNMENT)])
 	box.add_child(Rows.group(SimCabinet.POSTS.map(func(p: String) -> Control: return _minister(app, p))))
-	box.add_child(UI.text("Skill decides how much a reform delivers and how sure an estimate is. Loyalty rises when you decide as a minister would, and falls when you do not. A brief costs no decision but stays for %d months." % SimCabinet.BRIEF_MONTHS, "Callout", "secondary"))
+	var ideas := SimCouncil.proposals(g)
+	if not ideas.is_empty():
+		box.add_child(Rows.section("Proposals"))
+		box.add_child(choices(app, ideas))
+	box.add_child(UI.text("Skill decides how much a reform delivers. Loyalty rises when you decide as a minister would. A brief stays for %d months. What ministers decide alone achieves less than your own decisions." % SimCabinet.BRIEF_MONTHS, "Callout", "secondary"))
 	return box
+
+
+static var opened_choice := ""
+
+
+## Decisions that can be opened and added to the plan where they stand.
+static func choices(app: Main, list: Array) -> Control:
+	return Rows.group(list.map(func(x: Dictionary) -> Control: return _choice(app, x)))
+
+
+static func _choice(app: Main, x: Dictionary) -> Control:
+	var g := app.sim
+	var p: Dictionary = x["p"]
+	var at := app.decision_index(p["kind"], p["id"], p.get("target", ""))
+	var open: bool = opened_choice == x["title"]
+	var words := UI.vbox(2, [UI.text(x["title"], "Headline")])
+	if x.has("post"): words.add_child(UI.text("%s, %s" % [SimCabinet.at(g, x["post"])["name"], SimCabinet.title(g, x["post"])], "Callout", "secondary"))
+	words.add_child(UI.text("In this month’s plan", "Callout", "accent_text") if at >= 0 else Panels.outlook(g, x["effects"]))
+	var cell := Rows.Cell.new(UI.hbox(UI.S3, [words, UI.glyph("chevron-down" if open else "chevron-right", 14, "tertiary")]), "Row", 14, 9)
+	cell.accessibility_name = x["title"]
+	cell.accessibility_description = "Expanded" if open else "Collapsed"
+	cell.pressed.connect(func() -> void:
+		opened_choice = "" if open else x["title"]
+		app._keep_scroll())
+	if not open:
+		return cell
+	var more := UI.vbox(UI.S2, [Panels.expected(g, x["effects"], "", SimCabinet.spread(g, x["area"]))])
+	more.add_child(UI.hbox(UI.S3, [UI.text("Chance to succeed", "Callout", "secondary"), Panels._right(Panels.odds(x["chance"]))]))
+	more.add_child(Panels._act_button(app, p, "Add to This Month’s Plan", at))
+	return UI.vbox(0, [cell, UI.pad(more, 14, 2, 14, 12)])
 
 
 static func _minister(app: Main, post: String) -> Control:
@@ -159,6 +195,14 @@ static func _minister(app: Main, post: String) -> Control:
 	more.add_child(UI.vbox(UI.S2, [UI.text("Brief", "Headline"), seg, UI.text(brief["text"] + (" " + wait if wait != "" else ""), "Callout", "secondary")]))
 	if not (brief["effects"] as Array).is_empty():
 		more.add_child(Panels.outlook(g, brief["effects"]))
+	var free := Rows.Segmented.new(SimDelegation.HANDS, SimDelegation.hand(g, post), "What the %s may decide" % spec["title"])
+	free.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	free.picked.connect(func(i: int) -> void:
+		SimDelegation.allow(g, post, i)
+		app._keep_scroll())
+	var left := UI.vbox(UI.S2, [UI.text("May Decide Alone", "Headline"), free, UI.text(SimDelegation.ABOUT[SimDelegation.hand(g, post)], "Callout", "secondary")])
+	for a: Array in (m.get("acts", []) as Array).slice(-3): left.add_child(Rows.fact(a[0], g.date_text(int(a[1]) - int(g.s["month"]))))
+	more.add_child(left)
 	var planned: Array = (g.s["chosen"] as Array).filter(func(p: Dictionary) -> bool: return p["kind"] == "appoint" and p["target"] == post)
 	more.add_child(Rows.Disclosure.new("Replace %s" % m["name"], "bench:" + post, func() -> Control:
 		var list := UI.vbox(UI.S3, [UI.text("Takes one decision. The other ministers lose some loyalty." + (" %s would leave in anger, which helps your opponent." % m["name"] if float(m["loyalty"]) < 45.0 else ""), "Callout", "secondary")])
@@ -199,7 +243,7 @@ static func advice(app: Main, uid: String, topic: String, options: Array, vars: 
 
 static func projects(app: Main) -> Control:
 	var g := app.sim
-	var box := UI.vbox(UI.S4, [Panels.header("Projects", "Up to %d at a time." % SimProjects.SLOTS)])
+	var box := UI.vbox(UI.S4, [Panels.header("Government", "Up to %d projects at a time." % SimProjects.SLOTS), Panels.tabs(app, Panels.GOVERNMENT)])
 	var open: Array = g.s["projects"]
 	if not open.is_empty():
 		box.add_child(Rows.section("Under Way"))
@@ -349,3 +393,75 @@ static func record(app: Main) -> Control:
 	if rows.is_empty():
 		box.add_child(UI.text("Promises kept, elections won, projects opened and wars ended all count.", "Callout", "secondary"))
 	return Rows.card(box)
+
+
+# --- Insights ----------------------------------------------------------------
+
+## "1.4 to 2.0%": the unit once, at the end.
+static func _range(m: String, low: float, high: float) -> String:
+	var a := Fmt.metric(m, low)
+	var b := Fmt.metric(m, high)
+	if a == b: return a
+	for unit: String in [" of 100", "% of GDP", "%"]:
+		if a.ends_with(unit) and b.ends_with(unit): return "%s to %s" % [a.trim_suffix(unit), b.trim_suffix(" of 100")]
+	return "%s to %s" % [a, b]
+
+
+static func insights(app: Main) -> Control:
+	var g := app.sim
+	var box := UI.vbox(UI.S4, [Panels.header("Overview", g.date_text()), Panels.tabs(app, Panels.OVERVIEW)])
+	var seen := app.ahead.look(g)
+	box.add_child(Rows.section("If You Decide Nothing" if (g.s["chosen"] as Array).is_empty() else "With This Month’s Plan"))
+	if seen.is_empty():
+		box.add_child(UI.text("Looking %d months ahead." % SimForecast.MONTHS, "Body", "secondary"))
+		return box
+	box.add_child(UI.text("Where the figures stand in %d months. About eight outcomes in ten fall in this range." % SimForecast.MONTHS, "Body", "secondary"))
+	box.add_child(Rows.list(SimForecast.FIGURES.map(func(m: String) -> Control:
+		var f: Array = seen[m]
+		var worse := (float(f[2]) - float(f[0])) * float(Sim.BETTER[m]) < -0.06 * maxf(5.0, absf(float(f[0])))
+		return UI.hbox(UI.S3, [UI.vbox(1, [UI.text(Fmt.NAMES[m], "Body"), UI.text("Now %s" % Fmt.metric(m, f[0]), "Callout", "secondary")]), UI.text(_range(m, minf(f[1], f[3]), maxf(f[1], f[3])), "Body", "bad" if worse else "label", false)]))))
+	# The figure heading the wrong way fastest, what moves it, and what would help.
+	var worst := ""
+	var top := 0.15
+	for m: String in SimForecast.FIGURES:
+		var v := (float(seen[m][0]) - float(seen[m][2])) * float(Sim.BETTER[m]) / float(SimRival.ISSUES.get(m, 6.0))
+		if v > top:
+			top = v
+			worst = m
+	if worst != "":
+		box.add_child(Rows.section("Needs Attention: %s" % Fmt.NAMES[worst]))
+		var why := Panels.causes(app, worst, 4)
+		if not why.is_empty(): box.add_child(Rows.list(why.map(func(c: Array) -> Control: return Rows.fact(c[0], Fmt.signed(c[1]) + " last month"))))
+		var help := SimCouncil.toward(g, worst, 3)
+		if not help.is_empty():
+			box.add_child(UI.text("What would help", "Headline"))
+			box.add_child(choices(app, help))
+	var risks := SimPolitics.warnings(g).map(func(w: Array) -> Control: return Panels._warning(app, w))
+	if int(seen["attacked"]) > 0: risks.append(UI.text("A neighbour may attack. It happened in %d of %d runs." % [seen["attacked"], seen["runs"]], "Body"))
+	if int(seen["fell"]) > 0: risks.append(UI.text("Your government may fall. It happened in %d of %d runs." % [seen["fell"], seen["runs"]], "Body"))
+	risks.append(UI.text("%s: %s" % [SimRival.me(g)["name"], Answers.plan_text(g)], "Body"))
+	for x: Dictionary in g.s.get("pledges", []): risks.append(UI.text("Promise due in %s: “%s”" % [g.date_text(int(x["due"]) - int(g.s["month"])), x["words"]], "Body"))
+	box.add_child(Rows.section("Watch"))
+	box.add_child(Rows.list(risks))
+	if Live.allowed(): box.add_child(_published(app))
+	return box
+
+
+## Figures read from the World Bank on request, beside those the game began with.
+static func _published(app: Main) -> Control:
+	var g := app.sim
+	var box := UI.vbox(UI.S3, [Rows.section("Latest Published Figures")])
+	var live: Dictionary = g.s.get("live", {})
+	if live.get("id", "") == g.s["player"]:
+		box.add_child(Rows.list((live["figures"] as Dictionary).keys().map(func(m: String) -> Control: return Rows.fact(Fmt.NAMES[m], Fmt.metric(m, live["figures"][m]["v"]), "%s. The game began with %s." % [live["figures"][m]["date"], Fmt.metric(m, g.data[g.s["player"]]["start"][m])]))))
+		box.add_child(UI.text("World Bank, World Development Indicators, CC BY 4.0. Read on %s. They do not change your game." % live["read"], "Callout", "secondary"))
+	else:
+		box.add_child(UI.text("Experimental. Asks the World Bank for the newest growth, inflation and unemployment of your country. Only the country’s code is sent.", "Body", "secondary"))
+	var b := UI.button("Get Latest Figures", "Bordered")
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.disabled = app.live.busy
+	b.pressed.connect(func() -> void:
+		app.live.fetch(g)
+		app._keep_scroll())
+	box.add_child(b)
+	return box

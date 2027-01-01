@@ -19,6 +19,7 @@ var marks: Array = []               ## what the player built, won or lost: [long
 var covers: Array[Rect2] = []       ## where panels float; no name is drawn half behind one
 var link := []: set = set_link      ## two countries joined by an arc, or empty
 var legend_word := func(_id: String) -> String: return ""
+var about := func(_id: String) -> String: return ""   ## what pointing at a country tells
 
 var _cam: Spring                    ## x = longitude, y = latitude, z = log2(zoom)
 var _globe := Globe.new()
@@ -45,6 +46,10 @@ var _by_size: Array = []           ## ids, largest country first
 var _widths: Dictionary = {}
 var _reach := 1.0                   ## how much of the arc is drawn
 var _dragging := false
+var _lift := 0.0                    ## how far a long flight has risen above its path, in steps of zoom
+var _shown: Dictionary = {}        ## name -> how far it has faded in
+var _was: Dictionary = {}          ## the same for the frame before
+var _tick := 1.0                   ## how much a name fades in with the frame being drawn
 var _drag_from := Vector2.ZERO
 var _moved := 0.0
 var _speed := Vector2.ZERO
@@ -221,12 +226,85 @@ func set_home(id: String) -> void:
 	_home_outline.mesh = _line_mesh(_rings[id]) if _rings.has(id) else null
 
 
-func focus_country(id: String) -> void:
+const EDGE := Vector4(28, 72, 76, 56)   ## room kept free on the left, top, right and bottom of the open map, for the floating controls
+const CLOSEST := 20.0
+
+var _shapes: Dictionary = {}        ## id -> up to 120 points around its main territory, on the sphere
+
+
+## The outline a view of a country should hold: its main territory, and large parts close to it. Far possessions do not count.
+func _shape(id: String) -> Array:
+	if _shapes.has(id): return _shapes[id]
 	var f: Array = index["countries"][id]["frame"]
-	var mid := Vector2(f[0] + f[2], f[1] + f[3]) * 0.5
-	var extent := Vector2((f[2] - f[0]) * cos(deg_to_rad(mid.y)), f[3] - f[1]) * Globe.DEG
-	var free := size - insets.position - insets.size
-	_go(mid, clampf(minf(free.x / maxf(extent.x, 1.0), free.y / maxf(extent.y, 1.0)) * 0.42, _widest() * 1.2, 11.0))
+	var frame := Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]).grow(0.05)
+	var biggest := 0.0
+	for b: Rect2 in _ring_boxes[id]: biggest = maxf(biggest, b.get_area())
+	var all := PackedVector2Array()
+	for n in (_rings[id] as Array).size():
+		var b: Rect2 = _ring_boxes[id][n]
+		var c := b.get_center()
+		var off := Vector2(maxf(0.0, maxf(frame.position.x - c.x, c.x - frame.end.x)), maxf(0.0, maxf(frame.position.y - c.y, c.y - frame.end.y)))
+		if frame.encloses(b) or (b.get_area() > biggest * 0.15 and off.length() < 20.0): all.append_array(_rings[id][n])
+	if all.is_empty(): all = PackedVector2Array([frame.position, frame.end, Vector2(frame.position.x, frame.end.y), Vector2(frame.end.x, frame.position.y)])
+	var out := []
+	var step := maxi(1, all.size() / 120)
+	for n in range(0, all.size(), step): out.append(Globe.at(all[n]))
+	# The far ends are always among them.
+	for axis: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var far := all[0]
+		for q in all:
+			if q.dot(axis) > far.dot(axis): far = q
+		out.append(Globe.at(far))
+	_shapes[id] = out
+	return out
+
+
+## The part of the window where the map is in full view.
+func open_room() -> Rect2:
+	var at := insets.position + Vector2(EDGE.x, EDGE.y)
+	return Rect2(at, (size - insets.size - Vector2(EDGE.z, EDGE.w) - at).max(Vector2(80, 80)))
+
+
+## The camera that puts these points in the middle of the open map, filling `share` of it. Vector3.INF if they are on opposite sides of the
+## Earth or, when `all` must be in view, if they do not fit: the map never shows empty space around the Earth, which limits how wide it gets.
+func fit(points: Array, share: float, all := false) -> Vector3:
+	var room := open_room()
+	var sum := Vector3.ZERO
+	for p: Vector3 in points: sum += p
+	if sum.length() < 0.1: return Vector3.INF
+	sum = sum.normalized()
+	var at := Vector2(rad_to_deg(atan2(sum.y, sum.x)), rad_to_deg(asin(sum.z)))
+	var z := 3.0
+	var g := Globe.new()
+	for n in 14:
+		_aim(g, Vector3(at.x, at.y, log2(z)))
+		if points.any(func(p: Vector3) -> bool: return g.facing(p) < 0.06):
+			if z <= _widest() * 1.001: return Vector3.INF
+			z = maxf(z * 0.7, _widest())
+			continue
+		var box := Rect2(g.project(points[0]), Vector2.ZERO)
+		for p: Vector3 in points: box = box.expand(g.project(p))
+		var from := g.place_at(box.get_center())
+		var to := g.place_at(room.get_center())
+		if from != Vector2.INF and to != Vector2.INF: at += Vector2(wrapf(from.x - to.x, -180, 180), from.y - to.y)
+		at.y = clampf(at.y, -80, 80)
+		z = clampf(z * clampf(minf(room.size.x / maxf(box.size.x, 0.5), room.size.y / maxf(box.size.y, 0.5)) * share, 0.4, 2.5), _widest(), CLOSEST)
+	_aim(g, Vector3(at.x, at.y, log2(z)))
+	if all and points.any(func(p: Vector3) -> bool: return g.facing(p) < 0.1 or not room.grow(24.0).has_point(g.project(p))): return Vector3.INF
+	return Vector3(at.x, at.y, log2(z))
+
+
+## Moves only if that changes the view for the better: not for a nudge.
+func _settle(cam: Vector3) -> void:
+	var near := Vector2(wrapf(cam.x - _cam.target.x, -180, 180) * cos(deg_to_rad(cam.y)), cam.y - _cam.target.y).length() * Globe.DEG * exp2(cam.z)
+	if near < minf(open_room().size.x, open_room().size.y) * 0.06 and absf(cam.z - _cam.target.z) < 0.2: return
+	_go(Vector2(cam.x, cam.y), exp2(cam.z))
+
+
+func focus_country(id: String) -> void:
+	var cam := fit(_shape(id), 0.56)
+	if cam == Vector3.INF: cam = Vector3(index["countries"][id]["label"][0], index["countries"][id]["label"][1], log2(_widest() * 1.2))
+	_settle(cam)
 
 
 func set_link(pair: Array) -> void:
@@ -239,22 +317,14 @@ func set_link(pair: Array) -> void:
 
 
 ## Turns and steps back until both countries can be seen. Too far apart for the window: shows the second, where the line arrives.
+## Both countries in one view: whole if they fit, otherwise their capitals. If even those are too far apart, the other one alone.
 func focus_pair(a: String, b: String) -> void:
-	var mid := (_seat(a) + _seat(b)).normalized()
-	var apart := rad_to_deg(_seat(a).angle_to(_seat(b)))
-	var free := size - insets.position - insets.size
-	var to := Vector2(rad_to_deg(atan2(mid.y, mid.x)), rad_to_deg(asin(mid.z)))
-	var z := clampf(minf(free.x, free.y) * 0.62 / maxf(apart * Globe.DEG, 1.0), _widest(), 9.0)
-	var g := Globe.new()
-	_aim(g, Vector3(to.x, to.y, log2(z)))
-	var room := Rect2(insets.position, free).grow(-48.0)
-	for id: String in [a, b]:
-		var l: Array = index["countries"][id]["label"]
-		var seen := [_seat(id), Globe.at(Vector2(l[0], l[1]))].any(func(p: Vector3) -> bool: return g.facing(p) > 0.2 and room.has_point(g.project(p)))
-		if not seen:
-			focus_country(b)
-			return
-	_go(to, z)
+	var seats := fit([_seat(a), _seat(b)], 0.72, true)
+	if seats == Vector3.INF:
+		focus_country(b)
+		return
+	var whole := fit(_shape(a) + _shape(b), 0.86, true)
+	_settle(whole if whole != Vector3.INF and whole.z > seats.z - 1.3 else Vector3(seats.x, seats.y, minf(seats.z, log2(9.0))))
 
 
 ## Another part of the screen points at a country, as the mouse would.
@@ -269,7 +339,7 @@ func show_world() -> void:
 
 
 func zoom() -> float:
-	return maxf(exp2(_cam.pos.z), _widest())
+	return maxf(exp2(_cam.pos.z - _lift), _widest())
 
 
 func zoom_by(f: float, at := Vector2.INF) -> void:
@@ -290,7 +360,7 @@ func zoom_by(f: float, at := Vector2.INF) -> void:
 
 
 func is_moving() -> bool:
-	return _cam.pos != _cam.target or _fade < 1.0
+	return _cam.pos != _cam.target or _fade < 1.0 or _shown.values().any(func(a: float) -> bool: return a < 1.0)
 
 
 static func exp2(x: float) -> float:
@@ -381,6 +451,11 @@ func _degrees(px: Vector2) -> Vector2:
 
 func _process(dt: float) -> void:
 	var busy := _cam.step(minf(dt, 0.05))
+	# A long flight rises with its speed and comes down again as it slows, so the ground never rushes past.
+	var pace := Vector2(_cam.vel.x * cos(deg_to_rad(_cam.pos.y)), _cam.vel.y).length() * Globe.DEG * exp2(_cam.pos.z) / maxf(size.x, 1.0)
+	_lift = 0.0 if _dragging else clampf(log2(1.0 + pace * 0.35), 0.0, 2.5)
+	_tick = 1.0 if UI.reduce_motion else minf(dt, 0.05) / 0.16
+	if _shown.values().any(func(a: float) -> bool: return a < 1.0): busy = true
 	if _fade < 1.0:
 		_fade = minf(1.0, _fade + dt / 0.25)
 		(_fill.material as ShaderMaterial).set_shader_parameter("blend", smoothstep(0.0, 1.0, _fade))
@@ -394,7 +469,7 @@ func _process(dt: float) -> void:
 
 
 func _place() -> void:
-	_aim(_globe, _cam.pos)
+	_aim(_globe, Vector3(_cam.pos.x, _cam.pos.y, _cam.pos.z - _lift))
 	var z := zoom()
 	var ball := 1.0 - Globe.closeness(z, _widest())
 	for n: CanvasItem in [_sea, _fill, _lakes, _air] + _line_nodes():
@@ -450,6 +525,14 @@ func _notification(what: int) -> void:
 # --- Overlay: labels, small states, wars ----------------------------------
 
 func _draw_overlay() -> void:
+	var before := _shown
+	_shown = {}
+	_draw_names(before)
+	if _shown.values().any(func(a: float) -> bool: return a < 1.0): set_process(true)
+
+
+func _draw_names(before: Dictionary) -> void:
+	_was = before
 	var z := zoom()
 	var font := UI.font(600)
 	var view := Rect2(Vector2.ZERO, size).grow(40)
@@ -564,8 +647,11 @@ func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color:
 	if not always and used.any(func(u: Rect2) -> bool: return u.intersects(box)):
 		return false
 	used.append(box)
-	_overlay.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(UI.c("map_halo"), UI.c("map_halo").a * (0.45 if color == UI.c("sea_text") else 1.0)))
-	_overlay.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	# Names come in softly instead of popping up while the map moves.
+	var a := 1.0 if always or _was.is_empty() else minf(1.0, float(_was.get(text, 0.0)) + _tick)
+	_shown[text] = maxf(a, float(_shown.get(text, 0.0)))
+	_overlay.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(UI.c("map_halo"), UI.c("map_halo").a * a * (0.45 if color == UI.c("sea_text") else 1.0)))
+	_overlay.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(color, color.a * a))
 	return true
 
 
@@ -694,7 +780,7 @@ func _set_hover(id: String) -> void:
 
 func _get_tooltip(at: Vector2) -> String:
 	var id := country_at(at)
-	return "" if id == "" else ("%s\n%s" % [names[id], legend_word.call(id)]).strip_edges()
+	return "" if id == "" else ("%s\n%s" % [names[id], about.call(id)]).strip_edges()
 
 
 func _gui_input(e: InputEvent) -> void:
