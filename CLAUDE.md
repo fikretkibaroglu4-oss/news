@@ -30,6 +30,5 @@
 - Train on, or write rules for, `game/tests/ideas.txt` (locked final test) or `game/tests/strange.txt` (diagnostic set). Do not run ideas.txt to tune.
 - Release Alpha 1.1 before the owner says so.
 
-## Where things are written down
-- `docs/alpha-1.1-plan.md` the plan; `docs/ai-interface.md` what the model and the simulation exchange; `docs/custom-laws-audit.md` confirmed faults of
-  player-written laws and talks, results of each model version, and the proposed architecture; `docs/development.md` how to build and check.
+## Where to start
+- AI work: `docs/continue-ai.md`. Plan: `docs/alpha-1.1-plan.md`. Building and checking: `docs/development.md`.

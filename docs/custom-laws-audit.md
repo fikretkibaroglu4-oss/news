@@ -1,36 +1,8 @@
-# Player-written laws and talks: confirmed faults, model results, proposed architecture
+# Player-written laws and talks: engine faults and proposed architecture
 
-Living document. Only what was measured, with where to find it. Raw outputs: `tools/mind/runs/`. Started 1 January 2027.
-**Verdict today: the feature does not deliver.** The model misreads most unusual proposals, and the engine gives absurd results even for perfect readings.
+Reference, for whoever works on the engine. Start at [continue-ai.md](continue-ai.md). Model results are in [tools/mind/README.md](../tools/mind/README.md).
 
-## 1. The model (diagnostic set: 18 unusual messages, `game/tests/strange.txt`, never trained on)
-
-Same pipeline, same settings, 2 threads, training paused. "Right" means the draft says what the player meant; judged by hand, strictly.
-
-| | Untouched, our prompt | Untouched, form explained and examples shown | Step 200 of 919 | Step 400 | Step 600 |
-|---|---|---|---|---|---|
-| Draft right | 0 | 1 | 4 | 9 | 9 |
-| Partly right | 0 | 4 | 6 | 7 | 5 |
-| Wrong, or nothing usable | 18 | 13 | 8 | 2 | 4 |
-| Statement pairs told apart (40, half by luck) | 32 | same model | 29 | 33 | 33 |
-| of them with both answers right | 5 | same model | 0 | 12 | 17 |
-| Time of one answer: half within, slowest | 3.7 s, 14.0 s | 1.3 s, 16.8 s | 1.5 s, 3.9 s | 1.6 s, 3.5 s | 1.5 s, 3.4 s |
-
-- **The training mostly teaches the model to express what it already understood.** Drafts go from 0 to 9 right, and not by form alone: at step 400 the airlines pay and the farmers
-  receive, and Iceland's and Egypt's sides are right, in sentences unlike any in the training data. But asked without any form (is this statement right, or the same turned around?) the
-  model hardly changes: 32 pairs untouched, 29, 33. Forty pairs are too few to see small differences. Nothing shows that it understands more than before.
-- The untouched model mostly repeats the sentence as prose, which looks like understanding and is not. It contradicted itself on the airport farmers. With the
-  form explained it fills every field and invents sums and years.
-- Step 200, right: the change "1200, within 10 km", the actors, the house, the pardon. Worst: pays the rich for "Make the rich feel it"; lets farmers pay for
-  their own noise money; pays lottery winners; pays the submarines; all three talks lose or swap a side.
-- Its reasons ("why") are mostly nonsense: "Grandparents can care for their own children, and some employers want to hire them."
-- Step 400, still wrong: swaps the wage tax for land as "untax wages, only land"; gives the submarines a duty. Partly: ignores "make it 1200" and keeps 900 **without a word**; loses "halved",
-  the school gardens, "instead of the parents", that grades end, and that students study with *us*. "Make the rich feel it" is now taken as a wish, but the three ideas offered are about pensions.
-- **Step 600 is not better than step 400**, although the loss fell from 0.52 to 0.27: the second pass learns the examples, not the skill. New right: the hedge, the honey, 1200. Newly wrong: patients are paid to
-  read to actors, the state pays the companies for their e-mails (both right at 400), the airlines drop out of the changed law, submarines become "a boat for every homeless person".
-- On dev examples of the known kind (`results/dev-200.txt`) it fills laws to 0.70 and changes to 0.82 by field. That flatters it: unusual ideas do far worse.
-
-## 2. The engine, tested with right answers and no model
+## 1. The engine, tested with right answers and no model
 
 `trace.gd … given` feeds hand-written right answers in. What comes out is the engine's fault alone.
 
@@ -57,7 +29,7 @@ Root causes, in order of weight:
 4. **Nothing is held against what exists**: no law is checked against the tax it cuts or the budget line it uses, though `SimBudget.ledger` knows them.
 5. **Groups overlap unnoticed.** Two measures for "students" and "young people" count the same people twice.
 
-## 3. Data that can be had (checked on 1 January 2027, countries out of 196)
+## 2. Data that can be had (checked on 1 January 2027, countries out of 196)
 
 | What | Source | Countries |
 |---|---|---|
@@ -71,7 +43,7 @@ Root causes, in order of weight:
 
 Not found at a host this environment reaches: jobs by occupation (ILO), tenants and owners, disability, household types. Small states lack ICP and jobs data.
 
-## 4. Proposed architecture (NOT started; waits for the owner's word)
+## 3. Proposed architecture (NOT started; waits for the owner's word)
 
 **The model says what something is. The engine says how much of it there is and what follows. The main simulation moves the country.**
 
@@ -124,9 +96,3 @@ marked as an estimate, and never written back.
 
 Order of work: accounts and counting with tests against published figures → mechanisms for money and prices → possible/affordable → vote and opinion together with the simulation session →
 bans and duties → delete the old tables.
-
-## 5. Open
-- Results at steps 400, 600, 800 and the end, each against the untouched model.
-- The training set teaches sizes (1,112 of 3,614 rows, `place`) and "reach". Under section 4 the model must no longer say these. The next training needs new targets.
-- Ideas to raise understanding, to be tested, not assumed: pairs of sentences that differ only in who gives and who gets; letting the model check its own draft with yes/no questions (the untouched
-  model tells 32 of 40 pairs apart); describing first, then filling fields.

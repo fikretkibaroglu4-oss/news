@@ -2,6 +2,7 @@
 
 For both sessions working on Alpha 1.1. It says what the AI is for, how words become gameplay, and which side owns what.
 Status marks: **ready** is in the code, **agreed** is the shape to build against.
+This is today’s code. The size words and effect words in it are to go (see `custom-laws-audit.md`, section 3; waits for the owner).
 
 ## What the AI is for
 
