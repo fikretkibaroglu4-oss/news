@@ -432,7 +432,7 @@ static func insights(app: Main) -> Control:
 			worst = m
 	if worst != "":
 		box.add_child(Rows.section("Needs Attention: %s" % Fmt.NAMES[worst]))
-		var why := Panels.causes(app, worst, 4)
+		var why := Panels.causes(app.sim, worst, 4)
 		if not why.is_empty(): box.add_child(Rows.list(why.map(func(c: Array) -> Control: return Rows.fact(c[0], Fmt.signed(c[1]) + " last month"))))
 		var help := SimCouncil.toward(g, worst, 3)
 		if not help.is_empty():

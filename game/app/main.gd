@@ -48,6 +48,7 @@ var commands: Commands
 var sound := Sound.new()
 var sources := Sources.new()
 var ahead := Ahead.new()
+var mind := Mind.new()
 
 
 func _ready() -> void:
@@ -104,6 +105,7 @@ func _build() -> void:
 	add_child(sound)
 	add_child(sources)
 	add_child(ahead)
+	add_child(mind)
 	ahead.ready_now.connect(func() -> void:
 		if view == "insights": _keep_scroll())
 	map = MapView.new()

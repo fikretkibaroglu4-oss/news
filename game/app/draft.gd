@@ -49,6 +49,8 @@ func _init(main: Main, for_event := {}) -> void:
 	go.pressed.connect(read)
 	add_child(go)
 	add_child(_list)
+	if event.is_empty(): app.mind.warm()   # ready by the time the first sentence is written
+	else: field.focus_entered.connect(app.mind.warm)
 	if event.is_empty():
 		field.text = text
 		if results.is_empty():
@@ -73,20 +75,48 @@ func read() -> void:
 	var said := field.text.strip_edges()
 	if event.is_empty():
 		text = said
-		if (said.ends_with("?") or said.length() > 90) and is_inside_tree():   # thinking takes a moment: say so first
-			_clear()
-			_list.add_child(UI.text("Working it out.", "Body", "secondary"))
-			await get_tree().process_frame
-			await get_tree().process_frame
-			if not is_inside_tree(): return
-		results = Reader.read(app, said)
+		results = []
+		_wait()
+		var got: Dictionary = await app.mind.read(app, said)
+		if got.is_empty():   # stopped, or another text was sent, or the month went on
+			if is_inside_tree() and not app.mind.busy(): _rest()
+			return
+		results = got["results"]
 		var kept: Array = app.sim.s.get("said", [])
 		kept.erase(said)
 		kept.push_front(said)
 		app.sim.s["said"] = kept.slice(0, KEPT)
-		_fill()
+		if is_inside_tree(): _fill()
 	else:
 		_answer(said)
+
+
+## What is being done, and a way to stop it. The game goes on meanwhile.
+func _wait() -> void:
+	_clear()
+	_now = UI.text(app.mind.stage, "Body", "secondary")
+	_now.accessibility_live = AccessibilityServer.LIVE_POLITE
+	_list.add_child(Rows.card(UI.vbox(UI.S3, [_now, _stop_button()])))
+	app.set_process(true)
+
+
+func _stop_button() -> Control:
+	var b := UI.button("Stop", "Bordered")
+	b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	b.pressed.connect(app.mind.stop)
+	return b
+
+
+var _now: Label
+
+
+func _process(_dt: float) -> void:
+	if _now != null and is_instance_valid(_now) and app.mind.busy() and _now.text != app.mind.stage + ".": _now.text = app.mind.stage + "."
+
+
+func _rest() -> void:
+	_clear()
+	if event.is_empty(): _list.add_child(_start())
 
 
 func _clear() -> void:
@@ -115,7 +145,7 @@ func _fill() -> void:
 			if readings.size() > 1:
 				_list.add_child(Rows.Disclosure.new("Something else was meant", "draft:" + String(r["said"]), func() -> Control: return Rows.group(readings.slice(1).map(func(x: Dictionary) -> Control: return _pick(r, x)))))
 		else:
-			_list.add_child(UI.text("This can be read in more than one way. Choose what you mean.", "Body", "secondary"))
+			_list.add_child(UI.text("No decision in this game does quite that. These come closest." if r.get("none", false) else "This can be read in more than one way. Choose what you mean.", "Body", "secondary"))
 			_list.add_child(Rows.group(readings.map(func(x: Dictionary) -> Control: return _pick(r, x))))
 	app.set_process(true)
 
@@ -214,12 +244,18 @@ func _card(x: Dictionary, can_decide: bool) -> Control:
 
 ## First the prepared answers: if one says the same, that is the decision. Otherwise a measure of the player's own, if it deals with the matter.
 func _answer(said: String) -> void:
-	_clear()
 	var g := app.sim
 	var ev: Dictionary = g.content["events"][event["id"]]
 	var labels: Array = ev["options"].map(func(o: Dictionary) -> String: return g.fill(o["label"], event["vars"]))
-	var n := Reader.option(said, labels)
-	var r: Dictionary = Reader.read(app, said)[0]
+	_wait()
+	var got: Dictionary = await app.mind.read(app, said, labels)
+	if not is_inside_tree(): return
+	if got.is_empty() or (got["results"] as Array).is_empty():
+		if not app.mind.busy(): _clear()
+		return
+	_clear()
+	var n: int = got["option"]
+	var r: Dictionary = got["results"][0]
 	if n >= 0 and (r["readings"] as Array).is_empty() or n >= 0 and not r["sure"]:
 		_list.add_child(Rows.card(UI.vbox(UI.S3, [UI.text("Understood as", "Caption", "secondary"), UI.text(labels[n], "Title3"), _take("Decide This", func() -> void: app.decide_event(event, n, labels[n]))])))
 		return

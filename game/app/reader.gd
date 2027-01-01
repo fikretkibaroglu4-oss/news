@@ -1,7 +1,8 @@
 class_name Reader
 extends RefCounted
-## Reads a decision written in plain English. A small neural network, trained for this game by tools/ai/build.py, names the subject;
-## a few rules find the direction, the size and the country. Everything happens on this computer, in a few milliseconds.
+## Reads a decision written in plain English. A small neural network, trained for this game by tools/ai/build.py, ranks the subjects a text
+## could be about; a few rules find the direction, the size and the country. If the language model is there (Mind), it is asked about each of
+## the first few whether that does what was written, and its judgement is weighed with the ranking. Everything happens on this computer.
 ## It never acts: it returns readings, and the player confirms one.
 
 const SURE := 0.42      ## below this the player is asked which reading is meant
@@ -261,7 +262,7 @@ static var _names := {}
 static var _leaders := {}
 
 
-static func _learn_names(app: Main) -> void:
+static func _learn_names(app: Variant) -> void:
 	if not _names.is_empty():
 		return
 	_load()
@@ -282,7 +283,7 @@ static func _learn_names(app: Main) -> void:
 
 
 ## The country that is meant, or "", and the words with its name taken out.
-static func place(app: Main, text: String) -> Array:
+static func place(app: Variant, text: String) -> Array:
 	_learn_names(app)
 	var words := words_of(text)
 	var mine: String = app.sim.s["player"]
@@ -329,7 +330,7 @@ static func clauses(text: String) -> Array:
 	for how: String in [" to pay for ", " in order to fund ", " to fund "]: text = text.replace(how, ". fund ")
 	for s in text.left(LETTERS).replace(";", ".").replace("\n", ".").replace("?", "?.").replace("!", ".").split(".", false):
 		var open := [s]
-		for cut: String in [" and then ", " then ", " and ", ", "]:
+		for cut: String in [" and then ", " then ", ", but ", " but ", " and ", ", "]:
 			var next := []
 			for o: String in open:
 				var bits: PackedStringArray = o.split(cut, false)
@@ -348,8 +349,101 @@ static func clauses(text: String) -> Array:
 static var last := {}
 
 
+## Asks the language model about a list of options: (task, text, [option, ...]) -> [how likely yes, ...], or [] if it cannot say.
+## Set by Mind while it reads, on its thread. Not valid: the network and the rules decide alone.
+static var ask := Callable()
+## How the parts are weighed. Chosen on the first list in tests/spoken.txt, measured on the other two.
+const LOOKED_AT := 8          ## subjects, likeliest first
+const FAINT := 0.01           ## what the network thinks less likely than this is not looked at
+const NOTHING := 0.1          ## how easily "none of these" wins
+const RULED := 0.5            ## for the direction the rules find, and against the other
+const CLOSED := 1.0           ## the country has nothing of the kind to end
+const CLEAR := 0.5            ## the first reading leads by less: the player is asked
+## What a step of a standing policy is called when the model is asked about it: more of it, less of it.
+const STEPS := {"income_tax": ["Higher income tax", "Lower income tax"], "business_tax": ["Higher business tax", "Lower business tax"], "sales_tax": ["Higher sales tax", "Lower sales tax"],
+	"tariffs": ["Higher import tariffs", "Lower import tariffs"], "immigration": ["Let more immigrants in", "Let fewer immigrants in"], "oversight": ["More checks on officials", "Fewer checks on officials"],
+	"liberties": ["More civil liberties", "Fewer civil liberties"]}
+
+
+## Every way in which a text could be taken: [{text, prior, reading}, ...].
+static func _options(app: Variant, list: Array, words: PackedStringArray, other: String, said: String) -> Array:
+	var g: Sim = app.sim
+	var out := []
+	for x: Array in list.slice(0, LOOKED_AT):
+		var id: String = x[1]
+		if float(x[0]) < FAINT or id.begins_with("X:"): continue
+		var prior := log(float(x[0]) + 0.001)
+		if id.length() > 2 and id[1] == ":":
+			var bare := id.substr(2)
+			if id[0] == "A" and other == "":
+				out.append({"text": g.content["actions"][bare]["label"], "prior": prior, "reading": {}})
+				continue
+			var r := _reading(app, id, PackedStringArray(), other, said)
+			if not r.is_empty() and id[0] == "A" and g.why_not(r["p"]) != "": prior -= CLOSED
+			if not r.is_empty(): out.append({"text": ("Build: " + String(SimProjects.spec(g, bare)["title"])) if id[0] == "P" else (String(g.content["actions"][bare]["label"]) if id[0] == "A" else String(r["title"])), "prior": prior, "reading": r})
+		elif g.content["levers"].has(id):
+			var up := way(words, id, []) == "up"
+			var title: String = g.content["levers"][id]["title"].to_lower()
+			for by: int in [1, -1]:
+				out.append({"text": STEPS[id][0 if by > 0 else 1] if STEPS.has(id) else ("More money for " if by > 0 else "Less money for ") + title, "prior": prior + (RULED if (by > 0) == up else -RULED), "reading": _lever(app, id, by)})
+		elif g.content["measures"].has(id):
+			var spec: Dictionary = g.content["measures"][id]
+			var ruled := way(words, id, spec.get("against", []))
+			var written := said.left(1).to_upper() + said.substr(1, 139)
+			for to_way: String in ["up", "down"]:
+				if not spec.has(to_way): continue
+				var p := {"kind": "own", "id": id, "way": to_way, "size": size_of(words, said), "words": written + ("" if written.right(1) in [".", "!", "?"] else "."), "label": spec[to_way]["title"]}
+				out.append({"text": spec[to_way]["title"], "prior": prior + (RULED if to_way == ruled else -RULED) - (CLOSED if SimOwn.blocked(g, p) != "" else 0.0), "reading": _own(app, p)})
+	return out
+
+
+## The readings of an order, weighed with the language model: {best, rest, lead, none}, or {} if it does not answer. `none`: nothing does what was asked.
+static func weighed(app: Variant, list: Array, words: PackedStringArray, other: String, said: String) -> Dictionary:
+	var options := _options(app, list, words, other, said)
+	if options.is_empty(): return {"none": true, "list": [], "lead": 0.0}
+	var yes: Array = ask.call("order", said, options.map(func(o: Dictionary) -> String: return o["text"]))
+	if yes.size() != options.size(): return {}
+	for i in options.size(): options[i]["score"] = float(options[i]["prior"]) + log((float(yes[i]) + 1e-4) / (1.0 - float(yes[i]) + 1e-4))
+	options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
+	var nothing := NOTHING
+	for x: Array in list:
+		if x[1] == "X:none": nothing += float(x[0])
+	var bar := log(nothing)
+	return {"none": float(options[0]["score"]) < bar, "list": options, "lead": float(options[0]["score"]) - maxf(bar, float(options[1]["score"]) if options.size() > 1 else bar), "bar": bar}
+
+
+const STAYS := ["alone", "unchanged", "untouched"]
+const TOUCH := ["touch", "change", "alter", "do", "make", "start", "introduce"]
+
+
+## "Do not cut pensions", "leave the schools alone", "keep taxes as they are": an order that changes nothing.
+static func stays(words: PackedStringArray) -> bool:
+	var w := Array(words)
+	if w.size() < 2: return false
+	var from := 2 if w[0] == "do" and w[1] == "not" or w[0] == "don" and w[1] == "t" else (1 if w[0] in ["dont", "never"] else 0)
+	if from > 0 and w.size() > from and (w[from] in UP or w[from] in DOWN or w[from] in TOUCH): return true
+	if w[0] == "do" and w[1] == "nothing": return true
+	var text := " ".join(words)
+	return w[0] in ["leave", "keep"] and (w.any(func(x: String) -> bool: return x in STAYS) or "as it is" in text or "as they are" in text or "the same" in text)
+
+
+## An order to take something back: the earlier decision that is meant, turned round, or {}.
+static func _undo(app: Variant, words: PackedStringArray, said: String) -> Dictionary:
+	var g: Sim = app.sim
+	if not Array(words).any(func(w: String) -> bool: return w in ["undo", "reverse", "revert", "revoke", "back"]): return {}
+	var deeds := (SimMemory.mind(g)["deeds"] as Array).filter(func(d: Dictionary) -> bool: return d["ok"] and d["kind"] in ["lever", "own"]).slice(-8)
+	deeds.reverse()
+	if deeds.is_empty(): return {}
+	var yes: Array = ask.call("past", said, deeds.map(func(d: Dictionary) -> String: return d["title"]))
+	if yes.size() != deeds.size() or float(yes.max()) < 0.5: return {}
+	var d: Dictionary = deeds[yes.find(yes.max())]
+	if d["kind"] == "lever": return _lever(app, d["id"], -1 if d["way"] == "up" else 1)
+	var back := "down" if d["way"] == "up" else "up"
+	return _own(app, {"kind": "own", "id": d["id"], "way": back, "size": 1.0, "words": said.left(140) + "."}) if g.content["measures"][d["id"]].has(back) else {}
+
+
 ## All readings of a text, one for each thing asked: [{said, sure, readings: [{p, title, text, effects, area}], note, answer}, ...].
-static func read(app: Main, text: String) -> Array:
+static func read(app: Variant, text: String) -> Array:
 	_load()
 	# A condition or a date in front makes the rest a standing instruction.
 	var later := Advisor.condition(text)
@@ -375,8 +469,8 @@ const ABOUT := {"economy": "growth", "jobs": "unemployment", "working_hours": "u
 
 
 ## Words meant for the public instead of an order to the administration, or {}.
-static func _statement(app: Main, said: String, words: PackedStringArray, other: String) -> Dictionary:
-	var g := app.sim
+static func _statement(app: Variant, said: String, words: PackedStringArray, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var pledge := words.has("promise") or words.has("pledge") or words.has("vow")
 	if words.size() < 3 or not (words[0] in SAYS or (words[0] in ["i", "we", "publicly"] and (words[1] in SAYS or pledge))): return {}
 	var tone := "plain"
@@ -401,7 +495,7 @@ const BACK := ["it", "that", "same", "this", "again"]
 
 
 ## A sentence that only makes sense after the one before: the same decision, larger, smaller, the other way, or for another country.
-static func _follow_up(app: Main, words: PackedStringArray, other: String, said: String) -> Dictionary:
+static func _follow_up(app: Variant, words: PackedStringArray, other: String, said: String) -> Dictionary:
 	if last.is_empty() or words.size() > 9 or not Array(words).any(func(w: String) -> bool: return w in BACK): return {}
 	if last["kind"] == "action" and other != "": return _reading(app, "A:" + String(last["id"]), words, other, said)
 	if last["kind"] == "lever" and Array(words).any(func(w: String) -> bool: return w in ["opposite", "reverse", "undo", "cancel"]):
@@ -419,7 +513,7 @@ static func _follow_up(app: Main, words: PackedStringArray, other: String, said:
 	return _own(app, p)
 
 
-static func _clause(app: Main, said: String) -> Dictionary:
+static func _clause(app: Variant, said: String) -> Dictionary:
 	var at := place(app, said)
 	var words: PackedStringArray = at[1]
 	var out := {"said": said, "sure": false, "readings": [], "note": "", "answer": {}}
@@ -441,11 +535,17 @@ static func _clause(app: Main, said: String) -> Dictionary:
 	if not again.is_empty():
 		again["sure"] = 1.0
 		return out.merged({"sure": true, "readings": [again]}, true)
+	var back_to := _undo(app, words, said) if ask.is_valid() else {}
+	if not back_to.is_empty(): return out.merged({"sure": true, "readings": [back_to]}, true)
 	var list := subjects(words)
 	for x: Array in list:
 		if (x[1] == "X:refuse" and x[0] > (0.12 if _harmful(words) else 0.5)) or _cruel(words):
 			out["note"] = "Your ministers will not carry out violence against people who are no threat. No law would cover it."
 			return out
+	if ask.is_valid():
+		if stays(words): return out.merged({"note": "This leaves things as they are, so there is nothing to decide."}, true)
+		var found := weighed(app, list, words, at[0], said)
+		if not found.is_empty(): return _settle(out, found)
 	if list[0][1] == "X:none" and float(list[0][0]) > 0.3 and float(list[0][0]) > 2.0 * float(list[1][0]):
 		out["note"] = "This names nothing a government could change. Say what should change, and in which direction."
 		return out
@@ -463,6 +563,16 @@ static func _clause(app: Main, said: String) -> Dictionary:
 		return out
 	out["sure"] = float(out["readings"][0]["sure"]) >= SURE
 	return out
+
+
+## What the page shows for weighed readings: one, a choice of a few, or that nothing in the game does this.
+static func _settle(out: Dictionary, found: Dictionary) -> Dictionary:
+	var list: Array = found["list"]
+	if not found["none"] and (list[0]["reading"] as Dictionary).is_empty(): return out.merged({"note": "Name the country you mean."}, true)
+	var near := list.filter(func(o: Dictionary) -> bool: return not (o["reading"] as Dictionary).is_empty() and float(o["score"]) > (float(found["bar"]) - 1.5 if found["none"] else float(list[0]["score"]) - 4.0)).slice(0, 3)
+	if near.is_empty(): return out.merged({"note": "No decision in this game does that."}, true)
+	for o: Dictionary in near: o["reading"]["sure"] = 1.0 / (1.0 + exp(float(found.get("bar", 0.0)) - float(o["score"])))
+	return out.merged({"readings": near.map(func(o: Dictionary) -> Dictionary: return o["reading"]), "sure": not found["none"] and float(found["lead"]) >= CLEAR, "none": found["none"]}, true)
 
 
 const CRUEL := ["murder", "execute", "hang", "massacre", "torture", "exterminate", "genocide", "enslave", "assassinate", "slaughter", "behead", "lynch"]
@@ -483,7 +593,7 @@ static func _cruel(words: PackedStringArray) -> bool:
 
 
 ## The first reading in the other direction, if there is one.
-static func _turned(app: Main, readings: Array) -> Dictionary:
+static func _turned(app: Variant, readings: Array) -> Dictionary:
 	if readings.is_empty() or not readings[0].has("p"): return {}
 	var p: Dictionary = readings[0]["p"]
 	var other := {}
@@ -493,8 +603,8 @@ static func _turned(app: Main, readings: Array) -> Dictionary:
 
 
 ## One subject turned into something the government can decide, or {} if it cannot.
-static func _reading(app: Main, subject: String, words: PackedStringArray, other: String, said: String) -> Dictionary:
-	var g := app.sim
+static func _reading(app: Variant, subject: String, words: PackedStringArray, other: String, said: String) -> Dictionary:
+	var g: Sim = app.sim
 	if subject.length() > 2 and subject[1] == ":":
 		var id := subject.substr(2)
 		match subject[0]:
@@ -529,10 +639,15 @@ static func _reading(app: Main, subject: String, words: PackedStringArray, other
 
 
 ## The likeliest decision in a few words, or {}. For the parts of a question.
-static func order(app: Main, said: String) -> Dictionary:
+static func order(app: Variant, said: String) -> Dictionary:
 	var at := place(app, said)
 	var words: PackedStringArray = at[1]
 	if words.is_empty() or _cruel(words): return {}
+	if ask.is_valid():
+		var found := weighed(app, subjects(words).slice(0, 5), words, at[0], said)
+		if not found.is_empty():
+			if found["none"] or (found["list"][0]["reading"] as Dictionary).is_empty(): return {}
+			return (found["list"][0]["reading"] as Dictionary).merged({"sure": 1.0 / (1.0 + exp(-float(found["lead"])))})
 	for x: Array in subjects(words).slice(0, 3):
 		if float(x[0]) < 0.14 or String(x[1]).begins_with("X:"): continue
 		var r := _reading(app, x[1], words, at[0], said)
@@ -541,8 +656,8 @@ static func order(app: Main, said: String) -> Dictionary:
 
 
 ## The card for a decision that is known already.
-static func known(app: Main, p: Dictionary) -> Dictionary:
-	var g := app.sim
+static func known(app: Variant, p: Dictionary) -> Dictionary:
+	var g: Sim = app.sim
 	match String(p["kind"]):
 		"lever": return _lever(app, p["id"], int(p["by"])).merged({"sure": 1.0, "area": g.content["levers"][p["id"]]["area"]})
 		"own": return _own(app, p.duplicate()).merged({"sure": 1.0})
@@ -551,15 +666,15 @@ static func known(app: Main, p: Dictionary) -> Dictionary:
 	return {"title": p["label"], "text": "", "p": p, "effects": SimMemory.effects_of(g, p), "chance": 1.0, "area": "economy", "sure": 1.0}
 
 
-static func _lever(app: Main, id: String, by: int) -> Dictionary:
-	var g := app.sim
+static func _lever(app: Variant, id: String, by: int) -> Dictionary:
+	var g: Sim = app.sim
 	var l: Dictionary = g.content["levers"][id]
 	var to := clampi(SimLevers.at(g, id) + by, -SimLevers.REACH, SimLevers.REACH)
 	return {"title": "%s: one step %s" % [l["title"], "up" if by > 0 else "down"], "text": "From %s to %s." % [_lower(SimLevers.word(g, id, SimLevers.at(g, id))), _lower(SimLevers.word(g, id, to))], "p": {"kind": "lever", "id": id, "by": by, "label": SimLevers.label(g, id, to)}, "effects": SimLevers.effects(g, id, by), "chance": SimLevers.chance(g, id)}
 
 
-static func _own(app: Main, p: Dictionary) -> Dictionary:
-	var g := app.sim
+static func _own(app: Variant, p: Dictionary) -> Dictionary:
+	var g: Sim = app.sim
 	var spec: Dictionary = g.content["measures"][p["id"]]
 	p["label"] = spec[p["way"]]["title"]
 	return {"title": p["label"], "text": {0.5: "A cautious version.", 1.0: "", 1.5: "A far-reaching version."}[p["size"]], "p": p, "effects": SimOwn.effects(g, p), "chance": SimOwn.chance(g, p), "area": spec["area"]}

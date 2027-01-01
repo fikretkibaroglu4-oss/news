@@ -105,7 +105,7 @@ static func orders_in(text: String, only_count := false) -> Array:
 
 
 ## The decisions a question speaks of, as readings.
-static func decisions_in(app: Main, text: String) -> Array:
+static func decisions_in(app: Variant, text: String) -> Array:
 	var out := []
 	for part: String in orders_in(text):
 		var r := Reader.order(app, part)
@@ -114,8 +114,8 @@ static func decisions_in(app: Main, text: String) -> Array:
 
 
 ## What is wanted, and within what: {aims, keep, avoid, limits, months}.
-static func wishes(app: Main, text: String, words: PackedStringArray) -> Dictionary:
-	var g := app.sim
+static func wishes(app: Variant, text: String, words: PackedStringArray) -> Dictionary:
+	var g: Sim = app.sim
 	var t := " ".join(Reader.words_of(text))
 	var at := -1
 	for k: String in KEEPS:
@@ -182,7 +182,7 @@ static func _clean(t: String) -> String:
 # --- Answers ------------------------------------------------------------------
 
 ## The answer to a question, or {} if it is not one this knows how to answer.
-static func answer(app: Main, text: String, what: String, words: PackedStringArray, other: String) -> Dictionary:
+static func answer(app: Variant, text: String, what: String, words: PackedStringArray, other: String) -> Dictionary:
 	var out := {}
 	_g = app.sim
 	match what:
@@ -209,8 +209,8 @@ static var _g: Sim     ## the game the answer is about
 
 
 ## Something about life in a country that is none of the nine figures: where it stands now, and where the game began.
-static func _circumstance(app: Main, text: String, other: String) -> Dictionary:
-	var g := app.sim
+static func _circumstance(app: Variant, text: String, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var t := " ".join(Reader.words_of(text))
 	var k := ""
 	var size := 0
@@ -236,7 +236,7 @@ static func _circumstance(app: Main, text: String, other: String) -> Dictionary:
 
 # How: a search for the best plan.
 
-static func _how(app: Main, text: String, words: PackedStringArray, other: String) -> Dictionary:
+static func _how(app: Variant, text: String, words: PackedStringArray, other: String) -> Dictionary:
 	if other != "" and figures_in(words).is_empty(): return _friends(app, other)
 	var w := wishes(app, text, words)
 	var about := SimNeeds.named(app.sim, _head(text))
@@ -256,8 +256,8 @@ static func _head(text: String) -> String:
 
 
 ## A problem that is none of the nine figures: how large it is here, and what could be done about it.
-static func _against(app: Main, about: String, w: Dictionary) -> Dictionary:
-	var g := app.sim
+static func _against(app: Variant, about: String, w: Dictionary) -> Dictionary:
+	var g: Sim = app.sim
 	var now := SimNeeds.survey(g)
 	var r := SimReason.new(g, int(w["months"]))
 	var out := {"title": _clean(SimNeeds.problem(g, about)["name"]), "lines": [], "facts": [], "choices": [], "topic": Sources.topic_in(" ".join((SimNeeds.problem(g, about)["words"] as Array).slice(0, 1)), PackedStringArray((SimNeeds.problem(g, about)["words"] as Array).slice(0, 1))), "about": {"kind": "how", "w": w, "problem": about}}
@@ -343,8 +343,8 @@ static func _instead(g: Sim, r: SimReason, list: Array, score: float) -> Array:
 	return best
 
 
-static func plan(app: Main, w: Dictionary) -> Dictionary:
-	var g := app.sim
+static func plan(app: Variant, w: Dictionary) -> Dictionary:
+	var g: Sim = app.sim
 	var months := int(w["months"])
 	var r := SimReason.new(g, months)
 	var found := r.plan(g, w["aims"], w["keep"], w["limits"], w["avoid"])
@@ -430,8 +430,8 @@ static func _because(x: Dictionary, w: Dictionary, part: Dictionary) -> Dictiona
 
 # Judge: one decision, or several together, tried out.
 
-static func _judge(app: Main, text: String, what: String, other: String) -> Dictionary:
-	var g := app.sim
+static func _judge(app: Variant, text: String, what: String, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var list := decisions_in(app, text)
 	if list.is_empty(): return {}
 	for x: Dictionary in list: x["effects"] = SimMemory.effects_of(g, x["p"]) if x["p"]["kind"] != "statement" else x["effects"]
@@ -545,8 +545,8 @@ static func _full(got: Dictionary) -> Dictionary:
 
 
 ## A step toward another country: whether it is accepted, what it does to the relation, and what that government remembers.
-static func _abroad(app: Main, x: Dictionary, out: Dictionary, open: String) -> Dictionary:
-	var g := app.sim
+static func _abroad(app: Variant, x: Dictionary, out: Dictionary, open: String) -> Dictionary:
+	var g: Sim = app.sim
 	var id: String = x["p"]["target"]
 	var them := g.country_name(id)
 	var c := g.action_chance(x["p"]["id"], id)
@@ -571,8 +571,8 @@ static func _ties(g: Sim, id: String) -> Array:
 	return ["They have not forgotten it: %s That %s." % [SimMemory.quote(g, t).left(1).to_lower() + SimMemory.quote(g, t).substr(1), "speaks for you" if float(t[3]) > 0.0 else "speaks against you"]]
 
 
-static func _friends(app: Main, other: String) -> Dictionary:
-	var g := app.sim
+static func _friends(app: Variant, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var list := []
 	for id: String in ["visit", "trade_deal", "aid", "lift_sanctions", "defence_pact"]:
 		var p := {"kind": "action", "id": id, "target": other, "label": g.fill(g.content["actions"][id]["title"], {"other": other})}
@@ -587,8 +587,8 @@ static func _friends(app: Main, other: String) -> Dictionary:
 
 # Compare: each one tried out on its own.
 
-static func _compare(app: Main, text: String, words: PackedStringArray) -> Dictionary:
-	var g := app.sim
+static func _compare(app: Variant, text: String, words: PackedStringArray) -> Dictionary:
+	var g: Sim = app.sim
 	var list := decisions_in(app, text)
 	if list.size() < 2: return _judge(app, text, "judge", "") if list.size() == 1 else {}
 	list = list.slice(0, 2)
@@ -630,8 +630,8 @@ static func _lower(t: String) -> String:
 const BEHIND := {"Cost of living": "inflation", "High inflation": "inflation", "Jobs": "unemployment", "Economic growth": "growth", "Large deficit": "balance", "Loose budget": "balance", "Overheating economy": "growth", "Debt burden": "debt", "Instability": "stability", "Public mood": "approval", "Tax revenue from growth": "growth", "Costly borrowing": "balance", "Budget deficit": "balance"}
 
 
-static func _why(app: Main, words: PackedStringArray, other: String) -> Dictionary:
-	var g := app.sim
+static func _why(app: Variant, words: PackedStringArray, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	if other != "":
 		return Answers._country(g, other).merged({"lines": _ties(g, other), "about": {"kind": "state", "m": ""}}, true)
 	var m := _figure_in(words)
@@ -686,8 +686,8 @@ static func _cause(g: Sim, c: String) -> String:
 
 # Ahead: what the model expects if nothing new is decided.
 
-static func _ahead(app: Main, words: PackedStringArray, other: String) -> Dictionary:
-	var g := app.sim
+static func _ahead(app: Variant, words: PackedStringArray, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var pid: String = g.s["player"]
 	if other != "": return {}
 	var vote := g.months_to_election(pid)
@@ -725,8 +725,8 @@ static func _ahead(app: Main, words: PackedStringArray, other: String) -> Dictio
 
 # Memory: what was decided, and what came of it.
 
-static func _memory(app: Main, text: String, words: PackedStringArray) -> Dictionary:
-	var g := app.sim
+static func _memory(app: Variant, text: String, words: PackedStringArray) -> Dictionary:
+	var g: Sim = app.sim
 	var deeds: Array = SimMemory.mind(g)["deeds"]
 	var out := {"title": "What you have decided", "text": "", "lines": [], "facts": [], "about": {"kind": "memory", "m": ""}}
 	var said: Array = g.s.get("advised", [])
@@ -790,8 +790,8 @@ static func worked(g: Sim, d: Dictionary) -> String:
 
 # Advice: the whole situation weighed, and the best use of this month.
 
-static func _advice(app: Main) -> Dictionary:
-	var g := app.sim
+static func _advice(app: Variant) -> Dictionary:
+	var g: Sim = app.sim
 	var need := SimReason.weights(g)
 	var r := SimReason.new(g)
 	var found := r.plan(g, need, [], {}, [], g.decisions_left())
@@ -824,7 +824,7 @@ static func remember(g: Sim, title: String, choices: Array) -> void:
 
 # The real world: only what Sources finds. Without it, the answer says where the game's own figures come from.
 
-static func _real(app: Main, text: String, words: PackedStringArray, other: String) -> Dictionary:
+static func _real(app: Variant, text: String, words: PackedStringArray, other: String) -> Dictionary:
 	var topic := Sources.topic_in(text, words)
 	if topic == "": return {}
 	var id := other if other != "" else String(app.sim.s["player"])
@@ -840,8 +840,8 @@ static func _real(app: Main, text: String, words: PackedStringArray, other: Stri
 # --- After the last answer -------------------------------------------------------
 
 ## A short text that leans on the answer before it: "why?", "what about jobs?", "without higher taxes", "do the second one". {} if it does not.
-static func follow_up(app: Main, text: String, words: PackedStringArray, other: String) -> Dictionary:
-	var g := app.sim
+static func follow_up(app: Variant, text: String, words: PackedStringArray, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	var talk: Dictionary = g.s.get("talk", {})
 	if talk.is_empty() or words.is_empty() or words.size() > 9: return {}
 	var t := " ".join(Reader.words_of(text))
@@ -888,7 +888,7 @@ static func follow_up(app: Main, text: String, words: PackedStringArray, other: 
 	return {}
 
 
-static func _kept(app: Main, a: Dictionary) -> Dictionary:
+static func _kept(app: Variant, a: Dictionary) -> Dictionary:
 	if a.is_empty(): return a
 	a["lines"] = a.get("lines", [])
 	a["facts"] = a.get("facts", [])
@@ -897,8 +897,8 @@ static func _kept(app: Main, a: Dictionary) -> Dictionary:
 
 
 ## The reasoning behind the last advice, step by step: what each decision sets in motion, and through what.
-static func _explain(app: Main, talk: Dictionary) -> Dictionary:
-	var g := app.sim
+static func _explain(app: Variant, talk: Dictionary) -> Dictionary:
+	var g: Sim = app.sim
 	var r := SimReason.new(g)
 	var out := {"title": "Why", "text": "Each decision was tried out in a copy of your country for the next twelve months, and compared with doing nothing.", "lines": [], "facts": [], "about": talk}
 	for x: Dictionary in talk["items"]:

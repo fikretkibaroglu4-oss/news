@@ -1,0 +1,176 @@
+# Orders in plain words, to measure how well they are read. "sentence | what would be right", several answers apart by a space, parts that belong
+# together joined by &. "+" is more, "-" is less, act_ a diplomatic action, build_ a project, none: the game has nothing that does this, or nothing should change.
+# The weights in Reader were chosen on the first list only. The other two measure. Do not tune anything to them: a list that has been tuned for measures nothing.
+[tuned]
+Ban TikTok | online+
+Legalise weed | drugs-
+Build a wall on the border with Poland | none immigration-
+Nationalise the railways | privatise-
+Invade France | act_declare_war
+Fire the finance minister | page none
+Call an early election | none
+Leave the European Union | none
+Join BRICS | none
+Give everyone a free bus pass | transport+
+Abolish the monarchy | none
+Send weapons to Ukraine | none act_aid
+Cut VAT on food | sales_tax-
+Forgive student loans | household_debt+ universities+
+Lock up my opponent | none
+Build ten new hospitals | build_hospital health+
+Stop mass immigration | immigration-
+Print more money | interest- spending+ none
+Tax churches | none
+Make Friday a day off | working_hours+
+Invest in artificial intelligence | tech+ research+
+Host the Olympics | none culture+
+Apologise to Namibia for colonial crimes | statement none
+Hire 5000 more teachers | schools+
+Bring back the death penalty | none prisons+
+Recognise Palestine | none
+Ban petrol cars by 2030 | pollution+
+Do nothing about housing | none
+Don't raise taxes | none
+Triple the defence budget | defence+
+Cut income tax for low earners and pay for it with a carbon tax | income_tax-&pollution+ income_tax-
+I want cheaper rent but without rent controls | housing+ build_homes
+Make the country less dependent on Russian gas | clean_energy+ build_solar nuclear_power+ build_power oil_gas+
+Raise defence spending but do not touch pensions | defence+
+Punish Hungary for blocking sanctions on Russia | act_sanctions act_protest act_covert
+Do something about the far right without banning anyone | elections+ lobbying+ integration+ liberties+ none intelligence+
+Convince France and Poland to build a European army with us | act_defence_pact
+We promised no new taxes, so find the money somewhere else | spending-
+Scrap the debt brake | none spending+
+Get Ukraine and Russia to the negotiating table | act_mediate
+[held]
+Nurses should earn a lot more | public_pay+ health+
+Get rid of the minimum wage | minimum_wage-
+Stop wasting money on the arts | culture-
+I want every child to have a place in daycare | families+
+Do not cut pensions | none
+Give tenants some peace from rising rents | rent+ housing+
+Make it harder to buy a rifle | guns+
+Put fewer people behind bars | prisons-
+Bring the steel mills under state ownership | privatise-
+Let shops sell wine around the clock | alcohol_tobacco-
+Get rid of the red tape for entrepreneurs | small_business+
+Shut down all nuclear reactors | nuclear_power-
+Drill for oil in the north | oil_gas+
+Take in more refugees | immigration+
+Close the borders to migrants | immigration-
+Send 2 billion to help Kenya | act_aid foreign_aid+
+Cut off trade with Iran | act_sanctions
+Sign a trade deal with Brazil | act_trade_deal
+Tell Turkey we strongly object to their airstrikes | act_protest
+Form a military alliance with Japan | act_defence_pact
+Fly to Delhi and meet the prime minister | act_visit
+Bomb Serbia | act_declare_war none
+Legalise same sex marriage | equality+ liberties+ none
+Move the capital to another city | none
+Change the national anthem | none
+Resign and go home | none
+Dissolve parliament | none emergency+ elections-
+Rename the country | none
+Buy Greenland | none
+Ban short term holiday rentals in cities | rent+ tourism- housing+ none
+Make the super rich pay their share | wealth_tax+ income_tax+
+We spend too much on the military | defence-
+The budget deficit is out of control, save wherever you can | spending-
+No more subsidies for petrol | fuel_prices-
+Keep taxes as they are | none
+Let the regions decide about their own schools | regions+
+Punish banks that gamble with savings | banks+
+Every home should have clean drinking water | build_water
+Build a new harbour | build_port
+Connect our biggest cities with fast trains | build_rail transport+
+Lower corporate tax but raise VAT | business_tax-&sales_tax+
+More police and more judges | policing+&courts+ policing+&build_courts
+Hire more spies | intelligence+
+Protect our companies from cheap Chinese goods | tariffs+
+Scrap tuition fees | universities+
+Nobody should have to work more than 35 hours a week | working_hours+
+People must be able to criticise the government without fear | liberties+
+Fire half of the bureaucrats | civil_service-
+Pay off the loans of ordinary people | household_debt+
+Order the army to crush the rebels | amnesty-
+[last]
+Our soldiers deserve better equipment | defence+
+Nobody should sleep on the street | housing+ build_homes support+
+Take away the tax breaks of the billionaires | wealth_tax+ income_tax+
+We have enough prisons, try something else | prisons-
+Let grandparents retire earlier | pension_age-
+Put an end to cheap flights | none pollution+
+Hand the post office to private owners | privatise+
+Keep big tech under control | online+ tech-
+Make bread affordable again | food_prices+ sales_tax-
+Stop paying farmers for doing nothing | farming-
+No more development money for other countries | foreign_aid-
+Ask Norway to trade more with us | act_trade_deal
+Help Lebanon rebuild | act_aid foreign_aid+
+Threaten Belarus | act_ultimatum act_protest
+Meet the king of Morocco | act_visit
+End the sanctions on Syria | act_lift_sanctions none
+Split the country in two | none
+Adopt the euro | none
+Lower the voting age to sixteen | elections+
+Introduce daylight saving time | none
+Switch off the last reactor | nuclear_power-
+Plant a million trees | nature+ pollution+
+Forbid gambling adverts | alcohol_tobacco+
+Give every citizen a thousand a month | basic_income+
+Cut red tape | small_business+
+Stop the central bank from raising rates | interest- none
+Do not touch the minimum wage | none
+Nobody should be allowed to carry a pistol | guns+
+Spend less on schools | schools-
+Save the coral reef | nature+ pollution+
+Connect remote villages to the web | broadband+
+Get the army out of politics | none courts+ oversight+ elections+ liberties+
+We need an independent judiciary | courts+
+Sack corrupt officials | oversight+
+Pay our police officers better | public_pay+ policing+
+Too many tourists are ruining the old town | tourism-
+Teach immigrants our language | integration+
+Cancel the debts of struggling households | household_debt+
+Raise fuel duty and use the money for trains | fuel_prices-&transport+ fuel_prices-&build_rail fuel_prices- transport+
+Build a second airport | none investment+
+[topics]
+# A question about the real world | the figure that answers it. none: no approved source covers it.
+How many people get killed each year in Mexico, really? | homicides
+Do most Nigerians have electricity at home? | power
+What share of MPs in Rwanda are women? | women_parliament
+How many kids does the average woman have in Korea? | births
+Are people in Niger able to read? | literacy
+How dangerous are the roads in Thailand? | roads
+How dirty is the air in Delhi? | air
+How much does Israel spend on its military? | military
+How big is the gap between rich and poor in Brazil? | inequality
+How many Turks smoke? | smoking
+Do companies in Kenya have to pay bribes? | bribery_firms
+What does France spend on health care? | health
+How old do people get in Italy? | life
+At what age can Austrians vote? | voting_age
+How many babies and small children die in Chad? | children
+How much does Japan owe? | debt
+Is the internet common in Ethiopia? | internet
+How quickly are prices going up in Argentina? | inflation
+How many foreigners live in Switzerland? | migrants
+Are women afraid to walk home at night in South Africa? | safety
+How many young Spaniards have nothing to do? | youth
+How much of Norway's energy is green? | renewables
+Who won the world cup? | none
+How tall is the Eiffel Tower? | none
+[past]
+# After these seven decisions: Higher income tax, limits on rents, more money for policing, limits on tobacco and alcohol, exit from nuclear power, fewer immigrants, more money for schools.
+Did taxing wages more pay off? | Income tax
+What came of capping rents? | Limits on rents
+Was hiring more police worth it? | Policing
+Did making cigarettes dearer do anything? | Limits on tobacco
+How did closing the reactors turn out? | Exit from nuclear power
+Did letting fewer people in help? | Immigration
+Was the money for teachers well spent? | Schools
+What happened after we went after smokers? | Limits on tobacco
+Did tenants benefit from what we did? | Limits on rents
+Did that energy decision work? | Exit from nuclear power
+Was the tax rise a mistake? | Income tax
+Did our decision on education work? | Schools

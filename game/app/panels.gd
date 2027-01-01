@@ -372,8 +372,8 @@ static func _changes(app: Main) -> Array:
 	return rows.slice(0, 2).map(func(r2: Array) -> Control: return change_row(app, r2[1], r2[2], 1))
 
 
-static func causes(app: Main, m: String, n: int) -> Array:
-	var t: Dictionary = app.sim.s["report"].get("causes", {}).get(m, {})
+static func causes(g: Sim, m: String, n: int) -> Array:
+	var t: Dictionary = g.s["report"].get("causes", {}).get(m, {})
 	var list := []
 	for k: String in t:
 		if absf(float(t[k])) >= 0.03:
@@ -386,7 +386,7 @@ static func change_row(app: Main, m: String, d: float, n: int) -> Control:
 	var unit := "" if m in ["approval", "stability", "integrity", "freedom"] else ""
 	var box := UI.vbox(UI.S1, [UI.hbox(UI.S2, [UI.text(Fmt.NAMES[m], "Headline", "label", false), UI.spacer(), UI.text(Fmt.metric(m, app.sim.me()[m]), "Body", "label", false), Rows.delta(d, unit, Fmt.GOOD[m])])])
 	# With room for only one cause, show the strongest that pushed the same way as the change.
-	var list := causes(app, m, 99)
+	var list := causes(app.sim, m, 99)
 	if n == 1:
 		list = list.filter(func(c: Array) -> bool: return signf(c[1]) == signf(d))
 	for c: Array in list.slice(0, n):
@@ -563,7 +563,7 @@ static func _figure(app: Main, m: String) -> Control:
 			content.add_child(UI.hbox(UI.S3, [UI.text(row[0], "Callout", "secondary"), _right(row[1], 0.9)]))
 		if m != "gdp" and absf(moved(app, m)) >= 0.05:
 			content.add_child(UI.hbox(UI.S2, [UI.text("Change last month", "Callout"), Rows.delta(moved(app, m), "", Fmt.GOOD[m])]))
-		for c: Array in causes(app, m, 5 if m != "gdp" else 0):
+		for c: Array in causes(app.sim, m, 5 if m != "gdp" else 0):
 			content.add_child(UI.hbox(UI.S2, [UI.text(c[0], "Callout", "secondary"), UI.text(Fmt.signed(c[1]), "Callout", "label", false)]))
 	var cell := Rows.Cell.new(content, "Row", 14, 9)
 	cell.accessibility_name = "%s, %s" % [Fmt.NAMES[m], Fmt.metric(m, app.sim.me()[m])]

@@ -11,6 +11,8 @@ static func settings(app: Main) -> void:
 	_choice(app, box, "Increase contrast", "contrast", ["auto", "on"], ["Automatic", "On"])
 	_choice(app, box, "Currency", "currency", ["USD", "EUR", "JPY", "GBP", "CNY"], ["USD", "EUR", "JPY", "GBP", "CNY"])
 	_choice(app, box, "Sound", "sound", ["on", "off"], ["On", "Off"])
+	_choice(app, box, "Language model", "mind", ["on", "off"], ["On", "Off"])
+	box.add_child(UI.text({"missing": "It is not part of this copy of the game. Your texts are read by simple rules instead.", "memory": "Your computer has too little free memory for it at the moment, so your texts are read by simple rules.", "failed": "It could not be started, so your texts are read by simple rules."}.get(app.mind.trouble if Mind.home() != "" else "missing", "Reads what you write, on this computer only. It uses about 0.7 GB of memory while you write and gives it back afterwards. Turn it off on a slow computer."), "Callout", "secondary"))
 	_choice(app, box, "Online mode (experimental)", "online", ["off", "on"], ["Off", "On"])
 	box.add_child(UI.text("When on, your advisor may look up published figures at a fixed list of official sources and sets them beside its answers as context. It only reads, and sends a topic and a country code, never what you write. Nothing it finds enters your game. Everything works without it.", "Callout", "secondary"))
 	if Sources.allowed():

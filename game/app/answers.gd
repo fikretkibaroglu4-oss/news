@@ -28,8 +28,8 @@ static func asks(text: String, words: PackedStringArray) -> bool:
 
 
 ## {title, text, facts: [[name, value], ...], choices, go: [title, view, id]} or {} if the question is about something else.
-static func to(app: Main, words: PackedStringArray, other: String) -> Dictionary:
-	var g := app.sim
+static func to(app: Variant, words: PackedStringArray, other: String) -> Dictionary:
+	var g: Sim = app.sim
 	if other != "" and not (words.has("war") and words.has("win")):
 		return _country(g, other)
 	for topic: String in TOPICS:
@@ -38,8 +38,8 @@ static func to(app: Main, words: PackedStringArray, other: String) -> Dictionary
 	return {}
 
 
-static func _topic(app: Main, topic: String, words: PackedStringArray) -> Dictionary:
-	var g := app.sim
+static func _topic(app: Variant, topic: String, words: PackedStringArray) -> Dictionary:
+	var g: Sim = app.sim
 	var pid: String = g.s["player"]
 	match topic:
 		"goals":
@@ -69,7 +69,7 @@ static func _topic(app: Main, topic: String, words: PackedStringArray) -> Dictio
 	# A figure: where it stands, what moved it last month, and what would improve it.
 	var now := Fmt.metric(topic, g.me()[topic])
 	var facts := [["Now", now], ["At the start", Fmt.metric(topic, g.s["b"][pid][topic])]]
-	var moved := Panels.causes(app, topic, 4)
+	var moved := Panels.causes(g, topic, 4)
 	for c: Array in moved: facts.append([c[0], Fmt.signed(c[1]) + " last month"])
 	var how: bool = words.has("how") or words.has("lower") or words.has("raise") or words.has("improve") or words.has("reduce") or words.has("should")
 	return {"title": Fmt.NAMES[topic], "text": "" if not moved.is_empty() else "The causes of its changes appear after the first month.", "facts": facts.slice(0, 2) if how else facts, "choices": SimCouncil.toward(g, topic) if how else SimCouncil.toward(g, topic, 2), "go": ["Open Goals" if topic == "" else "See the history", "area", {"growth": "economy", "inflation": "economy", "balance": "economy", "debt": "economy", "unemployment": "society", "stability": "security"}.get(topic, "politics")]}
