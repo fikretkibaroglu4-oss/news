@@ -104,4 +104,5 @@ static func rounded(v: float) -> String:
 
 static func number(v: float, digits := 1, signed := false) -> String:
 	var t := ("%." + str(digits) + "f") % absf(v)
+	if t.to_float() == 0.0: return t   # neither −0.0 nor +0.0
 	return ("−" if v < 0.0 else ("+" if signed else "")) + t

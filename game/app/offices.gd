@@ -149,7 +149,7 @@ static func _choice(app: Main, x: Dictionary) -> Control:
 	var open: bool = opened_choice == x["title"]
 	var words := UI.vbox(2, [UI.text(x["title"], "Headline")])
 	if x.has("post"): words.add_child(UI.text("%s, %s" % [SimCabinet.at(g, x["post"])["name"], SimCabinet.title(g, x["post"])], "Callout", "secondary"))
-	words.add_child(UI.text("In this month’s plan", "Callout", "accent_text") if at >= 0 else Panels.outlook(g, x["effects"]))
+	words.add_child(UI.text("In this month’s plan", "Callout", "accent_text") if at >= 0 else (UI.text(x["because"], "Callout", "secondary") if x.get("because", "") != "" else Panels.outlook(g, x["effects"], x.get("other", ""))))
 	var cell := Rows.Cell.new(UI.hbox(UI.S3, [words, UI.glyph("chevron-down" if open else "chevron-right", 14, "tertiary")]), "Row", 14, 9)
 	cell.accessibility_name = x["title"]
 	cell.accessibility_description = "Expanded" if open else "Collapsed"
@@ -158,7 +158,7 @@ static func _choice(app: Main, x: Dictionary) -> Control:
 		app._keep_scroll())
 	if not open:
 		return cell
-	var more := UI.vbox(UI.S2, [Panels.expected(g, x["effects"], "", SimCabinet.spread(g, x["area"]))])
+	var more := UI.vbox(UI.S2, [Panels.expected(g, x["effects"], x.get("other", ""), SimCabinet.spread(g, x["area"]) if x.get("area", "world") != "world" else [])])
 	more.add_child(UI.hbox(UI.S3, [UI.text("Chance to succeed", "Callout", "secondary"), Panels._right(Panels.odds(x["chance"]))]))
 	more.add_child(Panels._act_button(app, p, "Add to This Month’s Plan", at))
 	return UI.vbox(0, [cell, UI.pad(more, 14, 2, 14, 12)])
@@ -445,25 +445,5 @@ static func insights(app: Main) -> Control:
 	for x: Dictionary in g.s.get("pledges", []): risks.append(UI.text("Promise due in %s: “%s”" % [g.date_text(int(x["due"]) - int(g.s["month"])), x["words"]], "Body"))
 	box.add_child(Rows.section("Watch"))
 	box.add_child(Rows.list(risks))
-	if Live.allowed(): box.add_child(_published(app))
-	return box
-
-
-## Figures read from the World Bank on request, beside those the game began with.
-static func _published(app: Main) -> Control:
-	var g := app.sim
-	var box := UI.vbox(UI.S3, [Rows.section("Latest Published Figures")])
-	var live: Dictionary = g.s.get("live", {})
-	if live.get("id", "") == g.s["player"]:
-		box.add_child(Rows.list((live["figures"] as Dictionary).keys().map(func(m: String) -> Control: return Rows.fact(Fmt.NAMES[m], Fmt.metric(m, live["figures"][m]["v"]), "%s. The game began with %s." % [live["figures"][m]["date"], Fmt.metric(m, g.data[g.s["player"]]["start"][m])]))))
-		box.add_child(UI.text("World Bank, World Development Indicators, CC BY 4.0. Read on %s. They do not change your game." % live["read"], "Callout", "secondary"))
-	else:
-		box.add_child(UI.text("Experimental. Asks the World Bank for the newest growth, inflation and unemployment of your country. Only the country’s code is sent.", "Body", "secondary"))
-	var b := UI.button("Get Latest Figures", "Bordered")
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.disabled = app.live.busy
-	b.pressed.connect(func() -> void:
-		app.live.fetch(g)
-		app._keep_scroll())
-	box.add_child(b)
+	if Sources.allowed(): box.add_child(Rows.card(Sources.Card.new(app, Sources.topic_of(worst) if Sources.topic_of(worst) != "" else "included", g.s["player"])))
 	return box

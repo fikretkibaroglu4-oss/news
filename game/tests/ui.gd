@@ -71,7 +71,7 @@ func read_decisions(m: Main) -> void:
 	longer_texts(m)
 	questions(m)
 	camera(m)
-	online(m)
+	await online(m)
 	ok(two.size() == 2 and two[0]["readings"][0]["p"]["by"] == -1 and two[1]["readings"][0]["p"]["id"] == "housing", "two wishes in one sentence")
 	m.show_view("draft")
 	var page := m._insp_body.get_child(0) as Draft
@@ -155,24 +155,36 @@ func exp2(v: float) -> float:
 
 
 func questions(m: Main) -> void:
-	for q: Array in [["Why is approval falling?", "Approval"], ["How do I lower inflation?", "Inflation"], ["Who could attack us?", ""], ["What should I do next?", "What your ministers propose"], ["What does Poland think of us?", "Poland"], ["When is the next election?", "The next election"], ["How are my goals?", "Your goals"]]:
+	for q: Array in [["Why is approval falling?", "Approval"], ["How do I lower inflation?", "A plan for inflation"], ["Who could attack us?", ""], ["What should I do next?", "What to do this month"], ["What does Poland think of us?", "Poland"], ["When is the next election?", "The next election"], ["How are my goals?", "Your goals"]]:
 		var r: Dictionary = Reader.read(m, q[0])[0]
 		ok(not (r["answer"] as Dictionary).is_empty() and (q[1] == "" or r["answer"]["title"] == q[1]), "“%s” is answered (%s)" % [q[0], r["answer"].get("title", "no answer")])
 	var how: Dictionary = Reader.read(m, "How do I lower inflation?")[0]["answer"]
 	ok(not (how["choices"] as Array).is_empty(), "with decisions that would help")
-	for x: Dictionary in how["choices"]: ok(SimCouncil.worth(x["effects"], {"inflation": 1.0}) > 0.0 and m.sim.why_not(x["p"]) == "", "“%s” helps and is open" % x["title"])
+	for x: Dictionary in how["choices"]: ok((float(x["part"]["inflation"]) < 0.0 or "Makes up" in x["because"] if x.has("part") else SimCouncil.worth(x["effects"], {"inflation": 1.0}) > 0.0) and m.sim.why_not(x["p"]) == "", "“%s” helps and is open" % x["title"])
 
 
-## The network is off unless asked for, and only one sane figure for the right country is believed.
+## Online mode on the page: a card that says where a figure comes from, or that there is none, and no trace in the game.
 func online(m: Main) -> void:
-	ok(Prefs.values["online"] == "off", "online figures are off by default")
-	m.live.fetch(m.sim)
-	ok(not m.live.busy and m.live.get_child_count() == 0 and not m.sim.s.has("live"), "and then nothing is requested")
-	ok(Live.HOST == "https://api.worldbank.org", "only the World Bank is asked, over a secure connection")
-	var good := '[{"page":1},[{"countryiso3code":"DEU","date":"2025","value":2.17}]]'
-	ok(Live.read(good, "DEU") == {"v": 2.17, "date": "2025"}, "a figure is read")
-	for bad: String in ["", "[]", "{}", "<html>", good.replace("DEU", "FRA"), good.replace("2.17", "null"), good.replace("2.17", '"2.17"'), good.replace("2.17", "1e99"), good.replace('"2025"', '"2025; rm"'), '[{"message":[{"id":"120"}]}]']:
-		ok(Live.read(bad, "DEU").is_empty(), "anything else is not: %s" % bad.left(40))
+	var before := JSON.stringify(m.sim.snapshot())
+	Prefs.values["online"] = "on"
+	m.sources.stand_in = func(_url: String) -> Array: return [HTTPRequest.RESULT_TIMEOUT, 0, ""]
+	m.show_view("draft")
+	var page := m._insp_body.get_child(0) as Draft
+	page.field.text = "How many women really sit in the German parliament?"
+	await page.read()
+	for i in 8: await process_frame
+	await check_screen(m, "an answer without any source in reach")
+	var cards := m.find_children("*", "VBoxContainer", true, false).filter(func(c: Node) -> bool: return c is Sources.Card)
+	ok(cards.size() == 1 and "No approved source could be reached" in cards[0]._said.text and not RegEx.create_from_string("\\d").search(cards[0]._said.text), "a failed lookup says so and shows no figure")
+	m.show_sheet("settings") if m.has_method("show_sheet") else Sheets.settings(m)
+	await check_screen(m, "settings with the approved sources")
+	m.close_sheet()
+	Prefs.values["online"] = "off"
+	m.sources.stand_in = Callable()
+	m.sim.s.erase("talk")
+	var was: Dictionary = JSON.parse_string(before)
+	was.erase("talk")
+	ok(JSON.stringify(m.sim.snapshot()) == JSON.stringify(m.sim.s.merged({"rng": m.sim.snapshot()["rng"]}, true)) and JSON.stringify(JSON.parse_string(JSON.stringify(m.sim.snapshot()))["c"]) == JSON.stringify(was["c"]), "and the game is what it was")
 
 
 func _go() -> void:
@@ -197,7 +209,7 @@ func _go() -> void:
 			m.open_country(other)
 			await check_screen(m, "%s looks at %s" % [id, other])
 	m.show_view("insights")
-	if m.ahead.look(m.sim).is_empty(): await m.ahead.ready_now
+	while m.ahead.look(m.sim).is_empty(): await m.ahead.ready_now   # an earlier country may still be under way
 	await check_screen(m, "insights, worked out")
 	ok(not m.ahead.look(m.sim).is_empty(), "the forecast is there")
 	# Amounts in every currency, in the size of text that needs the most room.

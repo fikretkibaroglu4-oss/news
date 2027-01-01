@@ -123,6 +123,7 @@ static func _finish(sim: Sim, p: Dictionary) -> void:
 	sim.s["built"].append({"id": p["id"], "site": p["site"], "month": sim.s["month"]})
 	sim._outcome("%s opens in %s" % [d["title"], p["site"][0]], d["result"], "done")
 	SimEffects.apply(sim, SimCabinet.carried_out(d["effects"], float(p["worth"])), sim.s["player"], {}, d["title"])
+	SimLife.decided(sim, {"kind": "project", "id": p["id"]}, float(p["worth"]))
 	SimLegacy.award(sim, "%s, %s" % [d["title"], p["site"][0]], roundi(6.0 * float(p["worth"])))
 
 

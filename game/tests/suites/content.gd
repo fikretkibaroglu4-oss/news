@@ -89,6 +89,10 @@ func test_every_measure_works() -> void:
 				if id == "nuclear_weapons" and way == "down":
 					ok(SimOwn.why_not(g, p) != "", "no weapons, nothing to give up")
 					continue
+				if way == "down" and not SimOwn.exists(g, id) or id == "amnesty":
+					ok(SimOwn.why_not(g, p) != "", "%s has nothing to work on here, so it cannot be decided" % id)
+					if id == "amnesty": SimLife.of(g)["v"]["battle_deaths"] = 500.0
+					else: SimLife.decided(g, {"kind": "own", "id": id, "way": "up"})   # once introduced, it can be ended
 				var why := g.choose(p)
 				ok(why == "", "%s %s %.1f can be decided: %s" % [id, way, size, why])
 				g.end_month()

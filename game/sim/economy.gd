@@ -23,14 +23,18 @@ static func step(sim: Sim, id: String) -> void:
 	var b: Dictionary = sim.s["b"][id]
 	var d: Dictionary = sim.data[id]
 	var w: Dictionary = sim.s["world"]
+	var still: Array = sim.still.get(id, []) if sim.calm else []   # what does not change while the copy thinks ahead
+	if still.is_empty():
+		still = [SimWorld.war_weight(sim, id), sanction_load(sim, id), partners(sim, id)]
+		if sim.calm: sim.still[id] = still
 	var open := clampf(float(d["openness"]) / 100.0, 0.1, 1.5)
 	var gap := float(c["growth"]) - float(b["growth"])
 	var hot := maxf(0.0, float(c["inflation"]) - maxf(4.0, float(b["inflation"])))
 	# The starting figures of a country already at war include that war. Only the change since then counts, so peace brings relief.
 	var fighting := not sim.at_war(id).is_empty()
-	var war_weight := SimWorld.war_weight(sim, id) - float(b.get("war", 0.0))
+	var war_weight := float(still[0]) - float(b.get("war", 0.0))
 	var weariness := (4.0 - 0.9 * minf(20.0, SimWorld.war_months(sim, id) if b.get("war", 0.0) == 0.0 else float(sim.s["month"]) * 0.35 + 5.0)) if fighting else (5.0 if b.get("war", 0.0) > 0.0 else 0.0)
-	var sanction := maxf(-1.5, sanction_load(sim, id) - float(sim.s["b"][id].get("sanctions", 0.0)))   # lifting old ones helps
+	var sanction := maxf(-1.5, float(still[1]) - float(sim.s["b"][id].get("sanctions", 0.0)))   # lifting old ones helps
 	# A deficit well beyond the usual one raises interest rates for everyone and worries voters.
 	var excess := clampf(float(b["balance"]) - 3.0 - float(c["balance"]), 0.0, 20.0)
 	var energy := float(d["energy_exports"])   # + exporter, - importer, as a share of GDP
@@ -39,7 +43,7 @@ static func step(sim: Sim, id: String) -> void:
 			float(w["demand"]) * open * 1.1, float(w["oil"]) * clampf(energy * 0.12, -0.6, 2.5),
 			-0.07 * maxf(0.0, 35.0 - float(c["stability"])), -minf(4.0, hot * 0.06),
 			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)), -0.3 * excess,
-			-sanction, partners(sim, id) * open, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
+			-sanction, float(still[2]) * open, -3.0 * war_weight, 0.0 if sim.calm else sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
 		"inflation": [
 			float(w["oil"]) * 0.9, clampf(gap * 0.25, -2.0, 4.0),
 			clampf((float(b["balance"]) - float(c["balance"])) * 0.3, -1.5, 8.0),
@@ -131,7 +135,7 @@ static func move(sim: Sim, id: String, c: Dictionary, b: Dictionary, m: String, 
 			total += float(mod["v"]) * fade
 	var raw := rate * total
 	c[m] = clampf(old + raw, spec[1], spec[2])
-	if id != sim.s["player"]:
+	if id != sim.s["player"] or sim.calm:
 		return   # only the player's country is explained, so only it pays for the bookkeeping
 	var k := rate * ((float(c[m]) - old) / raw if absf(raw) > 1e-9 else 0.0)
 	SimEffects.book(sim, id, m, (float(b[m]) - old) * k, "Return to normal")

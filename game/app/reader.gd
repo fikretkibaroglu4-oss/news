@@ -6,7 +6,6 @@ extends RefCounted
 
 const SURE := 0.42      ## below this the player is asked which reading is meant
 const LONGEST := 96     ## word pieces of one wish
-const PAIRS := 8192     ## as in tools/ai/build.py
 const WISHES := 6       ## in one text
 const LETTERS := 600    ## of one text
 const UP := ["raise", "increase", "more", "expand", "fund", "build", "hire", "recruit", "invest", "improve", "extend", "boost", "double", "triple", "introduce", "create", "support", "protect", "strengthen", "give", "open", "launch", "pay", "help", "higher", "better", "bigger", "stronger", "stricter", "tougher", "tighter", "tighten", "harsher", "longer", "guarantee", "spend", "start", "promote", "attract", "subsidise", "subsidize", "regulate", "impose", "legalize", "legalise", "allow", "let", "free", "put", "lift", "fix", "repair", "harder", "bring", "take", "fund", "keep"]
@@ -42,17 +41,18 @@ static func _load() -> void:
 	var spelled := {}
 	for w: String in parts[2].split("\n"): spelled[w] = true
 	var raw := FileAccess.get_file_as_bytes("res://data/reader.bin")
-	var dims := raw.decode_u32(4)
-	var hidden := raw.decode_u32(8)
-	var count := raw.decode_u32(12)
-	var pieces := raw.decode_u32(16)
-	var at := 20
-	var sizes: Array[int] = [dims * hidden, hidden, hidden * count, count, 256 * dims]
-	var layers := []
-	for n in sizes:
-		layers.append(raw.slice(at, at + n * 4).to_float32_array())
-		at += n * 4
-	_net = {"words": words, "spelled": spelled, "classes": parts[1].split("\n"), "dims": dims, "hidden": hidden, "parts": pieces, "a": layers[0], "ab": layers[1], "b": layers[2], "bb": layers[3], "book": layers[4], "codes": raw.slice(at)}
+	var head := range(8).map(func(n: int) -> int: return raw.decode_u32(n * 4))
+	var dims: int = head[1]
+	var hidden: int = head[2]
+	var count: int = head[3]
+	var kinds: int = head[6]
+	var meaning: int = head[7]
+	var at := 32
+	_net = {"words": words, "spelled": spelled, "classes": parts[1].split("\n"), "kinds": parts[3].split("\n"), "dims": dims, "hidden": hidden, "parts": head[4], "pairs": head[5], "meaning": meaning}
+	for layer: Array in [["a", dims * hidden], ["ab", hidden], ["b", hidden * count], ["bb", count], ["c", hidden * kinds], ["cb", kinds], ["w", hidden * 2], ["wb", 2], ["u", meaning * hidden], ["ub", meaning], ["book", 256 * dims]]:
+		_net[layer[0]] = raw.slice(at, at + int(layer[1]) * 4).to_float32_array()
+		at += int(layer[1]) * 4
+	_net["codes"] = raw.slice(at)
 
 
 ## Lower case words without accents or signs.
@@ -83,20 +83,26 @@ static func _pieces(words: PackedStringArray) -> Array:
 			i = j
 		out.append_array(got)
 	out = out.slice(0, LONGEST)
-	for i in range(0, out.size() - 1):   # each pair of neighbours has a vector of its own, shared with others that fall on the same number
-		out.append(known.size() + (int(out[i]) * 7919 + int(out[i + 1]) * 104729) % PAIRS)
+	if out.is_empty(): return out
+	out.append(known.size() + (int(out[0]) * 104729 + 1) % int(_net["pairs"]))   # the first word says much about what kind of sentence it is
+	for i in range(0, out.size() - 2):   # each pair of neighbours has a vector of its own, shared with others that fall on the same number
+		out.append(known.size() + (int(out[i]) * 7919 + int(out[i + 1]) * 104729) % int(_net["pairs"]))
 	return out
 
 
-## What the text is about: [[probability, subject], ...], likeliest first.
-static func subjects(words: PackedStringArray) -> Array:
+static var _seen := ["", PackedFloat32Array()]
+
+
+## The inner state of the network after reading a text: everything it has understood, before it is asked anything about it.
+static func _understand(words: PackedStringArray) -> PackedFloat32Array:
 	_load()
+	var key := " ".join(words)
+	if key == _seen[0]: return _seen[1]
 	var ids := _pieces(words)
-	var classes: PackedStringArray = _net["classes"]
-	if ids.is_empty():
-		return [[1.0, "X:none"]]
 	var dims: int = _net["dims"]
 	var hidden: int = _net["hidden"]
+	var out := PackedFloat32Array()
+	if ids.is_empty(): return out
 	var parts: int = _net["parts"]
 	var width := dims / parts
 	var codes: PackedByteArray = _net["codes"]
@@ -110,26 +116,86 @@ static func subjects(words: PackedStringArray) -> Array:
 			for d in width: mean[p * width + d] += book[from + d]
 	var k := 1.0 / sqrt(ids.size())
 	var a: PackedFloat32Array = _net["a"]
-	var b: PackedFloat32Array = _net["b"]
-	var z: PackedFloat32Array = (_net["bb"] as PackedFloat32Array).duplicate()
 	var bias: PackedFloat32Array = _net["ab"]
+	out.resize(hidden)
 	for h in hidden:
 		var v := 0.0
 		var row := h * dims
 		for d in dims: v += mean[d] * a[row + d]
-		v = v * k + bias[h]
+		out[h] = maxf(0.0, v * k + bias[h])
+	_seen = [key, out]
+	return out
+
+
+## One question put to the network: how likely each answer is.
+static func _ask(h: PackedFloat32Array, layer: String) -> PackedFloat32Array:
+	var b: PackedFloat32Array = _net[layer]
+	var z: PackedFloat32Array = (_net[layer + "b"] as PackedFloat32Array).duplicate()
+	var n := z.size()
+	for i in h.size():
+		var v := h[i]
 		if v > 0.0:
-			for c in z.size(): z[c] += v * b[h * z.size() + c]
+			for c in n: z[c] += v * b[i * n + c]
 	var top := -INF
 	for v in z: top = maxf(top, v)
 	var sum := 0.0
-	for c in z.size():
+	for c in n:
 		z[c] = exp(z[c] - top)
 		sum += z[c]
+	for c in n: z[c] /= sum
+	return z
+
+
+## What the text is about: [[probability, subject], ...], likeliest first.
+static func subjects(words: PackedStringArray) -> Array:
+	var h := _understand(words)
+	if h.is_empty():
+		return [[1.0, "X:none"]]
+	var z := _ask(h, "b")
+	var classes: PackedStringArray = _net["classes"]
 	var out := []
-	for c in z.size(): out.append([z[c] / sum, classes[c]])
+	for c in z.size(): out.append([z[c], classes[c]])
 	out.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	return out
+
+
+## Whether the text is an order or a question, and which sort of question: [[probability, kind], ...], likeliest first.
+static func kinds(words: PackedStringArray) -> Array:
+	var h := _understand(words)
+	if h.is_empty(): return [[1.0, "none"]]
+	var z := _ask(h, "c")
+	var out := []
+	for c in z.size(): out.append([z[c], _net["kinds"][c]])
+	out.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	return out
+
+
+## The meaning of a text as a direction in a space where texts that say the same lie close together.
+static func meaning(text: String) -> PackedFloat32Array:
+	var h := _understand(words_of(text))
+	var out := PackedFloat32Array()
+	if h.is_empty(): return out
+	var n: int = _net["meaning"]
+	var u: PackedFloat32Array = _net["u"]
+	out = (_net["ub"] as PackedFloat32Array).duplicate()
+	for m in n:
+		var v := out[m]
+		var row := m * h.size()
+		for i in h.size(): v += h[i] * u[row + i]
+		out[m] = v
+	var length := 0.0
+	for v in out: length += v * v
+	length = sqrt(maxf(1e-9, length))
+	for m in n: out[m] /= length
+	return out
+
+
+## How alike two meanings are: 1 for the same, about 0 for unrelated ones.
+static func alike(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var v := 0.0
+	if a.size() != b.size(): return 0.0
+	for i in a.size(): v += a[i] * b[i]
+	return v
 
 
 ## "up" for more of it, "down" for less. The first word with a direction decides, unless it speaks of something the measure is against.
@@ -167,7 +233,8 @@ static func way(words: PackedStringArray, subject: String, against: Array) -> St
 	for i in words.size():
 		if words[i] in DOWN: return "up" if _next_in(words, words[i], against) else "down"
 		if words[i] in UP: return "down" if words[i] in ["raise", "increase", "higher", "double", "more"] and _next_in(words, words[i], against) else "up"
-	return "up"
+	var h := _understand(words)   # a verb the lists do not know: the network judges by what it resembles
+	return "down" if not h.is_empty() and _ask(h, "w")[1] > 0.6 else "up"
 
 
 static func _next_in(words: PackedStringArray, from: String, list: Array) -> bool:
@@ -257,6 +324,9 @@ static func _spelling(words: PackedStringArray) -> PackedStringArray:
 ## Two wishes in one sentence are read one by one, if each says what to do.
 static func clauses(text: String) -> Array:
 	var parts := []
+	# "… paid for by …" and "… to pay for …" hold a second decision.
+	for how: String in [", paid for by ", " paid for by ", ", funded by ", " funded by ", ", financed by ", " financed by ", " and pay for it with ", " and pay for it by ", ", and finance it with "]: text = text.replace(how, ". ")
+	for how: String in [" to pay for ", " in order to fund ", " to fund "]: text = text.replace(how, ". fund ")
 	for s in text.left(LETTERS).replace(";", ".").replace("\n", ".").replace("?", "?.").replace("!", ".").split(".", false):
 		var open := [s]
 		for cut: String in [" and then ", " then ", " and ", ", "]:
@@ -281,6 +351,14 @@ static var last := {}
 ## All readings of a text, one for each thing asked: [{said, sure, readings: [{p, title, text, effects, area}], note, answer}, ...].
 static func read(app: Main, text: String) -> Array:
 	_load()
+	# A condition or a date in front makes the rest a standing instruction.
+	var later := Advisor.condition(text)
+	if not later.is_empty():
+		var all := read(app, later["rest"])
+		for r: Dictionary in all:
+			if not (r["readings"] as Array).is_empty(): r["when"] = {"at": int(app.sim.s["month"]) + int(later["when"]["in"])} if later["when"].has("in") else later["when"]
+		return all
+	if text.strip_edges().ends_with("?") and not "?" in text.strip_edges().trim_suffix("?") and not "." in text: return [_clause(app, text.left(LETTERS))]   # one question, whatever it joins
 	return clauses(text).map(func(c: String) -> Dictionary:
 		var out := _clause(app, c)
 		if not (out["readings"] as Array).is_empty() and out["readings"][0].has("p"): last = out["readings"][0]["p"]
@@ -345,8 +423,15 @@ static func _clause(app: Main, said: String) -> Dictionary:
 	var at := place(app, said)
 	var words: PackedStringArray = at[1]
 	var out := {"said": said, "sure": false, "readings": [], "note": "", "answer": {}}
-	if Answers.asks(said, words):
-		out["answer"] = Answers.to(app, words, at[0])
+	var back := Advisor.follow_up(app, said, words, at[0])
+	if back.has("answer") and not (back["answer"] as Dictionary).is_empty(): return out.merged({"answer": back["answer"]}, true)
+	if back.has("do"):
+		var items: Array = back["do"].map(func(p: Dictionary) -> Dictionary: return known(app, p))
+		if items.size() == 1: return out.merged({"sure": true, "readings": items}, true)
+		return out.merged({"answer": {"title": "The plan", "text": "", "lines": [], "facts": [], "choices": items, "all": true}}, true)
+	var what := Advisor.kind(said, words)
+	if not what in Advisor.ORDER:
+		out["answer"] = Advisor.answer(app, said, what, words, at[0])
 		if not (out["answer"] as Dictionary).is_empty(): return out
 	var speech := _statement(app, said, words, at[0])
 	if not speech.is_empty():
@@ -443,6 +528,29 @@ static func _reading(app: Main, subject: String, words: PackedStringArray, other
 	return _own(app, {"kind": "own", "id": subject, "way": to_way, "size": size_of(words, said), "words": words_said + ("" if words_said.right(1) in [".", "!", "?"] else "."), "label": spec[to_way]["title"]})
 
 
+## The likeliest decision in a few words, or {}. For the parts of a question.
+static func order(app: Main, said: String) -> Dictionary:
+	var at := place(app, said)
+	var words: PackedStringArray = at[1]
+	if words.is_empty() or _cruel(words): return {}
+	for x: Array in subjects(words).slice(0, 3):
+		if float(x[0]) < 0.14 or String(x[1]).begins_with("X:"): continue
+		var r := _reading(app, x[1], words, at[0], said)
+		if not r.is_empty(): return r.merged({"sure": x[0]})
+	return {}
+
+
+## The card for a decision that is known already.
+static func known(app: Main, p: Dictionary) -> Dictionary:
+	var g := app.sim
+	match String(p["kind"]):
+		"lever": return _lever(app, p["id"], int(p["by"])).merged({"sure": 1.0, "area": g.content["levers"][p["id"]]["area"]})
+		"own": return _own(app, p.duplicate()).merged({"sure": 1.0})
+		"action": return _reading(app, "A:" + String(p["id"]), PackedStringArray(), p["target"], "").merged({"sure": 1.0, "area": "world"})
+		"policy": return {"title": p["label"], "text": "", "p": p, "effects": SimMemory.effects_of(g, p), "chance": g.pass_chance(p["id"]), "area": g.content["policies"][p["id"]]["area"], "sure": 1.0}
+	return {"title": p["label"], "text": "", "p": p, "effects": SimMemory.effects_of(g, p), "chance": 1.0, "area": "economy", "sure": 1.0}
+
+
 static func _lever(app: Main, id: String, by: int) -> Dictionary:
 	var g := app.sim
 	var l: Dictionary = g.content["levers"][id]
@@ -461,24 +569,28 @@ static func _lower(t: String) -> String:
 	return t.left(1).to_lower() + t.substr(1)
 
 
-## Which of an event's own options a written answer comes closest to, or -1. Shared words count, weighted by their length.
+## Which of an event's own options a written answer comes closest to, or -1: by meaning, and by the words they share.
 static func option(text: String, options: Array) -> int:
-	_load()
-	var mine := words_of(text)
+	var mine := meaning(text)
+	var written := words_of(text)
 	var best := -1
-	var top := 0.34
+	var top := 0.5
+	var second := 0.0
 	for i in options.size():
 		var theirs := words_of(options[i])
 		var hit := 0.0
 		var all := 0.0
-		for w in mine:
+		for w in written:
 			if w.length() < 4: continue
 			all += 1.0
 			for t in theirs:
 				if t == w or (t.length() > 4 and w.length() > 4 and t.left(5) == w.left(5)):
 					hit += 1.0
 					break
-		if all > 0.0 and hit / all > top:
-			top = hit / all
+		var v := maxf(0.0, alike(mine, meaning(options[i]))) + (0.5 * hit / all if all > 0.0 else 0.0)
+		if v > top:
+			second = top if best >= 0 else 0.0
+			top = v
 			best = i
-	return best
+		else: second = maxf(second, v)
+	return best if top - second > 0.04 else -1

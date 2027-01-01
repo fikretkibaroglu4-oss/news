@@ -46,7 +46,7 @@ var _sheet: Control
 var _slide: Dictionary = {}
 var commands: Commands
 var sound := Sound.new()
-var live := Live.new()
+var sources := Sources.new()
 var ahead := Ahead.new()
 
 
@@ -102,13 +102,10 @@ func _restyle() -> void:
 
 func _build() -> void:
 	add_child(sound)
-	add_child(live)
+	add_child(sources)
 	add_child(ahead)
 	ahead.ready_now.connect(func() -> void:
 		if view == "insights": _keep_scroll())
-	live.done.connect(func(text: String) -> void:
-		if view == "insights": _keep_scroll()
-		say(text if text != "" else "The latest figures have arrived."))
 	map = MapView.new()
 	map.names = names.merged(REGIONS)
 	map.set_anchors_preset(PRESET_FULL_RECT)

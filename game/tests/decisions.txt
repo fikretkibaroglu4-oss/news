@@ -297,7 +297,7 @@ Rase the retirment age to 68 => pension_age +
 Don't touch the pensions of the old => pensions +
 Hire aditional judges => courts +
 What a lovely morning => X:none
-# Fifth batch, written after the last training run and scored before anything was changed for it: 37 of 40 right at once, 39 among the first three, 29 of 34 directions.
+# Fifth batch, written after the last training run and scored before anything was changed for it: 37 of 40 right at once, 29 of 34 directions. Three of the 40 (potholes, trees, airline) turned out to be training phrases and were taken out of them later, so 34 of 37 is the fair figure.
 People on low wages should keep more of what they earn => income_tax -
 Companies hide their profits and should pay their share => business_tax +
 Cut the duty on goods from overseas => tariffs -

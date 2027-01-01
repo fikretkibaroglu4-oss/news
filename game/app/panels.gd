@@ -232,6 +232,7 @@ static func _planned(app: Main, n: int) -> Control:
 		sub = "“%s”" % p["words"]
 	elif p["kind"] == "appoint":
 		sub = "Change in the cabinet"
+	if p.get("by_order", false): sub = "By your standing instruction"
 	var row := _row(app, UI.glyph("circle-check", 16, "accent_text"), title, UI.text(sub, "Callout", "secondary") if sub != "" else null, "x", func() -> void: app.undecide(n))
 	row.accessibility_name = "%s. Press to take it back." % title
 	row.tooltip_text = "Take it back"
@@ -511,6 +512,8 @@ static func area(app: Main, name_: String) -> Control:
 			box.add_child(Rows.group([_row(app, Flag.new(foe, 18.0), "War with %s" % g.country_name(foe), UI.text("Orders, the front and ways out", "Callout", "secondary"), "chevron-right", func() -> void: app.show_view("war", foe))]))
 	box.add_child(Rows.section("Policies"))
 	box.add_child(Rows.list(g.content["levers"].keys().filter(func(id: String) -> bool: return g.content["levers"][id]["area"] == name_).map(func(id: String) -> Control: return _lever(app, id))))
+	if name_ == "society":
+		box.add_child(Rows.card(Rows.Disclosure.new("Living Conditions", "life", func() -> Control: return _life(app))))
 	if name_ == "economy":
 		box.add_child(Rows.section("Economies of Similar Size"))
 		box.add_child(Figures.peers(app, g.s["player"]))
@@ -523,6 +526,27 @@ static func area(app: Main, name_: String) -> Control:
 		box.add_child(Rows.section("Reforms"))
 		box.add_child(Rows.group(fitting.map(func(pid: String) -> Control: return _reform(app, pid))))
 	return box
+
+
+## What life is like beyond the main figures: now, and published before the game began. What nobody publishes is named as well.
+static func _life(app: Main) -> Control:
+	var g := app.sim
+	var list := UI.vbox(UI.S2)
+	var silent := PackedStringArray()
+	for k: String in g.content["needs"]["life"]:
+		if k in ["cities", "nuclear_share"]: continue
+		var head: Array = g.content["circumstances"]["list"][k]
+		var now: Variant = SimLife.value(g, k)
+		if now == null:
+			silent.append(String(head[0]).left(1).to_lower() + String(head[0]).substr(1))
+			continue
+		var was: Variant = SimLife.published(g, g.s["player"], k)
+		var t := SimLife.text(g, k, float(now))
+		if was != null and SimLife.text(g, k, float(was[0])) != t: t += ", from %s" % SimLife.text(g, k, float(was[0]))
+		list.add_child(Rows.fact(head[0], t, "%s, %d. Since January 2026 it follows your game." % [head[2], int(was[1])] if was != null else "From your game."))
+	if not silent.is_empty(): list.add_child(UI.text("No official figure for: %s. The game does not guess them." % ", ".join(silent), "Callout", "secondary"))
+	list.add_child(UI.text("Starting figures from the United Nations and the World Bank. Your decisions and the economy change them slowly.", "Callout", "secondary"))
+	return list
 
 
 ## A figure on one line. A press opens why it moves.
@@ -850,6 +874,11 @@ static func country(app: Main, id: String) -> Control:
 			var why := UI.vbox(UI.S1)
 			for part: Array in g.rel_parts(pid, id):
 				why.add_child(UI.hbox(UI.S3, [UI.text(part[0], "Callout", "secondary"), _right(Fmt.signed(part[1], 0), 0.3)]))
+			var kept: Array = SimMemory.mind(g)["ties"].get(id, [])
+			if not kept.is_empty():
+				why.add_child(UI.pad(UI.text("What They Remember", "Callout"), 0, 8, 0, 0))
+				for t: Array in kept: why.add_child(UI.text(SimText.tidy(SimMemory.quote(g, t)), "Callout", "secondary"))
+				why.add_child(UI.text("It makes them %s to agree with you." % ("more willing" if SimMemory.trust(g, id) > 0.0 else "less willing"), "Callout", "secondary"))
 			return why)))
 	box.add_child(Rows.section("Today"))
 	var now := [Rows.fact("Government", ("Freely elected" if g.is_democracy(id) else "Elected, but not in free elections") if not (g.data[id].get("election", {}) as Dictionary).is_empty() else "Not chosen by national vote")]

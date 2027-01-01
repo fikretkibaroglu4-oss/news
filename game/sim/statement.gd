@@ -62,5 +62,6 @@ static func step(sim: Sim) -> void:
 		sim.s["pledges"].erase(x)
 		var unit := float(SimRival.ISSUES.get(x["m"], 5.0))
 		var kept := (float(sim.me()[x["m"]]) - float(x["from"])) * float(Sim.BETTER[x["m"]]) >= unit * 0.35
+		if not kept: SimMemory.broke(sim, x["m"], x["words"])
 		sim._outcome("A promise kept" if kept else "A promise not kept", "A year ago you said: “%s”" % x["words"], "done" if kept else "failed")
 		SimEffects.apply(sim, [{"m": "approval", "now": 3.0}, {"rival": -4}, {"legacy": 2}] if kept else [{"m": "approval", "now": -4.0}, {"rival": 5}, {"legacy": -2}], sim.s["player"], {}, "A promise kept" if kept else "A promise not kept")

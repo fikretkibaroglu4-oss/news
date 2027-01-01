@@ -37,10 +37,10 @@ static func intent(sim: Sim, post: String) -> Dictionary:
 	var m := SimCabinet.at(sim, post)
 	var need := SimCouncil.needs(sim)
 	var best := {}
-	for x: Dictionary in SimCouncil.choices(sim):
+	for x: Dictionary in SimCouncil.fitting(sim, SimNeeds.intent(sim)):
 		if SimCabinet.post_of(x["area"]) != post or x["p"]["kind"] == "project": continue
 		if cost(x["effects"]) > (0.0 if level == 1 else LIMIT): continue
-		var v := (SimCabinet.worth(sim, m, x["effects"]) + SimCouncil.worth(x["effects"], need) * 0.5) * float(x["chance"]) + _blur(sim, m, x["title"])
+		var v := (SimCabinet.worth(sim, m, x["effects"]) + SimCouncil.worth(x["effects"], need) * 0.5) * float(x["chance"]) * (0.5 + float(x["fit"]["f"])) + _blur(sim, m, x["title"])
 		if v > 1.0 and v > float(best.get("v", 0.0)) and sim.why_not(x["p"]) == "": best = x.merged({"v": v})
 	return best
 
@@ -71,6 +71,7 @@ static func step(sim: Sim) -> void:
 		SimLevers.move(sim, p["id"], p["by"])   # a standing policy moves a whole step, whoever moves it
 	else:
 		SimEffects.apply(sim, toned(x["effects"], SHARE * SimCabinet.deliver(sim, x["area"])), sim.s["player"], {}, x["title"])
+	SimLife.decided(sim, p, SHARE)
 	sim._outcome(x["title"], "Decided by %s, %s." % [m["name"], SimCabinet.title(sim, post).to_lower()], "done")
 	SimCabinet.judge(sim, x["effects"])
 

@@ -120,7 +120,7 @@ static func bump(sim: Sim, id: String, m: String, v: float, cause: String) -> vo
 
 
 static func book(sim: Sim, id: String, m: String, v: float, cause: String) -> void:
-	if id != sim.s["player"] or is_zero_approx(v):
+	if id != sim.s["player"] or sim.calm or is_zero_approx(v):
 		return
 	var t: Dictionary = sim.s["report"]["causes"]
 	if not t.has(m):

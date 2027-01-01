@@ -71,6 +71,26 @@ measures, levers, actions, projects = load("measures.json"), load("levers.json")
 for k, v in measures.items():
     for w in ("up", "down"):
         if w in v: text("measures.json", k, v[w]["title"], 60, False); effects("measures.json", k, v[w]["effects"])
+needs, life = load("needs.json"), json.loads((ROOT / "game/data/circumstances.json").read_text())
+for p, v in needs["problems"].items():
+    for w in v["when"]:
+        if w[0] in needs["life"] and w[0] not in life["list"]: bad("needs.json", p, "no figures for the sign “%s”" % w[0])
+for kind, file in (("lever", levers), ("own", measures), ("policy", load("policies.json")), ("project", projects)):
+    for k in set(file) ^ set(needs["fits"][kind]): bad("needs.json", k, "every decision needs a purpose here, and nothing else does")
+    for k, v in needs["fits"][kind].items():
+        for part in ([v] if kind in ("policy", "project") else v.values()):
+            for p in part.get("for", []) + part.get("hurts", []):
+                if p not in needs["problems"]: bad("needs.json", k, "no problem is called “%s”" % p)
+for k, v in measures.items():
+    for i in v.get("in", []) + v.get("none", []) + v.get("unsure", []):
+        if i not in countries: bad("measures.json", k, "unknown country %s" % i)
+online, codes = (json.loads((ROOT / "game/data" / n).read_text()) for n in ("sources.json", "codes.json"))
+for k, v in online["sources"].items():
+    if not v["host"].startswith("https://") or not v["url"].startswith(v["host"]): bad("sources.json", k, "an address outside its own host, or without encryption")
+for k, v in online["topics"].items():
+    for f in v["from"]:
+        if f[0] not in online["sources"]: bad("sources.json", k, "no source is called “%s”" % f[0])
+for i in set(countries) ^ set(codes): bad("codes.json", i, "the country is missing here or in countries.json")
 for k, v in actions.items():
     if v["icon"] not in icons: bad("actions.json", k, "no icon “%s”" % v["icon"])
     effects("actions.json", k, v.get("effects", []))

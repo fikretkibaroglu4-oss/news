@@ -24,6 +24,8 @@ var content: Dictionary    ## {events, policies, levers, actions}
 var s: Dictionary
 var rng := RandomNumberGenerator.new()
 var mods_by: Dictionary = {}
+var calm := false            ## without ordinary fluctuation: only for thinking ahead (SimReason), never for the game itself
+var still := {}
 var _trade: Dictionary = {}    ## id -> {partner: percent of its trade}; follows from the data, so it is not saved
 var _base: Dictionary = {}     ## relations at the start, by pair; follows from the data, so it is not saved
 
@@ -82,6 +84,7 @@ func new_game(player: String, seed_value: int) -> void:
 		if cost > 0.0: s["b"][id]["sanctions"] = cost
 	SimParliament.setup(self)
 	s["goals"] = SimPolitics.make_goals(self)
+	SimLife.of(self)
 	_open_report()
 	_people()
 	SimDesk.prepare(self)
@@ -361,6 +364,7 @@ func action_chance(action_id: String, target: String) -> float:
 	if not a.has("accept"):
 		return 1.0
 	var v := float(a["accept"]) + rel(s["player"], target) * 0.009 + (float(SimCabinet.at(self, "world")["skill"]) - 50.0) * 0.002
+	v += 0.12 * SimMemory.trust(self, target)   # a government that has kept its word is believed
 	if action_id == "ceasefire":   # the side that is losing listens, and so does one that has fought for years
 		v += clampf(SimWar.front(self, target) * 0.5, -0.2, 0.5) + minf(0.25, float(SimWar.of(self, target).get("months", 0)) * 0.006)
 	var ratio := float(me()["gdp"]) / maxf(0.01, float(s["c"][target]["gdp"]))
@@ -390,6 +394,7 @@ func end_month() -> Dictionary:
 	_open_report()
 	for p: Dictionary in s["chosen"]:
 		_resolve(p)
+		SimMemory.deed(self, p)
 	for e: Dictionary in s["desk"]:
 		if _was_chosen(e["uid"]): continue
 		if e.get("wait", false) and SimDesk.can_wait(self, e):
@@ -399,6 +404,7 @@ func end_month() -> Dictionary:
 			if ev.has("ignored"):
 				_outcome(e["title"], SimText.fill(self, ev["ignored"]["result"], e["vars"]), "ignored")
 				SimEffects.apply(self, ev["ignored"].get("effects", []), pid, e["vars"], "Left unanswered: " + String(e["title"]))
+				if (e["vars"] as Dictionary).has("other"): SimMemory.tie(self, e["vars"]["other"], e["id"], "No answer", ev["ignored"].get("effects", []), false)
 	SimDelegation.step(self)
 	SimStatement.step(self)
 	SimProjects.step(self)
@@ -411,6 +417,8 @@ func end_month() -> Dictionary:
 	SimPolitics.step(self)
 	SimPolitics.check_goals(self)
 	SimCabinet.step(self)
+	SimMemory.step(self)
+	SimLife.step(self)
 	SimRival.step(self)
 	s["stage"] = float(s["stage"]) * 0.82
 	s["report"]["after"] = me().duplicate()
@@ -536,6 +544,8 @@ func continue_as_successor() -> void:
 	me()["approval"] = 49.0
 	me()["stability"] = maxf(float(me()["stability"]), 28.0)
 	s["goals"] = SimPolitics.make_goals(self)
+	for k: String in ["standing", "pledges", "talk", "advised"]: s.erase(k)
+	if s.has("mind"): s["mind"].merge({"deeds": [], "broken": []}, true)   # other countries remember the state, voters and ministers the person
 	_people()   # the next government brings its own ministers, and somebody new wants its job
 	SimDesk.prepare(self)
 

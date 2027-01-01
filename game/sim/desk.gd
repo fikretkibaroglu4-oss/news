@@ -33,7 +33,9 @@ static func prepare(sim: Sim) -> void:
 		if all_true(sim, ev.get("when", []), sim.s["player"]):
 			var vars := cast_for(sim, ev, rels)
 			if not vars.has("none"):
-				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev) * pow(0.4, mini(3, int((sim.s.get("met", {}) as Dictionary).get(eid, [0])[0]))), eid, vars])   # what has been on the desk before gives way to what has not
+				var after := SimMemory.echo(sim, ev)
+				if not after.is_empty(): vars["after"] = [int(after["at"]), after["title"]]
+				pool.append([float(ev.get("weight", 1.0)) * urgency(sim, ev) * (1.0 if after.is_empty() else 1.6) * pow(0.4, mini(3, int((sim.s.get("met", {}) as Dictionary).get(eid, [0])[0]))), eid, vars])   # what has been on the desk before gives way to what has not
 	# Requests interrupt the plan, they are not the plan: about two months in three bring one.
 	var want := 1 if sim.s["month"] == 0 else int(sim.rng.randf() < 0.55) + int(sim.rng.randf() < 0.15)
 	while sim.s["desk"].size() < want and not pool.is_empty():
@@ -42,6 +44,7 @@ static func prepare(sim: Sim) -> void:
 		pool.remove_at(i)
 	sim.s["desk"] = sim.s["desk"].slice(0, 3)
 	sim.s["agenda"] = make_agenda(sim)
+	SimOrders.step(sim)
 
 
 ## Whether a request can be left for a month without harm: only once, and never a threat, a follow-up or a fixed date.
@@ -87,7 +90,7 @@ static func put(sim: Sim, eid: String, vars: Dictionary) -> void:
 	if not vars.has("waited"):
 		var met: Dictionary = sim.s.get_or_add("met", {})
 		met[eid] = [int(met.get(eid, [0])[0]) + 1] + (met.get(eid, [0]) as Array).slice(1)   # [times, month of the last answer, what it was]
-	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": SimText.fill(sim, vars.get("motive", ev.get("why", "")), vars)})
+	sim.s["desk"].append({"uid": "%s@%d" % [eid, int(sim.s["month"])], "id": eid, "vars": vars, "title": SimText.fill(sim, ev["title"], vars), "text": SimText.fill(sim, ev["text"], vars), "why": (SimText.fill(sim, vars.get("motive", ev.get("why", "")), vars) + ("" if not vars.has("after") else " It comes after your decision “%s” in %s." % [vars["after"][1], sim.date_text(int(vars["after"][0]) - int(sim.s["month"]))])).strip_edges()})
 
 
 ## Every reform that fits the country now. The five that matter most come first, no more than two of them from one area.
@@ -147,6 +150,9 @@ static func test(sim: Sim, c: Array, id: String) -> bool:
 		"is": return id in c[1]
 		"bloc": return c[1] in sim.data[id]["blocs"]
 		"region": return sim.data[id]["region"] in c[1]
+		"life":   # what nobody publishes is not taken to be so
+			var x: Variant = SimLife.value(sim, c[1], id)
+			return x != null and (float(x) > float(c[3]) if c[2] == ">" else float(x) < float(c[3]))
 	var v := sim.value(c[0], id)
 	return v < float(c[2]) if c[1] == "<" else v > float(c[2])
 
@@ -170,7 +176,7 @@ static func pair_test(sim: Sim, c: Array, other: String) -> bool:
 		"trades": return sim.trade_share(pid, other) >= float(c[1])
 		"other_flag": return sim.s["flags"].has(String(c[1]) + ":" + other)
 		"is_not": return not (other in c[1])
-		"great_power": return float(sim.s["c"][other]["gdp"]) > 1000.0 and bool(sim.data[other].get("nuclear", false))
+		"great_power": return float(sim.s["c"][other]["gdp"]) > 1000.0 and SimLife.nuclear(sim, other)
 		"would_ask": return other in sim.data[pid]["neighbors"] or (sim.value("income", other) < 15000.0 and float(sim.me()["gdp"]) > float(sim.s["c"][other]["gdp"]) * 0.2)
 		"can_reach":   # a neighbour, or a country the armed forces could really threaten from afar
 			return other in sim.data[pid]["neighbors"] or (float(sim.me()["gdp"]) * float(sim.me()["milex"]) > 1000.0 and sim.military(pid) > sim.military(other) * 0.3)
@@ -233,7 +239,9 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 			"sanctioner": w = 1.0 if sim.sanctions_by(pid, id) == id else 0.0
 			"struck": w = (3.0 if near else 1.0) if sim.s["flags"].has("disaster:" + id) else 0.0
 			"attacked_neighbor": w = 1.0 if near and sim.invaded(id) else 0.0
-		if w > 0.0:
+		if w > 0.0:   # friends who can rely on the player come forward first, and so do those with a grievance
+			if ev["cast"] in ["friend", "power"]: w *= 1.0 + 0.6 * SimMemory.trust(sim, id)
+			elif ev["cast"] in ["rival", "tense_neighbor"]: w *= 1.0 - 0.6 * SimMemory.trust(sim, id)
 			pool.append([w, id])
 	if pool.is_empty():
 		return {"none": true}

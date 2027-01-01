@@ -30,12 +30,43 @@ static func troubles(sim: Sim, id: String) -> Array:
 		[(float(b["stability"]) - 8.0 - float(c["stability"])) * 0.12, "order"]]
 
 
+## Two answers to each kind of trouble. What they do besides is why one fits a country and not its neighbour.
 const REMEDIES := {
-	"prices": [[{"m": "inflation", "shift": -2.0, "for": 14, "lag": 2}, {"m": "growth", "shift": -0.5, "for": 12}], "raises interest rates", "Prices were rising too fast"],
-	"budget": [[{"m": "balance", "shift": 1.4, "for": 24}, {"m": "growth", "shift": -0.5, "for": 12}, {"m": "approval", "now": -3.0}], "cuts public spending", "Its deficit had outgrown its means"],
-	"jobs": [[{"m": "growth", "shift": 0.8, "for": 14, "lag": 2}, {"m": "balance", "shift": -1.0, "for": 14}], "starts a programme for jobs", "Growth had fallen short"],
-	"voters": [[{"m": "approval", "now": 4.0}, {"m": "balance", "shift": -0.9, "for": 12}], "cuts taxes before the election", "The government is behind in the polls"],
-	"order": [[{"m": "stability", "now": 4.0}, {"m": "freedom", "now": -1.5}], "extends police powers", "Unrest had been growing"]}
+	"rates": ["prices", [{"m": "inflation", "shift": -2.0, "for": 14, "lag": 2}, {"m": "growth", "shift": -0.5, "for": 12}], "raises interest rates", "Prices were rising too fast"],
+	"price_relief": ["prices", [{"m": "inflation", "shift": -1.0, "for": 12}, {"m": "balance", "shift": -0.8, "for": 12}, {"m": "approval", "now": 2.0}], "takes taxes off basic goods", "Prices were rising too fast"],
+	"cuts": ["budget", [{"m": "balance", "shift": 1.4, "for": 24}, {"m": "growth", "shift": -0.5, "for": 12}, {"m": "approval", "now": -3.0}], "cuts public spending", "Its deficit had outgrown its means"],
+	"taxes": ["budget", [{"m": "balance", "shift": 1.2, "for": 24}, {"m": "inflation", "shift": 0.5, "for": 12}, {"m": "approval", "now": -2.5}], "raises taxes", "Its deficit had outgrown its means"],
+	"works": ["jobs", [{"m": "growth", "shift": 0.8, "for": 14, "lag": 2}, {"m": "balance", "shift": -1.0, "for": 14}], "starts a programme for jobs", "Growth had fallen short"],
+	"cheap_money": ["jobs", [{"m": "growth", "shift": 0.5, "for": 14, "lag": 2}, {"m": "inflation", "shift": 1.0, "for": 14, "lag": 2}], "lowers interest rates", "Growth had fallen short"],
+	"gift": ["voters", [{"m": "approval", "now": 4.0}, {"m": "balance", "shift": -0.9, "for": 12}], "cuts taxes before the election", "The government is behind in the polls"],
+	"police": ["order", [{"m": "stability", "now": 4.0}, {"m": "freedom", "now": -1.5}], "extends police powers", "Unrest had been growing"],
+	"talks": ["order", [{"m": "stability", "now": 2.5}, {"m": "approval", "now": 1.0}, {"m": "balance", "shift": -0.5, "for": 12}], "offers talks to the protesters", "Unrest had been growing"]}
+## What one unit of each trouble is made of, as in `troubles`.
+const EASES := {"prices": {"inflation": -0.3}, "budget": {"balance": 0.6}, "jobs": {"growth": 0.45, "unemployment": -0.35}, "voters": {"approval": 0.12}, "order": {"stability": 0.12}}
+
+
+## The remedy that eases this country's troubles most, all of them counted. One that was tried last time and did not help gives way to another.
+static func remedy(sim: Sim, id: String, felt: Array) -> String:
+	var last: Array = SimMemory.mind(sim)["gov"].get(id, [])
+	var worst: Array = felt.reduce(func(x: Array, y: Array) -> Array: return y if y[0] > x[0] else x)
+	if float(worst[0]) < 1.0: return ""
+	var best := ""
+	var top := 0.0
+	for r: String in REMEDIES:
+		var how: Array = REMEDIES[r]
+		if how[0] != worst[1]: continue
+		if r in ["rates", "cheap_money"] and not bool(sim.data[id].get("own_money", true)): continue   # who shares a currency does not set its rates
+		var v := 0.0
+		for e: Dictionary in how[1]:
+			for t: Array in felt:
+				var per := float((EASES[t[1]] as Dictionary).get(e["m"], 0.0))
+				v += per * (float(e.get("shift", 0.0)) + float(e.get("now", 0.0))) * clampf(float(t[0]), 0.15, 3.0)
+		if r == "talks" and float(sim.s["c"][id]["freedom"]) < Sim.FREE or r == "police" and float(sim.s["c"][id]["freedom"]) >= 60.0: v *= 0.7   # unfree governments seldom talk, free ones are slow to send the police
+		if not last.is_empty() and last[0] == r and float(worst[0]) > float(last[2]) * 0.9: v *= 0.4
+		if best == "" or v > top:
+			top = v
+			best = r
+	return best
 
 
 static func govern(sim: Sim) -> void:
@@ -43,14 +74,16 @@ static func govern(sim: Sim) -> void:
 	var i := 0
 	for id: String in sim.data:
 		i += 1
-		if (i + month) % TURNS != 0 or id == sim.s["player"]: continue
-		var worst: Array = troubles(sim, id).reduce(func(x: Array, y: Array) -> Array: return y if y[0] > x[0] else x)
-		if float(worst[0]) < 1.0 or sim.s["flags"].has("policy:" + id): continue
-		var how: Array = REMEDIES[worst[1]]
+		if (i + month) % TURNS != 0 or id == sim.s["player"] or sim.s["flags"].has("policy:" + id): continue
+		var felt := troubles(sim, id)
+		var r := remedy(sim, id, felt)
+		if r == "": continue
+		var how: Array = REMEDIES[r]
 		sim.s["flags"]["policy:" + id] = month + 15
-		SimEffects.apply(sim, how[0], id, {}, "Government policy")
+		SimMemory.mind(sim)["gov"][id] = [r, month, snappedf(felt.reduce(func(x: Array, y: Array) -> Array: return y if y[0] > x[0] else x)[0], 0.01)]
+		SimEffects.apply(sim, how[1], id, {}, "Government policy")
 		if float(sim.s["c"][id]["gdp"]) > 1000.0 or id in sim.data[sim.s["player"]]["neighbors"]:
-			SimWorld.report_news(sim, "%s %s." % [sim.country_name(id), how[1]], how[2], [id], 1)
+			SimWorld.report_news(sim, "%s %s." % [sim.country_name(id), how[2]], how[3], [id], 1)
 
 
 # --- Toward the player -------------------------------------------------------
@@ -65,24 +98,27 @@ static func options(sim: Sim, id: String, shield: float) -> Array:
 	var size := float(sim.s["c"][id]["gdp"])
 	var weight := size / maxf(0.01, float(sim.me()["gdp"]))
 	var punishing := sim.sanctions_by(pid, id) == id
+	var trust := SimMemory.trust(sim, id)
 	if punishing and r > -18.0:
 		out.append([0.6 + r * 0.005, "lift", "Relations have improved, and the measures cost both sides"])
 	if r > 25.0 and (sim.s["flags"].has("rescue") or sim.s["flags"].has("disaster:" + pid) or sim.invaded(pid)) and weight > 0.15:
-		out.append([0.35 + r * 0.006, "friend_helps", "{other} is a close partner, and your trouble would reach it too."])
+		out.append([0.35 + r * 0.006 + maxf(0.0, trust) * 0.15, "friend_helps", ("{other} has not forgotten your help. " + SimMemory.quote(sim, SimMemory.recall(sim, id, ["helped"], 72))) if not SimMemory.recall(sim, id, ["helped"], 72).is_empty() else "{other} is a close partner, and your trouble would reach it too."])
 	if r > 15.0 and not sim.has_link("trade", pid, id) and not _same_market(sim, pid, id):
-		out.append([0.22 + minf(0.35, share * 2.0) + r * 0.0035, "trade_offer", "You are one of its important markets." if share > 0.04 else "Relations with {other} are {relation}, and it wants new markets."])
+		out.append([0.22 + minf(0.35, share * 2.0) + r * 0.0035 + trust * 0.12 - (0.3 if not SimMemory.recall(sim, id, ["refused"], 36, "trade_offer").is_empty() else 0.0), "trade_offer", "You are one of its important markets." if share > 0.04 else "Relations with {other} are {relation}, and it wants new markets."])
 	if r > 20.0 and not sim.allied(pid, id):
 		var foe := shared_threat(sim, id)
-		if foe != "": out.append([0.4 + r * 0.004, "pact_offer", "Both of you have reason to fear %s." % sim.country_name(foe)])
-	if r < 0.0 and (near or size > 3000.0) and not sim.data[pid].get("nuclear", false):
+		if foe != "": out.append([0.4 + r * 0.004 + trust * 0.12 - (0.3 if not SimMemory.recall(sim, id, ["refused"], 36, "pact_offer").is_empty() else 0.0), "pact_offer", "Both of you have reason to fear %s." % sim.country_name(foe)])
+	if r < 0.0 and (near or size > 3000.0) and not SimLife.nuclear(sim, pid):
 		var odds := sim.military(id) / maxf(0.001, shield)
-		if odds > 2.0: out.append([0.18 - r * 0.0065 + minf(0.2, odds * 0.01), "demand", "{other} is far stronger than you and your allies, and expects you to give way."])
+		var gave := SimMemory.recall(sim, id, ["yielded"], 72)
+		var stood := SimMemory.recall(sim, id, ["stood"], 48)
+		if odds > 2.0: out.append([0.18 - r * 0.0065 + minf(0.2, odds * 0.01) + (0.1 if not gave.is_empty() else 0.0) - (0.15 if not stood.is_empty() else 0.0), "demand", "You gave way before, and {other} expects it again. " + SimMemory.quote(sim, gave) if not gave.is_empty() else "{other} is far stronger than you and your allies, and expects you to give way."])
 	if r < -22.0 and weight > 0.25 and sim.s.has("rival"):
 		var vote := sim.months_to_election(pid)
 		var soon := vote > 1 and vote <= 12
 		out.append([0.16 - r * 0.004 + (0.25 if soon else 0.0), "foreign_money", "An election is near, and {other} would prefer another government." if soon else "{other} would prefer another government."])
 	if r < -32.0 and not punishing and weight > 0.1:
-		out.append([0.16 - r * 0.005 - share * 3.0 + (0.2 if guilty(sim) else 0.0), "sanction", "It condemns your war" if guilty(sim) else "Relations are hostile, and it trades little with you"])
+		out.append([0.16 - r * 0.005 - share * 3.0 - trust * 0.1 + (0.2 if guilty(sim) else 0.0), "sanction", "It condemns your war" if guilty(sim) else "Relations are hostile, and it trades little with you"])
 	return out
 
 

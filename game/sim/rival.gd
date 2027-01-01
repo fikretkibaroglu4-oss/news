@@ -37,6 +37,8 @@ static func _weak_spot(sim: Sim) -> String:
 	var top := -INF
 	for m: String in ISSUES:
 		var v := (float(b[m]) - float(c[m])) * float(Sim.BETTER[m]) / float(ISSUES[m]) + float(themes.get(m, 0.0)) + (-0.8 if m == me(sim)["issue"] else 0.0)
+		v -= clampf(SimMemory.trend(sim, m), -1.5, 1.5) * 0.5   # what is getting worse will be worse by the next campaign
+		if not SimMemory.broken(sim, m).is_empty(): v += 1.5
 		if m in ["integrity", "freedom", "stability"]: v += (45.0 - float(c[m])) / 40.0
 		if m == "unemployment": v += (float(c[m]) - 8.0) / 10.0
 		if v > top:
@@ -52,9 +54,17 @@ static func _campaign(sim: Sim) -> void:
 	r["since"] = int(sim.s["month"])
 	var lines: Array = sim.content["rivals"]["lines"][r["issue"]]
 	r["said"] = lines[sim.rng.randi() % lines.size()]
+	r["said"] = argument(sim, r["issue"], r["said"])
 	if not r.has("plan") or r["plan"] == "":
 		r["plan"] = choose_plan(sim)
 		r["plan_at"] = int(sim.s["month"]) + 3
+
+
+## The strongest thing that can be said about a figure: a promise not kept, then a decision that made it worse, then the general complaint.
+static func argument(sim: Sim, m: String, general: String) -> String:
+	if not SimMemory.broken(sim, m).is_empty(): return "“The government promised to do better on %s. It did not keep its word.”" % NAMES[m]
+	var d := SimMemory.harm(sim, m)
+	return general if d.is_empty() else "“The government decided this itself in %s: ‘%s’. The figures show the result.”" % [sim.date_text(int(d["at"]) - int(sim.s["month"])), d["title"]]
 
 
 # --- Plans -------------------------------------------------------------------
@@ -81,7 +91,7 @@ static func choose_plan(sim: Sim) -> String:
 	var best := ""
 	var top := -INF
 	for p: String in PLANS:
-		var v := weigh(sim, p) + sim.rng.randf_range(0.0, 1.0) - (2.5 if p == me(sim).get("last", "") else 0.0)
+		var v := weigh(sim, p) + sim.rng.randf_range(0.0, 1.0) - (2.5 if p == me(sim).get("last", "") else 0.0) + 0.8 * float((me(sim).get("learnt", {}) as Dictionary).get(p, 0.0))   # what worked before is tried again
 		if v > top:
 			top = v
 			best = p
@@ -113,6 +123,8 @@ static func carry_out(sim: Sim) -> void:
 	r["last"] = plan
 	var spec: Dictionary = sim.content["rivals"]["plans"][plan]
 	var part: Dictionary = spec["works"] if works(sim, plan) else spec["fails"]
+	var learnt: Dictionary = r.get_or_add("learnt", {})
+	learnt[plan] = clampf(float(learnt.get(plan, 0.0)) * 0.5 + (1.0 if part == spec["works"] else -1.0), -1.5, 1.5)
 	var vars := {"post": wavering(sim)}
 	if plan == "minister" and works(sim, plan): SimCabinet.at(sim, wavering(sim))["loyalty"] = maxf(0.0, float(SimCabinet.at(sim, wavering(sim))["loyalty"]) - 14.0)
 	sim._outcome(SimText.fill(sim, spec["title"], vars), SimText.fill(sim, part["result"], vars), "failed" if part == spec["works"] else "done")

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GODOT = os.environ.get("GODOT") or shutil.which("godot")
 LIMIT = 300
 # Tests that take long enough to deserve a process of their own, slowest first. --fast leaves them out.
-HEAVY = ["every_country_plays_1", "every_country_plays_2", "every_country_plays_3", "every_country_plays_4", "every_measure_works", "all_content_runs", "long_runs_stay_sane", "policies_do_what_they_say", "deficits_have_a_limit", "forecasts_are_as_sure_as_they_say"]
+HEAVY = ["every_country_plays_1", "every_country_plays_2", "every_country_plays_3", "every_country_plays_4", "every_measure_works", "all_content_runs", "long_runs_stay_sane", "policies_do_what_they_say", "deficits_have_a_limit", "forecasts_are_as_sure_as_they_say", "plans_keep_their_word", "advice_fits_every_country", "circumstances_stay_sane"]
 # Share of elections won, in percent, by each way of playing. Outside these the game is broken even if every test passes.
 BALANCE = {"idle": (0, 30), "protest": (0, 30), "random": (15, 60), "approval": (0, 60), "sensible": (60, 97), "delegate": (5, 45), "advised": (40, 88)}
 HALVES = [["FRA", "USA", "BRA", "NGA"], ["DEU", "KEN", "JPN", "IND"]]

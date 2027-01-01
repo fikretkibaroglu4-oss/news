@@ -27,7 +27,7 @@ GitHub runs `--full` on every push. The commands need Godot 4.8 as `godot` on th
 
 ## Balance
 
-`game/tests/balance.gd` plays eight countries, three games each, for five years in five ways. `tools/check.py --full` fails if the share of elections won leaves these limits:
+`game/tests/balance.gd` plays eight countries, three games each, for five years in seven ways. `tools/check.py --full` fails if the share of elections won leaves these limits:
 
 | Way of playing | Allowed | What it guards against |
 |---|---|---|
@@ -36,6 +36,8 @@ GitHub runs `--full` on every push. The commands need Godot 4.8 as `godot` on th
 | `random` | 15 to 60% | choices without weight, or hopeless odds |
 | `approval`, whatever pleases most today | 0 to 60% | popularity without a price |
 | `sensible`, goals and the next vote in mind | 60 to 97% | an unfair game |
+| `delegate`, everything left to the ministers | 5 to 45% | delegation that beats deciding |
+| `advised`, the ministers' proposals taken as they come | 40 to 88% | advice that is useless, or that plays the game |
 
 `-- FRA KEN` plays chosen countries and prints their figures. These players are programs. They show that no simple trick wins. They cannot show that the game is enjoyable: only people can.
 
@@ -47,9 +49,41 @@ GitHub runs `--full` on every push. The commands need Godot 4.8 as `godot` on th
 
 ## The reader of written decisions
 
-`game/app/reader.gd` runs a small network (2.6 MB) that maps a sentence to one of 94 subjects, and rules for direction, size and country. It works without a connection. The simulation only receives the structured decision, so saves and replays do not depend on the network.
+`game/app/reader.gd` runs a small network (3.9 MB with its word list) that finds the subject of a sentence (103 subjects) and the kind of a question (11 kinds). Rules read direction, size, conditions and country. It works without a connection. The simulation only receives the structured decision, so saves and replays do not depend on the network.
 
 To teach it something new: add phrases to `tools/ai/phrases.txt`, run `tools/ai/build.py`, then `tools/check.py screens`. `game/tests/decisions.txt` holds sentences that are **never** trained on. Add a sentence there when the reader gets one wrong, and its like (not itself) to the phrases.
+
+`game/tests/blind.txt` holds 65 orders and 55 questions that nothing was ever tuned for. `tests/blind.gd` measures them. Do not add their like to the phrases: a list that has been tuned for measures nothing.
+
+| Network | Size | Blind orders | Blind questions | Written tests (101, 62, 62, 110) |
+|---|---|---|---|---|
+| before | 1.3 MB | not measured | not measured | 100 of 110 in the last list, 38 of 56 kinds |
+| shipped | 3.9 MB | 53 of 65 | 43 of 55 | 98, 61, 60, 100, kinds 56 of 56 |
+| twice as large, tried and dropped | 8 MB | 56 of 65 | 43 of 55 | 98, 62, 59, 102, kinds 56 of 56 |
+
+The larger one reads three more orders of 120 sentences, which chance alone could explain, so the size was not worth it.
+
+## Advice
+
+`game/data/content/needs.json` holds, for every decision, the problems it answers, and for every problem its signs. A new decision needs an entry there; `tools/lint.py` says so if it is missing. `only` means the decision is for that problem and nothing else, `grave` that it needs a serious one. `tools/data/circumstances.py` downloads the starting figures.
+
+`tests/suites/needs.gd` checks in all 196 countries that nothing is proposed without a reason in the country.
+
+## Online sources
+
+Topics, sources and addresses are data: `game/data/sources.json`. A new topic or a source with a familiar format needs no code. Rules: https only, one host per source, no redirects, no key, nothing sent but country and topic.
+
+A source is asked only if `tested` holds a date. It gets one when `tests/live.gd` has read real figures from it through the game's own code:
+
+`godot --headless --path game -s res://tests/live.gd -- un parline bank`
+
+| Source | State in Alpha 1.0 |
+|---|---|
+| UN Global SDG Database, Inter-Parliamentary Union, World Bank | tested, on |
+| IMF | refuses the game's requests (403), off |
+| WHO, ILO, UNHCR, Eurostat, US Federal Register, US Treasury | could not be reached from where the game is built, untested, off |
+
+Lookups that fail, time out or hold no figure say so and show none. `tests/ui.gd` and `tests/suites/advisor.gd` play these cases without a connection.
 
 ## Order of a change
 

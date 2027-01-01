@@ -11,7 +11,7 @@ var field := TextEdit.new()
 var event: Dictionary           ## the request this answers, or {}
 var _list := UI.vbox(UI.S4)
 
-const EXAMPLES := ["Raise taxes on the largest fortunes, and recruit more nurses", "Promise to lower unemployment", "Why is approval falling?", "How do I lower inflation?"]
+const EXAMPLES := ["Raise taxes on the largest fortunes, and recruit more nurses", "How do I lower inflation without hurting approval?", "Should we cut income tax?", "If unemployment goes above 8 percent, start a jobs programme", "Why is approval falling?"]
 const KEPT := 4         ## texts that can be called up again
 
 
@@ -62,7 +62,9 @@ func _start() -> Control:
 	var list := Rows.group((EXAMPLES if kept.is_empty() else kept).map(func(t: String) -> Control: return Panels._row(app, null, t, null, "chevron-right", func() -> void:
 		field.text = t
 		read())))
-	return UI.vbox(UI.S3, [UI.text("For Example" if kept.is_empty() else "Written Lately", "Headline"), list, UI.text("Your text is read on this computer and is not sent anywhere.", "Callout", "secondary")])
+	var box := UI.vbox(UI.S3, [UI.text("Standing Instructions", "Headline"), instructions(app)]) if not SimOrders.all(app.sim).is_empty() else UI.vbox(UI.S3, [])
+	for k: Control in [UI.text("For Example" if kept.is_empty() else "Written Lately", "Headline"), list, UI.text("Your text is read on this computer and never sent anywhere.", "Callout", "secondary")]: box.add_child(k)
+	return box
 
 
 func read() -> void:
@@ -71,6 +73,12 @@ func read() -> void:
 	var said := field.text.strip_edges()
 	if event.is_empty():
 		text = said
+		if (said.ends_with("?") or said.length() > 90) and is_inside_tree():   # thinking takes a moment: say so first
+			_clear()
+			_list.add_child(UI.text("Working it out.", "Body", "secondary"))
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if not is_inside_tree(): return
 		results = Reader.read(app, said)
 		var kept: Array = app.sim.s.get("said", [])
 		kept.erase(said)
@@ -99,6 +107,9 @@ func _fill() -> void:
 			_list.add_child(_answer_card(r["answer"]))
 			continue
 		var readings: Array = r["readings"]
+		if r.has("when") and r["sure"] and readings[0].has("p"):
+			_list.add_child(_standing(r["when"], readings[0]))
+			continue
 		if r["sure"]:
 			_list.add_child(_card(readings[0], true))
 			if readings.size() > 1:
@@ -113,6 +124,7 @@ func _fill() -> void:
 func _answer_card(a: Dictionary) -> Control:
 	var box := UI.vbox(UI.S3, [UI.text(a["title"], "Title2")])
 	if a["text"] != "": box.add_child(UI.text(a["text"], "Body", "secondary"))
+	for l: String in a.get("lines", []): box.add_child(UI.text(SimText.tidy(l), "Body"))
 	for f: Array in a["facts"]: box.add_child(Rows.fact(f[0], f[1]))
 	if a.has("go"):
 		var b := UI.button(a["go"][0], "Bordered")
@@ -121,10 +133,45 @@ func _answer_card(a: Dictionary) -> Control:
 			else: app.show_view(a["go"][1], a["go"][2]))
 		box.add_child(b)
 	var out := UI.vbox(UI.S3, [Rows.card(box)])
+	var topic := Sources.topic_of(a.get("topic", ""))
+	if Sources.allowed() and topic != "":
+		var way := ""
+		if not (a.get("choices", []) as Array).is_empty() and a["choices"][0].has("p") and a["choices"][0]["p"]["id"] == a["topic"]: way = "up" if a["choices"][0]["p"].get("way", "") == "up" or int(a["choices"][0]["p"].get("by", 0)) > 0 else "down"
+		out.add_child(Rows.card(Sources.Card.new(app, topic, a.get("country", app.sim.s["player"]), way)))
 	if not (a.get("choices", []) as Array).is_empty():
-		out.add_child(UI.text("What would help", "Headline"))
+		out.add_child(UI.text("Decisions", "Headline"))
 		out.add_child(Offices.choices(app, a["choices"]))
+		var open: Array = (a["choices"] as Array).filter(func(x: Dictionary) -> bool: return app.sim.why_not(x["p"]) == "")
+		if a.get("all", false) and open.size() > 1 and open.size() <= app.sim.decisions_left():
+			out.add_child(_take("Add All to This Month’s Plan", func() -> void:
+				for x: Dictionary in open:
+					if app.sim.why_not(x["p"]) == "": app.decide(x["p"])))
 	return out
+
+
+## A decision that waits for its moment.
+func _standing(when: Dictionary, x: Dictionary) -> Control:
+	var g := app.sim
+	var order := {"when": when, "p": x["p"], "title": x["title"], "words": text}
+	var box := UI.vbox(UI.S3, [UI.text("Standing instruction", "Caption", "secondary"), UI.text(x["title"], "Title2"), UI.text("%s, this goes into that month’s plan. You can take it back then." % SimOrders.said(g, when), "Body"), Panels.expected(g, x["effects"], x.get("other", ""), SimCabinet.spread(g, x["area"]) if x.has("area") else [])])
+	if SimOrders.met(g, when): box.add_child(UI.text("This is already the case, so it would be planned for next month.", "Callout", "secondary"))
+	box.add_child(_take("Keep as Instruction", func() -> void:
+		SimOrders.add(g, order)
+		app.say("Instruction kept: %s." % x["title"])
+		_fill(), SimOrders.why_not(g, order)))
+	return Rows.card(box)
+
+
+## The instructions that stand, each with a way to drop it.
+static func instructions(main: Main) -> Control:
+	return Rows.group(range(SimOrders.all(main.sim).size()).map(func(n: int) -> Control:
+		var o: Dictionary = SimOrders.all(main.sim)[n]
+		var row := Panels._row(main, null, o["title"], UI.text(SimOrders.said(main.sim, o["when"]), "Callout", "secondary"), "x", func() -> void:
+			SimOrders.drop(main.sim, n)
+			main._keep_scroll())
+		row.accessibility_name = "%s. Press to drop this instruction." % o["title"]
+		row.tooltip_text = "Drop this instruction"
+		return row))
 
 
 ## Another reading of the same words. A press puts it first.

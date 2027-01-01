@@ -19,6 +19,8 @@ func _play_group(group: int) -> void:
 	var d := CountryData.load_file()
 	var content := d.content()
 	var n := -1
+	var all_quiet := 0
+	var played := 0
 	for id: String in d.countries:
 		n += 1
 		if n % 4 != group:
@@ -40,7 +42,11 @@ func _play_group(group: int) -> void:
 				ok(is_finite(float(g.me()[m])), "%s %s stays a number" % [id, m])
 			if not g.s["over"].is_empty():
 				g.continue_as_successor()
-		ok(quiet >= 2 and quiet <= 17, "%s: requests interrupt the plan without filling it (%d quiet months of 24)" % [id, quiet])
+		all_quiet += quiet
+		played += 1
+		ok(quiet >= 1 and quiet <= 18, "%s: some months are quiet, some are not (%d quiet of 24)" % [id, quiet])
+	var mean := float(all_quiet) / played
+	ok(mean >= 5.0 and mean <= 12.0, "requests interrupt the plan without filling it: %.1f quiet months of 24 on average" % mean)
 
 
 ## An event never names a partner for whom it makes no sense.

@@ -77,3 +77,12 @@ One line each, newest last. "Why" in brackets.
 73. Ports stand only in cities with a port: Natural Earth's list, or the country's main port named by hand.
 74. Tabular figures are off: in Inter they also widen every comma, full stop and hyphen in running text.
 75. One command checks everything (`tools/check.py`), and GitHub runs it on every push. The balance of the game has limits that fail the build like any other test.
+76. Money is shown in US dollars, or in euros, yen, pounds or yuan at the average rates of 2025. The simulation counts in dollars.
+77. The advisor reasons with the game's own country model instead of a larger language model: its numbers are then the game's numbers, and the same question gets the same answer.
+78. Player feedback: the advisor proposed talks with armed groups in Germany because they raise stability. Every decision now names the problems it answers, and advice has to fit the country. A general rule, no exceptions by country.
+79. Living circumstances start from published figures and then belong to the game. Missing figures stay missing: unknown is not none.
+80. Talks with armed groups, or a campaign against them, need armed groups. Interest rates need a currency of one's own.
+81. Online mode looks up context for advice. It is off by default, read-only, limited to listed official sources, and never changes the game.
+82. A source that was never reached by the game itself stays in the list, switched off.
+83. Delegation is a convenience: ministers achieve less than the player's own decisions, and the balance test keeps it that way.
+84. An AI twice the size read sentences no better beyond chance and was dropped.

@@ -23,7 +23,7 @@ func _init() -> void:
 			if wanted.has("--list"):
 				print("TEST %s %s" % [suite, n.trim_prefix("test_")])
 				continue
-			if not (wanted.is_empty() or wanted.has(suite) or Array(wanted).any(func(w: String) -> bool: return w in n)):
+			if not (wanted.is_empty() or wanted.has(suite) or Array(wanted).any(func(w: String) -> bool: return w == n if w.begins_with("test_") else w in n)):
 				continue
 			var t: TestCase = script.new()
 			t.label = n

@@ -52,7 +52,7 @@ static func old_quarrels(sim: Sim) -> void:
 			continue
 		if not sim.data.has(t["a"]) or not sim.data.has(t["b"]) or sim.s["player"] in [t["a"], t["b"]] or t["b"] in sim.at_war(t["a"]):
 			continue
-		if sim.s["wars"].size() >= 4 or not t["b"] in sim.data[t["a"]]["neighbors"] or (sim.data[t["a"]].get("nuclear", false) and sim.data[t["b"]].get("nuclear", false)):
+		if sim.s["wars"].size() >= 4 or not t["b"] in sim.data[t["a"]]["neighbors"] or (SimLife.nuclear(sim, t["a"]) and SimLife.nuclear(sim, t["b"])):
 			continue
 		if float(sim.s["c"][t["a"]]["milex"]) < 0.1 or float(sim.s["c"][t["b"]]["milex"]) < 0.1 or deterred(sim, t["a"], t["b"]):
 			continue
@@ -105,7 +105,7 @@ static func foreign_moves(sim: Sim) -> void:
 
 
 static func deterred(sim: Sim, a: String, b: String) -> bool:
-	if sim.military(a) < sim.military(b) * 0.8 or sim.data[b].get("nuclear", false) or float(sim.s["c"][a]["pop"]) < float(sim.s["c"][b]["pop"]) * 0.1:
+	if sim.military(a) < sim.military(b) * 0.8 or SimLife.nuclear(sim, b) or float(sim.s["c"][a]["pop"]) < float(sim.s["c"][b]["pop"]) * 0.1:
 		return true
 	var shield := sim.military(b)
 	for id: String in sim.data:

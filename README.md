@@ -2,7 +2,7 @@
 
 A political world simulator for Windows, macOS and Linux, built with Godot 4.8. Govern one of 196 countries from
 1 January 2026, one month at a time: taxes and services, reforms, ministers, building projects, diplomacy and war, with an opponent who wants the office.
-Decisions can also be written in plain English. A small model inside the game reads them on your computer. It runs offline. Everything after that date is simulated and predicts nothing.
+Decisions can also be written in plain English. A small model inside the game reads them on your computer, and an advisor answers questions by trying decisions out in a copy of your country. Both run offline. An optional online mode, off by default, sets published figures of the United Nations, the Inter-Parliamentary Union and the World Bank beside an answer. It sends a country and a topic, never what you write, and changes nothing in the game. Everything after that date is simulated and predicts nothing.
 
 - `game/` the Godot project: `sim` (rules, no UI), `ui` (components and map), `app` (screens), `data`, `tests`
 - `tools/` scripts that download the sources and build `game/data`: `tools/data/fetch.py`, `tools/map/build.sh`, `tools/map/flags.sh`, `python3 -I tools/data/build.py`
@@ -15,7 +15,7 @@ The Mac build is not notarised and the Windows build is not signed, because both
 
 ## Sources and licences
 
-World Bank (WDI, WGI, country list), IMF World Economic Outlook October 2026, UN National Accounts, UN Protocol, IPU Parline, SIPRI, Wikidata, CIA World Factbook, UN General Assembly votes (Bailey, Strezhnev and Voeten), Natural Earth.
+World Bank (WDI, WGI, country list), UN Global SDG Database, IMF World Economic Outlook October 2026, UN National Accounts, UN Protocol, IPU Parline, SIPRI, Wikidata, CIA World Factbook, UN General Assembly votes (Bailey, Strezhnev and Voeten), Natural Earth.
 Every figure in the game shows its source, date and whether it is verified or estimated. Where no office publishes one, the game says that the estimate is its own.
 
 IPU Parline data is licensed CC BY-NC-SA 4.0, which excludes commercial use. Election dates, term lengths and part of the parliament data come from it.
