@@ -12,7 +12,8 @@ func shot(n: String) -> void:
 	root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
 func _go() -> void:
 	root.size = Vector2i(1000, 640)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Main.AUTOSAVE))
+	GameFiles.autosave_path = "user://saves/test_shots_edge.statecraft"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameFiles.autosave_path))
 	var m: Main = load("res://app/main.tscn").instantiate()
 	root.add_child(m)
 	Prefs.values["appearance"] = "light"

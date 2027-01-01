@@ -2,7 +2,6 @@ class_name Main
 extends Control
 ## Window, navigation and commands. Owns the simulation and decides what each panel shows.
 
-const AUTOSAVE := "user://saves/autosave.statecraft"
 const SIDEBAR_W := 208.0
 const PANEL_W := 372.0
 ## Shown and named on the map, but nobody governs them.
@@ -10,7 +9,6 @@ const REGIONS := {"ATA": "Antarctica"}
 const GAP := 8.0
 const PAD := 16.0
 const PILL := 44.0
-const MAP_MODES := ["Map", "Relations", "Growth", "Stability"]
 
 ## Tests inject synthetic countries here; the game itself never sets it.
 static var injected: Dictionary = {}
@@ -42,11 +40,9 @@ var _close: Button
 var _dots := Rows.Dots.new()
 var _find: Button
 var _legend: Glass
-var _more: PopupMenu
 var _sheet: Control
 var _slide: Dictionary = {}
-var _mac := OS.get_name() == "macOS"
-var _commands: Dictionary = {}
+var commands: Commands
 
 
 func _ready() -> void:
@@ -93,7 +89,7 @@ func _restyle() -> void:
 	get_window().content_scale_factor = _scale()
 	get_window().min_size = Vector2i(Vector2(1000, 640) * _scale())
 	if map:
-		paint_map()
+		MapModes.paint(self)
 		refresh()
 
 
@@ -103,7 +99,7 @@ func _build() -> void:
 	map = MapView.new()
 	map.names = names.merged(REGIONS)
 	map.set_anchors_preset(PRESET_FULL_RECT)
-	map.legend_word = _map_word
+	map.legend_word = func(id: String) -> String: return MapModes.word(self, id)
 	map.country_pressed.connect(open_country)
 	map.empty_pressed.connect(func() -> void:
 		map.grab_focus(true)
@@ -160,7 +156,7 @@ func _build() -> void:
 	_search.visible = false
 	_find = _round("search", "Find Country", "find")
 	var more := _round("ellipsis", "More", "")
-	more.pressed.connect(func() -> void: _popup_more(more))
+	more.pressed.connect(func() -> void: commands.popup(more))
 	_end = UI.button("End Month", "Prominent")
 	_end.custom_minimum_size.y = 36
 	_end.pressed.connect(func() -> void: run("end_month"))
@@ -171,12 +167,12 @@ func _build() -> void:
 	var layers := _round("layers", "Map Mode", "")
 	_modes = PopupMenu.new()
 	_modes.transparent_bg = true
-	for m: String in MAP_MODES:
+	for m: String in MapModes.NAMES:
 		_modes.add_radio_check_item(m)
 	_modes.id_pressed.connect(func(i: int) -> void: set_map_mode(i))
 	add_child(_modes)
 	layers.pressed.connect(func() -> void:
-		for i in MAP_MODES.size():
+		for i in MapModes.NAMES.size():
 			_modes.set_item_checked(i, i == map_mode)
 		_modes.reset_size()
 		var at := layers.get_screen_position() * 1.0
@@ -193,7 +189,7 @@ func _build() -> void:
 	_legend = Glass.new(0, 18)
 	add_child(_legend)
 	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, 0, 0), 0.34)}
-	_make_commands()
+	commands = Commands.new(self)
 	resized.connect(func() -> void:
 		set_process(true)
 		_layout())
@@ -210,8 +206,8 @@ func _round(icon: String, hint: String, command: String) -> Button:
 
 func set_map_mode(i: int) -> void:
 	map_mode = i
-	paint_map()
-	_fill_legend()
+	MapModes.paint(self)
+	MapModes.fill_legend(self, _legend)
 	_layout()
 
 
@@ -248,7 +244,7 @@ func _layout() -> void:
 	_sidebar.size.y = _side_list.get_combined_minimum_size().y + 24.0
 	var left := PAD + (SIDEBAR_W + PAD) * s
 	# Keep clear of the Mac window buttons.
-	var buttons := 76.0 if _mac and left < 76.0 and get_window().mode != Window.MODE_FULLSCREEN else 0.0
+	var buttons := 76.0 if commands.mac and left < 76.0 and get_window().mode != Window.MODE_FULLSCREEN else 0.0
 	_title_bar.visible = not start
 	_title_bar.reset_size()
 	_title_bar.position = Vector2(left + buttons, PAD)
@@ -313,10 +309,10 @@ func show_view(v: String, id := "") -> void:
 
 
 func refresh() -> void:
-	paint_map()
+	MapModes.paint(self)
 	_fill_sidebar()
 	_fill_toolbar()
-	_fill_legend()
+	MapModes.fill_legend(self, _legend)
 	var c: Control
 	match view:
 		"start": c = StartPanel.new(self)
@@ -438,64 +434,6 @@ func _arrow(d: float, good: int) -> Glyph:
 	return UI.glyph("arrow-up-right" if d > 0 else "arrow-down-right", 12, "secondary" if good == 0 else ("good" if (d > 0) == (good > 0) else "bad"))
 
 
-# --- Map colours -----------------------------------------------------------
-
-func _map_value(id: String) -> float:
-	match map_mode:
-		1: return sim.rel(sim.s["player"], id) / 70.0
-		2: return (float(sim.s["c"][id]["growth"]) - 2.0) / 5.0
-	return (float(sim.s["c"][id]["stability"]) - 50.0) / 45.0
-
-
-func _map_word(id: String) -> String:
-	if REGIONS.has(id):
-		return "Not playable"
-	if view == "start" or sim.s.is_empty():
-		return ""
-	match map_mode:
-		0, 1: return "Your country" if id == sim.s["player"] else sim.relation_word(sim.rel(sim.s["player"], id))
-		2: return "Growth " + Fmt.metric("growth", sim.s["c"][id]["growth"])
-	return "Stability " + Fmt.metric("stability", sim.s["c"][id]["stability"])
-
-
-func paint_map() -> void:
-	var out := {}
-	for id: String in names:
-		if view == "start":
-			break
-		if map_mode == 0 or (id == sim.s["player"] and map_mode == 1):
-			if id == sim.s["player"]:
-				out[id] = Color(UI.c("accent"), 0.2 if map_mode == 0 else 0.7)
-			continue
-		var v := clampf(_map_value(id), -1.0, 1.0)
-		out[id] = Color(UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.8)), 0.8)
-	map.paint(out)
-	if view != "start":
-		map.set_home(sim.s["player"])
-		map.wars = (sim.s["wars"] as Array).map(func(w: Dictionary) -> Array: return [w["a"], w["b"]])
-
-
-func _fill_legend() -> void:
-	for k in _legend.get_children():
-		_legend.remove_child(k)
-		k.queue_free()
-	if view == "start" or map_mode == 0:
-		return
-	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"]][map_mode - 1]
-	_legend.add_child(UI.pad(UI.hbox(UI.S2, [UI.text(MAP_MODES[map_mode], "Headline", "label", false), UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 14, 8, 14, 8))
-
-
-class Ramp extends Control:
-	func _init() -> void:
-		custom_minimum_size = Vector2(88, 8)
-		size_flags_vertical = SIZE_SHRINK_CENTER
-		mouse_filter = MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		for i in 7:
-			var v := (i - 3) / 3.0
-			draw_rect(Rect2(i * size.x / 7.0, 0, size.x / 7.0 - 1, size.y), UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.8)))
-
-
 # --- Decisions -------------------------------------------------------------
 
 func decision_index(kind: String, id: String, target := "") -> int:
@@ -553,64 +491,8 @@ func say(t: String) -> void:
 	_title.accessibility_description = t
 
 
-# --- Commands --------------------------------------------------------------
-
-func _make_commands() -> void:
-	# id: [title, key, needs a game]
-	var alt_toggle: int = KEY_S | KEY_MASK_CTRL | KEY_MASK_META if _mac else KEY_B | KEY_MASK_CTRL
-	_commands = {
-		"new": ["New Game…", KEY_N | KEY_MASK_CMD_OR_CTRL, true], "open": ["Open…", KEY_O | KEY_MASK_CMD_OR_CTRL, false], "save": ["Save As…", KEY_S | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
-		"undo": ["Undo Decision", KEY_Z | KEY_MASK_CMD_OR_CTRL, true], "end_month": ["End Month", KEY_ENTER | KEY_MASK_CMD_OR_CTRL, true], "find": ["Find Country…", KEY_F | KEY_MASK_CMD_OR_CTRL, true],
-		"briefing": ["Briefing", KEY_1 | KEY_MASK_CMD_OR_CTRL, true], "economy": ["Economy", KEY_2 | KEY_MASK_CMD_OR_CTRL, true], "politics": ["Politics", KEY_3 | KEY_MASK_CMD_OR_CTRL, true],
-		"security": ["Security", KEY_4 | KEY_MASK_CMD_OR_CTRL, true], "diplomacy": ["Diplomacy", KEY_5 | KEY_MASK_CMD_OR_CTRL, true],
-		"sidebar": ["Show or Hide Sidebar", alt_toggle, true], "inspector": ["Show or Hide Inspector", KEY_I | KEY_MASK_CMD_OR_CTRL | KEY_MASK_ALT, true],
-		"zoom_in": ["Zoom In", KEY_EQUAL | KEY_MASK_CMD_OR_CTRL, false], "zoom_out": ["Zoom Out", KEY_MINUS | KEY_MASK_CMD_OR_CTRL, false], "world": ["Show Whole World", KEY_0 | KEY_MASK_CMD_OR_CTRL, false],
-		"home": ["Show Your Country", KEY_H | KEY_MASK_CMD_OR_CTRL | KEY_MASK_SHIFT, true],
-		"fullscreen": ["Full Screen", KEY_F | KEY_MASK_CTRL | KEY_MASK_META if _mac else KEY_F11, false], "settings": ["Settings…", KEY_COMMA | KEY_MASK_CMD_OR_CTRL, false],
-		"about": ["Sources and Licences", 0, false], "quit": ["Quit Statecraft" if _mac else "Exit", KEY_Q | KEY_MASK_CMD_OR_CTRL, false],
-	}
-	var layout := {"Game": ["new", "open", "save", "", "end_month", "undo", "", "settings", "about", "", "quit"], "View": ["sidebar", "inspector", "", "zoom_in", "zoom_out", "world", "home", "", "fullscreen"], "Go": ["find", "", "briefing", "economy", "politics", "security", "diplomacy"]}
-	if NativeMenu.has_feature(NativeMenu.FEATURE_GLOBAL_MENU):
-		var bar := MenuBar.new()
-		for title: String in layout:
-			bar.add_child(_menu(title, layout[title]))
-		add_child(bar)
-	_more = _menu("More", layout["Go"].slice(2) + [""] + layout["Game"] + [""] + layout["View"])
-	add_child(_more)
-
-
-func _menu(title: String, items: Array) -> PopupMenu:
-	var m := PopupMenu.new()
-	m.name = title
-	m.transparent_bg = true
-	for id: String in items:
-		if id == "":
-			m.add_separator()
-		else:
-			m.add_item(_commands[id][0], _commands.keys().find(id), _commands[id][1])
-	m.id_pressed.connect(func(i: int) -> void: run(_commands.keys()[i]))
-	return m
-
-
-func _popup_more(from: Control) -> void:
-	for i in _more.item_count:
-		if not _more.is_item_separator(i):
-			_more.set_item_disabled(i, not _can(_commands.keys()[_more.get_item_id(i)]))
-	var at := from.get_screen_position() + Vector2(from.size.x, from.size.y + 10) * get_window().content_scale_factor
-	_more.reset_size()
-	_more.popup(Rect2i(Vector2i(at) - Vector2i(_more.size.x, 0), Vector2i.ZERO))
-
-
-func _can(id: String) -> bool:
-	if _sheet and id not in ["quit", "fullscreen"]:
-		return false
-	if view == "start" and _commands[id][2]:
-		return false
-	return not (id == "undo" and sim.s["chosen"].is_empty())
-
-
 func _shortcut_input(e: InputEvent) -> void:
-	if not (e is InputEventKey) or not e.pressed or e.echo or _commands.is_empty():
+	if not (e is InputEventKey) or not e.pressed or e.echo or commands == null:
 		return
 	var k := e as InputEventKey
 	if k.keycode == KEY_ESCAPE:
@@ -619,19 +501,14 @@ func _shortcut_input(e: InputEvent) -> void:
 		elif view != "start" and _slide["insp"].target.x > 0.5: run("inspector")
 		get_viewport().set_input_as_handled()
 		return
-	var code := k.get_keycode_with_modifiers()
-	for id: String in _commands:
-		var want: int = _commands[id][1]
-		if want & KEY_MASK_CMD_OR_CTRL:
-			want = (want & ~KEY_MASK_CMD_OR_CTRL) | (KEY_MASK_META if _mac else KEY_MASK_CTRL)
-		if want != 0 and code == want and _can(id):
-			get_viewport().set_input_as_handled()
-			run(id)
-			return
+	var id := commands.for_key(k)
+	if id != "":
+		get_viewport().set_input_as_handled()
+		run(id)
 
 
 func run(id: String) -> void:
-	if not _can(id):
+	if not commands.can(id):
 		return
 	match id:
 		"end_month": end_month()
@@ -639,8 +516,8 @@ func run(id: String) -> void:
 		"new": sheet("Start a new game?", "Your current game stays in the autosave until the new one begins.", [["Cancel", "Bordered", close_sheet], ["New Game", "Prominent", func() -> void:
 			close_sheet()
 			show_view("start")]])
-		"open": _file_dialog(false)
-		"save": _file_dialog(true)
+		"open": GameFiles.choose(self, false)
+		"save": GameFiles.choose(self, true)
 		"find":
 			_search.visible = true
 			_find.visible = false
@@ -668,7 +545,7 @@ func run(id: String) -> void:
 func start_game(id: String, seed_value := -1) -> void:
 	sim.new_game(id, seed_value if seed_value >= 0 else randi())
 	map_mode = 0
-	_autosave()
+	GameFiles.autosave(self)
 	map.focus_country(id)
 	show_view("briefing")
 
@@ -678,51 +555,11 @@ func end_month() -> void:
 		Sheets.over(self)
 		return
 	sim.end_month()
-	_autosave()
+	GameFiles.autosave(self)
 	show_view("briefing")
 	say("%s. Briefing ready." % sim.date_text())
 	if not sim.s["over"].is_empty():
 		Sheets.over(self)
-
-
-func resume(path: String) -> void:
-	var got := Saves.read(path)
-	if got.has("error"):
-		sheet("This game can’t be opened", got["error"], [["OK", "Prominent", close_sheet]])
-		return
-	sim.restore(got["state"])
-	map.focus_country(sim.s["player"])
-	show_view("briefing")
-	if not sim.s["over"].is_empty():
-		Sheets.over(self)
-
-
-func _meta() -> Dictionary:
-	return {"country": names[sim.s["player"]], "date": sim.date_text(), "saved": Time.get_datetime_string_from_system()}
-
-
-func _autosave() -> void:
-	var err := Saves.write(AUTOSAVE, sim.snapshot(), _meta())
-	if err != OK:
-		sheet("The game could not be saved", "%s. Check that there is free disk space." % error_string(err), [["OK", "Prominent", close_sheet]])
-
-
-func _file_dialog(saving: bool) -> void:
-	var done := func(ok: bool, paths: PackedStringArray, _f: int) -> void:
-		if not ok or paths.is_empty():
-			return
-		if saving:
-			var p := paths[0] if paths[0].ends_with(".statecraft") else paths[0] + ".statecraft"
-			var err := Saves.write(p, sim.snapshot(), _meta())
-			if err != OK:
-				sheet("The game could not be saved", error_string(err), [["OK", "Prominent", close_sheet]])
-		else:
-			resume(paths[0])
-	var file := "%s %s.statecraft" % [names[sim.s["player"]], sim.date_text()] if saving else ""
-	var mode := DisplayServer.FILE_DIALOG_MODE_SAVE_FILE if saving else DisplayServer.FILE_DIALOG_MODE_OPEN_FILE
-	var err := DisplayServer.file_dialog_show("Save Game" if saving else "Open Game", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), file, false, mode, ["*.statecraft;Statecraft Game"], done)
-	if err != OK:
-		sheet("No file chooser available", "This system offers no file chooser. Your game is saved automatically each month.", [["OK", "Prominent", close_sheet]])
 
 
 func _notification(what: int) -> void:
@@ -734,31 +571,14 @@ func _quit() -> void:
 	var w := get_window()
 	Prefs.put("window", [w.mode == Window.MODE_MAXIMIZED, w.size, w.position])
 	if map and view != "start" and not sim.s.is_empty():
-		_autosave()
+		GameFiles.autosave(self)
 	get_tree().quit()
 
 
 # --- Search ----------------------------------------------------------------
 
 func matches(q: String, limit: int) -> Array:
-	var t := _plain(q.strip_edges())
-	var hits := []
-	for id: String in names:
-		var n := _plain(names[id])
-		var extra := _plain("%s %s %s" % [sim.data[id]["capital"], sim.data[id].get("official", ""), id])
-		var score := 0 if n.begins_with(t) else (1 if (" " + n).contains(" " + t) else (2 if n.contains(t) else (3 if extra.contains(t) else -1)))
-		if score >= 0:
-			hits.append([score, names[id], id])
-	hits.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1].naturalnocasecmp_to(b[1]) < 0))
-	return hits.slice(0, limit).map(func(h: Array) -> String: return h[2])
-
-
-static func _plain(t: String) -> String:
-	var out := t.to_lower()
-	for pair: Array in [["áàâãäå", "a"], ["éèêë", "e"], ["íìîï", "i"], ["óòôõöø", "o"], ["úùûü", "u"], ["ç", "c"], ["ñ", "n"], ["ş", "s"], ["’'-.", " "]]:
-		for ch: String in pair[0]:
-			out = out.replace(ch, pair[1])
-	return out
+	return CountrySearch.matches(names, sim.data, q, limit)
 
 
 func _refresh_results() -> void:
@@ -780,6 +600,10 @@ func _refresh_results() -> void:
 
 
 func _search_key(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel"):   # the field would use up the first Esc to stop editing
+		_end_search()
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("ui_down") and _result_list.get_child_count() > 0:
 		(_result_list.get_child(0) as Control).grab_focus()
 		_search.accept_event()
@@ -813,49 +637,22 @@ func _hide_search() -> void:
 
 # --- Sheets ----------------------------------------------------------------
 
-## Modal card with a message, optional content and buttons: [[title, kind, action], ...].
 func sheet(title: String, message: String, buttons: Array, body: Control = null, width := 400.0) -> void:
-	if _sheet:
-		close_sheet()
-	_sheet = Control.new()
-	_sheet.size = size
-	_sheet.accessibility_name = title
-	var dim := ColorRect.new()
-	dim.color = UI.c("dim")
-	dim.set_anchors_preset(PRESET_FULL_RECT)
-	_sheet.add_child(dim)
-	var mid := CenterContainer.new()
-	mid.set_anchors_preset(PRESET_FULL_RECT)
-	var copy := BackBufferCopy.new()
-	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
-	_sheet.add_child(copy)
-	var card := Glass.new(0, 22)
-	card.custom_minimum_size.x = width
-	var content := UI.vbox(UI.S3, [UI.text(title, "Title2")])
-	if message != "":
-		content.add_child(UI.text(message, "Body", "secondary"))
-	if body:
-		content.add_child(body)
-	var row := UI.hbox(UI.S2)
-	row.alignment = BoxContainer.ALIGNMENT_END
-	var main_button: Button
-	for spec: Array in buttons:
-		var b := UI.button(spec[0], spec[1])
-		b.pressed.connect(spec[2])
-		row.add_child(b)
-		if main_button == null or spec[1] == "Prominent":
-			main_button = b
-	content.add_child(UI.pad(row, 0, UI.S2, 0, 0))
-	card.add_child(UI.pad(content, 24, 24, 24, 20))
-	mid.add_child(card)
-	_sheet.add_child(mid)
+	close_sheet()
+	_background_focus(false)
+	_sheet = ModalCard.new(title, message, buttons, body, width)
 	add_child(_sheet)
+	_sheet.size = size
+
+
+func has_sheet() -> bool:
+	return _sheet != null
+
+
+## While a sheet is open, the keyboard stays inside it.
+func _background_focus(on: bool) -> void:
 	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _pad, _legend, _results]:
-		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
-	main_button.grab_focus()
-	if not UI.reduce_motion:
-		_sheet.modulate.a = 0.0
-		create_tween().tween_property(_sheet, "modulate:a", 1.0, 0.14)
+		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if on else Control.FOCUS_BEHAVIOR_DISABLED
 
 
 func close_sheet() -> void:
@@ -863,8 +660,7 @@ func close_sheet() -> void:
 		return
 	_sheet.queue_free()
 	_sheet = null
-	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _pad, _legend, _results]:
-		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	_background_focus(true)
 	map.grab_focus(true)
 
 

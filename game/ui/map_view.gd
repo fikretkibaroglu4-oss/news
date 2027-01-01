@@ -215,7 +215,9 @@ func focus_country(id: String) -> void:
 
 
 func show_world() -> void:
-	_go(Vector2(0, -40), _min_zoom() * 1.02)
+	# The land is larger than the space beside the card: the Pacific may run under it, New Zealand stays in view.
+	var z := maxf(_min_zoom(), minf((size.x - insets.position.x * 0.45) / 3330.0, size.y / 1500.0))
+	_go(Vector2(1560.0 - (size.x - _view_center().x - 56.0) / z, -40), z)
 
 
 func zoom_by(f: float, at := Vector2.INF) -> void:
@@ -341,15 +343,17 @@ func _draw_overlay() -> void:
 			continue
 		var r := float(l[2]) * z
 		var dot := r < 2.6
-		if dot and (z > 0.9 or id == home or id == selected):
-			_pin(at, _colors.get(id, Color.TRANSPARENT))
 		if (id == home or id == selected) and r < 9.0:
 			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
 		var fs := clampi(int(9.0 + r * 0.13), 11, 17)
 		var w := _width(font, names[id], fs)
 		if not (r * 3.0 > w or id == selected or id == home or id == hovered or z > (3.4 if dot else 2.2)):
 			continue
-		_label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, UI.c("accent_text" if id == home or id == selected else "map_text"), used, id == selected or id == home)
+		# On a strongly tinted country the plain label colour stays readable, the accent would not.
+		var tinted: bool = (_colors.get(id, Color.TRANSPARENT) as Color).a > 0.5
+		var color := UI.c("accent_text" if (id == home or id == selected) and not tinted else "map_text")
+		if _label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, color, used, id == selected or id == home) and dot:
+			_pin(at, _colors.get(id, Color.TRANSPARENT))
 	# Capitals appear once their country has room for a second name.
 	var small := UI.font(500)
 	for id: String in order:

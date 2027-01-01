@@ -53,5 +53,5 @@ static func over(app: Main) -> void:
 		app.show_view("start")], ["Continue as Successor", "Prominent", func() -> void:
 		app.close_sheet()
 		g.continue_as_successor()
-		app._autosave()
+		GameFiles.autosave(app)
 		app.show_view("briefing")]], Rows.card(box), 440)

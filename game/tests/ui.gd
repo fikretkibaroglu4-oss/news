@@ -1,0 +1,120 @@
+extends SceneTree
+## Drives the real screens without a display: every view, command and sheet, the keyboard, and the names a screen reader gets.
+var fails := 0
+var checks := 0
+var errors: Object = load("res://tests/errors.gd").new()
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("  ✗ ui: ", what)
+
+
+func _init() -> void:
+	OS.add_logger(errors)
+	_go.call_deferred()
+
+
+func press(code: Key, ctrl := false) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		e.ctrl_pressed = ctrl
+		root.push_input(e)
+	await process_frame
+
+
+func controls(n: Node, out: Array) -> Array:
+	if n is Control and not (n as Control).visible:
+		return out
+	if n is BaseButton or n is LineEdit:
+		out.append(n)
+	for k in n.get_children():
+		controls(k, out)
+	return out
+
+
+func check_screen(m: Main, where: String) -> void:
+	await process_frame
+	for c: Control in controls(m, []):
+		var said: String = c.accessibility_name if c.accessibility_name != "" else (c.text if "text" in c else "")
+		ok(said != "", "%s: %s has a name for screen readers" % [where, c])
+		ok(c.focus_mode != Control.FOCUS_NONE, "%s: “%s” can be reached by keyboard" % [where, said])
+
+
+func _go() -> void:
+	root.size = Vector2i(1440, 900)
+	GameFiles.autosave_path = "user://saves/test_ui.statecraft"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameFiles.autosave_path))
+	var m: Main = load("res://app/main.tscn").instantiate()
+	root.add_child(m)
+	await check_screen(m, "start")
+	ok(m.matches("cote d ivoire", 1) == ["CIV"] and m.matches("turkiye", 1) == ["TUR"], "search ignores accents")
+	for id: String in ["FRA", "TUV", "UKR", "PRK", "USA"]:
+		m.start_game(id, 4)
+		await check_screen(m, id + " briefing")
+		for v: Array in [["area", "economy"], ["area", "politics"], ["area", "security"], ["diplomacy", ""], ["proposals", ""]]:
+			m.show_view(v[0], v[1])
+			await check_screen(m, "%s %s %s" % [id, v[0], v[1]])
+		m.show_view("event", m.sim.s["desk"][0]["uid"])
+		await check_screen(m, id + " event")
+		m.show_view("policy", m.sim.s["agenda"][0])
+		await check_screen(m, id + " policy")
+		for other: String in ["RUS", "DEU", "KEN"]:
+			m.open_country(other)
+			await check_screen(m, "%s looks at %s" % [id, other])
+	m.start_game("FRA", 4)
+	# Keyboard only: decide, undo, search, end the month.
+	m.decide_event(m.sim.s["desk"][0], 0, "First")
+	ok(m.sim.decisions_left() == 2, "a decision is taken")
+	await press(KEY_Z, true)
+	ok(m.sim.decisions_left() == 3, "Ctrl+Z takes it back")
+	await press(KEY_2, true)
+	ok(m.view == "area", "Ctrl+2 opens Economy")
+	await press(KEY_F, true)
+	ok(m._search.visible, "Ctrl+F opens search")
+	await press(KEY_ESCAPE)
+	ok(not m._search.visible, "Esc closes search")
+	await press(KEY_ENTER, true)
+	ok(int(m.sim.s["month"]) == 1, "Ctrl+Return ends the month")
+	await press(KEY_COMMA, true)
+	ok(m.has_sheet(), "Ctrl+Comma opens settings")
+	await check_screen(m, "settings")
+	await press(KEY_3, true)
+	ok(m.view == "briefing", "shortcuts wait while a sheet is open")
+	await press(KEY_ESCAPE)
+	ok(not m.has_sheet(), "Esc closes the sheet")
+	for id: String in m.commands.table:
+		if not id in ["quit", "open", "save", "fullscreen", "end_month"]:
+			m.run(id)
+			await process_frame
+			m.close_sheet()
+	# The saved game comes back as it was.
+	m.start_game("KEN", 9)
+	m.end_month()
+	m.close_sheet()
+	var before := m.sim.snapshot()
+	m.start_game("FRA", 1)
+	Saves.write("user://saves/ui_test.statecraft", before, {"country": "Kenya", "date": "", "saved": ""})
+	GameFiles.resume(m, "user://saves/ui_test.statecraft")
+	ok(m.sim.s["player"] == "KEN" and int(m.sim.s["month"]) == 1, "a saved game opens")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://saves/ui_test.statecraft"))
+	# A year on screen leaves nothing behind.
+	for i in 12:
+		if m.sim.s["over"].is_empty(): m.end_month()
+		m.close_sheet()
+		m.open_country(["DEU", "CHN", "BRA"][i % 3])
+		await process_frame
+	m.queue_free()
+	await process_frame
+	await process_frame
+	var left := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	ok(left == 0, "no screen parts are left in memory (%d)" % left)
+	fails += errors.count
+	print("%s test_ui" % ("PASS" if fails == 0 else "FAIL"))
+	print("%d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)

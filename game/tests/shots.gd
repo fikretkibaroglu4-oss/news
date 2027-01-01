@@ -35,7 +35,8 @@ func shot(name_: String) -> void:
 
 func _go() -> void:
 	root.size = Vector2i(1440, 900)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Main.AUTOSAVE))   # shots start from a clean first launch
+	GameFiles.autosave_path = "user://saves/test_shots.statecraft"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameFiles.autosave_path))   # shots start from a clean first launch
 	var m: Main = load("res://app/main.tscn").instantiate()
 	root.add_child(m)
 	Prefs.values["appearance"] = "light"

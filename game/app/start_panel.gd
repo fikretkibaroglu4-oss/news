@@ -22,12 +22,12 @@ func _init(main: Main) -> void:
 		go.pressed.connect(func() -> void: app.start_game(chosen))
 		add_child(Rows.card(UI.vbox(UI.S2, [UI.text(d["name"], "Title2"), Rows.fact("Capital", d["capital"] if String(d["capital"]) != String(d["name"]) else "Not recorded"), Rows.fact("People", Fmt.people(d["start"]["pop"])), Rows.fact("Economy", Fmt.money(d["start"]["gdp"])), go])))
 		go.ready.connect(func() -> void: go.grab_focus())
-	elif FileAccess.file_exists(Main.AUTOSAVE):
-		var head := Saves.peek(Main.AUTOSAVE)
+	elif FileAccess.file_exists(GameFiles.autosave_path):
+		var head := Saves.peek(GameFiles.autosave_path)
 		if not head.is_empty():
 			var b := UI.button("Continue %s, %s" % [head["meta"]["country"], head["meta"]["date"]], "Prominent")
 			b.custom_minimum_size.y = 40
-			b.pressed.connect(func() -> void: app.resume(Main.AUTOSAVE))
+			b.pressed.connect(func() -> void: GameFiles.resume(app, GameFiles.autosave_path))
 			add_child(b)
 			b.ready.connect(func() -> void: b.grab_focus())
 	find.placeholder_text = "Search 196 countries"

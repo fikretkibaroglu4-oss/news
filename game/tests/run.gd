@@ -4,15 +4,7 @@ extends SceneTree
 var fails := 0
 var checks := 0
 var label := ""
-var errors := ErrorCounter.new()
-
-
-## Engine and script errors fail the running test; they never pass silently.
-class ErrorCounter extends Logger:
-	var count := 0
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor: bool, type: int, _trace: Array[ScriptBacktrace]) -> void:
-		if type != ERROR_TYPE_WARNING:
-			count += 1
+var errors: Object = load("res://tests/errors.gd").new()   ## engine and script errors fail the running test
 
 
 func _init() -> void:
@@ -24,7 +16,7 @@ func _init() -> void:
 			label = n
 			var t := Time.get_ticks_msec()
 			var before := fails
-			var errors_before := errors.count
+			var errors_before: int = errors.count
 			call(n)
 			fails += errors.count - errors_before
 			print("%s %s (%d ms)" % ["PASS" if fails == before else "FAIL", n, Time.get_ticks_msec() - t])
@@ -233,12 +225,6 @@ func test_diplomacy_reacts() -> void:
 	ok(g.sanctions_by("T04", "T05") == "T04" and SimEconomy.sanction_load(g, "T05") > 0.0 and SimEconomy.sanction_load(g, "T04") > 0.0, "sanctions cost both sides")
 	g.resolve_action("lift_sanctions", "T05")
 	ok(g.sanctions_by("T04", "T05") == "", "sanctions can be lifted")
-	var strong := 0.0
-	var weak := 0.0
-	for id: String in g.data:
-		if id != "T04":
-			if float(g.s["c"][id]["gdp"]) > strong: strong = float(g.s["c"][id]["gdp"])
-	ok(strong > weak, "fixture has large economies")
 	SimWorld.start_war(g, "T04", "T05", "test")
 	ok("T05" in g.at_war("T04"), "war starts")
 	SimWorld.end_war(g, "T04", "T05", "test")
@@ -328,25 +314,51 @@ func test_country_data() -> void:
 				ok({"population": "pop"}.get(k, k) in c["assumed"], "%s %s: the assumed starting value is listed" % [id, k])
 
 
-## Every country can be governed with the real data.
-func test_every_country_plays() -> void:
+## Every country can be governed for two years with the real data, and every month offers something to decide.
+func test_every_country_plays_1() -> void: _play_group(0)
+func test_every_country_plays_2() -> void: _play_group(1)
+func test_every_country_plays_3() -> void: _play_group(2)
+func test_every_country_plays_4() -> void: _play_group(3)
+
+
+func _play_group(group: int) -> void:
 	var d := CountryData.load_file()
 	var content := d.content()
-	var n := 0
+	var n := -1
 	for id: String in d.countries:
 		n += 1
-		if n % 4 != 0 and not id in ["USA", "UKR", "RUS", "TUV", "PRK", "TUR", "LUX"]:
+		if n % 4 != group:
 			continue
 		var g := Sim.new(d.countries, content)
 		g.new_game(id, n)
 		ok(not g.s["desk"].is_empty(), "%s has a first decision" % id)
-		for i in 7:
+		var quiet := 0
+		for i in 24:
+			ok(not g.s["desk"].is_empty() or not g.s["agenda"].is_empty(), "%s can decide something in month %d" % [id, i])
+			quiet += int(g.s["desk"].is_empty())
 			for e: Dictionary in g.s["desk"]:
+				_check_casting(g, e)
 				ok(not "{" in e["title"] + e["text"] + e["why"], "%s %s: text is filled" % [id, e["id"]])
 				if g.decisions_left() > 0:
-					g.choose({"kind": "event", "id": e["uid"], "option": 0})
+					g.choose({"kind": "event", "id": e["uid"], "option": i % 2})
 			g.end_month()
 			for m: String in Sim.METRICS:
 				ok(is_finite(float(g.me()[m])), "%s %s stays a number" % [id, m])
 			if not g.s["over"].is_empty():
-				break
+				g.continue_as_successor()
+		ok(quiet <= 4, "%s has an event in most months (%d quiet of 24)" % [id, quiet])
+
+
+## An event never names a partner for whom it makes no sense.
+func _check_casting(g: Sim, e: Dictionary) -> void:
+	var other: String = e["vars"].get("other", "")
+	if other == "":
+		return
+	var pid: String = g.s["player"]
+	var cast: String = g.content["events"][e["id"]].get("cast", "")
+	if cast != "enemy" and cast != "" and not g.content["events"][e["id"]].get("chained", false):
+		ok(not other in g.at_war(pid), "%s: %s does not deal with its enemy %s" % [e["id"], pid, other])
+	match String(e["id"]):
+		"fishing": ok(g.data[other]["coastal"] and g.data[pid]["coastal"], "fishing needs two coasts: %s, %s" % [pid, other])
+		"refugees": ok(g.invaded(other), "refugees leave a country under attack, not %s" % other)
+		"transit_fees": ok(g.data[other]["coastal"], "%s has ports" % other)
