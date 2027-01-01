@@ -5,7 +5,7 @@ Branch `claude/serene-bardeen-mcsj7w`. No pull request and no release unless the
 
 ## What the owner wants
 A player writes a law, an offer or an answer to an event in their own words, and the country reacts believably. Not a chatbot, not a list of options, no advisor page, nothing Insights
-already does. The model understands; the simulation computes. Under 2 GB for game and model together on a weak processor. Model chosen by the owner: Qwen3.5 0.8B, 4 bits
+already does. The model understands; the simulation computes. Under **1.6 GB** for game and model together on a weak processor. Model chosen by the owner: Qwen3.5 0.8B, 4 bits
 (532 MB); a larger one only for a really significant gain. Quality over quantity, no failure accepted, needless questions are failures, brutal honesty.
 
 ## Where it stands
@@ -87,9 +87,14 @@ Findings only, nothing was changed or built.
 - Worth knowing before anyone builds it: figures for laws should come from the shared table (audit, section 4), which works offline and keeps saves repeatable. Online figures in the simulation would make two players' games differ.
   Online facts could help with what no table covers ("how many beekeepers"), but the present sources hold national statistics, not such things.
 
+## First alternative model to test: `qvac/botpsy-0.8b`
+Named by the owner. **Nothing about it has been checked**: whether it exists under this name, its licence, its base, its format, or whether this environment can reach it (Hugging Face is not among the allowed hosts).
+Test it before any further training: 4 bits, same pipeline, `strange.txt` in the modes `plain` and `shown`, `pairs.py` with scale 0, memory and times, next to the untouched Qwen in the audit's table. An adapter
+trained for Qwen does not fit another model. Same rules: judge by hand, never train on the two test files.
+
 ## Unfinished checks
 - **Memory and speed of the exported game with this adapter: not measured.** The last figure, 1,237 MB at most (game 526, model 711; Linux, drawn by the processor), is from before the laws, the talks and the
-  merged economy. `tools/memory.sh` runs the game by itself with `game/tests/memory_player.gd`, which still writes the old kind of orders and reads `Draft.results`; it has to write laws (`Draft.law`) and talks (`Talks.send`).
+  merged economy. Whether the present version stays under 1.6 GB is therefore not known. `tools/memory.sh` runs the game by itself with `game/tests/memory_player.gd`, which still writes the old kind of orders and reads `Draft.results`; it has to write laws (`Draft.law`) and talks (`Talks.send`).
 - Windows, macOS and a really weak computer: never tested. All times are from 2 threads of a cloud machine; a whole law takes 4 to 11 seconds because it needs two to seven answers.
 - The untouched model was compared on the diagnostic set only, not on `dev.jsonl`.
 - Forty statement pairs are too few; more pairs, written before looking at results, would show whether training changes understanding.

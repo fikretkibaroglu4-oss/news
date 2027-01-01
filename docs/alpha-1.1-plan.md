@@ -123,7 +123,7 @@ Example: food prices rise, in a poor and mostly urban country, and the governmen
 **Fixed by the owner**
 
 - The model is Qwen3.5 0.8B at 4 bit (532 MB), on the processor alone. No graphics card is assumed.
-- The whole game, with the model running, stays below 2 GB of memory, and aims for 1.5 GB.
+- The whole game, with the model running, stays below 1.6 GB of memory.
 - A few seconds for a good answer are fine. The game stays usable meanwhile.
 - Nothing wrong is ever presented with confidence. When something is unclear or missing, the game asks.
 - Gameplay comes before test scores.

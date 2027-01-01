@@ -49,5 +49,5 @@ print("Highest each: game %d MB, language model %d MB" % (max(r[1] for r in rows
 if off: print("Without the model running: highest %d MB" % max(r[0] for r in off))
 mid = sorted(r[0] for r in on)
 if mid: print("Typical with the model: %d MB" % mid[len(mid) // 2])
-sys.exit(0 if top[0] < 2000 else 1)
+sys.exit(0 if top[0] < 1600 else 1)
 P

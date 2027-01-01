@@ -24,7 +24,7 @@
 - Real understanding, not extraction, repetition or a better classifier. It asks when unsure. Nothing wrong is presented with confidence.
 - One simulation: player-written laws use the same mechanics as prepared decisions. Whether something is possible, whether the state can afford it, whether
   people like it and whether it passes parliament are four separate things that influence each other.
-- Game and model together stay under 2 GB of memory, on the processor of a weak computer. Quality before quantity, in training data as well.
+- Game and model together stay under 1.6 GB of memory (limit set by the owner on 1 January 2027), on the processor of a weak computer. Quality before quantity, in training data as well.
 
 ## Never
 - Train on, or write rules for, `game/tests/ideas.txt` (locked final test) or `game/tests/strange.txt` (diagnostic set). Do not run ideas.txt to tune.
