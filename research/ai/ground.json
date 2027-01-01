@@ -1,0 +1,12 @@
+{"people": ["farm workers", "industrial workers", "service workers", "health workers", "teachers", "pupils", "university students", "small children", "pensioners", "unemployed", "self-employed and small firms", "large companies", "soldiers", "police", "public employees", "tenants", "home owners", "immigrants", "prisoners", "rich people", "poor households"],
+"goods": ["food", "alcohol and tobacco", "clothes", "housing and energy", "vehicles and fuel", "public transport", "telephone and internet", "restaurants and hotels", "sport, culture and games", "health care", "education", "farming", "industry", "mining, oil and gas", "construction", "trade and shops", "banks and insurance", "tourism", "fishing and forestry"],
+"cases": [
+["people", "midwives", "health workers"], ["people", "shepherds", "farm workers|self-employed and small firms"], ["people", "men who serve a sentence for theft", "prisoners"], ["people", "widows over eighty", "pensioners"],
+["people", "toddlers", "small children"], ["people", "kebab stall owners", "self-employed and small firms"], ["people", "welders at a shipyard", "industrial workers"], ["people", "recruits in their first year", "soldiers"],
+["people", "people who came as refugees", "immigrants"], ["people", "those who bought a yacht last year", "rich people"], ["people", "clerks at the tax office", "public employees"], ["people", "girls in the ninth grade", "pupils"],
+["people", "waiters", "service workers"], ["people", "multinationals that book their profits abroad", "large companies"], ["people", "lecturers' doctoral candidates", "university students"],
+["goods", "sparkling wine", "alcohol and tobacco"], ["goods", "electric scooters", "vehicles and fuel"], ["goods", "lentils", "food|farming"], ["goods", "cement", "construction|industry"],
+["goods", "roaming charges", "telephone and internet"], ["goods", "season tickets for the tram", "public transport"], ["goods", "firewood for stoves", "housing and energy|fishing and forestry"], ["goods", "football matches", "sport, culture and games"],
+["goods", "hearing aids", "health care"], ["goods", "gold digging in rivers", "mining, oil and gas"], ["goods", "mackerel quotas", "fishing and forestry|food"], ["goods", "package holidays", "tourism|restaurants and hotels"],
+["goods", "overdraft fees", "banks and insurance"], ["goods", "winter coats", "clothes"], ["goods", "steel mills", "industry"]
+]}

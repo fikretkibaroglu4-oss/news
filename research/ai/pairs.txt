@@ -1,0 +1,61 @@
+# kind | context (or -) | message | true || turned around
+role | - | Every landlord who leaves a flat empty for a year pays its rent to the city | The landlord pays the city. || The city pays the landlord.
+role | - | Dairy farms sell their surplus milk to schools at cost price | Schools receive the milk. || Schools deliver the milk.
+role | - | Fishermen are to report plastic in their nets and the port buys it from them | The port pays the fishermen. || The fishermen pay the port.
+role | - | Have the army repair the dikes instead of the water boards | Soldiers will repair the dikes. || The water boards will repair the dikes.
+role | - | Bus drivers decide whether a school trip rides for free, not the schools | The drivers decide. || The schools decide.
+role | - | Opera houses must lend their costumes to village theatres | Village theatres borrow costumes. || Opera houses borrow costumes.
+role | - | Let apprentices inspect the workshops of their masters once a year | The apprentices inspect. || The masters inspect.
+role | - | Banks that close a branch have to fund a mobile one for the villages | The bank bears the cost. || The villages bear the cost.
+role | Talks with Ghana. | We will train your coast guard if you open your harbours to our ferries | We train their coast guard. || They train our coast guard.
+role | Talks with Ghana. | We will train your coast guard if you open your harbours to our ferries | Our ferries may use their harbours. || Their ferries may use our harbours.
+role | Talks with Chile. | Copper for us, desalination plants for you | They send copper. || We send copper.
+role | Talks with Chile. | Copper for us, desalination plants for you | We build desalination plants for them. || They build desalination plants for us.
+role | Talks with Norway. | Your divers clear our old mines and in return our pilots may use your simulators | Norwegian divers clear the mines. || Our divers clear the mines.
+role | Talks with Norway. | Your divers clear our old mines and in return our pilots may use your simulators | Our pilots get to train there. || Their pilots get to train here.
+direction | - | Make it harder to cut down a street tree | Cutting a street tree becomes more difficult. || Cutting a street tree becomes easier.
+direction | - | Stop subsidising company cars | Support for company cars ends. || Support for company cars grows.
+direction | - | Nobody should be fined any more for collecting rainwater | Collecting rainwater goes unpunished. || Collecting rainwater is punished.
+direction | - | Undo the ban on night trains | Night trains run again. || Night trains are forbidden from now on.
+direction | - | Cut the waiting list for knee operations by half | Patients wait less. || Patients wait longer.
+direction | - | I want fewer hoops to jump through when opening a bakery | Opening a bakery takes less paperwork. || Opening a bakery takes more paperwork.
+direction | - | Let the tax break for private jets run out | Private jets lose an advantage. || Private jets gain an advantage.
+direction | - | Lift the age at which one may buy scratch cards | Some young people can no longer buy scratch cards. || Younger people than before can buy scratch cards.
+scope | - | All ferries except those to the islands switch to electric motors | Ferries to the islands may keep their engines. || Only ferries to the islands switch.
+scope | - | Free glasses for pupils, but not for those at private schools | A pupil at a state school gets glasses. || A pupil at a private school gets glasses.
+scope | - | Only bridges older than sixty years get an extra inspection | A bridge built ten years ago is not affected. || A bridge built ten years ago is inspected.
+scope | - | Shops under 200 square metres may open on Sundays | A large supermarket stays closed on Sundays. || A large supermarket may open on Sundays.
+scope | - | Anyone who fosters two or more children gets a larger flat | A couple fostering one child gets nothing. || A couple fostering one child gets a larger flat.
+scope | - | Night shift bonus for nurses, whichever hospital they work in | A nurse in a private hospital gets it too. || A nurse in a private hospital is left out.
+scope | - | Every village without a doctor gets a visiting one | A village that has a doctor gets none. || A village that has a doctor gets another one.
+scope | - | Ban glass bottles at festivals, not in restaurants | A restaurant may serve from glass bottles. || A restaurant may no longer serve from glass bottles.
+condition | - | If the harvest fails, the state buys seed for the next year | After a good harvest the state buys no seed. || After a good harvest the state buys seed.
+condition | - | Close the mine unless the company cleans the river first | A cleaned river saves the mine. || A cleaned river means the mine closes.
+condition | - | Raise the fuel duty once petrol costs less than it did in 2024 | While petrol is dearer than in 2024, the duty stays as it is. || While petrol is dearer than in 2024, the duty goes up.
+condition | - | No new stadium until the schools have heating | The schools come first. || The stadium comes first.
+condition | Talks with Peru. | You get the loan as soon as the last child has left the gold mines | The loan waits until no children work in the mines. || The loan is paid first and the children leave later.
+condition | Talks with Peru. | We withdraw the offer if you sign with the others | Signing with others costs them our offer. || Signing with others is what we ask of them.
+condition | - | Tenants may buy their flat after ten years, as long as they paid on time | Someone who often paid late may not buy. || Someone who often paid late may buy.
+condition | - | Even if parliament objects, prepare the evacuation | The preparation goes ahead whatever parliament says. || The preparation waits for parliament.
+time | - | The levy on sugar starts next spring and is gone by 2031 | In 2032 there is no levy. || In 2032 the levy still applies.
+time | - | Pay back the emergency tax from last winter | People get money they paid earlier. || People have to pay a new tax.
+time | - | Phase out coal heating over eight years | In the first year some homes still heat with coal. || In the first year all coal heating is gone.
+time | - | Keep the curfew until the water is down, not a day longer | The curfew ends when the flood is over. || The curfew goes on after the flood.
+time | - | For now only Mondays are free at the swimming pools, from autumn every day | In winter pools are free all week. || In winter pools are free on Mondays only.
+number | - | Cap the fee for a passport at what it costs to print | The state makes no profit on passports. || The state makes a good profit on passports.
+number | - | Two teachers in every class of more than thirty | A class of twenty keeps one teacher. || A class of twenty gets two teachers.
+number | - | Double the 40 euros for volunteers in the fire service | They will get 80 euros. || They will get 20 euros.
+number | - | At most one casino for each city | A city with one casino cannot get another. || Every city must have a casino.
+number | - | Halve the fine, but charge it every week instead of every month | Over a year people pay more than before. || Over a year people pay half as much as before.
+reference | In force: free buses for the over 70s. | Do the same for pupils | Pupils will ride the bus for free. || Pupils will have to pay more for the bus.
+reference | In force: free buses for the over 70s. | Take it back, but not for those with a disability | A disabled person of 75 still rides free. || A disabled person of 75 has to pay again.
+reference | In force: 300 euros a month for family carers. | That is too little, add a third | They will get 400 euros. || They will get 100 euros.
+reference | Situation: dock workers block the port over night shifts. | Give them what they want | Night shifts are cut back. || Night shifts are extended.
+reference | Situation: dock workers block the port over night shifts. | Clear the port, but nobody is to lose his job over this | The blockade is ended by order and no worker is dismissed. || The workers are dismissed and the blockade goes on.
+reference | They said: 200 million is not enough for a naval base. Talks with Oman. | Then make it a shared one and we stay at 200 | We do not raise our offer of money. || We raise our offer of money.
+reference | They said: our farmers could not survive your wheat. Talks with Tunisia. | Leave wheat out, then | Wheat is not part of the agreement. || Wheat is all the agreement is about.
+reference | They said: we want the statue back. Talks with Greece. | You can have it on loan for ten years | The statue remains our property. || The statue becomes their property.
+intent | - | Who pays for all these roundabouts? | It asks for information. || It orders something to be done.
+intent | - | It would be nice if children moved a bit more | It names a goal and no means. || It lays down exactly what is to be done.
+intent | - | Paint every town hall orange for the anniversary | It is an order that can be carried out. || It is a question about town halls.
+intent | - | Abolish gravity on weekends | No government could do it. || A government could do it with enough money.
