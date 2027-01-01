@@ -30,11 +30,14 @@ var _sea := ColorRect.new()
 var _air := ColorRect.new()
 var _spots: Dictionary = {}        ## id -> label position on the sphere
 var _lakes := MeshInstance2D.new()
-var _fill := MeshInstance2D.new()
-var _coast := MeshInstance2D.new()
-var _border := MeshInstance2D.new()
-var _disputed := MeshInstance2D.new()
-var _river := MeshInstance2D.new()
+var _fill := Layer.new("fill")
+var _coast := Layer.new("coast")
+var _border := Layer.new("border")
+var _disputed := Layer.new("disputed")
+var _river := Layer.new("river")
+var _file: FileAccess               ## the shapes stay on disk until they come into view
+var _pieces: Dictionary = {}       ## "level square layer" -> mesh
+var _drawn := ""                   ## which squares are on screen, at which level
 var _outline := MeshInstance2D.new()
 var _home_outline := MeshInstance2D.new()
 var _palette := Image.create(256, 2, false, Image.FORMAT_RGBA8)
@@ -43,6 +46,11 @@ var _fade := 1.0
 var _colors: Dictionary = {}
 var _meeting: Dictionary = {}       ## war marker positions, by pair
 var _by_size: Array = []           ## ids, largest country first
+var _grid: PackedByteArray          ## which country lies where, four values to a degree: index plus one, 0 for the sea
+var _share: Dictionary = {}        ## id -> how much of the open window the country fills
+var _room: Dictionary = {}         ## id -> places in the visible part of a large country where its name fits, the roomiest first
+var _scanned := Vector3.INF         ## the camera at the last look over the window
+var _scan_wait := 0
 var _widths: Dictionary = {}
 var _reach := 1.0                   ## how much of the arc is drawn
 var _dragging := false
@@ -60,6 +68,17 @@ var _blank := ImageTexture.create_from_image(Image.create(256, 2, false, Image.F
 var _tip_font: Font
 
 
+## One layer of the map: the meshes of the squares in view, drawn with one material.
+class Layer extends Node2D:
+	var kind := ""
+	var meshes: Array[ArrayMesh] = []
+
+	func _init(layer: String) -> void: kind = layer
+
+	func _draw() -> void:
+		for m in meshes: draw_mesh(m, null)
+
+
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	clip_contents = true
@@ -70,7 +89,7 @@ func _init() -> void:
 		n.set_anchors_preset(Control.PRESET_FULL_RECT)
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sea)
-	for n: MeshInstance2D in [_fill, _river, _lakes, _coast, _border, _disputed, _home_outline, _outline]:
+	for n: Node2D in [_fill, _river, _lakes, _coast, _border, _disputed, _home_outline, _outline]:
 		add_child(n)
 		# The shader places the vertices, so the engine must not cull by their raw positions.
 		RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, Rect2(-1e5, -1e5, 2e5, 2e5))
@@ -80,7 +99,7 @@ func _init() -> void:
 	_sea.material = _shader("res://ui/map_sea.gdshader", {"floor_map": load("res://assets/map/sea.webp")})
 	_lakes.material = _shader("res://ui/map_lake.gdshader")
 	_air.material = _shader("res://ui/map_air.gdshader")
-	for n: MeshInstance2D in _line_nodes():
+	for n: Node2D in _line_nodes():
 		n.material = _shader("res://ui/map_line.gdshader")
 	(_disputed.material as ShaderMaterial).set_shader_parameter("dashed", 1.0)
 	(_river.material as ShaderMaterial).set_shader_parameter("rivers", 1.0)
@@ -104,28 +123,17 @@ func _shader(path: String, textures := {}) -> ShaderMaterial:
 
 func _load() -> void:
 	index = JSON.parse_string(FileAccess.get_file_as_string("res://data/map.json"))
-	var bin := FileAccess.get_file_as_bytes("res://data/map.bin")
-	var all_v := PackedVector2Array()
-	var all_uv := PackedVector2Array()
-	var all_i := PackedInt32Array()
+	_file = FileAccess.open("res://data/map.bin", FileAccess.READ)
+	_grid = _bytes(index["grid"], 1)
 	ids = PackedStringArray(index["countries"].keys())
 	for n in ids.size():
 		var c: Dictionary = index["countries"][ids[n]]
-		var v := _points(bin, c["v"])
-		var tri := bin.slice(int(c["i"][0]), int(c["i"][0]) + int(c["i"][1]) * 4).to_int32_array()
-		var base := all_v.size()
-		all_v.append_array(v)
-		var own := PackedVector2Array()
-		own.resize(v.size())
-		own.fill(Vector2(n, 0))
-		all_uv.append_array(own)
-		for t in tri:
-			all_i.append(t + base)
+		var v := _bytes(c["v"]).to_vector2_array()
 		_spots[ids[n]] = Globe.at(Vector2(c["label"][0], c["label"][1]))
 		var rings: Array[PackedVector2Array] = []
 		var boxes: Array[Rect2] = []
 		var at := 0
-		for len_ in bin.slice(int(c["r"][0]), int(c["r"][0]) + int(c["r"][1]) * 4).to_int32_array():
+		for len_ in _bytes(c["r"]).to_int32_array():
 			var r := v.slice(at, at + len_)
 			r.append(r[0])
 			rings.append(r)
@@ -135,30 +143,87 @@ func _load() -> void:
 			at += len_
 		_rings[ids[n]] = rings
 		_ring_boxes[ids[n]] = boxes
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = all_v
-	arr[Mesh.ARRAY_TEX_UV] = all_uv
-	arr[Mesh.ARRAY_INDEX] = all_i
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	_fill.mesh = m
-	arr[Mesh.ARRAY_VERTEX] = _points(bin, index["lakes"]["v"])
-	arr[Mesh.ARRAY_TEX_UV] = null
-	arr[Mesh.ARRAY_INDEX] = bin.slice(int(index["lakes"]["i"][0]), int(index["lakes"]["i"][0]) + int(index["lakes"]["i"][1]) * 4).to_int32_array()
-	var lake_mesh := ArrayMesh.new()
-	lake_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	_lakes.mesh = lake_mesh
-	# Long lines come ready to draw from the map file.
-	for spec: Array in [[_coast, "coast"], [_border, "border"], [_disputed, "disputed"], [_river, "river"]]:
-		var l: Dictionary = index["lines"][spec[1]]
-		(spec[0] as MeshInstance2D).mesh = _quads(_points(bin, l["v"]), _points(bin, l["uv"]))
+	_lakes.mesh = _mesh(_bytes(index["lakes"]["v"]).to_vector2_array(), null, _bytes(index["lakes"]["i"]).to_int32_array())
+	for level: Dictionary in index["levels"]:
+		for sq: Dictionary in level["squares"]: sq["at"] = Vector3(sq["at"][0], sq["at"][1], sq["at"][2])
 	for k: String in ["cities", "rivers", "lands"]:
 		_places[k] = (index[k] as Array).map(func(x: Array) -> Array: return [x[0], Globe.at(Vector2(x[1], x[2])), int(x[3]), x[4] if x.size() > 4 else ""])
 
 
-func _points(bin: PackedByteArray, span: Array) -> PackedVector2Array:
-	return bin.slice(int(span[0]), int(span[0]) + int(span[1]) * 4).to_vector2_array()
+## A stretch of the map file, given as [start in bytes, how many numbers].
+func _bytes(span: Array, width := 4) -> PackedByteArray:
+	_file.seek(int(span[0]))
+	return _file.get_buffer(int(span[1]) * width)
+
+
+func _mesh(v: PackedVector2Array, uv: Variant, i: PackedInt32Array) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = i
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+## The level of detail for a zoom: the coarsest whose error stays below one pixel of the real screen.
+func _level(z: float) -> int:
+	var px := z * (get_viewport().get_screen_transform().get_scale().x if is_inside_tree() else 1.0)
+	var out := 0
+	for n in (index["levels"] as Array).size():
+		if px < float(index["levels"][n]["until"]): out = n
+	return out
+
+
+## The squares of a level that the camera can see: on this side of the Earth and not wholly beside the window.
+func _in_view(level: int, g: Globe, window: Vector2) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var far := acos(clampf(1.0 / g.eye.length(), 0.0, 1.0))
+	var way := g.eye.normalized()
+	var low := -g.centre / g.focal
+	var high := (window - g.centre) / g.focal
+	var squares: Array = index["levels"][level]["squares"]
+	for n in squares.size():
+		var at: Vector3 = squares[n]["at"]
+		var r := float(squares[n]["r"])
+		if way.angle_to(at) > far + r: continue
+		var q := at - g.eye
+		var depth := q.dot(g.ahead)
+		var x := q.dot(g.east)
+		var y := -q.dot(g.up)
+		if depth < -r or x - low.x * depth < -r * sqrt(1.0 + low.x * low.x) or x - high.x * depth > r * sqrt(1.0 + high.x * high.x): continue
+		if y - low.y * depth < -r * sqrt(1.0 + low.y * low.y) or y - high.y * depth > r * sqrt(1.0 + high.y * high.y): continue
+		out.append(n)
+	return out
+
+
+func _piece(level: int, square: int, kind: String) -> ArrayMesh:
+	var k := "%d %d %s" % [level, square, kind]
+	if not _pieces.has(k):
+		var p: Dictionary = index["levels"][level]["squares"][square].get(kind, {})
+		var v := _bytes(p["v"]).to_vector2_array() if not p.is_empty() else PackedVector2Array()
+		_pieces[k] = null if v.is_empty() else _mesh(v, _bytes(p["uv"]).to_vector2_array(), _bytes(p["i"]).to_int32_array()) if p.has("i") else _quads(v, _bytes(p["uv"]).to_vector2_array())
+	return _pieces[k]
+
+
+func _cut(layers: Array, g: Globe, z: float, window: Vector2) -> void:
+	var level := _level(z)
+	var seen := _in_view(level, g, window)
+	for l: Layer in layers:
+		l.meshes.clear()
+		for n in seen:
+			var m := _piece(level, n, l.kind)
+			if m: l.meshes.append(m)
+		l.queue_redraw()
+
+
+## How many triangles the land and its lines take in this view.
+func triangles() -> int:
+	var out := 0
+	for l: Layer in [_fill, _river, _coast, _border, _disputed]:
+		for m in l.meshes: out += m.surface_get_array_index_len(0) / 3
+	return out
 
 
 ## Outlines of a country, made when it is picked.
@@ -187,14 +252,7 @@ func _quads(v: PackedVector2Array, uv: PackedVector2Array) -> ArrayMesh:
 		for i in half.size():
 			half[i] += from
 		_pattern.append_array(half)
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_INDEX] = _pattern.slice(0, v.size() / 4 * 6)
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+	return _mesh(v, uv, _pattern.slice(0, v.size() / 4 * 6))
 
 
 # --- Public ----------------------------------------------------------------
@@ -228,6 +286,7 @@ func set_home(id: String) -> void:
 
 const EDGE := Vector4(28, 72, 76, 56)   ## room kept free on the left, top, right and bottom of the open map, for the floating controls
 const CLOSEST := 20.0
+const ALWAYS := 0.02                ## a country that fills this much of the open window always carries its name
 
 var _shapes: Dictionary = {}        ## id -> up to 120 points around its main territory, on the sphere
 
@@ -389,15 +448,17 @@ func picture(id: String, px: Vector2i) -> Texture2D:
 	var extent := Vector2((f[2] - f[0]) * cos(deg_to_rad(mid.y)), f[3] - f[1]) * Globe.DEG
 	var far := Globe.widest(px, Vector2(px) * 0.5)
 	var g := Globe.new()
-	g.aim(mid, clampf(minf(px.x / maxf(extent.x, 1.0), px.y / maxf(extent.y, 1.0)) * 0.8, far, 40.0), Vector2(px) * 0.5, px.y, INF)
+	var zoom_ := clampf(minf(px.x / maxf(extent.x, 1.0), px.y / maxf(extent.y, 1.0)) * 0.8, far, 40.0)
+	g.aim(mid, zoom_, Vector2(px) * 0.5, px.y, INF)
 	for n: CanvasItem in [_sea, _fill, _lakes, _coast, _border, _disputed, _outline]:
-		var twin: CanvasItem = ColorRect.new() if n == _sea else MeshInstance2D.new()
+		var twin: CanvasItem = ColorRect.new() if n == _sea else Layer.new((n as Layer).kind) if n is Layer else MeshInstance2D.new()
 		var m: ShaderMaterial = n.material.duplicate()
 		twin.material = m
 		if n == _sea:
 			(twin as ColorRect).size = px
 		else:
-			(twin as MeshInstance2D).mesh = (n as MeshInstance2D).mesh if n != _outline else _line_mesh(_rings[id])
+			if twin is Layer: _cut([twin], g, zoom_, px)
+			else: (twin as MeshInstance2D).mesh = (n as MeshInstance2D).mesh if n != _outline else _line_mesh(_rings[id])
 			RenderingServer.canvas_item_set_custom_rect(twin.get_canvas_item(), true, Rect2(-1e5, -1e5, 2e5, 2e5))
 		g.send(m)
 		m.set_shader_parameter("ball", 0.0)
@@ -472,6 +533,11 @@ func _place() -> void:
 	_aim(_globe, Vector3(_cam.pos.x, _cam.pos.y, _cam.pos.z - _lift))
 	var z := zoom()
 	var ball := 1.0 - Globe.closeness(z, _widest())
+	var level := _level(z)
+	var drawn := "%d %s" % [level, _in_view(level, _globe, size)]
+	if drawn != _drawn:
+		_drawn = drawn
+		_cut([_fill, _river, _coast, _border, _disputed], _globe, z, size)
 	for n: CanvasItem in [_sea, _fill, _lakes, _air] + _line_nodes():
 		_globe.send(n.material)
 	for n: CanvasItem in _line_nodes():
@@ -499,7 +565,7 @@ func _spot(p: Vector3) -> Vector2:
 
 func _restyle() -> void:
 	for spec: Array in [[_river, "river"], [_coast, "coast"], [_border, "border"], [_disputed, "border"], [_outline, "accent_text"], [_home_outline, "accent_text"]]:
-		((spec[0] as MeshInstance2D).material as ShaderMaterial).set_shader_parameter("line_color", UI.c(spec[1]))
+		((spec[0] as Node2D).material as ShaderMaterial).set_shader_parameter("line_color", UI.c(spec[1]))
 	for n: CanvasItem in [_sea, _lakes, _air]:
 		for k: String in {_sea: ["deep", "shallow"], _lakes: ["shallow"], _air: ["haze"]}[n]:
 			(n.material as ShaderMaterial).set_shader_parameter(k, UI.c("sea" if k == "deep" else k))
@@ -541,28 +607,48 @@ func _draw_names(before: Dictionary) -> void:
 	if _by_size.is_empty():
 		_by_size = names.keys()
 		_by_size.sort_custom(func(a: String, b: String) -> bool: return float(index["countries"][a]["label"][2]) > float(index["countries"][b]["label"][2]))
+	_scan()
 	var order := _by_size.duplicate()
-	for id: String in [home, selected]:
+	var large := _share.keys().filter(func(id: String) -> bool: return float(_share[id]) >= ALWAYS and names.has(id))
+	large.sort_custom(func(a: String, b: String) -> bool: return float(_share[a]) < float(_share[b]))
+	for id: String in large + [home, selected]:   # these find their place first, the last of them before all others
 		if names.has(id):
 			order.erase(id)
 			order.push_front(id)
+	var within := Rect2(Vector2.ZERO, size)
 	for id: String in order:
 		var l: Array = index["countries"][id]["label"]
 		var at := _spot(_spots[id])
-		if not view.has_point(at):
+		var big := float(_share.get(id, 0.0)) >= ALWAYS
+		if not view.has_point(at) and not big:
 			continue
-		var r := float(l[2]) * z * _globe.facing(_spots[id])
+		var own := id == selected or id == home
+		var r := float(l[2]) * z * (1.0 if at == Vector2.INF else _globe.facing(_spots[id]))
 		var dot := r < 2.6
-		if (id == home or id == selected) and r < 9.0:
+		if own and r < 9.0:
 			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
 		var fs := clampi(int(9.0 + r * 0.13), 11, 17)
 		var w := _width(font, names[id], fs)
-		if not (r * 3.0 > w or id == selected or id == home or id == hovered or z > (3.4 if dot else 2.2)):
+		if not (big or r * 3.0 > w or own or id == hovered or z > (3.4 if dot else 2.2)):
 			continue
 		# On a strongly tinted country the plain label colour stays readable, the accent would not.
 		var tinted: bool = (_colors.get(id, Color.TRANSPARENT) as Color).a > 0.5
-		var color := UI.c("accent_text" if (id == home or id == selected) and not tinted else "map_text")
-		if _label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, color, used, id == selected or id == home) and dot:
+		var color := UI.c("accent_text" if own and not tinted else "map_text")
+		# The usual place if it is free, otherwise the roomiest one in the part that can be seen.
+		var spot := at
+		if big and not (view.has_point(at) and _free(names[id], at, font, fs, used)):
+			for p: Vector3 in _room.get(id, []):
+				var q := _spot(p)
+				if q == Vector2.INF: continue
+				if _free(names[id], q, font, fs, used):
+					spot = q
+					break
+				if fs > 12 and _free(names[id], q, font, 12, used):
+					spot = q
+					fs = 12
+					break
+		if spot == Vector2.INF or not within.grow(40).has_point(spot): continue
+		if _label(names[id], spot, 22.0 if r < 9.0 and not big else 0.0, font, fs, color, used, own) and dot:
 			_pin(at, _colors.get(id, Color.TRANSPARENT))
 	# Capitals appear once their country has room for a second name.
 	var small := UI.font(500)
@@ -603,6 +689,74 @@ func _draw_names(before: Dictionary) -> void:
 		_badge(to_screen(Vector2(m[0], m[1])), m[2], m[3])
 	if has_focus(true):
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
+
+
+## Looks over the window in steps and notes which country lies there, how much of the view it fills and where its name would have room.
+func _scan() -> void:
+	var cam := Vector3(_cam.pos.x, _cam.pos.y, zoom())
+	_scan_wait -= 1
+	if cam == _scanned: return
+	var moved := Vector2(wrapf(cam.x - _scanned.x, -180, 180), cam.y - _scanned.y).length() * Globe.DEG * cam.z
+	if _scan_wait > 0 and is_processing() and _scanned != Vector3.INF and moved < size.x * 0.1 and absf(log2(cam.z / _scanned.z)) < 0.2: return
+	_scanned = cam
+	_scan_wait = 8
+	_share.clear()
+	_room.clear()
+	var step := maxf(40.0, sqrt(size.x * size.y / 900.0))
+	var nx := int(size.x / step)
+	var ny := int(size.y / step)
+	if nx < 3 or ny < 3: return
+	var owner_ := PackedInt32Array()
+	owner_.resize(nx * ny)
+	var open := 0
+	for y in ny:
+		for x in nx:
+			var at := Vector2((x + 0.5) * size.x / nx, (y + 0.5) * size.y / ny)
+			var hidden := false
+			for c in covers:
+				if c.has_point(at):
+					hidden = true
+					break
+			if hidden:
+				owner_[y * nx + x] = -1
+				continue
+			open += 1
+			var w := _globe.place_at(at)
+			if w == Vector2.INF or _globe.facing(Globe.at(w)) < 0.25: continue
+			owner_[y * nx + x] = _grid[clampi(int((w.y + 90.0) * 4.0), 0, 719) * 1440 + clampi(int((w.x + 180.0) * 4.0), 0, 1439)]
+	# Steps from every point to the edge of its country, sideways counted half: names are wide, not tall.
+	var depth := PackedFloat32Array()
+	depth.resize(nx * ny)
+	for turn in 2:
+		for k in nx * ny:
+			var n := k if turn == 0 else nx * ny - 1 - k
+			if owner_[n] <= 0: continue
+			var d := 99.0 if turn == 0 else depth[n]
+			var back := 1 if turn == 0 else -1
+			var x := n % nx
+			var y := n / nx
+			d = minf(d, 0.5 if x - back < 0 or x - back >= nx or owner_[n - back] != owner_[n] else depth[n - back] + 0.5)
+			d = minf(d, 1.0 if y - back < 0 or y - back >= ny or owner_[n - back * nx] != owner_[n] else depth[n - back * nx] + 1.0)
+			depth[n] = d
+	var cells := {}
+	for n in nx * ny:
+		if owner_[n] > 0:
+			if not cells.has(owner_[n]): cells[owner_[n]] = []
+			cells[owner_[n]].append(n)
+	for o: int in cells:
+		var id := ids[o - 1]
+		_share[id] = float(cells[o].size()) / maxf(open, 1.0)
+		if float(_share[id]) < ALWAYS: continue
+		var all: Array = cells[o]
+		all.sort_custom(func(a: int, b: int) -> bool: return depth[a] > depth[b] if depth[a] != depth[b] else a < b)
+		_room[id] = all.slice(0, 24).map(func(n: int) -> Vector3: return Globe.at(_globe.place_at(Vector2((n % nx + 0.5) * size.x / nx, (n / nx + 0.5) * size.y / ny))))
+
+
+## Whether a name centred here lies in the window and clear of the others.
+func _free(text: String, at: Vector2, font: Font, fs: int, used: Array[Rect2]) -> bool:
+	var w := _width(font, text, fs)
+	var box := Rect2((at + Vector2(-w * 0.5, fs * 0.36)).round() - Vector2(4, fs + 1), Vector2(w + 8, fs + 7))
+	return Rect2(Vector2.ZERO, size).encloses(box) and not used.any(func(u: Rect2) -> bool: return u.intersects(box))
 
 
 func _draw_places(kind: String, from: Array, font: Font, fs: int, color: Color, dot: bool, z: float, used: Array[Rect2], without := {}) -> void:

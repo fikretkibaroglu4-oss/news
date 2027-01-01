@@ -25,6 +25,11 @@ $M $C/ne_10m_antarctic_ice_shelves_polys/ne_10m_antarctic_ice_shelves_polys.shp 
 $M -i $C/owned.shp $C/fix.shp $C/shelf.shp combine-files -merge-layers force -dissolve2 id \
   -simplify dp variable interval='this.area < 1e9 ? 60 : this.area < 3e10 ? 250 : 600' keep-shapes -clean -o $C/world.json format=geojson precision=0.0005 force 2>/dev/null
 $M $C/world.json -lines -o $C/lines.json format=geojson precision=0.0005 force 2>/dev/null   # TYPE tells a shared border from a coast
+# Two coarser levels for views from farther away. A country keeps its borders in common with its neighbours, and no island disappears.
+for l in "1 2200" "2 7000"; do set -- $l
+  $M $C/world.json -simplify dp interval=$2 keep-shapes -clean -o $C/world$1.json format=geojson precision=0.0005 force 2>/dev/null
+  $M $C/world$1.json -lines -o $C/lines$1.json format=geojson precision=0.0005 force 2>/dev/null
+done
 $M $C/ne_10m_populated_places_simple/ne_10m_populated_places_simple.shp -filter 'adm0cap==1' -filter-fields name,adm0_a3,latitude,longitude -o $C/caps.json format=geojson precision=0.0005 force 2>/dev/null
 $M $C/ne_10m_geography_marine_polys/ne_10m_geography_marine_polys.shp -filter 'scalerank<=4 && !!name_en' -filter-fields name_en,featurecla,scalerank -each 'name_en=name_en=="Gulf of America"?"Gulf of Mexico":name_en' \
   -points inner -o $C/marine.json format=geojson precision=0.0005 force 2>/dev/null

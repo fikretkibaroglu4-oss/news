@@ -9,7 +9,7 @@ varying vec2 pixel;
 void vertex() {
 	vec3 p = on_earth(VERTEX);
 	seen = horizon(p);
-	VERTEX = seen < -0.3 ? vec2(-9999.0) : project(p);
+	VERTEX = seen < -0.4 * length(eye) ? vec2(-9999.0) : project(p);
 	pixel = VERTEX;
 }
 
