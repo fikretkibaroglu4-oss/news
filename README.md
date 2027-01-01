@@ -13,6 +13,8 @@ Decisions can also be written in plain English. A small model inside the game re
 `godot --headless --path game --export-release Linux` (or `Windows`, `macOS`) writes to `build/`. macOS 11 on Intel or 13 on Apple silicon is the minimum.
 The Mac build is not notarised and the Windows build is not signed, because both need a paid certificate. On first launch macOS asks you to allow the game under System Settings, Privacy and Security.
 
+`tools/release.sh` builds all downloads of a release. To publish one: set `config/version`, write `docs/releases/TAG.md`, then start **Publish release** under the Actions tab on `main`.
+
 ## Sources and licences
 
 World Bank (WDI, WGI, country list), UN Global SDG Database, IMF World Economic Outlook October 2026, UN National Accounts, UN Protocol, IPU Parline, SIPRI, Wikidata, CIA World Factbook, UN General Assembly votes (Bailey, Strezhnev and Voeten), Natural Earth.
