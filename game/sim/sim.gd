@@ -873,6 +873,15 @@ func _prepare_month() -> void:
 			if not vars.has("none"):
 				pool.append([float(ev.get("weight", 1.0)) * _urgency(ev), eid, vars])
 	var want := 2 if s["month"] == 0 else (1 + int(rng.randf() < 0.55) + int(rng.randf() < 0.15))
+	if s["desk"].is_empty() and pool.is_empty():
+		# A quiet month: a matter settled at least a year ago may return before its usual time.
+		for eid: String in content["events"]:
+			var ev: Dictionary = content["events"][eid]
+			var since := int(s["month"]) - int(s["cool"].get("ev:" + eid, 0)) + int(ev.get("cooldown", 24))
+			if not ev.get("chained", false) and not ev.has("at") and since >= 12 and int(ev.get("cooldown", 24)) <= 48 and _all(ev.get("when", []), s["player"]):
+				var vars := _cast(ev)
+				if not vars.has("none"):
+					pool.append([float(since), eid, vars])
 	while s["desk"].size() < want and not pool.is_empty():
 		var i := _pick(pool)
 		_put_on_desk(pool[i][1], pool[i][2])
@@ -971,6 +980,7 @@ func _test(c: Array, id: String) -> bool:
 		"flag": return s["flags"].has(c[1])
 		"no_flag": return not s["flags"].has(c[1])
 		"democracy": return is_democracy(id) == bool(c[1])
+		"parliamentary": return (data[id].get("election", {}).get("office", "") == "parliament") == bool(c[1])
 		"coastal": return bool(data[id]["coastal"]) == bool(c[1])
 		"is": return id in c[1]
 		"bloc": return c[1] in data[id]["blocs"]
@@ -989,6 +999,7 @@ func _pair_test(c: Array, other: String) -> bool:
 		"neighbor": return (other in data[pid]["neighbors"]) == bool(c[1])
 		"not_allied": return not allied(pid, other)
 		"at_war": return not at_war(other).is_empty()
+		"needs_aid": return _value("income", other) < 12000.0 or s["flags"].has("disaster:" + other) or _invaded(other)
 		"other_flag": return s["flags"].has(String(c[1]) + ":" + other)
 	push_error("Unknown pair test %s" % c)
 	return false
@@ -1004,8 +1015,10 @@ func _cast(ev: Dictionary) -> Dictionary:
 		if id == pid:
 			continue
 		var r := rel(pid, id)
-		if r > float(ev.get("max_rel", 100.0)):
+		if r > float(ev.get("max_rel", 100.0)) or r < float(ev.get("min_rel", -100.0)):
 			continue
+		if ev["cast"] != "enemy" and id in at_war(pid):
+			continue   # countries at war with each other do not trade, ask favours or quarrel over fish
 		var near: bool = id in data[pid]["neighbors"]
 		var size := sqrt(float(s["c"][id]["gdp"]))
 		var w := 0.0
@@ -1019,7 +1032,7 @@ func _cast(ev: Dictionary) -> Dictionary:
 			"enemy": w = 1.0 if id in at_war(pid) else 0.0
 			"sanctioner": w = 1.0 if sanctions_by(pid, id) == id else 0.0
 			"struck": w = (3.0 if near else 1.0) if s["flags"].has("disaster:" + id) else 0.0
-			"warring_neighbor": w = 1.0 if near and not at_war(id).is_empty() else 0.0
+			"attacked_neighbor": w = 1.0 if near and _invaded(id) else 0.0
 		if w > 0.0:
 			pool.append([w, id])
 	if pool.is_empty():

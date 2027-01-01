@@ -575,7 +575,7 @@ func _make_commands() -> void:
 		for title: String in layout:
 			bar.add_child(_menu(title, layout[title]))
 		add_child(bar)
-	_more = _menu("More", layout["Game"] + [""] + layout["View"])
+	_more = _menu("More", layout["Go"].slice(2) + [""] + layout["Game"] + [""] + layout["View"])
 	add_child(_more)
 
 

@@ -42,6 +42,10 @@ static func briefing(app: Main) -> Control:
 		box.add_child(story(app, "event", desk[0], true))
 		if desk.size() > 1:
 			box.add_child(_grid(desk.slice(1).map(func(e: Dictionary) -> Control: return story(app, "event", e, false)), 1))
+	if desk.size() < 2:
+		# A quiet month still offers something to do.
+		for pid: String in (g.s["agenda"] as Array).slice(0, 2 - desk.size()):
+			box.add_child(story(app, "policy", {"id": pid, "uid": pid, "vars": {}, "title": g.content["policies"][pid]["title"]}, desk.is_empty() and pid == g.s["agenda"][0]))
 	if not first:
 		var outcomes: Array = g.s["report"]["outcomes"]
 		box.add_child(Rows.section(g.date_text(-1).get_slice(" ", 0) + " in Brief"))
@@ -100,7 +104,7 @@ static func story(app: Main, kind: String, e: Dictionary, lead: bool) -> Button:
 	var at := app.decision_index(kind, e["uid"])
 	var about: String = e["vars"].get("other", g.s["player"])
 	var words := UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(e["title"], "Title1" if lead else "Title3")])
-	var state := "Decided: %s" % g.s["chosen"][at]["label"] if at >= 0 else "Needs your answer"
+	var state := "Decided: %s" % g.s["chosen"][at]["label"] if at >= 0 else "Needs your answer" if kind == "event" else "Proposal"
 	if at >= 0:
 		words.add_child(UI.hbox(UI.S1, [UI.glyph("circle-check", 13, "accent_text"), UI.text(state, "Caption", "accent_text")]))
 	var content: Control = UI.vbox(0, [Cover.new(topic, about, 112.0), UI.pad(words, 16, 12, 16, 14)]) if lead else UI.pad(UI.hbox(UI.S3, [Cover.new(topic, about, 56.0, 10.0), words]), 10, 10, 12, 10)
@@ -177,7 +181,11 @@ static func causes(app: Main, m: String, n: int) -> Array:
 static func change_row(app: Main, m: String, d: float, n: int) -> Control:
 	var unit := "" if m in ["approval", "stability", "integrity", "freedom"] else ""
 	var box := UI.vbox(UI.S1, [UI.hbox(UI.S2, [UI.text(Fmt.NAMES[m], "Headline", "label", false), UI.spacer(), UI.text(Fmt.metric(m, app.sim.me()[m]), "Body", "label", false), Rows.delta(d, unit, Fmt.GOOD[m])])])
-	for c: Array in causes(app, m, n):
+	# With room for only one cause, show the strongest that pushed the same way as the change.
+	var list := causes(app, m, 99)
+	if n == 1:
+		list = list.filter(func(c: Array) -> bool: return signf(c[1]) == signf(d))
+	for c: Array in list.slice(0, n):
 		box.add_child(UI.hbox(UI.S2, [UI.text(c[0], "Callout", "secondary"), UI.text(Fmt.signed(c[1]), "Callout", "secondary", false)]))
 	return Rows.card(box)
 
@@ -207,7 +215,7 @@ static func event(app: Main, e: Dictionary) -> Control:
 		list.add_child(cell)
 	box.add_child(list)
 	if ev.has("source"):
-		box.add_child(UI.text("On the real calendar before the game starts. Source: %s, %s." % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
+		box.add_child(UI.text(("Source: %s, %s." if ev["source"].get("kind", "") == "fact" else "On the real calendar before the game starts. Source: %s, %s.") % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
 	if ev.has("cast") or e["vars"].has("other"):
 		var id: String = e["vars"]["other"]
 		var b := UI.button("Show %s" % g.country_name(id), "Link", "map-pin")

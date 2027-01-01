@@ -20,7 +20,7 @@ func _init(main: Main) -> void:
 		var go := UI.button("Govern %s" % d["name"], "Prominent")
 		go.custom_minimum_size.y = 40
 		go.pressed.connect(func() -> void: app.start_game(chosen))
-		add_child(Rows.card(UI.vbox(UI.S2, [UI.text(d["name"], "Title2"), Rows.fact("Capital", d["capital"]), Rows.fact("People", Fmt.people(d["start"]["pop"])), Rows.fact("Economy", Fmt.money(d["start"]["gdp"])), go])))
+		add_child(Rows.card(UI.vbox(UI.S2, [UI.text(d["name"], "Title2"), Rows.fact("Capital", d["capital"] if String(d["capital"]) != String(d["name"]) else "Not recorded"), Rows.fact("People", Fmt.people(d["start"]["pop"])), Rows.fact("Economy", Fmt.money(d["start"]["gdp"])), go])))
 		go.ready.connect(func() -> void: go.grab_focus())
 	elif FileAccess.file_exists(Main.AUTOSAVE):
 		var head := Saves.peek(Main.AUTOSAVE)

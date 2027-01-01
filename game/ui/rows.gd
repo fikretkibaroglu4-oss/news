@@ -108,7 +108,7 @@ static func fact(name_: String, value: String, note := "") -> Control:
 	var row := UI.hbox(UI.S3, [UI.text(name_, "Body", "secondary"), right])
 	if note == "":
 		return row
-	return UI.vbox(2, [row, UI.text(note, "Caption", "tertiary")])
+	return UI.vbox(2, [row, UI.text(note, "Caption", "secondary")])
 
 
 static func card(child: Control) -> PanelContainer:
