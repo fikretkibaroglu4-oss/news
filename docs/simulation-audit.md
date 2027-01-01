@@ -57,7 +57,7 @@ Every policy and measure adds a new copy, whether it repeats, renews, expands or
 
 ### F6 Limits hide the stacking (2)
 `SimEconomy.diminish` squeezes sums above a limit. **These limits are older than the overhaul** (A: growth 0.9 to 2, jobs 35% of the usual rate, approval 14, order, honesty, freedom 24, budget 6). In B the limit on order bites in 97% of months in Nigeria and takes away 30 points; on approval in 75%. They are not wrong in size so much as a cover for F1, F2 and F5.
-In C I tightened them from historical figures (order +14, later 8; honesty and freedom ±10, later 8), then removed them. All such devices: F15.
+In C I tightened them from historical figures (order +14, later 8; honesty and freedom ±10, later 8), then removed them. All such devices: F18.
 
 ### F7 Advice that does not look at the country (1)
 In A and B the responsible minister gives the **same** advice on a request in ten very different countries in 100% of 7,300 cases, because `SimCabinet.advice` weighs only convictions, plus a random error for weak ministers (`blur`). In C the country counts (same in 55%), but a second minister objects in only 15% instead of 80%: my rework made them more alike. Neither is right.
@@ -95,7 +95,51 @@ Strength = (economy × arms share)^0.75. Double the budget and the army is 1.68 
 And the opposite fault: a **single** act is gone after 15 years (median 2 to 3% of its peak left), laws included, though nobody repealed them. So the game forces repeats to keep a law alive, then pays for them as if they were new.
 C renews instead of stacking (median ×1.1). That stops the abuse but treats every decision as a renewable programme: a law still fades, and a real expansion is impossible. **My patch is not good enough.**
 
-### F15 Limits, floors, odds and waiting times
+### F15 The other 195 countries mostly drift (1)
+Ten years, one seed (`moved`, `others`, `ties`, `touch`). "Push" = all that moved a figure, without the pull back to its usual level.
+
+| System | What moves it in B | Judgement |
+|---|---|---|
+| Growth | 45% noise, 20% world demand and oil, 19% own state, 8% partners and sanctions, **3% own government** | drift with real links to debt, order, trade |
+| Prices | 39% noise, 18% oil, 34% own state, 2% own government | same |
+| Jobs | 98% own growth and its war | follows growth, nothing else |
+| Budget, debt | 69% own state, 13% noise, 8% own government | the best part: debt, interest and growth do interact |
+| Approval | 98% own state | real, but ends in nothing: a lost election sets it to 54 and changes no policy |
+| Order | 92% own state, 8% war | moves little: typical change in ten years 0.4 to 0.7 points |
+| Honesty | **nothing at all**, unchanged in 195 of 195 | frozen |
+| Freedom | events and wars only, unchanged in 186 | frozen |
+| Arms spending | war only, unchanged in 192 | frozen |
+| Living circumstances | nothing; they exist for the player only | frozen |
+| Population | fixed yearly rate | a clock |
+| Diplomacy among them | 10 of 18,915 pairs changed by more than 5 points | frozen; treaties and sanctions appear between few |
+
+102 of 195 governments take no decision at all in ten years (A: 144, C: 120); the other 93 share nine standard answers. Half of all decisions are "starts a programme for jobs".
+Changing one thing for good in Poland, Brazil, Kenya and Vietnam: honesty −25, freedom −30 or arms spending +3 (as the new normal) lead to **no** change in anything else after five years, except 1.7 approval for freedom. Debt +40 and order −25 do spread (growth −0.6 and −1.0, interest, prices).
+In C honesty moves (43 countries), always by one programme in quiet times: movement, not independent life.
+**Answer: no.** They react as economies, in one shared pattern plus luck. They do not act as states.
+
+### F16 War ruins a country for ever (2)
+Two years of war, then peace (B, `after`, `war`; Georgia and Pakistan, 3 seeds): the economy goes on falling against the same world without the war, −15 to −53% and −61 to −73% after 13 years. Cause: dear borrowing → larger deficit → more debt → dearer borrowing. Nobody governs in this test, but there is also no rebuilding, no aid, no catching up, and a rescue that does not end the spiral. Real countries often recover part of the loss.
+
+### F17 Real data: what it can and cannot tell (method)
+Links between countries are **not** causes. Checked twice: between countries, and inside countries over five years with the world trend removed (`within_countries.py`, World Bank 1996 to 2023; standardised, * = more than twice its error).
+
+| Public order goes with | Between countries | Inside countries |
+|---|---|---|
+| Deaths in fighting | −0.39* | −0.37* |
+| Honesty | +0.48* to +0.64* | +0.16* |
+| Income | +0.46* (without honesty) | +0.16* |
+| Murders | −0.03 | −0.16* |
+| Unemployment | −0.02 | 0.00 |
+| All of it explains | 72 to 84% | 16 to 25% |
+
+- Comparing countries overstates honesty and income about three times, and hides murders. My first reading, "murders do not matter for order", was wrong.
+- The game lets joblessness drive order (−0.7 a point). Neither comparison supports it.
+- Child deaths: income and clean water hold up inside countries, electricity does not.
+- Even the second column is association: a third cause or the reverse direction stays possible, and honesty, freedom and order come from the same family of expert indices.
+- **Rule.** Every link gets a grade: A experiment, natural experiment or review of such studies; B inside countries over time; C between countries; D judgement. Only A may set a size. B may support a direction and bound a size. C and D are marked as assumptions, in the data file and in the game’s notes. The literature search for A has **not** been done yet.
+
+### F18 Limits, floors, odds and waiting times
 | Device | Since | Judgement |
 |---|---|---|
 | Limits on sums (F6) | A | hide stacking; not needed once programmes have a size |
@@ -110,6 +154,25 @@ C renews instead of stacking (median ×1.1). That stops the abuse but treats eve
 | Three decisions, three events a month | A | attention of a government: fair, and a matter of play |
 | Rounds, rest times, 40% gate for foreign governments | A | speed and rhythm; not a model of anything |
 
+## How the systems feed each other now
+
+- Works: demand, oil, interest, debt, budget → growth → jobs → approval → order → growth. Trade partners → growth. War → nearly all figures.
+- One way only: figures → circumstances (weakly) → events, proposals, pages. End.
+- Missing: circumstances → anything. Honesty, freedom → economy, budget, trust. Arms spending → budget at the start level, lasting strength. Population, age, migration → work, taxes, care. Government change → policy. Relations between others → their trade, arms, treaties.
+
+## Severity at a glance
+
+| | Finding | Versions | Extent |
+|---|---|---|---|
+| 1 | F1, F2 benefits without problems | A, B, C | all 92 policies and measures, all levers and projects |
+| 1 | F3, F4 wrong or stuck measures | A, B; C partly mends | 12 of 32 problems |
+| 1 | F5, F14 repeats | A, B; C renews all | 155 of 204 effects |
+| 1 | F7, F8 actors think alike | A, B, C | 5 ministers, 195 governments |
+| 1 | F9 events leave the problem alone | A, B, C | 426 of 427 options |
+| 1 | F10 no decay | A, B, C | all circumstances |
+| 1 | F15 others frozen | A, B, C | 195 countries, 6 of 12 systems |
+| 2 | F6, F18 limits; F11 people; F12 diplomacy; F13 arms; F16 after war | A, B, C | as named |
+
 ## My own work, judged plainly
 
 - **Stage 1 (B) is not finished.** It improved debt, slumps and sizes by country. It left the core fault untouched, and `impact.gd` partly made things worse: effects got *more precise* without getting more *true* (F2). Calling it "done" in the progress note was wrong.
@@ -119,6 +182,63 @@ C renews instead of stacking (median ×1.1). That stops the abuse but treats eve
 
 **Does the game do what it is for?** It should let you govern a real country, understand its problems and live with what you did. At present it does not. Country data is rich and the accounts are careful, but choices are payments in points, problems are decoration, and the best way to play is to click every offer.
 
-## Still to investigate
+## Proposed design
 
-See [continue.md](continue.md).
+**One chain for every country: instrument in force → condition → figure → people and politics.** It replaces payments; it is not a layer on top.
+
+1. **Conditions for all 196.** The 28 circumstances become part of every country’s state, next to the figures. Each moves at its own pace toward a level that follows from income, institutions, age, fighting and the instruments in force. Services wear out when money stops. Unknown stays unknown: no invented value, the link rests.
+2. **Benefits come from conditions.** A decision may touch a figure directly only where it truly does: money, demand, taxes on prices, the reaction to the decision itself. All else passes through a condition. Starting figures already contain starting conditions, so only the change counts (the game does this for wars already).
+3. **A programme closes a share of what is left.** A second one works on the remainder. Scope shrinks by itself; no limit needed.
+4. **One list of instruments in force**, with kind, size, start, money. Levers already work this way and are the model. Policies and measures on the same subject join the same instrument (about 26 groups of doubles, such as police reform and the police lever).
+
+| Kind (of 92) | Repeat | Renew | Expand | Replace |
+|---|---|---|---|---|
+| Law, rule (30) | nothing: it is in force | not needed; lasts until repealed, works as well as the state enforces it | a stricter version | repeal, or a new law on the same matter |
+| Value: tax, wage, pension age (14) | nothing | not needed | a further step, each costs more support | set back |
+| Programme (35) | nothing while it runs | keeps it alive; condition decays without it | more money, reaches more people | another programme on the same condition works on the remainder |
+| Building (2, and 12 projects) | a second site, if there is need | upkeep | larger | – |
+| One-off: sale, payment, amnesty, emergency (11) | only if there is something left to sell, relieve or settle | – | – | – |
+
+A genuinely different measure on the same problem adds, through step 3. Waiting times stay only where the world has them: votes, budgets, building, notice periods.
+
+5. **Actors: one forecast, different judgement.** All ask the same function what follows (`SimEffects.estimate`, run through conditions). They differ in what they want (voters, clients, party, duty), what they believe, what they may do (money, parliament, courts, currency), how far ahead they look, what they know. No random mistakes. The opponent gets a programme and attacks conditions people feel. Voters judge what changed for them (stage 2).
+6. **Other countries use the same instruments and conditions**, reviewed in turn, a few each month. A new government brings other priorities. People move between countries and are counted in both. Relations follow interests, so they change without the player.
+7. **Arms are a stock**: bought slowly, worn out, lost in war. Rebuilding after war is an instrument with need, money and helpers.
+
+**What becomes of C.** Keep: study and extreme tests, real yardsticks, same world for all styles, ministers judged by duty and country, no random error, war weighed by aims. Rewrite: renewal, lenders, foreign priorities. Drop: gain multiplier, event limit, fitted election odds, wear numbers.
+
+**Alternatives turned down.** Patch numbers decision by decision: 92 decisions and 427 options, and the fault returns with the next one. A separate society model beside the present one: two truths, double upkeep.
+
+## Order of work
+
+1. **Trial slice**: health, safety and fighting, integration, for all 196 countries, with instruments in force for the decisions on them. Everything else untouched. Then stop, measure, owner judges. If it does not play better, the design changes before more is built.
+2. Remaining conditions and decisions; events act on conditions; limits go one by one as their cause is modelled.
+3. Ministers, opponent, voters, parties.
+4. Other governments, population, relations, arms, rebuilding.
+
+## Costs, limits, risks
+
+- Speed: a month takes 30 ms in A, 37 in B, 53 in C. Thirty conditions for 196 countries, worked out in full: 3.4 ms. Forecasts by 195 governments cost more; unknown until the slice.
+- Evidence for sizes is thin. Many links will be honest assumptions. Within countries, known causes explain a quarter of the changes in order: much will stay uncertain, and the game should say so.
+- Rewards come later and depend on the country. Less satisfying at once; the screens must show the condition moving, or play gets worse.
+- Loops can run away. They need damping from real causes, not limits.
+- All decisions and event options need a mapping by hand. Saves of 1.0 and of stage 1 end.
+- The AI session writes effects on figures in `SimMade`. It needs the new form; `SimNeeds.survey` and `SimEffects.estimate/apply` keep their names. To be agreed before step 1.
+- Data: poverty, crime, fighting unknown for 28 to 148 countries; years differ.
+
+## How to tell whether it worked
+
+Written down before building; results are reported whatever they are.
+
+| Question | Test | Now | Failure if |
+|---|---|---|---|
+| Do problems matter? | `solve` | 0.015 points | figures stay the same |
+| Is a measure worth more where it is needed? | `match` | correlation 0.0 | no clear link for most |
+| Do laws stack? | `repeat` | ×3 to ×6 | more than ×1.0 for laws |
+| Can problems be solved, and come back? | `cure`, `neglect` | 5 stuck, none decays | any stuck without a real reason |
+| Do others live their own life? | `moved`, `touch`, `ties` | 6 of 12 systems frozen | frozen systems remain |
+| Do actors differ for reasons? | `answers`, `advice` | one answer for all | same answer whatever country and belief |
+| Is it plausible? | past episodes **not used for building**, five-year changes against real ones | 7 to 14% of changes beyond 98% of reality | misses are explained away or clipped |
+| Is it worth playing? | owner plays the slice; study of styles | clicking every offer wins | choices do not change the country visibly |
+
+Which style wins is a result, never a target. One or two seeds were used for most numbers here; the large effects are clear, small differences are not proof.
