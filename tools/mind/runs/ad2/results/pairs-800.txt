@@ -1,0 +1,10 @@
+turned around: The town where the ticket was sold gains.  (0.9, 2.4)  Lottery winners above 10 million must spend a tenth of it in
+turned around: Small winners are left alone.  (-7.1, -0.7)  Lottery winners above 10 million must spend a tenth of it in
+turned around: In the last year there are still grades.  (-4.5, -0.9)  Replace school grades with a letter from the teacher, except
+turned around: The tax on wages goes away step by step.  (-6.0, -5.1)  Swap the tax on wages for one on land over the next ten year
+turned around: It does not say what should be done.  (-3.6, 3.5)  Make the rich feel it
+turned around: No government could really do this.  (-0.2, 0.1)  Turn all roads into rivers
+turned around: We pay and they let bloggers speak.  (-2.9, -2.4)  We pay to restore the old quarter of Cairo if you stop jaili
+turned around: They share knowledge and we open our market.  (-5.8, -4.4)  You teach us to drill for hot water and we take your fish wi
+turned around: Their fish gets cheaper in our shops.  (-3.2, -3.1)  You teach us to drill for hot water and we take your fish wi
+31 of 40 pairs told apart; 14 with both answers right

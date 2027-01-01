@@ -29,3 +29,13 @@
 560 loss 0.301 63.9 min
 580 loss 0.272 65.5 min
 600 loss 0.267 67.0 min
+620 loss 0.255 70.7 min
+640 loss 0.243 72.2 min
+660 loss 0.222 73.5 min
+680 loss 0.211 74.7 min
+700 loss 0.195 76.0 min
+720 loss 0.193 77.2 min
+740 loss 0.212 78.4 min
+760 loss 0.201 79.7 min
+780 loss 0.217 80.9 min
+800 loss 0.214 82.2 min
