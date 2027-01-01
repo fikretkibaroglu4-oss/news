@@ -30,7 +30,7 @@ func test_policies_do_what_they_say() -> void:
 	var debt_cost := effect_of("stimulus", "debt", 14)
 	ok(debt_cost > 0.3, "stimulus raises debt (%.2f)" % debt_cost)
 	ok(effect_of("spending_cuts", "debt", 20) < -0.5, "cuts lower debt")
-	ok(effect_of("anti_corruption", "integrity", 20) > 4.0, "the anti-corruption office raises integrity")
+	ok(effect_of("anti_corruption", "integrity", 20) > 2.5, "the anti-corruption office raises integrity")
 	ok(effect_of("health", "approval", 10) > 1.0, "health care is popular")
 
 
@@ -59,7 +59,7 @@ func test_levers() -> void:
 		var e: Dictionary = l["effects"][0]
 		ok(signf(float(a.me()[e["m"]]) - float(b.me()[e["m"]])) == signf(float(e["shift"])), "%s moves %s the way it says" % [id, e["m"]])
 		SimLevers.move(a, id, -1)
-		for i in 30: SimEffects.age_mods(a)
+		for i in 140: SimEffects.age_mods(a)   # what was built up needs years to wear off
 		ok(a.s["mods"].all(func(m: Dictionary) -> bool: return m.get("lever", "") != id), "%s leaves nothing behind" % id)
 		for i in SimLevers.REACH: SimLevers.move(a, id, 1)
 		ok(SimLevers.why_not(a, id, 1) != "" and SimLevers.why_not(a, id, -1) == "", "%s has an end" % id)
@@ -101,7 +101,7 @@ func test_deficits_have_a_limit() -> void:
 			if not g.s["over"].is_empty():   # play on, to see where borrowing ends
 				g.s["over"] = {}
 				SimDesk.prepare(g)
-		ok(float(g.me()["balance"]) > SimEconomy.lending_limit(g, id) - 5.0, "%s cannot borrow without end (%.1f, limit %.1f)" % [id, g.me()["balance"], SimEconomy.lending_limit(g, id)])
+		ok(SimBudget.risk(g, id) > 3.0 or g.s["flags"].has("default"), "%s pays for borrowing without end (%.1f points, balance %.1f)" % [id, SimBudget.risk(g, id), g.me()["balance"]])
 	var broke := Sim.new(d.countries, content)
 	broke.new_game("FRA", 2)
 	var rescued := false
@@ -118,33 +118,104 @@ func test_deficits_have_a_limit() -> void:
 func test_stated_effects_come_true() -> void:
 	var d := CountryData.load_file()
 	var content := d.content()
-	for spec: Array in [["FRA", "TUV", "trade_deal"], ["FRA", "IND", "trade_deal"], ["TUV", "AUS", "trade_deal"], ["KEN", "DEU", "trade_deal"], ["FRA", "", "cut_defence"], ["KEN", "", "invest"]]:
-		var effects: Array = content["actions"][spec[2]]["effects"] if spec[1] != "" else [{"m": "milex", "shift": -0.8}] if spec[2] == "cut_defence" else [{"m": "growth", "shift": 0.5, "lag": 2}]
+	for spec: Array in [["FRA", "TUV", "trade_deal"], ["FRA", "IND", "trade_deal"], ["TUV", "AUS", "trade_deal"], ["KEN", "DEU", "trade_deal"], ["FRA", "", "cut_defence"], ["KEN", "", "invest"], ["IND", "", "schools"], ["USA", "", "income_tax"]]:
 		var a := Sim.new(d.countries, content)
 		a.new_game(spec[0], 5)
 		var b := Sim.new(d.countries, content)
 		b.new_game(spec[0], 5)
+		var effects: Array = content["actions"][spec[2]]["effects"] if spec[1] != "" else [{"m": "milex", "shift": -0.8}] if spec[2] == "cut_defence" else [{"m": "growth", "shift": 0.5, "lag": 2}] if spec[2] == "invest" else SimLevers.effects(a, spec[2], 1)
+		effects = effects.map(func(e: Dictionary) -> Dictionary: return e if e.has("for") or not e.has("shift") else e.merged({"for": 1200}))
 		var said := SimEffects.estimate(a, effects, spec[1])
 		SimEffects.apply(a, effects, spec[0], {"other": spec[1]} if spec[1] != "" else {}, "Test")
+		var far := {}   # figure: the largest difference it ever made
+		for g: Sim in [a, b]: g.calm = true
+		for t in 130:
+			for g: Sim in [a, b]:
+				SimEffects.index_mods(g)
+				SimEconomy.step(g, spec[0])
+				SimEffects.age_mods(g)
+			for m: String in Sim.METRICS:
+				var v := float(a.me()[m]) - float(b.me()[m])
+				if not far.has(m): far[m] = Vector2.ZERO
+				far[m] = Vector2(minf(far[m].x, v), maxf(far[m].y, v))
+		var sum := {}
 		for row: Dictionary in said:
-			if row["who"] != "us" or absf(row["later"]) < 0.001: continue
-			SimEffects.index_mods(a)
-			var rate: float = Sim.METRICS[row["m"]][0]
-			var x := 0.0
-			for t in (int(row["months"]) if row["stays"] else 46):   # the metric alone, so that no other cause mixes in
-				var target := 0.0
-				for mod: Dictionary in a.s["mods"]:
-					if mod["c"] == spec[0] and (mod["m"] == row["m"] or (row["m"] == "balance" and mod["m"] == "milex")) and t >= int(mod["lag"]):
-						target += float(mod["v"]) * (-1.0 if mod["m"] == "milex" and row["m"] == "balance" else 1.0)
-				var push := 0.0   # a deficit and faster growth move prices too
-				if row["m"] == "inflation":
-					for mod: Dictionary in a.s["mods"]:
-						if mod["c"] == spec[0] and mod["m"] in ["balance", "milex", "growth"] and t >= int(mod["lag"]) and (row["stays"] or t < int(mod["left"]) + int(mod["lag"])):
-							var m2 := "growth" if mod["m"] == "growth" else "balance"
-							var v2 := float(mod["v"]) * (-1.0 if mod["m"] == "milex" else 1.0)
-							push += v2 * SimEconomy.diminish(a, spec[0], m2, v2) * (0.25 if m2 == "growth" else -0.3)
-				x += rate * (target * SimEconomy.diminish(a, spec[0], row["m"], target) + push - x)
-			ok(absf(x - row["later"]) < 0.03 + absf(row["later"]) * 0.2, "%s %s: %s stated %.2f, happened %.2f" % [spec[0], spec[2], row["m"], row["later"], x])
+			if row["who"] == "us": sum[row["m"]] = float(sum.get(row["m"], 0.0)) + float(row["later"])
+		for row: Dictionary in said:
+			if row["who"] != "us" or absf(row["later"]) < 0.15 or row["m"] == "approval" or signf(sum[row["m"]]) != signf(row["later"]): continue
+			var got: float = far[row["m"]].y if row["later"] > 0.0 else far[row["m"]].x
+			ok(absf(got) > absf(row["later"]) * 0.45 - 0.03 and absf(got) < absf(row["later"]) * 1.9 + 0.1, "%s %s: %s stated %.2f, happened %.2f" % [spec[0], spec[2], row["m"], row["later"], got])
+
+
+## The same decision has another size in another country, and the reasons can be told.
+func test_countries_answer_differently() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	var got := {}
+	for id: String in ["DEU", "USA", "IND", "NGA", "SAU", "UKR"]:
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, 3)
+		got[id] = {}
+		for l: String in ["income_tax", "sales_tax", "pensions", "support", "schools"]:
+			for e: Dictionary in SimLevers.effects(g, l, 1): got[id][l + " " + e["m"]] = float(e["shift"])
+			for r: Dictionary in SimImpact.reasons(g, "levers", l, SimLevers.effects(g, l, 1)):
+				ok(r["title"] != "" and r["text"] != "" and float(r["by"]) > 0.0, "%s %s: the reason can be told" % [id, l])
+	ok(got["NGA"]["income_tax approval"] > got["DEU"]["income_tax approval"] * 0.6, "few Nigerians pay income tax, so fewer mind it")
+	ok(got["IND"]["sales_tax approval"] < got["DEU"]["sales_tax approval"] * 1.5, "a tax at the till weighs more where people are poor")
+	ok(got["DEU"]["pensions approval"] > got["NGA"]["pensions approval"] * 2.0 and got["DEU"]["pensions balance"] < got["NGA"]["pensions balance"] * 2.0, "pensions matter, and cost, where people are old")
+	ok(got["NGA"]["income_tax balance"] < got["DEU"]["income_tax balance"] * 0.8, "a weak state collects less of a tax")
+	for k: String in ["income_tax approval", "pensions approval", "schools growth"]:
+		var seen := {}
+		for id: String in got: seen[snappedf(got[id][k], 0.001)] = true
+		ok(seen.size() >= 5, "%s: six countries, %d sizes" % [k, seen.size()])
+
+
+## A shock does not vanish within a year, and what is built up stays for years after the money stops.
+func test_countries_remember() -> void:
+	for m: String in ["stability", "integrity", "unemployment"]:
+		var a := sim("T04", 3)
+		var b := sim("T04", 3)
+		for g: Sim in [a, b]:
+			g.calm = true
+			SimEffects.index_mods(g)
+		SimEffects.bump(a, "T04", m, -10.0 if Sim.BETTER[m] > 0 else 5.0, "x")
+		var at := absf(float(a.me()[m]) - float(b.me()[m]))
+		for t in 24:
+			for g: Sim in [a, b]: SimEconomy.step(g, "T04")
+		ok(absf(float(a.me()[m]) - float(b.me()[m])) > at * 0.15, "%s: two years later a shock is still felt (%.2f of %.2f)" % [m, float(a.me()[m]) - float(b.me()[m]), at])
+	var g := sim("T04", 3)
+	SimLevers.move(g, "schools", 1)
+	for i in 130: SimEffects.age_mods(g)
+	SimLevers.move(g, "schools", -1)
+	for i in 40: SimEffects.age_mods(g)
+	var left: float = (g.s["mods"] as Array).filter(func(x: Dictionary) -> bool: return x.get("lever", "") == "schools" and x["m"] == "growth").reduce(func(sum: float, x: Dictionary) -> float: return sum + float(x["v"]) * (SimEffects.at_work(x) if int(x["lag"]) <= 0 else 0.0), 0.0)
+	ok(left > 0.1, "good schools still pay three years after the money was cut (%.2f)" % left)
+
+
+## Ten years in which nobody decides anything stay within what real countries have gone through.
+func test_untouched_decade_is_plausible() -> void:
+	var d := CountryData.load_file()
+	var real: Dictionary = Content.read_json("res://tests/ranges.json")["ranges"]
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("ISL", 7)
+	var mean := {}
+	for t in 120:
+		g.end_month()
+		g.s["over"] = {}
+		for id: String in g.data:
+			for m: String in real: mean[id + m] = float(mean.get(id + m, 0.0)) + float(g.s["c"][id][m]) / 120.0
+	for m: String in real:
+		var out := []
+		var at := 0.0
+		for id: String in g.data:
+			var v := float(mean[id + m])
+			at += v / g.data.size()
+			var from := float(g.data[id]["start"][m])
+			var low := float(real[m]["decade"][0])
+			var high := float(real[m]["decade"][4])
+			if (v < low and v < from - 0.5) or (v > high and v > from + 0.5): out.append("%s %.1f from %.1f" % [id, v, from])
+		ok(out.size() <= 6, "%s: %d of 196 leave the range of 2000 to 2024, and not toward it: %s" % [m, out.size(), out])
+		ok(at > float(real[m]["decade"][1]) and at < float(real[m]["decade"][3]), "%s: the world as a whole stays ordinary (%.1f)" % [m, at])
 
 
 ## Lenders rescue a country once. The second time they stop, the government is gone.

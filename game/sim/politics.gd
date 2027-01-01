@@ -66,11 +66,11 @@ static func _reason(sim: Sim, id: String) -> String:
 	return SimText.vary(sim, id, ["Voters wanted a change", "The campaign turned on trust in the government", "Turnout among its own supporters fell"])
 
 
-## Nobody lends without end. Three months past the limit, lenders stop, and the budget is cut by force.
+## Lenders ask for more as the deficit and the debt grow. Three months at a price no state can pay, and it has to ask for a rescue.
 static func lenders(sim: Sim) -> void:
 	var pid: String = sim.s["player"]
-	var over := SimEconomy.lending_limit(sim, pid) - float(sim.me()["balance"])
-	sim.s["credit"] = int(sim.s.get("credit", 0)) + 1 if over > 0.0 and not sim.s["flags"].has("rescue") else 0
+	var over := maxf(0.0, minf(-3.0, float(sim.s["b"][pid]["balance"])) - float(sim.me()["balance"]))
+	sim.s["credit"] = int(sim.s.get("credit", 0)) + 1 if SimBudget.risk(sim, pid) > SimBudget.CRISIS and not sim.s["flags"].has("rescue") else 0
 	if int(sim.s["credit"]) <= 3:
 		return
 	sim.s["credit"] = 0
@@ -79,8 +79,8 @@ static func lenders(sim: Sim) -> void:
 		return
 	sim.s["flags"]["rescue"] = int(sim.s["month"]) + 18
 	sim.s["flags"]["default"] = int(sim.s["month"]) + 60
-	sim._outcome("Lenders stop lending", "The government could not sell its bonds. Spending was cut at once as the price of a rescue.", "failed")
-	SimEffects.apply(sim, [{"m": "balance", "shift": over + 4.0, "for": 24}, {"m": "growth", "shift": -3.0, "for": 12}, {"m": "unemployment", "shift": 2.0, "for": 18}, {"m": "approval", "now": -12.0}, {"m": "approval", "shift": -10.0, "for": 24}, {"m": "stability", "now": -6.0}], pid, {}, "Lenders stop lending")
+	sim._outcome("Lenders stop lending", "Nobody would buy the government’s bonds at a rate it could pay. Spending was cut at once as the price of a rescue.", "failed")
+	SimEffects.apply(sim, [{"m": "balance", "shift": over + 1.0, "for": 24}, {"m": "growth", "shift": -1.5, "for": 12}, {"m": "unemployment", "shift": 2.0, "for": 18}, {"m": "approval", "now": -12.0}, {"m": "approval", "shift": -10.0, "for": 24}, {"m": "stability", "now": -6.0}], pid, {}, "Lenders stop lending")
 
 
 ## How likely the sitting government is to win a vote held today.
@@ -105,11 +105,11 @@ static func warnings(sim: Sim) -> Array:
 		out.append(["Your government could fall", "Public order is breaking down. Steady it within two months.", "security", true])
 	elif margin < 4.0:
 		out.append(["Order is wearing thin", "A little less stability and the government would be in danger.", "security", true])
-	var room := float(sim.me()["balance"]) - SimEconomy.lending_limit(sim, pid)
-	if room < 0.0:
-		out.append(["Lenders are losing patience", "The deficit is larger than they will finance. Cut it within %d months or %s" % [maxi(1, 4 - int(sim.s.get("credit", 0))), "your government will fall." if sim.s["flags"].has("default") else "they will stop."], "economy", true])
-	elif room < 1.5:
-		out.append(["Borrowing is near its limit", "Lenders will finance a deficit of about %s of GDP." % SimText.percent(-SimEconomy.lending_limit(sim, pid)), "economy", false])
+	var risk := SimBudget.risk(sim, pid)
+	if risk > SimBudget.CRISIS:
+		out.append(["Lenders are losing patience", "They ask more than the state can pay. Cut the deficit within %d months or %s" % [maxi(1, 4 - int(sim.s.get("credit", 0))), "your government will fall." if sim.s["flags"].has("default") else "they will stop."], "economy", true])
+	elif risk > 4.0:
+		out.append(["Borrowing is getting dear", "Lenders ask %s more than usual, and firms and families pay it too." % SimText.percent(risk), "economy", risk > 8.0])
 	var left := sim.months_to_election(pid)
 	if left <= 6:
 		var when := "this month" if left == 0 else "in %d month%s" % [left, "" if left == 1 else "s"]

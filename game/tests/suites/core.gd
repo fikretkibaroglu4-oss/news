@@ -26,15 +26,6 @@ func test_determinism_and_saves() -> void:
 	f.store_string("{broken")
 	f.close()
 	ok(Saves.read(path).has("error"), "corrupt save is refused")
-	var old := first.snapshot()   # as the first version wrote it: no standing policies, goals without a starting point
-	old.erase("levers")
-	for g: Dictionary in old["goals"]:
-		g.erase("since")
-		g.erase("from")
-	var moved := Sim.new(Fixture.countries(), Fixture.content())
-	moved.restore(Saves._migrate(old, 1))
-	ok(moved.s["levers"] == {} and SimPolitics.open_goals(moved).all(func(g: Dictionary) -> bool: return g.has("since") and g.has("from")), "an older save is brought up to date")
-	play(moved, 3, rng(1))
 	Saves.write(path, first.snapshot(), {})
 	var bytes := FileAccess.get_file_as_bytes(path)
 	bytes[bytes.size() - 9] ^= 255
@@ -49,7 +40,7 @@ func test_determinism_and_saves() -> void:
 	for bad: Array in [[1 << 40, {}], [-1, {}], [200, [1, 2]], [200, {"a": 1}]]:   # made by hand, with a matching checksum
 		var packed := var_to_bytes(bad[1]).compress(FileAccess.COMPRESSION_ZSTD)
 		f = FileAccess.open(path, FileAccess.WRITE)
-		f.store_line(JSON.stringify({"magic": Saves.MAGIC, "version": 4, "meta": {}, "size": bad[0] if int(bad[0]) != 200 else var_to_bytes(bad[1]).size(), "sha256": Saves._sha(packed)}))
+		f.store_line(JSON.stringify({"magic": Saves.MAGIC, "version": Sim.STATE_VERSION, "meta": {}, "size": bad[0] if int(bad[0]) != 200 else var_to_bytes(bad[1]).size(), "sha256": Saves._sha(packed)}))
 		f.store_buffer(packed)
 		f.close()
 		ok("damaged" in String(Saves.read(path).get("error", "")), "a forged save is refused: %s" % [bad])
@@ -105,20 +96,10 @@ func test_first_month_has_decisions() -> void:
 		ok(sim(id, 5).s["desk"].size() >= 1, "%s has something on the desk in January 2026" % id)
 
 
-## Files written by earlier releases, kept as they were. Add one whenever STATE_VERSION goes up.
-func test_old_saves_open() -> void:
-	var d := CountryData.load_file()
-	var content := d.content()
-	for file in DirAccess.get_files_at("res://tests/saves"):
-		var path := "res://tests/saves/" + file
-		var r := Saves.read(path)
-		ok(not r.has("error"), "%s opens" % file)
-		if r.has("error"): continue
-		ok(int(Saves.peek(path)["version"]) < Sim.STATE_VERSION, "%s really is an older file" % file)
-		var g := Sim.new(d.countries, content)
-		g.restore(r["state"])
-		var from := int(g.s["month"])
-		for i in 24:
-			g.end_month()
-			if not g.s["over"].is_empty(): g.continue_as_successor()
-		ok(int(g.s["month"]) == from + 24, "%s goes on for two years" % file)
+## Games of Alpha 1.0 went by other rules. They are refused in plain words, and nothing is lost: the file stays as it was.
+func test_old_saves_are_refused_politely() -> void:
+	var path := "res://tests/saves/v3.statecraft"
+	var before := FileAccess.get_file_as_bytes(path)
+	var r := Saves.read(path)
+	ok(r.has("error") and "Alpha 1.0" in String(r.get("error", "")), "an old game says why it cannot go on: %s" % r.get("error", ""))
+	ok(FileAccess.get_file_as_bytes(path) == before, "and its file is left alone")

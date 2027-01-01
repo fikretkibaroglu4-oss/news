@@ -4,6 +4,7 @@ extends RefCounted
 ## round floats and make a loaded game drift). Writes go to a temp file first, then rename.
 
 const MAGIC := "statecraft-save"
+const FIRST := 5            ## Alpha 1.1. In older games the country worked by other rules, so they cannot go on.
 const LARGEST := 64 << 20   ## a real game stays under one megabyte
 
 
@@ -44,6 +45,8 @@ static func read(path: String) -> Dictionary:
 	var v := int(head["version"])
 	if v > Sim.STATE_VERSION:
 		return {"error": "This game was saved by a newer version of Statecraft."}
+	if v >= 1 and v < FIRST:
+		return {"error": "This game was saved by Alpha 1.0 or earlier. Countries work by new rules now, so it cannot be continued."}
 	var f := FileAccess.open(path, FileAccess.READ)
 	f.seek(int(head["offset"]))
 	var packed := f.get_buffer(f.get_length() - int(head["offset"]))
@@ -69,16 +72,9 @@ static func _sha(bytes: PackedByteArray) -> String:
 	return h.finish().hex_encode()
 
 
+## From FIRST on, a save of an earlier version is brought up to date here, one version at a time.
 static func _migrate(state: Dictionary, from: int) -> Dictionary:
 	match from:
-		1:   # before standing policies
-			state["levers"] = {}
-			for g: Dictionary in state["goals"]:
-				g.merge({"since": 0, "from": float(state["b"][state["player"]].get(g["m"], g["v"]))})
-		2:   # before parliaments. The sim fills in the seats, because they come from the country data.
-			state["house"] = {}
-		3:   # before ministers, rivals, projects and war orders. The sim invents the people.
-			state.merge({"projects": [], "built": [], "orders": {}, "held": [], "past": [], "stage": 0.0, "vote_at": -1})
 		_:
 			push_error("No migration from save version %d" % from)
 	return state

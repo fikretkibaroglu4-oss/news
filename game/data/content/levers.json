@@ -2,7 +2,7 @@
  "income_tax": {
   "area": "economy",
   "title": "Income tax",
-  "text": "The largest single source of money in most countries. Workers see it on every payslip, and it takes a little out of growth.",
+  "text": "The largest single source of money in most countries. Workers see it on every payslip, and growth is a little lower while firms and families adjust.",
   "level": "income_tax",
   "step": 1.0,
   "dispute": 0.08,
@@ -13,7 +13,8 @@
    },
    {
     "m": "growth",
-    "shift": -0.25
+    "shift": -0.35,
+    "fades": 48
    },
    {
     "m": "approval",
@@ -44,7 +45,13 @@
    },
    {
     "m": "growth",
-    "shift": -0.3
+    "shift": -0.4,
+    "fades": 60
+   },
+   {
+    "m": "growth",
+    "shift": -0.06,
+    "ramp": 60
    },
    {
     "m": "unemployment",
@@ -70,7 +77,8 @@
    },
    {
     "m": "inflation",
-    "shift": 0.5
+    "shift": 0.9,
+    "fades": 14
    },
    {
     "m": "approval",
@@ -93,11 +101,18 @@
    },
    {
     "m": "inflation",
-    "shift": 0.35
+    "shift": 0.5,
+    "fades": 18
    },
    {
     "m": "growth",
-    "shift": -0.2
+    "shift": -0.25,
+    "fades": 60
+   },
+   {
+    "m": "growth",
+    "shift": -0.05,
+    "ramp": 48
    },
    {
     "m": "unemployment",
@@ -112,7 +127,7 @@
  "investment": {
   "area": "economy",
   "title": "Public investment",
-  "text": "Roads, rail and power. It creates work at once; the gain in growth takes about half a year to begin.",
+  "text": "Roads, rail and power. It creates work at once. The gain in growth builds over years, and so does the loss when it is cut.",
   "level": "investment",
   "step": 1.0,
   "effects": [
@@ -126,15 +141,17 @@
    },
    {
     "m": "growth",
-    "shift": 0.4,
-    "lag": 6
+    "shift": 0.45,
+    "lag": 6,
+    "ramp": 60,
+    "via": "infrastructure"
    }
   ]
  },
  "research": {
   "area": "economy",
   "title": "Research",
-  "text": "Cheap next to other spending and slow: growth begins to gain after two years.",
+  "text": "Cheap next to other spending and slow: growth begins to gain after a year and a half and keeps gaining for years.",
   "level": "research",
   "step": 0.25,
   "effects": [
@@ -145,14 +162,16 @@
    {
     "m": "growth",
     "shift": 0.25,
-    "lag": 24
+    "lag": 18,
+    "ramp": 72,
+    "via": "skills"
    }
   ]
  },
  "clean_energy": {
   "area": "economy",
   "title": "Clean energy",
-  "text": "Costs money now. After two years, home-grown power takes some pressure off prices.",
+  "text": "Costs money now. After a year and a half, home-grown power begins to take some pressure off prices.",
   "level": "renewables",
   "step": 1.5,
   "unit": "% of energy used",
@@ -168,12 +187,15 @@
    {
     "m": "inflation",
     "shift": -0.4,
-    "lag": 24
+    "lag": 18,
+    "ramp": 24
    },
    {
     "m": "growth",
     "shift": 0.1,
-    "lag": 24
+    "lag": 18,
+    "ramp": 36,
+    "via": "infrastructure"
    }
   ]
  },
@@ -195,13 +217,20 @@
    {
     "m": "stability",
     "shift": 0.8
+   },
+   {
+    "m": "growth",
+    "shift": 0.08,
+    "lag": 12,
+    "ramp": 84,
+    "via": "skills"
    }
   ]
  },
  "schools": {
   "area": "society",
   "title": "Schools",
-  "text": "Parents notice soon. The economy gains after a year and a half.",
+  "text": "Parents notice soon. The economy notices after years, and a cut shows just as late.",
   "level": "schools",
   "step": 0.7,
   "effects": [
@@ -216,7 +245,9 @@
    {
     "m": "growth",
     "shift": 0.4,
-    "lag": 18
+    "lag": 18,
+    "ramp": 96,
+    "via": "skills"
    }
   ]
  },
@@ -324,12 +355,16 @@
   "effects": [
    {
     "m": "integrity",
-    "shift": 4.0
+    "shift": 4.0,
+    "ramp": 18,
+    "via": "capacity"
    },
    {
     "m": "growth",
-    "shift": 0.1,
-    "lag": 12
+    "shift": 0.12,
+    "lag": 12,
+    "ramp": 48,
+    "via": "capacity"
    },
    {
     "m": "stability",
@@ -364,7 +399,8 @@
    },
    {
     "m": "integrity",
-    "shift": 1.2
+    "shift": 1.2,
+    "ramp": 24
    },
    {
     "m": "stability",
@@ -389,7 +425,9 @@
    },
    {
     "m": "integrity",
-    "shift": 1.4
+    "shift": 1.4,
+    "ramp": 24,
+    "via": "capacity"
    },
    {
     "m": "stability",

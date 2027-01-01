@@ -105,6 +105,27 @@ static func expected(g: Sim, effects: Array, them := "", spread: Array = []) -> 
 	return UI.vbox(3, rows)
 
 
+## Why a decision weighs more or less here than in a typical country, in a line or two.
+static func here(g: Sim, kind: String, id: String, effects: Array) -> Control:
+	var box := UI.vbox(3)
+	for r: Dictionary in SimImpact.reasons(g, kind, id, effects, 2):
+		box.add_child(UI.text("%s here. %s: %s." % ["Weighs more" if float(r["by"]) > 1.0 else "Weighs less", r["title"], r["text"]], "Caption", "secondary"))
+	return box
+
+
+## The state’s money line by line, and what has changed since the start.
+static func ledger(g: Sim) -> Control:
+	var l := SimBudget.ledger(g)
+	var rows := []
+	for side: Array in [["in", "Income"], ["out", "Spending"]]:
+		var sum: float = (l[side[0]] as Array).reduce(func(v: float, r: Array) -> float: return v + float(r[1]), 0.0)
+		rows.append(UI.hbox(UI.S3, [UI.text(side[1], "Callout"), _right(Fmt.money(float(g.me()["gdp"]) * sum / 100.0))]))
+		for r: Array in l[side[0]]:
+			var change := float(r[1]) - float(r[2])
+			rows.append(UI.hbox(UI.S3, [UI.text(r[0], "Callout", "secondary"), _right("%s%s" % [Fmt.short_money(float(g.me()["gdp"]) * float(r[1]) / 100.0), "" if absf(change) < 0.05 else " (%s%% of GDP)" % Fmt.signed(change)])]))
+	return UI.vbox(3, rows)
+
+
 static func _right(t: String, share := 1.5) -> Control:
 	var l := UI.text(t, "Callout")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -471,7 +492,7 @@ static func policy(app: Main, pid: String) -> Control:
 	box.add_child(_act_button(app, {"kind": "policy", "id": pid, "label": p["title"]}, "Start This Reform", at))
 	box.add_child(Rows.section("What to Expect"))
 	var who := SimCabinet.at(g, SimCabinet.post_of(p["area"]))
-	box.add_child(Rows.list([expected(g, p["effects"], "", SimCabinet.spread(g, p["area"])), Rows.fact("Carried out by", who["name"], "%s. The abler the minister, the more a reform delivers and the surer the estimate." % SimCabinet.skill_word(who["skill"])), Rows.fact("Chance to pass", odds(g.pass_chance(pid))), Rows.fact("Can be repeated after", "%d months" % int(p.get("cooldown", 18)))]))
+	box.add_child(Rows.list([UI.vbox(UI.S2, [expected(g, p["effects"], "", SimCabinet.spread(g, p["area"])), here(g, "policies", pid, p["effects"])]), Rows.fact("Carried out by", who["name"], "%s. The abler the minister, the more a reform delivers and the surer the estimate." % SimCabinet.skill_word(who["skill"])), Rows.fact("Chance to pass", odds(g.pass_chance(pid))), Rows.fact("Can be repeated after", "%d months" % int(p.get("cooldown", 18)))]))
 	return box
 
 
@@ -561,6 +582,7 @@ static func _figure(app: Main, m: String) -> Control:
 		content.add_child(trend(app, m))
 		for row: Array in Figures.behind(app.sim, m):
 			content.add_child(UI.hbox(UI.S3, [UI.text(row[0], "Callout", "secondary"), _right(row[1], 0.9)]))
+		if m == "balance": content.add_child(ledger(app.sim))
 		if m != "gdp" and absf(moved(app, m)) >= 0.05:
 			content.add_child(UI.hbox(UI.S2, [UI.text("Change last month", "Callout"), Rows.delta(moved(app, m), "", Fmt.GOOD[m])]))
 		for c: Array in causes(app.sim, m, 5 if m != "gdp" else 0):
@@ -707,6 +729,7 @@ static func _lever(app: Main, id: String) -> Control:
 			more.add_child(UI.text(l["text"], "Callout"))
 		more.add_child(UI.text("One step %s" % ("down" if by < 0 else "up"), "Caption", "secondary"))
 		more.add_child(expected(g, SimLevers.effects(g, id, by if by != 0 else 1)))
+		if open: more.add_child(here(g, "levers", id, SimLevers.effects(g, id, by if by != 0 else 1)))
 		if g.is_democracy(g.s["player"]):
 			more.add_child(UI.hbox(UI.S3, [UI.text("Chance to pass", "Callout", "secondary"), _right(odds(SimLevers.chance(g, id)))]))
 		if open:

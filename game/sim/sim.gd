@@ -6,7 +6,7 @@ extends RefCounted
 ## Every metric moves linearly toward a target made of named parts, so each monthly
 ## change can be attributed exactly to its causes (see `_move`).
 
-const STATE_VERSION := 4
+const STATE_VERSION := 5
 const FREE := 42.0   ## voice and accountability score from which elections count as free
 const MAX_DECISIONS := 3
 ## 1 when more of it is better, -1 when less is.
@@ -25,6 +25,7 @@ var s: Dictionary
 var rng := RandomNumberGenerator.new()
 var mods_by: Dictionary = {}
 var calm := false            ## without ordinary fluctuation: only for thinking ahead (SimReason), never for the game itself
+var homes := {}   ## country: where its figures tend to in the long run (SimEconomy.home), worked out once
 var still := {}
 var _trade: Dictionary = {}    ## id -> {partner: percent of its trade}; follows from the data, so it is not saved
 var _base: Dictionary = {}     ## relations at the start, by pair; follows from the data, so it is not saved
@@ -82,6 +83,8 @@ func new_game(player: String, seed_value: int) -> void:
 	for id: String in data:   # the published figures already hold what these sanctions cost
 		var cost := SimEconomy.sanction_load(self, id)
 		if cost > 0.0: s["b"][id]["sanctions"] = cost
+		SimBudget.setup(self, id)
+	SimImpact.localise(self)
 	SimParliament.setup(self)
 	s["goals"] = SimPolitics.make_goals(self)
 	SimLife.of(self)
@@ -115,6 +118,7 @@ func restore(state: Dictionary) -> void:
 	s.erase("rng")
 	if (s["house"] as Dictionary).is_empty():
 		SimParliament.setup(self)
+	SimImpact.localise(self)
 	if not s.has("cabinet"):   # a game from before ministers and rivals
 		_people()
 
@@ -287,7 +291,7 @@ func why_not(p: Dictionary) -> String:
 	if String(p["kind"]) in ["policy", "lever"]:
 		var plan: Array = content["policies"][p["id"]]["effects"] if p["kind"] == "policy" else SimLevers.effects(self, p["id"], int(p["by"]))
 		if SimEconomy.unaffordable(self, s["player"], plan):
-			return "Lenders would not finance this. Find money first."
+			return "The rescue allows no new spending before the money for it is found."
 	match String(p["kind"]):
 		"event":
 			if desk_item(p["id"]).is_empty():
@@ -426,6 +430,7 @@ func end_month() -> Dictionary:
 	s["log"].append({"month": s["month"], "chosen": s["chosen"].map(func(p: Dictionary) -> String: return String(p.get("label", p["id"])))})
 	s["month"] = int(s["month"]) + 1
 	s["office"] = int(s["office"]) + 1
+	SimImpact.localise(self)
 	if s["over"].is_empty():
 		SimDesk.prepare(self)
 	else:

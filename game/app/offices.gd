@@ -290,7 +290,7 @@ static func project(app: Main, id: String) -> Control:
 	var box := UI.vbox(UI.S4, [UI.vbox(3, [UI.text("%s · Project" % at[0], "Caption", "secondary"), UI.text(d["title"], "Title1")]), UI.text(d["text"], "Reading")])
 	box.add_child(Panels._act_button(app, {"kind": "project", "id": id, "label": "%s, %s" % [d["title"], at[0]]}, "Start Building", app.decision_index("project", id)))
 	box.add_child(Rows.section("Once It Opens"))
-	box.add_child(Rows.list([Panels.expected(g, d["effects"])]))
+	box.add_child(Rows.list([UI.vbox(UI.S2, [Panels.expected(g, d["effects"]), Panels.here(g, "projects", id, d["effects"])])]))
 	box.add_child(Rows.section("Until Then"))
 	var m := SimCabinet.at(g, SimCabinet.post_of(d["area"]))
 	box.add_child(Rows.list([Rows.fact("Costs", "%s%% of GDP a year" % Fmt.num(float(d["bill"]), 2)), Rows.fact("Takes", "About %d months" % ceili(float(d["months"]) / SimCabinet.reach(m))), Rows.fact("In the hands of", m["name"], "%s. Rushing nearly doubles the cost and the risk of trouble." % SimCabinet.skill_word(m["skill"]))]))
