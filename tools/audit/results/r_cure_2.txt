@@ -1,0 +1,8 @@
+vB CURE deficit          IRQ: how bad 0.67 -> 0.15 after ten years of 13 answers at every chance
+vB CURE unrest           MOZ: how bad 1.00 -> 1.00 after ten years of 6 answers at every chance
+vB CURE inequality       PAN: how bad 0.88 -> 0.00 after ten years of 8 answers at every chance
+vB CURE electricity      PRK: how bad 0.62 -> 0.26 after ten years of 3 answers at every chance
+vB CURE pollution        GMB: how bad 0.73 -> 0.00 after ten years of 8 answers at every chance
+vB CURE fighting         ETH: how bad 1.00 -> 0.33 after ten years of 4 answers at every chance
+vB CURE smoking          TON: how bad 0.55 -> 0.00 after ten years of 1 answers at every chance
+vB CURE disasters        CZE: how bad 1.00 -> 0.07 after ten years of 3 answers at every chance

@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+DEU year 2: order 56.3 = own level 53.8 (began 54.2) + measures in force 10.0  
+DEU year 4: order 66.1 = own level 50.2 (began 54.2) + measures in force 28.6  
+DEU year 6: order 69.1 = own level 51.3 (began 54.2) + measures in force 35.2  
+DEU year 8: order 71.8 = own level 53.1 (began 54.2) + measures in force 49.3  
+DEU year 10: order 71.6 = own level 55.5 (began 54.2) + measures in force 36.0  
+   Give regions more power  ["0:+5.9/60", "78:+5.7/60"]
+   Reform the police  ["8:+5.4/36", "26:+5.2/36", "44:+4.9/36", "62:+5.8/36", "80:+5.8/36"]
+   Language courses and integration for immigrants  ["37:+2.7/60", "47:+2.7/60", "58:+2.6/60", "69:+2.3/60", "85:+2.3/60", "95:+2.6/60", "106:+2.8/60", "116:+2.9/60"]
+   Protection against cyber attacks  ["38:+1.9/60", "50:+2.2/60", "60:+1.9/60", "70:+2.0/60", "80:+1.8/60", "90:+1.8/60", "101:+1.8/60", "111:+2.0/60"]
+   A region demands a vote on leaving: Offer wide autonomy  ["39:+5.0/48"]
+   Prisons are over capacity: Build new places  ["71:+1.5/36"]
+   Flood and storm defences  ["78:+1.5/149"]
+   problems today: ["productivity 0.6", "ageing 0.8", "energy_import 0.6", "integration 1.0"]

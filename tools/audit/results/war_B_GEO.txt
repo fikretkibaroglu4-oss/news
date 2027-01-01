@@ -1,0 +1,5 @@
+WAR GEO by RUS month 12: economy -4%, people +0.0%, order -13, prices +3.8, jobless +3.1, debt +5, freedom +0, approval -18
+WAR GEO by RUS month 36: economy -22%, people -7.0%, order -10, prices +2.1, jobless +3.2, debt +24, freedom +0, approval -5
+WAR GEO by RUS month 48: economy -26%, people -7.0%, order -9, prices +1.7, jobless +2.5, debt +31, freedom +0, approval -12
+WAR GEO by RUS month 96: economy -32%, people -7.0%, order -10, prices +2.9, jobless +1.8, debt +44, freedom +0, approval -10
+WAR GEO by RUS month 156: economy -53%, people -7.0%, order -0, prices +4.1, jobless +6.1, debt +94, freedom +0, approval +6

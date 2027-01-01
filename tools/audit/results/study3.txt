@@ -1,0 +1,66 @@
+24 games in 98 s
+
+DEU after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         0.2       2.2       3.8      -2.9      63       45       54       84       81
+  competent            2.6      5.5       2.0      -3.2      60        47      63*      86       82           +14%     2-0-0       90
+  advised              2.4      2.4       2.2      -3.5      57        53      67!      87       82           +12%     2-0-0      126
+
+DEU after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         0.2       2.2       3.8      -2.9      63       45       54       84       81
+  competent            1.8      0.2       4.4      -2.2      64        48      57       87       82           +20%     3-1-0      165
+  advised              1.9      1.4       4.3      -1.1      62        54      69       86       81           +20%     3-1-0      238
+
+USA after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         2.2       2.7       4.3      -7.1     124       46       44       67       63
+  competent            3.3      5.2       3.5      -4.8     107        48      55*      73       65           +14%     2-0-0      101
+  advised              3.1      1.2       3.2      -7.5     119        62      61!      74       62           +13%     1-1-0      144
+
+USA after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         2.2       2.7       4.3      -7.1     124       46       44       67       63
+  competent            3.1      2.5       3.8      -4.9     101        61      59       74       66           +29%     3-1-0      187
+  advised              3.1      1.9       4.0      -6.2     124        66      65       75       61           +29%     3-1-0      256
+
+IND after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         7.8       2.4       5.0      -7.4      84       50       38       44       47
+  competent            8.3      4.0       3.5      -5.8      67        50      49       56!      52           +42%     2-0-0       96
+  advised              7.5      3.3       3.7      -7.6      74        58      54*      57!      51           +37%     2-0-0      150
+
+IND after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         7.8       2.4       5.0      -7.4      84       50       38       44       47
+  competent            8.3      2.6       4.2      -5.0      58        53      50       58       53          +103%     3-1-0      162
+  advised              7.5      0.5       4.6      -4.5      73        54      55       62       50           +89%     4-0-0      254
+
+NGA after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         4.0      23.0       3.1      -1.8      36       37       15       29       37
+  competent            4.5     10.2*      3.4      -4.9      34        42      32*      42!      42           +13%     0-2-0      125
+  advised              4.5     15.3       2.3      -5.2      30        49      35*      43!      31           +13%     1-1-0      140
+
+NGA after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         4.0      23.0       3.1      -1.8      36       37       15       29       37
+  competent            4.7      9.1       3.5      -3.2      37        50      34       47       43           +29%     2-4-0      206
+  advised              4.6     11.2       2.9      -2.8      33        58      40       44       40           +28%     3-3-0      278
+
+SAU after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         4.6       2.0       3.2      -5.8      32       49       50       66       15
+  competent            3.7      3.0       1.5      -4.0      29        50      60*      74       21*           +5%     0-0-0      107
+  advised              3.8      2.0       1.3      -4.4      32        55      65!      73       14            +6%     0-0-0      120
+
+SAU after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         4.6       2.0       3.2      -5.8      32       49       50       66       15
+  competent            3.3     -1.9       2.2       0.3      27        52      58       74       22           +14%     0-0-0      196
+  advised              3.3     -0.7       2.6      -1.1      26        51      64       75       18           +14%     0-0-0      216
+
+UKR after 5 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         1.8      12.7      11.6     -17.6     107       40       43       36       48
+  competent            3.6      3.0*      9.4      -4.1*     72*       52      56*      51*      54           +10%     0-2-0       98
+  advised              4.7      6.0       7.9     -12.2     110        61      69!      52*      52           +16%     2-0-0      140
+
+UKR after 10 years     growth a year | prices | jobless | balance |  debt | approval | order | honesty | freedom | income per head | won-lost-fell | decisions
+  at the start         1.8      12.7      11.6     -17.6     107       40       43       36       48
+  competent            4.9      3.3       7.8      -4.4      69        60      66       56       54           +35%     2-2-0      179
+  advised              5.7      4.5       8.4      -8.9     108        69      76       55       54           +45%     4-0-0      267
+
+All countries: votes won, and how often a five-year change went beyond what 90 (*) or 98 (!) in 100 real countries of that income saw
+  competent    won  13 of  22 ( 59%), fell   0   *  20%   !   7%
+  advised      won  17 of  22 ( 77%), fell   0   *  10%   !  14%
+  Real leaders still in office nine months after a free vote: 38%. After the worst growth years 26%, the best 45%. Lowest inflation 48%, highest 31%. Chance alone gives * 8% and ! 2%.

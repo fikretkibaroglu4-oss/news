@@ -1,0 +1,4 @@
+vB ANSWERS to the same trouble (prices): { "rates": 112, "price_relief": 39 }, nothing 44
+vB ANSWERS to the same trouble (jobs): { "works": 195 }, nothing 0
+vB ANSWERS to the same trouble (budget): { "cuts": 195 }, nothing 0
+vB ANSWERS to the same trouble (order): { "police": 175 }, nothing 20

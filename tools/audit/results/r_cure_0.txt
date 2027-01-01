@@ -1,0 +1,8 @@
+vB CURE productivity     ZWE: how bad 0.87 -> 0.80 after ten years of 23 answers at every chance
+vB CURE unfreedom        PSE: how bad 0.59 -> 0.37 after ten years of 3 answers at every chance
+vB CURE ageing           SVN: how bad 0.68 -> 0.68 after ten years of 9 answers at every chance
+vB CURE energy_export    OMN: how bad 0.73 -> 0.73 after ten years of 1 answers at every chance
+vB CURE digital          NGA: how bad 0.74 -> 0.23 after ten years of 1 answers at every chance
+vB CURE threat           PSE: how bad 0.93 -> 0.83 after ten years of 8 answers at every chance
+vB CURE women            PRK: how bad 0.68 -> 0.01 after ten years of 1 answers at every chance
+vB CURE cyber            no sign published: never seen as a problem

@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+UKR year 2: order 59.7 = own level 38.1 (began 43.3) + measures in force 31.3  
+UKR year 4: order 71.0 = own level 37.9 (began 43.3) + measures in force 58.2  
+UKR year 6: order 74.2 = own level 43.3 (began 43.3) + measures in force 41.9  
+UKR year 8: order 76.3 = own level 46.9 (began 43.3) + measures in force 43.0  
+UKR year 10: order 76.9 = own level 50.4 (began 43.3) + measures in force 40.5  
+   Language courses and integration for immigrants  ["1:+2.0/60", "11:+1.9/60", "21:+2.5/60", "58:+2.1/60", "68:+2.4/60", "111:+2.0/60"]
+   Give regions more power  ["2:+5.7/60", "74:+5.6/60"]
+   Cuts in public spending  ["6:-1.5/9"]
+   Faster, independent courts  ["8:+1.1/60", "18:+1.2/60", "28:+1.3/60", "38:+1.3/60", "48:+1.4/60", "58:+1.2/60"]
+   Create an independent anti-corruption office  ["9:-3.2/8", "69:-3.4/8", "117:-3.1/8"]
+   Protection against cyber attacks  ["10:+2.2/60", "20:+2.1/60", "32:+2.1/60", "66:+2.2/60", "86:+1.9/60", "108:+1.9/60"]
+   Reform the police  ["12:+6.0/36", "30:+7.1/36"]
+   Cut public spending  ["13:-1.7/9", "47:-1.7/9", "102:-1.2/9"]
+   A region demands a vote on leaving: Offer wide autonomy  ["20:+5.0/48"]
+   New courthouses  ["23:+2.1/149"]
+   Policing  ["26:+2.7/always"]
+   Health care  ["51:+1.0/always"]
+   Prisons are over capacity: Build new places  ["59:+1.5/36"]
+   Regional hospital  ["75:+1.2/149"]
+   problems today: ["deficit 1.0", "productivity 0.4", "ageing 0.8", "integration 1.0", "women 0.5"]

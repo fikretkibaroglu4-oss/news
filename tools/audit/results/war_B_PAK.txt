@@ -1,0 +1,5 @@
+WAR PAK by IND month 12: economy -4%, people +0.0%, order -7, prices +3.9, jobless +3.1, debt +6, freedom +0, approval -18
+WAR PAK by IND month 36: economy -23%, people +0.0%, order +15, prices +5.9, jobless +8.4, debt +36, freedom +0, approval -17
+WAR PAK by IND month 48: economy -30%, people +0.0%, order -1, prices +2.3, jobless +6.8, debt +56, freedom +0, approval -37
+WAR PAK by IND month 96: economy -55%, people +0.0%, order +1, prices +9.2, jobless +8.0, debt +252, freedom +0, approval -22
+WAR PAK by IND month 156: economy -75%, people +0.0%, order +24, prices +9.5, jobless +6.1, debt +463, freedom +0, approval +9

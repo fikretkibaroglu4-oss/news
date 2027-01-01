@@ -1,0 +1,6 @@
+vB DIPLO visit month 1: relation +9 more, their order +0.00; visit month 12: relation +16 more, their order -0.00; visit month 60: relation +33 more, their order -0.00; visit month 120: relation +46 more, their order -0.00; aid month 1: relation +11 more, their order +1.47; aid month 12: relation +20 more, their order +1.99; aid month 60: relation +56 more, their order +5.54; aid month 120: relation +72 more, their order +9.28
+vB TRADE DEU: USA (8.5% of trade) +0.66 growth, CHN (9.5% of trade) +0.66 growth, NZL (1.0% of trade) +0.09 growth, LUX (1.0% of trade) +0.06 growth, FRA (6.5% of trade) +0.37 growth
+vB TRADE USA: CHN (11.5% of trade) +0.42 growth, NZL (1.0% of trade) +0.04 growth, LUX (1.0% of trade) +0.02 growth, FRA (1.0% of trade) +0.13 growth
+vB TRADE NGA: USA (7.0% of trade) +0.82 growth, CHN (13.0% of trade) +0.82 growth, NZL (1.0% of trade) +0.38 growth, LUX (1.0% of trade) +0.24 growth, FRA (4.0% of trade) +0.82 growth
+vB TRADE BRA: USA (13.0% of trade) +0.82 growth, CHN (26.5% of trade) +0.82 growth, NZL (1.0% of trade) +0.14 growth, LUX (1.0% of trade) +0.08 growth, FRA (1.0% of trade) +0.48 growth
+vB ARMS  spending doubled today: strength x1.68 the same month; halved again: x1.00. Nothing is stored.

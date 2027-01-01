@@ -1,0 +1,8 @@
+vB CURE prices           no sign published: never seen as a problem
+vB CURE joblessness      KEN: how bad 0.69 -> 0.40 after ten years of 5 answers at every chance
+vB CURE poverty          ZMB: how bad 1.00 -> 0.24 after ten years of 7 answers at every chance
+vB CURE schooling        GNB: how bad 0.69 -> 0.45 after ten years of 3 answers at every chance
+vB CURE water            SLE: how bad 0.55 -> 0.47 after ten years of 1 answers at every chance
+vB CURE crime            VEN: how bad 0.49 -> 0.00 after ten years of 5 answers at every chance
+vB CURE integration      PLW: how bad 0.89 -> 1.00 after ten years of 2 answers at every chance
+vB CURE housing          GIN: how bad 0.87 -> 0.12 after ten years of 4 answers at every chance

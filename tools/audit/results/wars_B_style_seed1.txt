@@ -1,0 +1,1 @@
+game seed 1 wars ["RUS>UKR@0(old)", "VEN>GUY@13", "THA>KHM@54", "ISR>LBN@101", "SRB>XKX@107"] new sanctions 10 policies { "works": 44, "rates": 23, "cheap_money": 20, "gift": 9, "price_relief": 3, "taxes": 60, "cuts": 100 }

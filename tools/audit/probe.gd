@@ -120,40 +120,49 @@ func match(args: Array) -> void:
 		var mean := func(l: Array) -> float: return -1.0 if l.is_empty() else l.reduce(func(s: float, q: Array) -> float: return s + float(q[1]), 0.0) / l.size()
 		print("MATCH %s|%d|%.3f|%.3f|%d|%.3f|%d" % [k, r.size(), sxy / sqrt(sxx * syy) if sxx * syy > 1e-9 else 0.0, mean.call(none), none.size(), mean.call(worst), worst.size()])
 
-## One decision, once or whenever the rules allow it again. What is left of it, and what the repeats add.
+## One month of the player's country alone, without dice: fast, and the difference between two runs is the decision and nothing else.
+func alone(g: Sim, id: String) -> void:
+	SimEffects.index_mods(g)
+	g.calm = true
+	SimEconomy.step(g, id)
+	SimEffects.age_mods(g)
+	g.s["month"] = int(g.s["month"]) + 1
+
+## One decision, once or whenever the rules allow it again: the highest point, and what is left. ARGS: country
 func repeat(args: Array) -> void:
 	var id: String = args[0]
-	for x: Array in [["policy", "police_reform"], ["policy", "anti_corruption"], ["policy", "education"], ["policy", "health"], ["policy", "infrastructure"], ["policy", "digital_state"], ["policy", "media_freedom"], ["policy", "business_tax_cut"], ["policy", "cash_transfers"], ["own", "integration"], ["own", "cyber"], ["own", "lobbying"], ["own", "courts"], ["own", "minimum_wage"], ["own", "unions"], ["own", "equality"], ["own", "pension_age"], ["own", "privatise"], ["own", "roads"]]:
-		var base := game(id)
-		var once := game(id)
-		var more := game(id)
-		var it: Dictionary = once.content["policies"][x[1]] if x[0] == "policy" else once.content["measures"][x[1]]["up"]
+	var g0 := game(id)
+	var list := []
+	for x: String in g0.content["policies"]:
+		if (g0.content["policies"][x].get("when", []) as Array).all(func(c: Array) -> bool: return String(c[0]) != "is"): list.append(["policy", x])
+	for x: String in g0.content["measures"]: list.append(["own", x])
+	for x: Array in list:
+		var it: Dictionary = g0.content["policies"][x[1]] if x[0] == "policy" else g0.content["measures"][x[1]]["up"]
 		var eff: Array = it["effects"]
 		var wait := int(it.get("cooldown", 18)) if x[0] == "policy" else 10
-		var main := ""
+		var runs := []
+		for k in 3:
+			var g := game(id)
+			g.s["office"] = 0
+			runs.append(g)
+		var peak := {}
+		var left := {}
+		var months := {}
 		for e: Dictionary in eff:
-			if e.has("shift") and e["m"] in ["stability", "integrity", "freedom", "growth", "approval", "balance", "unemployment"] and (main == "" or main == "balance"): main = e["m"]
-		if main == "": main = "debt"
-		var top1 := 0.0
-		var topn := 0.0
-		var end1 := 0.0
-		var endn := 0.0
-		var times := 0
+			if e.has("m") and e.has("shift") and e.get("to", "") != "other":
+				peak[e["m"]] = [0.0, 0.0]
+				months[e["m"]] = int(e.get("for", 12))
 		for t in 180:
-			for g: Sim in [once, more]: g.rng.state = base.rng.state
-			if t == 0 or (t < 120 and t % wait == 0):
-				times += 1
-				for g: Sim in ([once, more] if t == 0 else [more]): SimEffects.apply(g, eff, id, {}, it["title"])
-			for g: Sim in [base, once, more]:
-				g.s["flags"].erase("rescue")
-				month(g)
-			var a := float(once.me()[main]) - float(base.me()[main])
-			var b := float(more.me()[main]) - float(base.me()[main])
-			if absf(a) > absf(top1): top1 = a
-			if absf(b) > absf(topn): topn = b
-			end1 = a
-			endn = b
-		print("REPEAT %s %-18s %-10s once: peak %+.2f, after 15 years %+.2f | %2d times in 10 years: peak %+.2f, five years after the last %+.2f | peak x%.1f" % [id, x[1], main, top1, end1, times, topn, endn, topn / top1 if absf(top1) > 0.001 else 0.0])
+			if t == 0: SimEffects.apply(runs[1], eff, id, {}, it["title"])
+			if t < 120 and t % wait == 0: SimEffects.apply(runs[2], eff, id, {}, it["title"])
+			for g: Sim in runs: alone(g, id)
+			for m: String in peak:
+				for k in 2:
+					var v := float(runs[k + 1].me()[m]) - float(runs[0].me()[m])
+					if absf(v) > absf(peak[m][k]): peak[m][k] = v
+					if t == 179: left[m] = left.get(m, []) + [v]
+		for m: String in peak: print("REPEAT %s|%s:%s|%s|runs %d months, allowed every %d|once %+.2f, left %+.2f|every time %+.2f, left %+.2f|x%.1f" % [id, x[0], x[1], m, months[m], wait, peak[m][0], left[m][0], peak[m][1], left[m][1], peak[m][1] / peak[m][0] if absf(peak[m][0]) > 0.01 else 0.0])
+
 
 ## The limits on adding up: how often they bite, and how much they take away.
 func caps(args: Array) -> void:

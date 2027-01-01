@@ -1,0 +1,8 @@
+vB CURE slump            MOZ: how bad 0.62 -> 1.00 after ten years of 5 answers at every chance
+vB CURE corruption       TON: how bad 0.68 -> 0.14 after ten years of 9 answers at every chance
+vB CURE health           SDN: how bad 1.00 -> 0.04 after ten years of 5 answers at every chance
+vB CURE energy_import    VUT: how bad 0.40 -> 0.40 after ten years of 7 answers at every chance
+vB CURE rural            BTN: how bad 0.71 -> 0.71 after ten years of 2 answers at every chance
+vB CURE courts           MRT: how bad 0.63 -> 0.65 after ten years of 3 answers at every chance
+vB CURE road_deaths      MOZ: how bad 0.53 -> 0.00 after ten years of 1 answers at every chance
+vB CURE household_debt   CHE: how bad 0.68 -> 0.00 after ten years of 2 answers at every chance

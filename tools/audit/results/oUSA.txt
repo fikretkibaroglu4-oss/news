@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+USA year 2: order 55.2 = own level 40.4 (began 44.0) + measures in force 34.2  
+USA year 4: order 61.6 = own level 40.0 (began 44.0) + measures in force 53.4  
+USA year 6: order 63.6 = own level 41.6 (began 44.0) + measures in force 62.3  
+USA year 8: order 66.1 = own level 44.2 (began 44.0) + measures in force 75.0  
+USA year 10: order 65.9 = own level 46.3 (began 44.0) + measures in force 71.5  
+   Reform the police  ["0:+7.3/36", "18:+8.1/36", "36:+8.9/36", "54:+8.2/36", "72:+9.1/36", "90:+8.7/36", "108:+8.7/36"]
+   Give regions more power  ["1:+6.0/60", "73:+5.5/60"]
+   The inquiry reports back: Publish everything  ["4:-2.0/5"]
+   Policing  ["4:+3.0/always"]
+   Protection against cyber attacks  ["6:+1.8/60", "16:+2.1/60", "30:+1.9/60", "41:+2.2/60", "51:+1.8/60", "61:+2.0/60", "71:+2.0/60", "82:+1.7/60", "92:+2.1/60", "102:+1.7/60", "112:+1.7/60"]
+   Intelligence services  ["7:+1.5/always"]
+   Language courses and integration for immigrants  ["8:+2.4/60", "34:+2.5/60", "44:+2.6/60", "54:+2.2/60", "64:+2.2/60", "77:+2.6/60", "87:+2.2/60", "97:+2.7/60", "107:+2.0/60"]
+   Lenders demand higher rates: Ask the IMF for a programme  ["17:-3.0/11"]
+   A public option for health insurance  ["24:+1.3/90"]
+   Flood and storm defences  ["24:+1.5/149"]
+   Stronger rights for employees  ["33:+1.1/23"]
+   Higher minimum wage  ["33:+1.1/19", "56:+1.0/19"]
+   Stricter rules for banks  ["39:+1.3/60", "49:+1.6/60", "59:+1.6/60", "92:+1.6/60", "102:+1.8/60"]
+   Cuts in public spending  ["45:-1.4/9"]
+   Prisons are over capacity: Build new places  ["64:+1.5/36"]
+   problems today: ["deficit 0.5", "ageing 0.4", "integration 1.0", "women 0.3", "disasters 1.0"]

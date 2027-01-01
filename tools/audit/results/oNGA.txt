@@ -1,0 +1,36 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+NGA year 2: order 33.7 = own level 14.2 (began 15.2) + measures in force 32.2  
+NGA year 4: order 36.6 = own level 14.2 (began 15.2) + measures in force 60.3  
+NGA year 6: order 37.0 = own level 12.8 (began 15.2) + measures in force 61.3  
+NGA year 8: order 36.2 = own level 12.9 (began 15.2) + measures in force 66.0  
+NGA year 10: order 38.2 = own level 12.3 (began 15.2) + measures in force 68.0  
+   Declare a state of emergency  ["0:+15.4/7", "24:+9.2/7"]
+   Give regions more power  ["2:+5.9/60", "74:+5.1/60"]
+   Create an independent anti-corruption office  ["3:-3.1/8", "51:-2.3/8", "99:-3.4/8"]
+   Reform the police  ["5:+6.3/36", "23:+7.1/36", "41:+5.6/36", "59:+7.4/36", "77:+5.7/36", "95:+6.4/36", "113:+7.4/36"]
+   Children abducted from a school: Pay, quietly  ["7:-3.0/23"]
+   Cut public spending  ["10:-2.3/9", "42:-1.9/9", "61:-2.2/9", "80:-1.7/9", "114:-2.1/9"]
+   Protection against cyber attacks  ["10:+1.8/60", "47:+2.2/60", "57:+1.8/60", "67:+1.8/60", "77:+2.0/60", "87:+1.6/60", "99:+1.7/60", "110:+1.2/60"]
+   Parents demand safer schools: Walls, radios and roads  ["11:+2.0/59"]
+   Offer amnesty to armed groups  ["11:+13.8/36"]
+   Cuts in public spending  ["15:-1.5/9", "43:-1.8/9", "53:-1.2/9", "85:-1.5/9", "115:-1.5/9"]
+   Policing  ["20:+2.8/always"]
+   A region demands a vote on leaving: Offer wide autonomy  ["23:+5.0/48", "105:+5.0/48"]
+   Faster, independent courts  ["30:+1.0/60", "40:+0.9/60", "50:+0.9/60", "60:+1.0/60", "70:+0.8/60", "101:+1.0/60"]
+   Prisons are over capacity: Build new places  ["32:+1.5/36"]
+   Stricter gun laws  ["32:+2.1/48"]
+   Equal rights law  ["35:-1.1/9"]
+   Income support  ["36:+1.9/always"]
+   Intelligence services  ["46:+1.6/always"]
+   Monthly income for every citizen  ["47:+2.8/47"]
+   Longer prison sentences  ["49:+2.5/35"]
+   Water works  ["50:+2.4/149"]
+   New courthouses  ["56:+2.1/149"]
+   Pay cash support to poor households  ["58:+3.4/17", "79:+4.3/17", "100:+4.1/17", "118:+4.2/17"]
+   Public housing programme  ["62:+0.9/29", "108:+1.1/29"]
+   Regional hospital  ["69:+1.0/149"]
+   Expand basic health care  ["86:+1.9/30", "119:+1.9/30"]
+   Higher minimum wage  ["103:+1.0/19"]
+   Higher retirement age  ["113:-2.4/7"]
+   problems today: ["productivity 1.0", "health 0.7", "schooling 0.4", "electricity 0.4", "pollution 0.4", "rural 0.5", "road_deaths 0.4", "women 0.8", "housing 0.6"]

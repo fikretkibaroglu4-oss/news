@@ -1,0 +1,1 @@
+. seed 2 wars ["RUS>UKR@0(old)", "PAK>AFG@3", "RUS>GEO@4", "THA>KHM@5", "COD>RWA@8", "ISR>LBN@21", "DZA>MAR@31", "ISR>PSE@70", "DZA>MLI@74", "SRB>XKX@104"] new sanctions 6 policies { "works": 92, "rates": 20, "price_relief": 5, "cheap_money": 49, "cuts": 59, "taxes": 25, "gift": 1 }
