@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads raw country data from primary sources into tools/cache/data. Prints one line per file.
 No value is typed in here: only series codes, item ids found by label, and query text."""
-import concurrent.futures as cf, csv, datetime, io, json, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
+import hashlib, concurrent.futures as cf, csv, datetime, io, json, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 OUT = pathlib.Path(__file__).resolve().parent.parent / "cache/data"; OUT.mkdir(parents=True, exist_ok=True)
 UA = "data-pipeline/1.0 AI-Scraper (84ade25)"
 START = "2026-01-01"
@@ -45,8 +45,12 @@ def un(iso, code):
     return save("un_" + iso, "https://data.un.org/legacy/Data.aspx?d=SNAAMA", out)
 def api(**q):
     u = "https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({"action": "wbgetentities", "format": "json", "maxlag": 5, **q})
+    kept = OUT / "wikidata_parts" / (hashlib.sha1(u.encode()).hexdigest() + ".json")   # a stopped run picks up where it was
+    if kept.exists(): return json.loads(kept.read_text())
     time.sleep(20)   # a handful of requests, well apart, as Wikimedia asks of scripts
-    return get(u, tries=6, pause=30)["entities"]
+    d = get(u, tries=12, pause=30)["entities"]
+    kept.parent.mkdir(exist_ok=True); kept.write_text(json.dumps(d))
+    return d
 KEEP = {"head_of_state": "P35", "head_of_government": "P6", "member_of": "P463", "hos_office": "P1906", "hog_office": "P1313", "instance_of": "P31"}
 def claims(e, p):
     out = []
