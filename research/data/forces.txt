@@ -1,0 +1,5 @@
+165 countries, at least 20 years of figures in 150
+by stock: USA 2250 CHN 791 RUS 376 IND 332 SAU 278 GBR 210 DEU 181 FRA 177 JPN 167 KOR 137 ITA 112 UKR 106 BRA 97 TUR 87 AUS 76 ESP 73 CAN 70 ISR 65 POL 65 DZA 55
+by today's formula: USA 172 CHN 79 RUS 52 DEU 35 GBR 30 IND 29 UKR 28 SAU 27 FRA 24 JPN 22 KOR 19 ITA 18 ISR 18 POL 18 ESP 16 CAN 15 AUS 14 TUR 13 NLD 13 DZA 11
+places gained most: [('YEM', 68), ('VEN', 54), ('SDN', 49), ('SSD', 32), ('EGY', 31), ('MMR', 26), ('ZWE', 23), ('SYR', 23)] lost most: [('CUB', -102), ('TKM', -58), ('PRK', -32), ('LUX', -30), ('UZB', -28), ('GIN', -22), ('DNK', -20), ('LTU', -19)]
+Poland halves its budget: after one month stock 100.4%, after three years 114%; today's formula: 59% at once
