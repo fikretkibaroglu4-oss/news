@@ -1,0 +1,126 @@
+class_name Rows
+## Composite controls built from the same tokens.
+
+
+## A button that contains laid-out content and grows with it.
+class Cell extends Button:
+	var box: MarginContainer
+	var hug: bool   ## width follows the content instead of the parent
+	func _init(content: Control, kind: String, h: int, v: int, hug_ := false) -> void:
+		hug = hug_
+		theme_type_variation = kind
+		box = UI.pad(content, h, v, h, v)
+		box.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_ignore(box)
+		add_child(box)
+		box.minimum_size_changed.connect(_fit)
+		_fit()
+	func _fit() -> void:
+		var m := box.get_combined_minimum_size()
+		custom_minimum_size = Vector2(m.x if hug else 0.0, maxf(UI.CONTROL_H, m.y))
+	func _ignore(n: Node) -> void:
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for k in n.get_children():
+			_ignore(k)
+
+
+class Spark extends Control:
+	var points: PackedFloat32Array
+	func _init(values: Array, size_ := Vector2(72, 24)) -> void:
+		for v: Variant in values:
+			points.append(float(v))
+		custom_minimum_size = size_
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		if points.size() < 2:
+			return
+		var lo := points[0]
+		var hi := points[0]
+		for v in points:
+			lo = minf(lo, v)
+			hi = maxf(hi, v)
+		var span := maxf(hi - lo, 0.4)
+		var mid := (hi + lo) * 0.5
+		var line := PackedVector2Array()
+		for i in points.size():
+			line.append(Vector2(2 + (size.x - 6) * i / (points.size() - 1), size.y * 0.5 - (points[i] - mid) / span * (size.y - 6)))
+		draw_polyline(line, UI.c("secondary"), 1.5, true)
+		draw_circle(line[-1], 2.5, UI.c("accent_text"), true, -1, true)
+
+
+class Meter extends Control:
+	var value: float
+	func _init(v: float) -> void:
+		value = v
+		custom_minimum_size = Vector2(0, 6)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		draw_style_box(UI.box(UI.c("fill_press"), 3), Rect2(Vector2.ZERO, size))
+		draw_style_box(UI.box(UI.c("accent"), 3), Rect2(Vector2.ZERO, Vector2(maxf(6, size.x * clampf(value, 0, 1)), size.y)))
+
+
+## Two to five mutually exclusive choices.
+class Segmented extends PanelContainer:
+	signal picked(index: int)
+	func _init(titles: Array, current: int, label: String) -> void:
+		accessibility_name = label
+		var group := ButtonGroup.new()
+		var row := UI.hbox(2)
+		for i in titles.size():
+			var b := UI.button(titles[i], "Segment")
+			b.toggle_mode = true
+			b.button_group = group
+			b.button_pressed = i == current
+			b.custom_minimum_size = Vector2(0, 26)
+			b.pressed.connect(func() -> void: picked.emit(i))
+			row.add_child(b)
+		add_child(row)
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED and not has_meta("busy"):
+			set_meta("busy", true)
+			add_theme_stylebox_override("panel", UI.box(UI.c("fill"), 16, 3, 3))
+			remove_meta("busy")
+
+
+## Change with sign, arrow and colour; never colour alone.
+static func delta(v: float, unit: String, good_up: int, digits := 1) -> HBoxContainer:
+	var flat := absf(v) < 0.05
+	var role := "secondary" if flat or good_up == 0 else ("good" if (v > 0) == (good_up > 0) else "bad")
+	var box := UI.hbox(2, [UI.glyph("minus" if flat else ("arrow-up-right" if v > 0 else "arrow-down-right"), 12, role),
+		UI.text("No change" if flat else Fmt.signed(v, digits) + unit, "Caption", role, false)])
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+static func section(title: String) -> Txt:
+	var t := UI.text(title, "Headline", "secondary", true)
+	return t
+
+
+## Label on the left, value on the right.
+static func fact(name_: String, value: String, note := "") -> Control:
+	var right := UI.text(value, "Body", "label")
+	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right.size_flags_stretch_ratio = 1.4
+	var row := UI.hbox(UI.S3, [UI.text(name_, "Body", "secondary"), right])
+	if note == "":
+		return row
+	return UI.vbox(2, [row, UI.text(note, "Caption", "tertiary")])
+
+
+static func card(child: Control) -> PanelContainer:
+	var p := Card.new()
+	p.add_child(child)
+	return p
+
+
+class Card extends PanelContainer:
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED and not has_meta("busy"):
+			set_meta("busy", true)
+			add_theme_stylebox_override("panel", UI.box(UI.c("fill"), 14, 14, 12))
+			remove_meta("busy")
