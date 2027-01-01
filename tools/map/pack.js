@@ -26,6 +26,9 @@ for(const f of feats(rd('world.json'))){const id=f.properties.id;const g=f.geome
 const P=[],L=[];for(const f of feats(rd('inner.json'))){const g=f.geometry;if(!g)continue;for(const l of(g.type==='LineString'?[g.coordinates]:g.coordinates)){L.push(l.length);l.forEach(q=>P.push(...pt(q)))}}
 out.borders={v:push(new Float32Array(P)),l:push(new Uint32Array(L))};
 for(const a in caps)if(out.countries[a])out.capitals[a]=caps[a];
+const LV=[],LI=[];for(const f of feats(rd('lakes.json'))){const g=f.geometry;if(!g)continue;for(const poly of(g.type==='Polygon'?[g.coordinates]:g.coordinates)){const flat=[],holes=[];poly.forEach((r,i)=>{if(i)holes.push(flat.length/2);r.slice(0,-1).forEach(q=>flat.push(...pt(q)))});const b=LV.length/2;LV.push(...flat);earcut(flat,holes).forEach(t=>LI.push(t+b))}}
+out.lakes={v:push(new Float32Array(LV)),i:push(new Uint32Array(LI))};
+out.seas=feats(rd('marine.json')).filter(f=>f.geometry).map(f=>{const q=pt(f.geometry.type==='MultiPoint'?f.geometry.coordinates[0]:f.geometry.coordinates);return[f.properties.name_en,+q[0].toFixed(1),+q[1].toFixed(1),f.properties.scalerank]}).sort((a,b)=>a[3]-b[3]);
 fs.writeFileSync(path.join(OUT,'map.bin'),Buffer.concat(bufs));fs.writeFileSync(path.join(OUT,'map.json'),JSON.stringify(out));
 const ids=Object.keys(out.countries);console.log('units',ids.length,'playable',ids.filter(i=>!['ESH','VAT','ATA','ZZZ'].includes(i)).length,'verts',tv,'tris',tt,'border pts',P.length/2,'bytes',off);
 console.log('no capital point:',ids.filter(i=>!out.capitals[i]).join(' '),'| several:',ids.filter(i=>(out.capitals[i]||[]).length>1).join(' '));

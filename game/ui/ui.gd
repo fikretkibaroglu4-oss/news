@@ -19,7 +19,7 @@ const LIGHT := {
 	"surface": Color("ffffff"), "page": Color("ffffff"), "glass": Color(0.968, 0.968, 0.975, 0.88), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
-	"sea": Color("bddcee"), "land": Color("f8f5ee"), "border": Color("9aa3ad"), "coast": Color("93b5c9"), "inert": Color("fbfcfd"), "map_text": Color("2a3037"), "map_halo": Color(1, 1, 1, 0.75),
+	"sea": Color("9fd5f1"), "shallow": Color("bce5f8"), "land": Color("f3f0e5"), "border": Color("a39aa6"), "coast": Color("7fb4d0"), "map_text": Color("43474d"), "sea_text": Color("2f78a3"), "map_halo": Color(1, 1, 1, 0.72),
 	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }
 const DARK := {
@@ -28,7 +28,7 @@ const DARK := {
 	"surface": Color("2c2c2e"), "page": Color("1c1c1e"), "glass": Color(0.125, 0.125, 0.135, 0.88), "opaque": Color("202125"), "edge": Color(1, 1, 1, 0.14), "shadow": Color(0, 0, 0, 0.45),
 	"fill": Color(1, 1, 1, 0.075), "fill_hover": Color(1, 1, 1, 0.12), "fill_press": Color(1, 1, 1, 0.18), "separator": Color(1, 1, 1, 0.13),
 	"good": Color("63d3ca"), "bad": Color("ffb469"), "dim": Color(0, 0, 0, 0.45),
-	"sea": Color("10202c"), "land": Color("343a41"), "border": Color("10202c"), "coast": Color("3f5261"), "inert": Color("59636d"), "map_text": Color("eef1f4"), "map_halo": Color(0.05, 0.07, 0.09, 0.8),
+	"sea": Color("15273a"), "shallow": Color("1d3449"), "land": Color("32363a"), "border": Color("767079"), "coast": Color("2b4a61"), "map_text": Color("d9dce1"), "sea_text": Color("7fb0d6"), "map_halo": Color(0.08, 0.09, 0.11, 0.75),
 	"low": Color("d9a13a"), "mid": Color("434a52"), "high": Color("5b97f2"),
 }
 
@@ -55,6 +55,16 @@ static func c(role: String) -> Color:
 			"secondary", "tertiary": return (DARK if dark else LIGHT)["label"]
 			"separator", "edge": return Color(v, 0.55) if dark else Color(0, 0, 0, 0.5)
 	return v
+
+
+## Slanted and spaced, for water names.
+static func sea_font() -> Font:
+	if not _fonts.has("sea"):
+		var v := (font(500) as FontVariation).duplicate()
+		v.variation_transform = Transform2D(Vector2(1, 0.0), Vector2(0.2, 1), Vector2.ZERO)
+		v.spacing_glyph = 1
+		_fonts["sea"] = v
+	return _fonts["sea"]
 
 
 ## Text above 18 pt uses the typeface's display cut with tighter spacing.

@@ -218,7 +218,10 @@ static func event(app: Main, e: Dictionary) -> Control:
 
 
 static func _article(topic: String, about: String, title: String, lead: String, body: String) -> VBoxContainer:
-	return UI.vbox(UI.S3, [Cover.new(topic, about, 96.0), UI.vbox(UI.S1, [UI.text(UI.TOPICS[topic][3], "Caption", "secondary"), UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
+	var tile := Cover.new(topic, about, 44.0, 12.0)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# The heading row leaves room for the close button, like a place card.
+	return UI.vbox(UI.S3, [UI.pad(UI.hbox(UI.S3, [tile, UI.text(UI.TOPICS[topic][3], "Headline", "secondary")]), 0, 0, 40, 0), UI.vbox(UI.S1, [UI.text(title, "Title1"), UI.text(lead, "Body", "secondary")]), UI.text(body, "Reading")])
 
 
 static func policy(app: Main, pid: String) -> Control:

@@ -73,6 +73,10 @@ func _go() -> void:
 	for spec: Array in [["crimea", "UKR"], ["somaliland", "SOM"], ["cyprus", "CYP"]]:
 		m.map.focus_country(spec[1])
 		await shot("11_" + spec[0])
+	m.set_map_mode(1)
+	m.map.show_world()
+	await shot("13_relations")
+	m.set_map_mode(0)
 	m._slide["side"].target.x = 1.0
 	m.show_view("briefing")
 	await shot("12_sidebar")

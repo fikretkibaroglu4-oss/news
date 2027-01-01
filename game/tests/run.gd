@@ -296,3 +296,57 @@ func test_scenarios_fit_the_country() -> void:
 		var ev: Dictionary = c["events"][eid]
 		if ev.has("at"):
 			ok(String(ev["source"]["date"]) < "2026-01-01" and String(ev["source"]["url"]).begins_with("https://"), "%s was scheduled before the start" % eid)
+
+
+## The shipped data itself: complete, sourced, in range, and nothing from after the start.
+func test_country_data() -> void:
+	var d := CountryData.load_file()
+	var map_ids := Array((JSON.parse_string(FileAccess.get_file_as_string("res://data/map.json"))["countries"] as Dictionary).keys()).filter(func(i: String) -> bool: return not i in ["ATA", "ESH", "VAT", "ZZZ"])
+	ok(d.countries.size() == 196, "196 countries, found %d" % d.countries.size())
+	for id: String in map_ids:
+		ok(d.countries.has(id), "%s has data" % id)
+	var ranges := {"gdp": [0.01, 40000.0], "pop": [0.005, 1600.0], "growth": [-40.0, 60.0], "trend": [-1.0, 7.0], "inflation": [-10.0, 500.0], "unemployment": [0.0, 70.0], "debt": [0.0, 400.0], "balance": [-60.0, 60.0], "approval": [30.0, 64.0], "stability": [0.0, 100.0], "integrity": [0.0, 100.0], "freedom": [0.0, 100.0], "milex": [0.0, 45.0]}
+	var year := RegEx.create_from_string("\\d{4}")
+	for id: String in d.countries:
+		var c: Dictionary = d.countries[id]
+		ok(String(c["name"]) != "" and String(c["region"]) != "" and String(c["capital"]) != "", "%s has a name, region and capital" % id)
+		for k: String in ranges:
+			ok(c["start"].has(k) and float(c["start"][k]) >= ranges[k][0] and float(c["start"][k]) <= ranges[k][1], "%s %s is in range: %s" % [id, k, c["start"].get(k)])
+		for n: String in c["neighbors"]:
+			ok(id in d.countries[n]["neighbors"], "%s and %s border each other both ways" % [id, n])
+		for k: String in ["head_of_state", "head_of_government", "capital", "population", "gdp", "growth", "inflation", "unemployment", "debt", "balance", "milex"]:
+			var f: Dictionary = c["facts"][k]
+			ok(f["status"] in ["verified", "estimated", "missing"], "%s %s has a status" % [id, k])
+			ok((f["status"] == "missing") == (f["v"] == null), "%s %s: missing means no value" % [id, k])
+			if f["v"] != null:
+				ok(d.sources.has(f["source"]) and String(f["date"]) != "", "%s %s has a source and a date" % [id, k])
+				if not k in ["capital"] and f["v"] is float:
+					ok(int(year.search(String(f["date"])).get_string()) <= 2025, "%s %s is from before the start: %s" % [id, k, f["date"]])
+				if String(f["date"]).begins_with("since "):
+					ok(String(f["date"]).trim_prefix("since ") <= "2026-01-01", "%s %s took office before the start" % [id, k])
+			elif {"population": "pop"}.get(k, k) in c["start"]:
+				ok({"population": "pop"}.get(k, k) in c["assumed"], "%s %s: the assumed starting value is listed" % [id, k])
+
+
+## Every country can be governed with the real data.
+func test_every_country_plays() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	var n := 0
+	for id: String in d.countries:
+		n += 1
+		if n % 4 != 0 and not id in ["USA", "UKR", "RUS", "TUV", "PRK", "TUR", "LUX"]:
+			continue
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, n)
+		ok(not g.s["desk"].is_empty(), "%s has a first decision" % id)
+		for i in 7:
+			for e: Dictionary in g.s["desk"]:
+				ok(not "{" in e["title"] + e["text"] + e["why"], "%s %s: text is filled" % [id, e["id"]])
+				if g.decisions_left() > 0:
+					g.choose({"kind": "event", "id": e["uid"], "option": 0})
+			g.end_month()
+			for m: String in Sim.METRICS:
+				ok(is_finite(float(g.me()[m])), "%s %s stays a number" % [id, m])
+			if not g.s["over"].is_empty():
+				break

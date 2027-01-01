@@ -20,6 +20,8 @@ var _tri_v: Dictionary = {}
 var _tri_i: Dictionary = {}
 var _rings: Dictionary = {}
 var _layer := Node2D.new()
+var _sea := MeshInstance2D.new()
+var _lakes := MeshInstance2D.new()
 var _fill := MeshInstance2D.new()
 var _coast := MeshInstance2D.new()
 var _border := MeshInstance2D.new()
@@ -43,11 +45,18 @@ func _init() -> void:
 	_load()
 	_cam = Spring.new(Vector3(0, -40, log(0.42) / log(2.0)), 0.5)
 	add_child(_layer)
-	for n: MeshInstance2D in [_fill, _coast, _border, _home_outline, _outline]:
+	for n: MeshInstance2D in [_sea, _fill, _lakes, _coast, _border, _home_outline, _outline]:
 		_layer.add_child(n)
 	_palette_tex = ImageTexture.create_from_image(_palette)
 	_fill.material = _shader("res://ui/map_fill.gdshader")
 	(_fill.material as ShaderMaterial).set_shader_parameter("palette", _palette_tex)
+	(_fill.material as ShaderMaterial).set_shader_parameter("land", load("res://assets/map/land.webp"))
+	var water := QuadMesh.new()   # far larger than the world, so the sea never ends
+	water.size = Vector2(40000, 40000)
+	_sea.mesh = water
+	_sea.material = _shader("res://ui/map_sea.gdshader")
+	(_sea.material as ShaderMaterial).set_shader_parameter("floor_map", load("res://assets/map/sea.webp"))
+	_lakes.material = _sea.material
 	for n: MeshInstance2D in [_coast, _border, _outline, _home_outline]:
 		n.material = _shader("res://ui/map_line.gdshader")
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -103,6 +112,16 @@ func _load() -> void:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_fill.mesh = m
 	_coast.mesh = _line_mesh(ring_lines)
+	var lake_v := PackedVector2Array()
+	var lf := _floats(bin, index["lakes"]["v"])
+	for i in range(0, lf.size(), 2):
+		lake_v.append(Vector2(lf[i], lf[i + 1]))
+	arr[Mesh.ARRAY_VERTEX] = lake_v
+	arr[Mesh.ARRAY_TEX_UV] = null
+	arr[Mesh.ARRAY_INDEX] = bin.slice(int(index["lakes"]["i"][0]), int(index["lakes"]["i"][0]) + int(index["lakes"]["i"][1]) * 4).to_int32_array()
+	var lake_mesh := ArrayMesh.new()
+	lake_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_lakes.mesh = lake_mesh
 	var lines: Array[PackedVector2Array] = []
 	var bf := _floats(bin, index["borders"]["v"])
 	var p := 0
@@ -151,12 +170,12 @@ func _line_mesh(lines: Array[PackedVector2Array]) -> ArrayMesh:
 
 # --- Public ----------------------------------------------------------------
 
-## Cross-fades to new country colours.
+## Cross-fades to new country tints. Alpha is strength; countries left out show plain terrain.
 func paint(colors: Dictionary) -> void:
 	_colors = colors
 	for n in ids.size():
 		_palette.set_pixel(n, 0, _palette.get_pixel(n, 1))
-		_palette.set_pixel(n, 1, colors.get(ids[n], UI.c("inert")))
+		_palette.set_pixel(n, 1, colors.get(ids[n], Color(UI.c("land"), 0.0)))
 	_palette_tex.update(_palette)
 	_fade = 1.0 if UI.reduce_motion else 0.0
 	_restyle()
@@ -251,8 +270,8 @@ func _place() -> void:
 		(n.material as ShaderMaterial).set_shader_parameter("zoom", z)
 	# Outlines thin out with distance so small islands stay islands.
 	var near := clampf(z / 1.2, 0.35, 1.0)
-	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.6 * near)
-	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.6 * near)
+	(_outline.material as ShaderMaterial).set_shader_parameter("width_px", 2.4 * near)
+	(_home_outline.material as ShaderMaterial).set_shader_parameter("width_px", 1.8 * near)
 	_overlay.queue_redraw()
 
 
@@ -261,12 +280,15 @@ func to_screen(p: Vector2) -> Vector2:
 
 
 func _restyle() -> void:
-	for spec: Array in [[_coast, "coast", 0.6], [_border, "border", 0.7], [_outline, "accent_text", 2.6], [_home_outline, "label", 1.8]]:
+	for spec: Array in [[_coast, "coast", 0.5], [_border, "border", 0.8], [_outline, "accent_text", 2.4], [_home_outline, "accent_text", 1.8]]:
 		var m: ShaderMaterial = (spec[0] as MeshInstance2D).material
 		m.set_shader_parameter("line_color", UI.c(spec[1]))
 		m.set_shader_parameter("width_px", spec[2])
 	var f: ShaderMaterial = _fill.material
-	f.set_shader_parameter("hover_tint", Color(UI.c("label"), 0.10))
+	f.set_shader_parameter("dark", 1.0 if UI.dark else 0.0)
+	(_sea.material as ShaderMaterial).set_shader_parameter("deep", UI.c("sea"))
+	(_sea.material as ShaderMaterial).set_shader_parameter("shallow", UI.c("shallow"))
+	f.set_shader_parameter("hover_tint", Color(UI.c("label"), 0.07))
 	f.set_shader_parameter("blend", _fade)
 
 
@@ -278,15 +300,10 @@ func _notification(what: int) -> void:
 			set_process(true)
 		NOTIFICATION_THEME_CHANGED:
 			_restyle()
-			queue_redraw()
 		NOTIFICATION_MOUSE_EXIT:
 			_set_hover("")
 		NOTIFICATION_FOCUS_ENTER, NOTIFICATION_FOCUS_EXIT:
 			_overlay.queue_redraw()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), UI.c("sea"))
 
 
 # --- Overlay: labels, small states, wars ----------------------------------
@@ -298,9 +315,10 @@ func _draw_overlay() -> void:
 	var used: Array[Rect2] = []
 	var order: Array = names.keys()
 	order.sort_custom(func(a: String, b: String) -> bool: return float(index["countries"][a]["label"][2]) > float(index["countries"][b]["label"][2]))
-	if selected != "" and names.has(selected):
-		order.erase(selected)
-		order.push_front(selected)
+	for id: String in [home, selected]:
+		if names.has(id):
+			order.erase(id)
+			order.push_front(id)
 	for id: String in order:
 		var l: Array = index["countries"][id]["label"]
 		var at := to_screen(Vector2(l[0], l[1]))
@@ -308,32 +326,54 @@ func _draw_overlay() -> void:
 			continue
 		var r := float(l[2]) * z
 		var dot := r < 2.6
-		if dot and z > 0.45 or dot and (id == home or id == selected):
-			_overlay.draw_circle(at, 4.5, UI.c("border"), true, -1, true)
-			_overlay.draw_circle(at, 3.5, _colors.get(id, UI.c("land")), true, -1, true)
-		if id == home and r < 9.0:
-			_overlay.draw_arc(at, 9.0, 0, TAU, 32, UI.c("label"), 1.8, true)
-		if id == selected and r < 9.0:
-			_overlay.draw_arc(at, 9.0, 0, TAU, 32, UI.c("accent_text"), 2.6, true)
-		var fs := clampi(int(8.0 + r * 0.16), 10, 15)
+		if dot and (z > 0.9 or id == home or id == selected):
+			_pin(at, _colors.get(id, Color.TRANSPARENT))
+		if (id == home or id == selected) and r < 9.0:
+			_overlay.draw_arc(at, 8.0, 0, TAU, 32, UI.c("accent_text"), 2.0, true)
+		var fs := clampi(int(9.0 + r * 0.13), 11, 17)
 		var w := font.get_string_size(names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var show_it := r * 1.9 > w or id == selected or id == hovered or (z > 5.0) or (dot and z > 2.4)
-		if not show_it:
+		if not (r * 2.1 > w or id == selected or id == home or id == hovered or z > 5.0 or (dot and z > 2.4)):
 			continue
-		var below := r < 9.0
-		var pos := at + Vector2(-w * 0.5, 22.0 if below else fs * 0.36)
-		var box := Rect2(pos - Vector2(3, fs), Vector2(w + 6, fs + 6))
-		if id != selected and used.any(func(u: Rect2) -> bool: return u.intersects(box)):
+		_label(names[id], at, 22.0 if r < 9.0 else 0.0, font, fs, UI.c("accent_text" if id == home or id == selected else "map_text"), used, id == selected or id == home)
+	# Capitals appear once their country has room for a second name.
+	var small := UI.font(500)
+	for id: String in order:
+		if not index["capitals"].has(id) or float(index["countries"][id]["label"][2]) * z < 34.0:
 			continue
-		used.append(box)
-		var on_accent: bool = not below and _colors.get(id) == UI.c("accent")
-		if not on_accent:
-			_overlay.draw_string_outline(font, pos, names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, UI.c("map_halo"))
-		_overlay.draw_string(font, pos, names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.c("on_accent" if on_accent else "map_text"))
+		for c: Dictionary in index["capitals"][id]:
+			var at := to_screen(Vector2(c["x"], c["y"]))
+			if view.has_point(at) and _label(c["name"], at, 16.0, small, 11, UI.c("map_text"), used, false):
+				_pin(at, Color.TRANSPARENT)
+	var water := UI.sea_font()
+	for sea: Array in index["seas"]:
+		var rank := int(sea[3])
+		if z < [0.0, 0.62, 1.3, 2.2, 3.0][rank]:
+			continue
+		var at := to_screen(Vector2(sea[1], sea[2]))
+		if view.has_point(at):
+			_label(sea[0], at, 0.0, water, clampi(int((15 if rank == 0 else 11) + z * 0.8), 11, 17), UI.c("sea_text"), used, false)
 	for w: Array in wars:
 		_draw_war(w[0], w[1])
 	if has_focus():
 		_overlay.draw_style_box(UI.ring(2), Rect2(Vector2.ZERO, size).grow(-7))
+
+
+func _pin(at: Vector2, fill: Color) -> void:
+	_overlay.draw_circle(at, 4.0, UI.c("map_text"), true, -1, true)
+	_overlay.draw_circle(at, 2.8, UI.c("surface").lerp(Color(fill, 1.0), fill.a), true, -1, true)
+
+
+## Centred text with a soft halo, skipped when it would cover another name.
+func _label(text: String, at: Vector2, below: float, font: Font, fs: int, color: Color, used: Array[Rect2], always: bool) -> bool:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var pos := (at + Vector2(-w * 0.5, below if below > 0.0 else fs * 0.36)).round()
+	var box := Rect2(pos - Vector2(4, fs + 1), Vector2(w + 8, fs + 7))
+	if not always and used.any(func(u: Rect2) -> bool: return u.intersects(box)):
+		return false
+	used.append(box)
+	_overlay.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(UI.c("map_halo"), UI.c("map_halo").a * (0.45 if color == UI.c("sea_text") else 1.0)))
+	_overlay.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	return true
 
 
 func _draw_war(a: String, b: String) -> void:
@@ -353,7 +393,7 @@ func country_at(p: Vector2) -> String:
 	var best_d := 11.0
 	for id: String in names:   # small states first: a generous target around their dot
 		var l: Array = index["countries"][id]["label"]
-		if float(l[2]) * z < 6.0 and (z > 0.45 or id == selected):
+		if float(l[2]) * z < 6.0 and (z > 0.9 or id == selected or id == home):
 			var d := to_screen(Vector2(l[0], l[1])).distance_to(p)
 			if d < best_d:
 				best_d = d

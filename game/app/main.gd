@@ -9,8 +9,8 @@ const PANEL_W := 372.0
 const REGIONS := {"ATA": "Antarctica"}
 const GAP := 8.0
 const PAD := 16.0
-const BAR_H := 52.0
-const MAP_MODES := ["Relations", "Growth", "Stability"]
+const PILL := 44.0
+const MAP_MODES := ["Map", "Relations", "Growth", "Stability"]
 
 ## Tests inject synthetic countries here; the game itself never sets it.
 static var injected: Dictionary = {}
@@ -28,11 +28,12 @@ var _side_list: VBoxContainer
 var _inspector: Page
 var _insp_scroll: ScrollContainer
 var _insp_body: MarginContainer
-var _bar: Glass
-var _title_bar: MarginContainer
+var _title_bar: Glass
+var _pad: Glass
+var _modes: PopupMenu
 var _title: Txt
 var _stats: HBoxContainer
-var _tools: HBoxContainer
+var _tools: Glass
 var _search: LineEdit
 var _results: Glass
 var _result_list: VBoxContainer
@@ -41,7 +42,6 @@ var _close: Button
 var _dots := Rows.Dots.new()
 var _find: Button
 var _legend: Glass
-var _lines := Control.new()
 var _more: PopupMenu
 var _sheet: Control
 var _slide: Dictionary = {}
@@ -111,8 +111,7 @@ func _build() -> void:
 	add_child(map)
 
 	Cover.map = map
-	_sidebar = Glass.new()
-	_sidebar.docked = true
+	_sidebar = Glass.new(0, 22)
 	_sidebar.accessibility_name = "Sidebar"
 	_side_list = UI.vbox(2)
 	var side_scroll := _scroll(UI.pad(_side_list, 10, 12, 10, 12))
@@ -134,24 +133,24 @@ func _build() -> void:
 	_insp_body.minimum_size_changed.connect(func() -> void: set_process(true))
 	add_child(_inspector)
 
-	_bar = Glass.new()
-	_bar.docked = true
-	add_child(_bar)
-	_title_bar = MarginContainer.new()
-	_title = UI.text("", "Title3", "label", false)
+	# Floating controls, in groups: where you are, what you can do, how you move the map.
+	_title_bar = Glass.new(0, PILL * 0.5)
+	_title = UI.text("", "Headline", "label", false)
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stats = UI.hbox(UI.S1)
-	var toggle := UI.button("", "Plain", "panel-left", "Show or Hide Sidebar")
-	toggle.pressed.connect(func() -> void: run("sidebar"))
-	_title_bar.add_child(UI.pad(UI.hbox(UI.S3, [toggle, _title, _stats]), 6, 6, 10, 6))
+	var toggle := _round("panel-left", "Show or Hide Sidebar", "sidebar")
+	var page := _round("newspaper", "Briefing", "")
+	page.pressed.connect(func() -> void:
+		if view == "briefing": run("inspector")
+		else: show_view("briefing"))
+	_title_bar.add_child(UI.pad(UI.hbox(UI.S1, [toggle, page, UI.pad(_title, 6, 0, 2, 0), _stats]), 4, 4, 8, 4))
 	add_child(_title_bar)
 
-	_tools = UI.hbox(UI.S2)
-	var group := MarginContainer.new()
+	_tools = Glass.new(0, PILL * 0.5)
 	_search = LineEdit.new()
 	_search.placeholder_text = "Search countries"
 	_search.accessibility_name = "Search countries"
-	_search.custom_minimum_size = Vector2(180, UI.CONTROL_H)
+	_search.custom_minimum_size = Vector2(200, 36)
 	_search.clear_button_enabled = true
 	_search.right_icon = null
 	_search.text_changed.connect(func(_t: String) -> void: _refresh_results())
@@ -159,22 +158,31 @@ func _build() -> void:
 	_search.focus_exited.connect(func() -> void: get_tree().create_timer(0.15).timeout.connect(_close_results_if_idle))
 	_search.gui_input.connect(_search_key)
 	_search.visible = false
-	var page := UI.button("", "Plain", "newspaper", "Briefing")
-	page.pressed.connect(func() -> void:
-		if view == "briefing": run("inspector")
-		else: show_view("briefing"))
-	_find = UI.button("", "Plain", "search", "Find Country")
-	_find.pressed.connect(func() -> void: run("find"))
-	var more := UI.button("", "Plain", "ellipsis", "More")
+	_find = _round("search", "Find Country", "find")
+	var more := _round("ellipsis", "More", "")
 	more.pressed.connect(func() -> void: _popup_more(more))
-	group.add_child(UI.pad(UI.hbox(UI.S1, [_search, _find, page, more]), 6, 6, 6, 6))
-	_tools.add_child(group)
 	_end = UI.button("End Month", "Prominent")
-	_end.size_flags_vertical = SIZE_SHRINK_CENTER
+	_end.custom_minimum_size.y = 36
 	_end.pressed.connect(func() -> void: run("end_month"))
-	_tools.add_child(UI.pad(_dots, 4, 0, 4, 0))
-	_tools.add_child(_end)
+	_tools.add_child(UI.pad(UI.hbox(UI.S1, [_search, _find, more, UI.pad(_dots, 4, 0, 6, 0), _end]), 4, 4, 4, 4))
 	add_child(_tools)
+
+	_pad = Glass.new(0, PILL * 0.5)
+	var layers := _round("layers", "Map Mode", "")
+	_modes = PopupMenu.new()
+	_modes.transparent_bg = true
+	for m: String in MAP_MODES:
+		_modes.add_radio_check_item(m)
+	_modes.id_pressed.connect(func(i: int) -> void: set_map_mode(i))
+	add_child(_modes)
+	layers.pressed.connect(func() -> void:
+		for i in MAP_MODES.size():
+			_modes.set_item_checked(i, i == map_mode)
+		_modes.reset_size()
+		var at := layers.get_screen_position() * 1.0
+		_modes.popup(Rect2i(Vector2i(at) - Vector2i(_modes.size.x + 12, 0), Vector2i.ZERO)))
+	_pad.add_child(UI.pad(UI.vbox(2, [layers, _round("navigation", "Show Your Country", "home"), _round("globe", "Show Whole World", "world"), _round("plus", "Zoom In", "zoom_in"), _round("minus", "Zoom Out", "zoom_out")]), 4, 4, 4, 4))
+	add_child(_pad)
 
 	_results = Glass.new(0, 16)
 	_result_list = UI.vbox(0)
@@ -182,10 +190,6 @@ func _build() -> void:
 	_results.visible = false
 	add_child(_results)
 
-	_lines.mouse_filter = MOUSE_FILTER_IGNORE
-	_lines.set_anchors_preset(PRESET_FULL_RECT)
-	_lines.draw.connect(_draw_lines)
-	add_child(_lines)
 	_legend = Glass.new(0, 18)
 	add_child(_legend)
 	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, 0, 0), 0.34)}
@@ -193,6 +197,22 @@ func _build() -> void:
 	resized.connect(func() -> void:
 		set_process(true)
 		_layout())
+
+
+## Icon button for a floating group.
+func _round(icon: String, hint: String, command: String) -> Button:
+	var b := UI.button("", "Plain", icon, hint)
+	b.custom_minimum_size = Vector2(36, 36)
+	if command != "":
+		b.pressed.connect(func() -> void: run(command))
+	return b
+
+
+func set_map_mode(i: int) -> void:
+	map_mode = i
+	paint_map()
+	_fill_legend()
+	_layout()
 
 
 func _scroll(child: Control) -> ScrollContainer:
@@ -214,51 +234,44 @@ func _process(dt: float) -> void:
 		set_process(false)
 
 
-## The map fills the window. Chrome is one slim bar; content is a card no taller than it needs to be.
+## The map fills the window and everything else floats on it: title and tools on top, a card on the left no taller
+## than its content, map controls at the bottom right.
 func _layout() -> void:
 	if map == null:
 		return
 	var start := view == "start"
 	var s: float = 0.0 if start else _slide["side"].pos.x
 	var i: float = _slide["insp"].pos.x
-	var top := 0.0 if start else BAR_H
 	_sidebar.visible = s > 0.01
-	_sidebar.position = Vector2(lerpf(-SIDEBAR_W - 2.0, 0.0, s), 0)
-	_sidebar.size = Vector2(SIDEBAR_W, size.y)
-	var left := maxf(0.0, _sidebar.position.x + SIDEBAR_W) if _sidebar.visible else 0.0
-	_bar.visible = not start
-	_bar.position = Vector2(left, 0)
-	_bar.size = Vector2(size.x - left, BAR_H)
-	var tall := minf(_insp_body.get_combined_minimum_size().y, size.y - top - PAD * 2.0)
+	_sidebar.position = Vector2(lerpf(-SIDEBAR_W - 40.0, PAD, s), PAD)
+	_sidebar.size = Vector2(SIDEBAR_W, 0)
+	_sidebar.size.y = _side_list.get_combined_minimum_size().y + 24.0
+	var left := PAD + (SIDEBAR_W + PAD) * s
+	# Keep clear of the Mac window buttons.
+	var buttons := 76.0 if _mac and left < 76.0 and get_window().mode != Window.MODE_FULLSCREEN else 0.0
+	_title_bar.visible = not start
+	_title_bar.reset_size()
+	_title_bar.position = Vector2(left + buttons, PAD)
+	_tools.reset_size()
+	_tools.position = Vector2(size.x - _tools.size.x - PAD, PAD)
+	_pad.reset_size()
+	_pad.position = Vector2(size.x - _pad.size.x - PAD, size.y - _pad.size.y - PAD)
+	var top := PAD if start else PAD + PILL + 10.0
 	_inspector.visible = i > 0.01
-	_inspector.position = Vector2(lerpf(size.x + 40.0, size.x - PANEL_W - PAD, i), top + PAD)
-	_inspector.size = Vector2(PANEL_W, tall)
+	_inspector.position = Vector2(lerpf(-PANEL_W - 40.0, left, i), top)
+	_inspector.size = Vector2(PANEL_W, minf(_insp_body.get_combined_minimum_size().y, size.y - top - PAD))
 	_close.visible = not start
 	_close.position = Vector2(PANEL_W - 44.0, 12.0)
-	_tools.reset_size()
-	_tools.position = Vector2(size.x - _tools.size.x - 10.0, (BAR_H - _tools.size.y) * 0.5)
-	# Keep clear of the Mac window buttons when the sidebar is hidden.
-	var buttons := 76.0 if _mac and left < 76.0 and get_window().mode != Window.MODE_FULLSCREEN else 0.0
-	_title_bar.position = Vector2(left + buttons, 0)
-	_title_bar.size = Vector2(0, BAR_H)
 	_results.size = Vector2(300, 0)
-	_results.position = Vector2(size.x - 300.0 - PAD, BAR_H + GAP)
+	_results.position = Vector2(_tools.position.x, PAD + PILL + GAP)
+	_legend.visible = not start and map_mode > 0
 	_legend.reset_size()
-	_legend.position = Vector2(left + PAD, size.y - _legend.size.y - PAD)
-	var right := (size.x - _inspector.position.x) if _inspector.visible else 0.0
-	map.insets = Rect2(left, top, right, 0.0)
+	var edge := maxf(0.0, _inspector.position.x + PANEL_W) if _inspector.visible else 0.0
+	_legend.position = Vector2((edge + size.x - _legend.size.x) * 0.5, size.y - _legend.size.y - PAD)
+	map.insets = Rect2(edge, 0.0, 0.0, 0.0)
 	map.set_process(true)
-	_lines.queue_redraw()
 	if _sheet:
 		_sheet.size = size
-
-
-## Single separators between chrome and map; nothing is boxed in.
-func _draw_lines() -> void:
-	if _sidebar.visible:
-		_lines.draw_rect(Rect2(_sidebar.position.x + SIDEBAR_W - 1, 0, 1, size.y), UI.c("separator"))
-	if _bar.visible:
-		_lines.draw_rect(Rect2(_bar.position.x, BAR_H - 1, _bar.size.x, 1), UI.c("separator"))
 
 
 ## Opaque card for reading and deciding. Translucency is kept for the chrome over the map.
@@ -284,18 +297,18 @@ func show_view(v: String, id := "") -> void:
 	var start := v == "start"
 	_title_bar.visible = not start
 	_tools.visible = not start
-	_legend.visible = not start
 	if start:
 		_slide["insp"].jump(Vector3(1, 0, 0))
 		map.select("")
 		map.set_home("")
 		map.wars = []
-		map.show_world()
 	elif v != "country" and v != "region":
 		map.select("")
 	_slide["insp"].target = Vector3(1, 0, 0)
 	set_process(true)
 	refresh()
+	if start:
+		map.show_world()   # after the layout, so the world fits beside the card
 	_insp_scroll.scroll_vertical = 0
 
 
@@ -360,10 +373,6 @@ func _fill_sidebar() -> void:
 		k.queue_free()
 	if view == "start":
 		return
-	if _mac:
-		var room := Control.new()
-		room.custom_minimum_size.y = 28
-		_side_list.add_child(room)
 	var open_desk := (sim.s["desk"] as Array).filter(func(e: Dictionary) -> bool: return decision_index("event", e["uid"]) < 0).size()
 	_side_list.add_child(_nav("Briefing", "newspaper", "briefing", "", open_desk, ["event"]))
 	_side_list.add_child(_nav("Proposals", "scroll-text", "proposals", "", 0, ["policy"]))
@@ -433,8 +442,8 @@ func _arrow(d: float, good: int) -> Glyph:
 
 func _map_value(id: String) -> float:
 	match map_mode:
-		0: return sim.rel(sim.s["player"], id) / 70.0
-		1: return (float(sim.s["c"][id]["growth"]) - 2.0) / 5.0
+		1: return sim.rel(sim.s["player"], id) / 70.0
+		2: return (float(sim.s["c"][id]["growth"]) - 2.0) / 5.0
 	return (float(sim.s["c"][id]["stability"]) - 50.0) / 45.0
 
 
@@ -444,8 +453,8 @@ func _map_word(id: String) -> String:
 	if view == "start" or sim.s.is_empty():
 		return ""
 	match map_mode:
-		0: return "Your country" if id == sim.s["player"] else sim.relation_word(sim.rel(sim.s["player"], id))
-		1: return "Growth " + Fmt.metric("growth", sim.s["c"][id]["growth"])
+		0, 1: return "Your country" if id == sim.s["player"] else sim.relation_word(sim.rel(sim.s["player"], id))
+		2: return "Growth " + Fmt.metric("growth", sim.s["c"][id]["growth"])
 	return "Stability " + Fmt.metric("stability", sim.s["c"][id]["stability"])
 
 
@@ -453,12 +462,13 @@ func paint_map() -> void:
 	var out := {}
 	for id: String in names:
 		if view == "start":
-			out[id] = UI.c("land")
-		elif id == sim.s["player"] and map_mode == 0:
-			out[id] = UI.c("accent")
-		else:
-			var v := clampf(_map_value(id), -1.0, 1.0)
-			out[id] = UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.85) * 0.78)
+			break
+		if map_mode == 0 or (id == sim.s["player"] and map_mode == 1):
+			if id == sim.s["player"]:
+				out[id] = Color(UI.c("accent"), 0.24 if map_mode == 0 else 0.8)
+			continue
+		var v := clampf(_map_value(id), -1.0, 1.0)
+		out[id] = Color(UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.8)), 0.8)
 	map.paint(out)
 	if view != "start":
 		map.set_home(sim.s["player"])
@@ -469,17 +479,10 @@ func _fill_legend() -> void:
 	for k in _legend.get_children():
 		_legend.remove_child(k)
 		k.queue_free()
-	if view == "start":
+	if view == "start" or map_mode == 0:
 		return
-	var pick := UI.button(MAP_MODES[map_mode], "Plain", "layers", "Change map colours")
-	pick.custom_minimum_size.y = 28
-	pick.pressed.connect(func() -> void:
-		map_mode = (map_mode + 1) % MAP_MODES.size()
-		paint_map()
-		_fill_legend()
-		_layout())
-	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"]][map_mode]
-	_legend.add_child(UI.pad(UI.hbox(UI.S2, [pick, UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 4, 4, 14, 4))
+	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"]][map_mode - 1]
+	_legend.add_child(UI.pad(UI.hbox(UI.S2, [UI.text(MAP_MODES[map_mode], "Headline", "label", false), UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 14, 8, 14, 8))
 
 
 class Ramp extends Control:
@@ -490,7 +493,7 @@ class Ramp extends Control:
 	func _draw() -> void:
 		for i in 7:
 			var v := (i - 3) / 3.0
-			draw_rect(Rect2(i * size.x / 7.0, 0, size.x / 7.0 - 1, size.y), UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.85) * 0.78))
+			draw_rect(Rect2(i * size.x / 7.0, 0, size.x / 7.0 - 1, size.y), UI.c("mid").lerp(UI.c("high") if v > 0 else UI.c("low"), pow(absf(v), 0.8)))
 
 
 # --- Decisions -------------------------------------------------------------
@@ -847,7 +850,7 @@ func sheet(title: String, message: String, buttons: Array, body: Control = null,
 	mid.add_child(card)
 	_sheet.add_child(mid)
 	add_child(_sheet)
-	for n: Control in [map, _sidebar, _inspector, _bar, _title_bar, _tools, _legend, _results]:
+	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _pad, _legend, _results]:
 		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	main_button.grab_focus()
 	if not UI.reduce_motion:
@@ -860,7 +863,7 @@ func close_sheet() -> void:
 		return
 	_sheet.queue_free()
 	_sheet = null
-	for n: Control in [map, _sidebar, _inspector, _bar, _title_bar, _tools, _legend, _results]:
+	for n: Control in [map, _sidebar, _inspector, _title_bar, _tools, _pad, _legend, _results]:
 		n.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	map.grab_focus()
 

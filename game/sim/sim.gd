@@ -12,7 +12,7 @@ const MONTHS := ["January", "February", "March", "April", "May", "June", "July",
 ## metric: [monthly adjustment rate, min, max]
 const METRICS := {
 	"growth": [0.18, -35.0, 35.0], "inflation": [0.15, -10.0, 900.0], "unemployment": [0.12, 0.2, 70.0],
-	"balance": [0.25, -40.0, 40.0], "approval": [0.15, 2.0, 97.0], "stability": [0.08, 1.0, 99.0],
+	"balance": [0.25, -60.0, 60.0], "approval": [0.15, 2.0, 97.0], "stability": [0.08, 1.0, 99.0],
 	"integrity": [0.05, 1.0, 99.0], "freedom": [0.05, 1.0, 99.0], "milex": [0.10, 0.0, 45.0],
 }
 
@@ -55,6 +55,9 @@ func new_game(player: String, seed_value: int) -> void:
 		if data.has(w["a"]) and data.has(w["b"]):
 			s["wars"].append({"a": w["a"], "b": w["b"], "months": int(w.get("months", 1)), "front": 0.0})
 			_shift_rel(w["a"], w["b"], -60.0)
+	for w: Dictionary in s["wars"]:
+		for id: String in [w["a"], w["b"]]:
+			s["b"][id]["war"] = _war_weight(id)
 	s["goals"] = _make_goals()
 	_open_report()
 	_prepare_month()
@@ -104,15 +107,10 @@ func base_rel(a: String, b: String) -> float:
 	var da: Dictionary = data[a]
 	var db: Dictionary = data[b]
 	var v := 8.0
-	var votes: Dictionary = content.get("votes", {})
-	var k := key(a, b)
 	for bloc: String in da["blocs"]:
 		if bloc in db["blocs"]:
 			v += float(content["blocs"].get(bloc, {}).get("bond", 0.0))
-	if votes.has(k):   # how often the two really voted alike at the UN, in standard deviations from the usual pair
-		v += float(votes[k]) * 16.0
-	else:
-		v -= absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"])) * 0.22
+	v -= absf(float(da["start"]["freedom"]) - float(db["start"]["freedom"])) * 0.22
 	if da["region"] == db["region"]:
 		v += 5.0
 	if b in da["neighbors"]:
@@ -499,11 +497,10 @@ func _country_step(id: String) -> void:
 	var open := clampf(float(d["openness"]) / 100.0, 0.1, 1.5)
 	var gap := float(c["growth"]) - float(b["growth"])
 	var hot := maxf(0.0, float(c["inflation"]) - maxf(4.0, float(b["inflation"])))
-	var war := at_war(id)
-	var war_weight := 0.0
-	for foe: String in war:
-		war_weight += clampf(sqrt(military(foe) / maxf(0.0001, military(id))), 0.1, 2.0)
-	war_weight = minf(war_weight, 2.5)
+	# The starting figures of a country already at war include that war. Only the change since then counts, so peace brings relief.
+	var fighting := not at_war(id).is_empty()
+	var war_weight := _war_weight(id) - float(b.get("war", 0.0))
+	var weariness := (4.0 - 0.9 * minf(20.0, _war_months(id) if b.get("war", 0.0) == 0.0 else float(s["month"]) * 0.35 + 5.0)) if fighting else (5.0 if b.get("war", 0.0) > 0.0 else 0.0)
 	var sanction := _sanction_load(id)
 	var energy := float(d["energy_exports"])   # + exporter, - importer, as a share of GDP
 	var parts := {
@@ -524,7 +521,7 @@ func _country_step(id: String) -> void:
 			["Economic growth", clampf(gap * 1.7, -14.0, 9.0)], ["Cost of living", -minf(22.0, hot * 1.1)],
 			["Jobs", clampf((float(b["unemployment"]) - float(c["unemployment"])) * 1.6, -14.0, 7.0)],
 			["Time in office", -minf(9.0, float(s["office"]) * 0.16) if id == s["player"] else 0.0],
-			["War", 4.0 - 0.9 * minf(20.0, _war_months(id)) if war_weight > 0.0 else 0.0]],
+			["War", weariness]],
 		"stability": [
 			["Public mood", (float(c["approval"]) - float(b["approval"])) * 0.35], ["Cost of living", -minf(14.0, hot * 0.4)],
 			["Jobs", minf(0.0, (float(b["unemployment"]) - float(c["unemployment"])) * 0.7)], ["War", -9.0 * war_weight]],
@@ -561,10 +558,14 @@ func _move(id: String, c: Dictionary, b: Dictionary, m: String, parts: Array) ->
 	for p: Array in parts:
 		total += float(p[1])
 		booked.append([p[0], rate * float(p[1])])
-	for mod: Dictionary in _mods_by.get(id, []):
-		if mod["m"] == m:
-			total += float(mod["v"])
-			booked.append([mod["cause"], rate * float(mod["v"])])
+	var mods: Array = _mods_by.get(id, []).filter(func(mod: Dictionary) -> bool: return mod["m"] == m)
+	var sum := 0.0
+	for mod: Dictionary in mods:
+		sum += float(mod["v"])
+	var fade := _diminish(id, m, sum)
+	for mod: Dictionary in mods:
+		total += float(mod["v"]) * fade
+		booked.append([mod["cause"], rate * float(mod["v"]) * fade])
 	var now := clampf(old + rate * total, spec[1], spec[2])
 	c[m] = now
 	if id != s["player"]:
@@ -573,6 +574,27 @@ func _move(id: String, c: Dictionary, b: Dictionary, m: String, parts: Array) ->
 	var k := (now - old) / raw if absf(raw) > 1e-9 else 0.0
 	for r: Array in booked:
 		_cause(id, m, float(r[1]) * k, r[0])
+
+
+## Measures add up to less and less: one good reform helps, ten do not help ten times as much. Losses are not softened.
+## Richer economies have less room to catch up.
+func _diminish(id: String, m: String, sum: float) -> float:
+	var cap := INF
+	match m:
+		"growth": cap = lerpf(3.2, 1.3, smoothstep(3000.0, 45000.0, _value("income", id))) if sum > 0.0 else INF
+		"unemployment": cap = maxf(1.0, float(s["b"][id]["unemployment"]) * 0.35) if sum < 0.0 else INF
+		"approval": cap = 14.0 if sum > 0.0 else INF
+		"stability", "integrity", "freedom": cap = 24.0 if sum > 0.0 else INF
+		"balance": cap = 6.0 if sum > 0.0 else INF
+	var k := absf(sum) / cap
+	return tanh(k) / k if k > 0.001 else 1.0
+
+
+func _war_weight(id: String) -> float:
+	var w := 0.0
+	for foe: String in at_war(id):
+		w += clampf(sqrt(military(foe) / maxf(0.0001, military(id))), 0.1, 2.0)
+	return minf(w, 2.5)
 
 
 func _war_months(id: String) -> float:
@@ -735,7 +757,7 @@ func _politics_step() -> void:
 	var next := int(s["month"]) + 1
 	for id: String in data:
 		var e: Dictionary = data[id].get("election", {})
-		if e.is_empty() or not is_democracy(id):
+		if e.is_empty() or not is_democracy(id) or _invaded(id):
 			continue
 		var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
 		var every := int(e["term"]) * 12
@@ -758,7 +780,9 @@ func _politics_step() -> void:
 			_news("%s: the government %s." % [country_name(id), "wins re-election" if win else "loses the election"],
 				"Approval was %d percent" % roundi(float(c["approval"])) if win else "Voters wanted a change", [id], 2 + int(float(c["gdp"]) > 1500.0))
 	var mine: Dictionary = me()
-	if s["over"].is_empty() and float(mine["stability"]) < 18.0 and rng.randf() < (18.0 - float(mine["stability"])) * 0.02:
+	# Fragile states live with little order; what topples a government is a fall below what people are used to.
+	var floor_ := minf(18.0, float(s["b"][pid]["stability"]) * 0.55)
+	if s["over"].is_empty() and float(mine["stability"]) < floor_ and rng.randf() < (floor_ - float(mine["stability"])) * 0.02:
 		_end("ousted", "You were removed from power", "Order broke down and the security services stopped following your orders.")
 
 
@@ -921,12 +945,17 @@ func _value(what: String, id: String) -> float:
 
 func months_to_election(id: String) -> int:
 	var e: Dictionary = data[id].get("election", {})
-	if e.is_empty() or not is_democracy(id):
+	if e.is_empty() or not is_democracy(id) or _invaded(id):
 		return 999
 	var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
 	while at < int(s["month"]):
 		at += int(e["term"]) * 12
 	return at - int(s["month"])
+
+
+## No vote is held while another army is attacking.
+func _invaded(id: String) -> bool:
+	return s["wars"].any(func(w: Dictionary) -> bool: return w["b"] == id)
 
 
 func _all(conds: Array, id: String) -> bool:
