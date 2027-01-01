@@ -219,7 +219,8 @@ class Disclosure extends VBoxContainer:
 		size_flags_horizontal = SIZE_EXPAND_FILL
 		add_theme_constant_override("separation", UI.S2)
 		_button = UI.button(title, "Link", "chevron-right")
-		_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		_button.size_flags_horizontal = SIZE_EXPAND_FILL   # the whole row answers, not only its words
+		_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_button.toggle_mode = true
 		_button.button_pressed = opened.get(key, false)
 		_button.toggled.connect(func(on: bool) -> void:

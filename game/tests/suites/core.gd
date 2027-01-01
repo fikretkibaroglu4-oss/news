@@ -46,6 +46,17 @@ func test_determinism_and_saves() -> void:
 	f.store_string(JSON.stringify({"magic": Saves.MAGIC, "version": 999, "state": {}, "meta": {}}))
 	f.close()
 	ok("newer" in String(Saves.read(path).get("error", "")), "future save is refused with a reason")
+	for bad: Array in [[1 << 40, {}], [-1, {}], [200, [1, 2]], [200, {"a": 1}]]:   # made by hand, with a matching checksum
+		var packed := var_to_bytes(bad[1]).compress(FileAccess.COMPRESSION_ZSTD)
+		f = FileAccess.open(path, FileAccess.WRITE)
+		f.store_line(JSON.stringify({"magic": Saves.MAGIC, "version": 4, "meta": {}, "size": bad[0] if int(bad[0]) != 200 else var_to_bytes(bad[1]).size(), "sha256": Saves._sha(packed)}))
+		f.store_buffer(packed)
+		f.close()
+		ok("damaged" in String(Saves.read(path).get("error", "")), "a forged save is refused: %s" % [bad])
+	f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_line(JSON.stringify({"magic": Saves.MAGIC}))
+	f.close()
+	ok(Saves.read(path).has("error"), "a header without its parts is refused")
 	DirAccess.remove_absolute(path)
 
 

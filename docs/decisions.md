@@ -86,3 +86,5 @@ One line each, newest last. "Why" in brackets.
 82. A source that was never reached by the game itself stays in the list, switched off.
 83. Delegation is a convenience: ministers achieve less than the player's own decisions, and the balance test keeps it that way.
 84. An AI twice the size read sentences no better beyond chance and was dropped.
+85. The cabinet’s suggestions on the front page follow the same relevance rule as the advisor. A reform that answers no problem here stays available, but nobody suggests it.
+86. The version shown to players is “Alpha 1.0”. Releases are tagged `alpha-1.0` and marked as a pre-release.

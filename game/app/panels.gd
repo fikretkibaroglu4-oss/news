@@ -169,7 +169,7 @@ static func overview(app: Main) -> Control:
 		box.add_child(Rows.group(range(g.s["chosen"].size()).map(func(n: int) -> Control: return _planned(app, n))))
 	if g.decisions_left() > 0:
 		box.add_child(Rows.group([_row(app, UI.glyph("pen-line", 18, "accent_text"), "Write your own decision", UI.text("In your own words", "Callout", "secondary"), "chevron-right", func() -> void: app.show_view("draft"))]))
-	var ideas := (g.s["agenda"] as Array).slice(0, 3)
+	var ideas := SimDesk.suggested(g)
 	if not ideas.is_empty() and g.decisions_left() > 0:
 		box.add_child(Rows.section("Suggested by Your Cabinet"))
 		box.add_child(Rows.group(ideas.map(func(pid: String) -> Control: return _reform(app, pid, true))))
@@ -532,6 +532,7 @@ static func area(app: Main, name_: String) -> Control:
 static func _life(app: Main) -> Control:
 	var g := app.sim
 	var list := UI.vbox(UI.S2)
+	list.add_child(UI.text("Published figures at the start. Since January 2026 your decisions and the economy change them slowly.", "Callout", "secondary"))
 	var silent := PackedStringArray()
 	for k: String in g.content["needs"]["life"]:
 		if k in ["cities", "nuclear_share"]: continue
@@ -543,9 +544,8 @@ static func _life(app: Main) -> Control:
 		var was: Variant = SimLife.published(g, g.s["player"], k)
 		var t := SimLife.text(g, k, float(now))
 		if was != null and SimLife.text(g, k, float(was[0])) != t: t += ", from %s" % SimLife.text(g, k, float(was[0]))
-		list.add_child(Rows.fact(head[0], t, "%s, %d. Since January 2026 it follows your game." % [head[2], int(was[1])] if was != null else "From your game."))
+		list.add_child(Rows.fact(head[0], t, "%s, %d" % [head[2], int(was[1])] if was != null else "From your game."))
 	if not silent.is_empty(): list.add_child(UI.text("No official figure for: %s. The game does not guess them." % ", ".join(silent), "Callout", "secondary"))
-	list.add_child(UI.text("Starting figures from the United Nations and the World Bank. Your decisions and the economy change them slowly.", "Callout", "secondary"))
 	return list
 
 

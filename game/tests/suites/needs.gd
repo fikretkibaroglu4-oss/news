@@ -54,6 +54,12 @@ func test_advice_fits_every_country() -> void:
 		var now := SimNeeds.survey(g)
 		i += 1
 		var said := SimCouncil.proposals(g) + SimCouncil.toward(g, "stability") + SimCouncil.toward(g, "growth")
+		if i % 2 == 0:   # the front page too, and in a country that has slipped into trouble
+			g.me()["stability"] = 36.0
+			now = SimNeeds.survey(g)
+			g.s["agenda"] = SimDesk.make_agenda(g)
+			said = SimCouncil.proposals(g)
+		for pid: String in SimDesk.suggested(g): said.append({"p": {"kind": "policy", "id": pid}, "title": g.content["policies"][pid]["title"]})
 		if i % 9 == 0:
 			for aim: String in ["stability", "approval"]: said += SimReason.new(g).plan(g, {aim: 1.0})["steps"]
 		for x: Dictionary in said:

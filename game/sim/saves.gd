@@ -4,6 +4,7 @@ extends RefCounted
 ## round floats and make a loaded game drift). Writes go to a temp file first, then rename.
 
 const MAGIC := "statecraft-save"
+const LARGEST := 64 << 20   ## a real game stays under one megabyte
 
 
 static func write(path: String, state: Dictionary, meta: Dictionary) -> Error:
@@ -27,7 +28,7 @@ static func peek(path: String) -> Dictionary:
 	if f == null:
 		return {}
 	var j := JSON.new()
-	if j.parse(f.get_line()) != OK or not (j.data is Dictionary) or j.data.get("magic", "") != MAGIC:
+	if j.parse(f.get_line()) != OK or not (j.data is Dictionary) or j.data.get("magic", "") != MAGIC or not j.data.has_all(["version", "meta"]) or not j.data["meta"] is Dictionary:
 		return {}
 	j.data["offset"] = f.get_position()
 	return j.data
@@ -46,9 +47,14 @@ static func read(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
 	f.seek(int(head["offset"]))
 	var packed := f.get_buffer(f.get_length() - int(head["offset"]))
-	if _sha(packed) != head["sha256"]:
+	if _sha(packed) != str(head.get("sha256", "")):
 		return {"error": "This saved game is damaged."}
-	var state: Dictionary = bytes_to_var(packed.decompress(int(head["size"]), FileAccess.COMPRESSION_ZSTD))
+	if int(head.get("size", 0)) <= 0 or int(head["size"]) > LARGEST or v < 1:
+		return {"error": "This saved game is damaged."}
+	var got: Variant = bytes_to_var(packed.decompress(int(head["size"]), FileAccess.COMPRESSION_ZSTD))   # plain values only, never objects or code
+	if not got is Dictionary or not got.has_all(["player", "month", "b"]):
+		return {"error": "This saved game is damaged."}
+	var state: Dictionary = got
 	while v < Sim.STATE_VERSION:
 		state = _migrate(state, v)
 		v += 1

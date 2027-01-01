@@ -2,7 +2,7 @@
 
 Resume here.
 
-- Done: globe map, 128 events, 40 reforms, 18 standing policies with sourced starting figures, 12 diplomatic actions, saves (version 4), flags, parliaments, trade, charts, end-of-term report, app icon, real figures for 196 countries, leaders, elections, relations from UN votes, alliances and 2025 conflicts.
+- Done: globe map, 132 events, 40 reforms, 52 measures, 18 standing policies with sourced starting figures, 12 diplomatic actions, saves (version 4), flags, parliaments, trade, charts, end-of-term report, app icon, real figures for 196 countries, leaders, elections, relations from UN votes, alliances and 2025 conflicts.
 - Done since: ministers, an opponent, building projects, war orders and peace terms, attacks on the player, the record of a government, decisions in the player’s own words, sound, a new test setup.
 - Checked: stages 2, 3 and 4, findings and fixes in `checks/`.
 - Done for Alpha 1.0: an advisor that reasons, remembers and looks at the country’s circumstances; ministers, opponent and other governments on the same memory; delegation, standing instructions, forecasts, five currencies, online mode with three official sources.

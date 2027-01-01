@@ -61,7 +61,7 @@ To teach it something new: add phrases to `tools/ai/phrases.txt`, run `tools/ai/
 | shipped | 3.9 MB | 53 of 65 | 43 of 55 | 98, 61, 60, 100, kinds 56 of 56 |
 | twice as large, tried and dropped | 8 MB | 56 of 65 | 43 of 55 | 98, 62, 59, 102, kinds 56 of 56 |
 
-The larger one reads three more orders of 120 sentences, which chance alone could explain, so the size was not worth it.
+Inside the game, with its rules, the larger one read 55 orders and 43 questions against 53 and 43, and took 7.4 ms a sentence against 4.4. Chance alone could explain that, so the size was not worth it.
 
 ## Advice
 

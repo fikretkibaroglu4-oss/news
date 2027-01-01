@@ -96,21 +96,31 @@ static func put(sim: Sim, eid: String, vars: Dictionary) -> void:
 ## Every reform that fits the country now. The five that matter most come first, no more than two of them from one area.
 static func make_agenda(sim: Sim) -> Array:
 	var pool := []
+	var now := SimNeeds.survey(sim)
+	var want := SimNeeds.intent(sim)
 	for pid: String in sim.content["policies"]:
 		var p: Dictionary = sim.content["policies"][pid]
 		if int(sim.s["cool"].get("pol:" + pid, -1)) > int(sim.s["month"]) or not all_true(sim, p.get("when", []), sim.s["player"]):
 			continue
-		pool.append([float(p.get("weight", 1.0)) * urgency(sim, p) * sim.rng.randf_range(0.75, 1.25) * (1.0 + 1.5 * helps_goals(sim, p["effects"])), pid, p["area"]])
+		var fit := SimNeeds.fit(sim, {"kind": "policy", "id": pid}, now, want)
+		pool.append([(0.5 + float(fit["f"])) * float(p.get("weight", 1.0)) * urgency(sim, p) * sim.rng.randf_range(0.75, 1.25) * (1.0 + 1.5 * helps_goals(sim, p["effects"])), pid, p["area"], fit["out"]])
 	pool.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	var first := []
 	var rest := []
 	var areas := {}
 	for row: Array in pool:
-		var fits := int(areas.get(row[2], 0)) < 2 and first.size() < 5
+		var fits: bool = not row[3] and int(areas.get(row[2], 0)) < 2 and first.size() < 5   # what answers no problem here can still be decided, but nobody suggests it
 		if fits:
 			areas[row[2]] = int(areas.get(row[2], 0)) + 1
 		(first if fits else rest).append(row[1])
 	return first + rest
+
+
+## What the cabinet puts on the front page: the first reforms of the agenda that still answer something here.
+static func suggested(sim: Sim, count := 3) -> Array:
+	var now := SimNeeds.survey(sim)
+	var want := SimNeeds.intent(sim)
+	return (sim.s["agenda"] as Array).filter(func(pid: String) -> bool: return not SimNeeds.fit(sim, {"kind": "policy", "id": pid}, now, want)["out"]).slice(0, count)
 
 
 ## How many of the player's open goals a set of effects moves the right way, less those it moves the wrong way.
