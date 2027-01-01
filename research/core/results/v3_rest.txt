@@ -1,0 +1,3 @@
+REST still: 0 values out of any sense, largest distance from the start 4.00 (UKR fighting), debt moved by median -24.7, most 89.7, settled with lenders 0 times
+REST luck: 0 values out of any sense, largest distance from the start 4.30 (ISR fighting), debt moved by median -23.1, most 143.6, settled with lenders 4 times
+REST shock: 0 values out of any sense, largest distance from the start 4.00 (UKR fighting), debt moved by median -14.6, most 149.2, settled with lenders 40 times

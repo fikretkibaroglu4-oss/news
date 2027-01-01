@@ -189,6 +189,7 @@ func country(c: int) -> void:
 	var t := PackedFloat64Array(); t.resize(nv)
 	var able := capacity(c)
 	for i in nv: t[i] = push[at + i] * able + climb[i] * month / 12.0
+	if catching > 0.0: _catch_up(c, t)
 	for k in l_to.size(): t[l_to[k]] += l_w[k] * z[at + l_from[k]]
 	for i in nv:
 		if pace[i] > 0.0 and not is_nan(z0[at + i]): z[at + i] += (t[i] - z[at + i]) * pace[i]
@@ -421,3 +422,31 @@ func agenda(c: int) -> void:
 		enact(c, best)
 		taken[best] = int(taken.get(best, 0)) + 1
 var tabled := {}
+
+
+# --- Catching up and luck, added after the replay of 2000 to 2018 showed countries moving far too alike ----------------
+
+var catching := 0.0        ## one number for every condition: how far the long-run level is drawn to what is usual for countries of this income
+var walk := 0.0            ## one number: the monthly walk of all that no link explains
+var hidden: PackedFloat64Array
+var usual: PackedFloat64Array
+
+func _catch_up(c: int, t: PackedFloat64Array) -> void:
+	if usual.is_empty(): _usual()
+	for i in nv:
+		if pace[i] <= 0.0 or is_nan(z0[c * nv + i]): continue
+		if noise: hidden[c * nv + i] += rng.randfn(0.0, walk)
+		t[i] += catching * (usual[c * nv + i] - z0[c * nv + i] + climb[i] * month / 12.0 - z[c * nv + i]) + hidden[c * nv + i]
+
+
+## A straight line through all countries: condition against income, at the start.
+func _usual() -> void:
+	usual.resize(n * nv); usual.fill(0.0); hidden.resize(n * nv); hidden.fill(0.0)
+	for i in nv:
+		var s := [0.0, 0.0, 0.0, 0.0, 0.0]
+		for c in n:
+			if is_nan(z0[c * nv + i]): continue
+			var x := log(maxf(0.1, gdp[c] * 1000.0 / maxf(0.001, pop[c]))); var y := z0[c * nv + i]
+			s[0] += 1.0; s[1] += x; s[2] += y; s[3] += x * x; s[4] += x * y
+		var b: float = (s[0] * s[4] - s[1] * s[2]) / maxf(1e-9, s[0] * s[3] - s[1] * s[1])
+		for c in n: usual[c * nv + i] = (s[2] - b * s[1]) / maxf(1.0, s[0]) + b * log(maxf(0.1, gdp[c] * 1000.0 / maxf(0.001, pop[c])))

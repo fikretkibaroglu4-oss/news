@@ -14,7 +14,7 @@ Wait for the owner's approval. Then read, in this order: `CLAUDE.md`, [architect
 - A free law without losers becomes everyone's choice. Short forecasts kill schools.
 - Base unknown → range and *unknown*. A constant share of GDP is the old fault in new clothes.
 - Weak states gain less from good institutions. Do not "fix" that.
-- The prototype lacks catching up and has far too little luck: countries move 5 to 50 times too alike. Start S1 with both, and keep `replay` running from the first day.
+- Without catching up and slow luck, countries move up to 50 times too alike. Add `v3` to a command to switch them on in the prototype. Keep `replay` and `replay_fit.py` running from the first day.
 - Codes of the World Bank governance series are now `GOV_WGI_PV.SC`, `_CC.SC`, `_VA.SC`.
 
 **Commands**: `godot --headless --path research/core -s probe.gd -- MODE` (solve, match_need, repeat, neglect, others, actors, rest, agenda, replay, loops, bench); `python research/law/law.py people.json vparty.RData` in `research/law` (needs `pyreadr`; the file is `data/vparty.RData` of the R package `vdeminstitute/vparty`, not kept here because of its licence).

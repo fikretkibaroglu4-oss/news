@@ -1,0 +1,4 @@
+SOLVE NGA after ten years: income +11.7%, order 23.7 -> 50.2, homicides 10.6 -> 2.0, child deaths 67.2 -> 13.9
+SOLVE IND after ten years: income +7.5%, order 46.9 -> 66.2, homicides 2.7 -> 1.2, child deaths 18.9 -> 7.6
+SOLVE BRA after ten years: income +3.5%, order 50.7 -> 61.5, homicides 9.2 -> 1.5, child deaths 10.6 -> 6.0
+SOLVE DEU after ten years: income -1.3%, order 60.9 -> 58.6, homicides 1.0 -> 1.0, child deaths 2.9 -> 3.4

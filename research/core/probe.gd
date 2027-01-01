@@ -15,6 +15,7 @@ func make(seed_value := 1, noise := false, acting := false) -> Core:
 	g.acting = acting
 	g.foresee = fore; g.by_agenda = ag
 	g.growth_now.resize(g.n)
+	if "v3" in OS.get_cmdline_user_args(): g.catching = 0.4; g.walk = 0.02
 	return g
 
 

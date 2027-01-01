@@ -118,7 +118,14 @@ Why this form: the same effort closes a share of what is left, so Burundi gains 
 - **Services wear out.** Money only keeps them; 20 years of 30% less cost Germany a quarter of its doctors and 7% of income, Nigeria's child deaths rise, and recovery takes years **[run]**. Today: nothing changes (F10).
 - **World trends** from real figures: child deaths fell in 94% of all ten-year windows, by 3.2% a year **[data]**. Starts are not resting points.
 - **Money is arithmetic, not links.** Output: lasting level from conditions (roads 0.106, meta-analysis), demand around it, catching up. Debt, interest, lenders who stop lending, spending that then cannot be paid, settlement. These real brakes replaced every artificial cap **[run]**: no senseless value in 60 years, also after a shock to all countries.
-- **Tested against history** **[run]**: started in 2000 with real figures, real incomes and real health spending, asked for 2018, judged on countries not used for fitting. The links explain 4% of how differently countries moved (child deaths 16%, honesty 12%, poverty 12%, order 10%, most others nothing). The plain rule "who is behind catches up" explains 13%, both together 13%. And without catching up, our countries move five to fifty times too alike. So *catching up* and *luck of a realistic size* are part of the equation (**not yet in the prototype**), links must be fitted to histories inside countries where possible, and **the game must never claim to foresee**: it shows ranges. Some of the catching up is measurement noise.
+- **Tested against history** **[run]**: started in 2000 with real figures, incomes and health spending, asked for 2018, judged on countries not used for fitting. Share of the real differences between countries explained, average of 13 conditions:
+
+  | | prototype | "who is behind catches up" alone | both |
+  |---|---|---|---|
+  | links only | 4% | 13% | 13% |
+  | with catching up inside (one number for all, first value tried) | 10% | 13% | **17%** |
+
+  Without catching up and luck our countries moved up to fifty times too alike. With them, ten-year changes come near real ones: honesty 3.1 (real 4.1), freedom 3.8 (3.3), order 6.5 (4.8), fine dust 2.0 (2.2), idle youth 2.4 (2.6). Child deaths, homicides, clean water are still poor. **Five sixths of what really happened stay unexplained, so the game must never claim to foresee**: it shows ranges. Some of the catching up is noise in the start values.
 - **Grades**: A experiments and reviews of them; B within countries over time; C between countries; D judgement. Shown to the player as "well known / likely / our assumption". Most links are C or D, and will stay so.
 
 Four instruments (inspectors, open books, free press, curfew) help **less** where need is greater, because weak states carry out less. That is a trap real states are in, not a fault, so the audit's "reward must follow need" is replaced by: *the possible gain follows need, the carried-out part follows the state.*
@@ -229,6 +236,6 @@ The look stays. What changes is what pages are about:
 | A direct push on order is harmless | False. Rule 1 |
 | Everything counted, so nothing is the same everywhere | False where no data exists (example 5). Ranges and *unknown* |
 | Party positions decide votes | Only with discipline and bargaining (§6) |
-| The links carry the world | Only a small part: 4% of real differences over 18 years. Catching up and luck added to the design; ranges shown |
-| The prototype is realistic | No. Order changes 7.6 points in ten years (really 4.8), honesty 0.6 (really 4.1). Debt sinks by 30 points over 60 quiet years for no good reason. Solving everything in Nigeria lifts order from 17 to 87: too easy. Shapes are right, sizes are not calibrated |
+| The links carry the world | Only a small part: 4% of real differences over 18 years. Catching up and luck added to design and prototype: 10%, or 17% with the plain rule beside it. Ranges shown |
+| The prototype is realistic | No. Debt sinks by 25 points over 60 quiet years for no good reason; curfews and a free press are still chosen too often. Solving everything in Nigeria lifted order from 17 to 87, far too easy; with catching up it is 24 to 50. Shapes are right, sizes are not calibrated |
 | 50 cells are too few | Enough for income, age, place. Not for regions, faiths, ethnic groups, which decide politics in many states. Kept out until there is data; a real gap |
