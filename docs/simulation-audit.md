@@ -154,6 +154,16 @@ Links between countries are **not** causes. Checked twice: between countries, an
 | Three decisions, three events a month | A | attention of a government: fair, and a matter of play |
 | Rounds, rest times, 40% gate for foreign governments | A | speed and rhythm; not a model of anything |
 
+### Cross-check over the three versions
+| | A | B | C |
+|---|---|---|---|
+| F1 `solve`, Nigeria: largest difference | not above 0.015 | 0.015 | 0.015 |
+| F2 `match`: median link of benefit to need | 0.0, every decision the same everywhere | 0.0, 17 of 100 clearly linked | 0.15, about a third clearly linked |
+| F10 `neglect`: roads, water, power, pupils after 20 years of cuts | unchanged | unchanged | unchanged |
+| F14 `repeat`, Nigeria: overlapping effects | ×3.1 | ×3.6 | ×1.1 |
+
+C is a little better on F2, by a multiplier on the reward. It leaves F1 and F10 untouched.
+
 ## How the systems feed each other now
 
 - Works: demand, oil, interest, debt, budget → growth → jobs → approval → order → growth. Trade partners → growth. War → nearly all figures.
