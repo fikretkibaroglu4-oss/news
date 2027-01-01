@@ -299,7 +299,8 @@ func govern() -> void:
 	for c in n:
 		if (c + month) % 12 != 0: continue
 		if foresee:
-			weigh(c)
+			if by_agenda: agenda(c)
+			else: weigh(c)
 			continue
 		var best := ""
 		var top := 0.28
@@ -375,3 +376,48 @@ func weigh(c: int) -> void:
 	if best != "":
 		enact(c, best)
 		taken[best] = int(taken.get(best, 0)) + 1
+
+
+# --- Third way, the one proposed: first what is on the table, then a forecast among what could help with it ----------------------
+
+var by_agenda := false
+## What an instrument costs those who lose by it, as trust: drivers, owners, officials who took money, people kept at home. D: judgement. In the real design it comes from the population table.
+const LOSE := {"open_books": 0.05, "free_press": 0.05, "curfew": 0.06, "clean_air": 0.04, "speed_limit": 0.02, "inspectors": 0.03}
+
+func helps(id: String, k: String) -> bool:
+	var spec: Dictionary = inst[id]
+	if spec["for"] == k or (spec.get("push", {}) as Dictionary).has(k): return true
+	for i in l_to.size():
+		if spec.has("on") and v[l_from[i]] == spec["on"] and v[l_to[i]] == k and absf(l_w[i]) >= 0.1: return true
+	return false
+
+
+## The gravest matters are likelier to be taken up, none is certain to be. Then: what helps with it here, by forecast over a term; minus what it costs; and no one does what would bring them down or what nobody lends for.
+func agenda(c: int) -> void:
+	var all := 0.0; var s := {}
+	for k: String in GOOD:
+		var x := pow(need(c, k) * weight(c, k), 2.0)
+		if x > 0.02: s[k] = x; all += x
+	if s.is_empty(): return
+	var r := rng.randf() * all; var matter := ""
+	for k: String in s:
+		r -= s[k]; matter = k
+		if r <= 0.0: break
+	tabled[matter] = int(tabled.get(matter, 0)) + 1
+	var months := 48
+	var base := ahead_of(c, "", months)
+	var i: int = ix[matter]
+	var dir := -1.0 if matter in ["child_deaths", "homicides", "poverty", "housing", "road_deaths", "idle_youth", "dust", "fighting"] else 1.0
+	var best := ""; var top := 0.02
+	for id: String in inst:
+		if (force[c] as Dictionary).has(id) or not helps(id, matter): continue
+		var f := ahead_of(c, id, months)
+		var risky := float(f[2]) - float(base[2])
+		var like := float(f[1]) - float(base[1])
+		if risky > 1.2 - 0.25 * float(base[2]): continue
+		var u: float = 0.6 * dir * (f[0][i] - base[0][i]) * sqrt(float(s[matter])) + 0.25 * taste(c, id) + (0.8 if due[c] >= 0 else 0.3) * like - 0.25 * risky - float(LOSE.get(id, 0.0))
+		if u > top: top = u; best = id
+	if best != "":
+		enact(c, best)
+		taken[best] = int(taken.get(best, 0)) + 1
+var tabled := {}

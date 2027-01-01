@@ -1,0 +1,21 @@
+OTHERS child_deaths  median change in ten years 4.11, unmoved 0 of 194
+OTHERS schooling     median change in ten years 0.82, unmoved 22 of 140
+OTHERS homicides     median change in ten years 0.37, unmoved 24 of 168
+OTHERS power         median change in ten years 0.01, unmoved 109 of 194
+OTHERS poverty       median change in ten years 0.79, unmoved 37 of 165
+OTHERS integrity     median change in ten years 0.63, unmoved 21 of 196
+OTHERS freedom       median change in ten years 2.96, unmoved 5 of 196
+OTHERS order         median change in ten years 7.57, unmoved 1 of 196
+OTHERS dust          median change in ten years 0.51, unmoved 1 of 194
+OTHERS road_deaths   median change in ten years 0.92, unmoved 3 of 192
+OTHERS idle_youth    median change in ten years 1.72, unmoved 0 of 167
+OTHERS fighting      median change in ten years 0.00, unmoved 131 of 196
+OTHERS housing       median change in ten years 0.67, unmoved 61 of 191
+OTHERS decisions { "police": 82, "clean_air": 26, "free_press": 95, "cash": 39, "works": 26, "clinics": 13, "curfew": 68, "youth_places": 36, "speed_limit": 41, "open_books": 40, "inspectors": 9, "teachers": 4 }, governments voted out 44
+OTHERS different sets of instruments in force: 119 in 196 countries
+ACTORS the same beliefs everywhere, first choice: { "police": 28, "clean_air": 6, "free_press": 28, "speed_limit": 5, "open_books": 20, "cash": 13, "curfew": 6, "youth_places": 8, "works": 2, "clinics": 2 }, nothing: 78
+ACTORS Brazil under nine beliefs [market, order]: { "-0.8 -0.8": ["free_press"], "-0.8 +0.0": ["cash"], "-0.8 +0.8": ["police"], "+0.0 -0.8": ["free_press"], "+0.0 +0.0": [], "+0.0 +0.8": ["police"], "+0.8 -0.8": ["free_press"], "+0.8 +0.0": [], "+0.8 +0.8": ["police"] }
+AGENDA five years, matters taken up: { "housing": 122, "fighting": 98, "integrity": 100, "road_deaths": 35, "freedom": 93, "order": 114, "dust": 29, "idle_youth": 31, "child_deaths": 37, "schooling": 43, "power": 86, "homicides": 110, "poverty": 75 }
+AGENDA instruments: { "works": 36, "police": 59, "speed_limit": 17, "free_press": 67, "clean_air": 15, "inspectors": 9, "youth_places": 28, "open_books": 39, "curfew": 41, "teachers": 12, "cash": 28, "clinics": 15 }
+BENCH 34.26 ms a month for 196 countries, 26 variables, 44 links, governments included; state 88 KB
+BENCH one country, one month: 17.4 microseconds

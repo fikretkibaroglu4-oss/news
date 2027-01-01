@@ -1,0 +1,83 @@
+163 of 196 countries have all figures here
+
+## Every child up to 14 gets a free hot lunch on school days.
+  IND   236.12m   +0.217% of GDP ( 2.3% of what the state takes in)  poorest   +0.9% middle  +0.4% richest  +0.2%  yes 43% (2019) poverty: down; schooling: up 
+  BRA    27.50m   +0.119% of GDP ( 0.4% of what the state takes in)  poorest   +1.2% middle  +0.3% richest  +0.1%  yes 46% (2018) poverty: down; schooling: up 
+  DEU     7.73m   +0.093% of GDP ( 0.3% of what the state takes in)  poorest   +0.6% middle  +0.2% richest  +0.1%  yes 53% (2017) poverty: down; schooling: up 
+  NGA    64.16m   +0.308% of GDP ( 5.5% of what the state takes in)  poorest   +1.7% middle  +0.6% richest  +0.2%  yes 51% (2019) poverty: down; schooling: up 
+  BDI     4.22m   +1.324% of GDP ( 9.3% of what the state takes in)  poorest   +9.8% middle  +3.7% richest  +0.9%  yes 25% (2015) poverty: down; schooling: up 
+  USA    38.96m   +0.101% of GDP ( 0.5% of what the state takes in)  poorest   +0.7% middle  +0.2% richest  +0.0%  yes 47% (2018) poverty: down; schooling: up 
+  all: 0.056% (KOR) .. median 0.181% .. 1.32% (BDI) of GDP
+
+## Anyone living on less than 3 dollars a day gets 50 dollars a month.
+  IND   439.64m   +4.222% of GDP (45.1% of what the state takes in)  poorest  +45.2% middle  +0.0% richest  +0.0%  yes  0% (2019) poverty: down 
+  BRA    17.83m   +0.287% of GDP ( 1.1% of what the state takes in)  poorest  +11.6% middle  +0.0% richest  +0.0%  yes 37% (2018) poverty: down 
+  DEU     0.00m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 53% (2017) poverty: down 
+  NGA   199.34m  +21.481% of GDP (385.0% of what the state takes in)  poorest +120.8% middle +52.0% richest  +2.8%  yes  0% (2019) poverty: down 
+  BDI    14.39m  +108.833% of GDP (765.3% of what the state takes in)  poorest +698.4% middle +302.3% richest +95.3%  yes  0% (2015) poverty: down 
+  USA     0.00m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 52% (2018) poverty: down 
+  all: 0.000% (ISL) .. median 0.420% .. 108.83% (BDI) of GDP
+
+## The state pension starts at 60.
+  IND    55.97m   +0.416% of GDP ( 4.4% of what the state takes in)  poorest   +1.2% middle  +0.8% richest  +0.5%  yes 35% (2019) poverty: down 
+  BRA    11.34m   +1.368% of GDP ( 5.1% of what the state takes in)  poorest  +10.4% middle  +3.4% richest  +0.8%  yes 30% (2018) poverty: down 
+  DEU     6.65m   +3.037% of GDP (10.5% of what the state takes in)  poorest  +15.3% middle  +6.6% richest  +2.9%  yes 36% (2017) poverty: down 
+  NGA     4.47m   +0.087% of GDP ( 1.6% of what the state takes in)  poorest   +0.4% middle  +0.2% richest  +0.1%  yes 53% (2019) poverty: down 
+  BDI     0.20m   +0.159% of GDP ( 1.1% of what the state takes in)  poorest   +0.9% middle  +0.4% richest  +0.2%  yes 56% (2015) poverty: down 
+  USA    21.43m   +1.387% of GDP ( 7.4% of what the state takes in)  poorest   +7.5% middle  +2.7% richest  +0.9%  yes 27% (2018) poverty: down 
+  all: 0.060% (ARE) .. median 1.018% .. 3.13% (ITA) of GDP
+
+## Whoever owns more than two homes pays 2 percent of the value of the others every year, except in villages.
+  IND     8.99m   -0.082% of GDP (-0.9% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.3%  yes 56% (2019) housing: better, slowly owners sell or hide 11% of them
+  BRA     1.98m   -0.122% of GDP (-0.5% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.2%  yes 55% (2018) housing: better, slowly owners sell or hide 11% of them
+  DEU     0.75m   -0.169% of GDP (-0.6% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.5%  yes 54% (2017) housing: better, slowly owners sell or hide 11% of them
+  NGA     1.85m   -0.088% of GDP (-1.6% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.2%  yes 56% (2019) housing: better, slowly owners sell or hide 11% of them
+  BDI     0.08m   -0.055% of GDP (-0.4% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.2%  yes 63% (2015) housing: better, slowly owners sell or hide 11% of them
+  USA     3.01m   -0.147% of GDP (-0.8% of what the state takes in)  poorest   -0.0% middle  -0.1% richest  -0.3%  yes 51% (2018) housing: better, slowly owners sell or hide 11% of them
+  all: -0.192% (DNK) .. median -0.101% .. -0.04% (SSD) of GDP
+
+## Bread may cost no more than 70 percent of what it costs today.
+  IND  1463.87m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.6% middle  -0.4% richest  -0.1%  yes 30% (2019) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  BRA   212.81m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.5% middle  -0.3% richest  -0.1%  yes 41% (2018) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  DEU    83.52m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.3% middle  -0.2% richest  -0.1%  yes 54% (2017) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  NGA   237.53m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.6% middle  -0.4% richest  -0.1%  yes 62% (2019) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  BDI    14.39m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.6% middle  -0.4% richest  -0.1%  yes 52% (2015) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  USA   341.78m   +0.000% of GDP ( 0.0% of what the state takes in)  poorest   -0.3% middle  -0.2% richest  -0.1%  yes 42% (2018) food prices: down on paper nobody pays the difference: about 36% less on the shelves, and a second market
+  all: 0.000% (AGO) .. median 0.000% .. 0.00% (ZWE) of GDP
+
+## The same, and the state pays bakers the difference.
+  IND  1463.87m   +0.917% of GDP ( 9.8% of what the state takes in)  poorest   +2.8% middle  +1.8% richest  +0.7%  yes  7% (2019) food prices: down 
+  BRA   212.81m   +0.957% of GDP ( 3.6% of what the state takes in)  poorest   +2.6% middle  +1.6% richest  +0.7%  yes 31% (2018) food prices: down 
+  DEU    83.52m   +0.535% of GDP ( 1.8% of what the state takes in)  poorest   +1.7% middle  +1.1% richest  +0.5%  yes 48% (2017) food prices: down 
+  NGA   237.53m   +0.980% of GDP (17.6% of what the state takes in)  poorest   +3.0% middle  +1.8% richest  +0.7%  yes 50% (2019) food prices: down 
+  BDI    14.39m   +0.775% of GDP ( 5.5% of what the state takes in)  poorest   +3.0% middle  +1.8% richest  +0.7%  yes 26% (2015) food prices: down 
+  USA   341.78m   +0.672% of GDP ( 3.6% of what the state takes in)  poorest   +1.7% middle  +1.1% richest  +0.5%  yes 34% (2018) food prices: down 
+  all: 0.191% (QAT) .. median 0.962% .. 2.03% (YEM) of GDP
+
+## Nobody under 16 may have an account on social media.
+  IND   131.72m   +0.015% of GDP ( 0.2% of what the state takes in)  poorest   -0.1% middle  -0.1% richest  -0.1%  yes 76% (2019)  no agreed evidence of what it does
+  BRA    18.66m   +0.012% of GDP ( 0.0% of what the state takes in)  poorest   -0.1% middle  -0.1% richest  -0.1%  yes 54% (2018)  no agreed evidence of what it does
+  DEU     5.98m   +0.010% of GDP ( 0.0% of what the state takes in)  poorest   -0.1% middle  -0.1% richest  -0.1%  yes 46% (2017)  no agreed evidence of what it does
+  NGA    20.67m   +0.012% of GDP ( 0.2% of what the state takes in)  poorest   -0.1% middle  -0.1% richest  -0.1%  yes 54% (2019)  no agreed evidence of what it does
+  BDI     0.28m   +0.003% of GDP ( 0.0% of what the state takes in)  poorest   -0.0% middle  -0.0% richest  -0.0%  yes 70% (2015)  no agreed evidence of what it does
+  USA    29.60m   +0.012% of GDP ( 0.1% of what the state takes in)  poorest   -0.1% middle  -0.1% richest  -0.1%  yes 49% (2018)  no agreed evidence of what it does
+  all: 0.002% (SSD) .. median 0.012% .. 0.06% (STP) of GDP
+
+## The state takes over the water companies and pays the owners a third of what they are worth.
+  IND  1463.87m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.3% richest  -7.4%  yes 12% (2019) water: depends on what is spent on it after; lenders: trust less 
+  BRA   212.81m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.4% richest  -4.1%  yes 33% (2018) water: depends on what is spent on it after; lenders: trust less 
+  DEU    83.52m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.3% richest  -6.7%  yes 50% (2017) water: depends on what is spent on it after; lenders: trust less 
+  NGA   237.53m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.3% richest  -5.4%  yes 65% (2019) water: depends on what is spent on it after; lenders: trust less 
+  BDI    14.39m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.4% richest  -6.3%  yes 35% (2015) water: depends on what is spent on it after; lenders: trust less 
+  USA   341.78m   +0.000% of GDP ( 0.0% of what the state takes in)  once 3.96%  poorest   +0.0% middle  -0.3% richest  -4.6%  yes 39% (2018) water: depends on what is spent on it after; lenders: trust less 
+  all: 0.000% (AGO) .. median 0.000% .. 0.00% (ZWE) of GDP
+
+## A court of citizens drawn by lot can dismiss any minister who took a bribe.
+  IND  1463.87m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 48% (2019) corruption: down where courts are free 
+  BRA   212.81m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 45% (2018) corruption: down where courts are free 
+  DEU    83.52m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 41% (2017) corruption: down where courts are free 
+  NGA   237.53m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 53% (2019) corruption: down where courts are free 
+  BDI    14.39m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 57% (2015) corruption: down where courts are free 
+  USA   341.78m   +0.002% of GDP ( 0.0% of what the state takes in)  poorest   +0.0% middle  +0.0% richest  +0.0%  yes 51% (2018) corruption: down where courts are free 
+  all: 0.002% (AGO) .. median 0.002% .. 0.00% (VUT) of GDP
+

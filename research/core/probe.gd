@@ -13,7 +13,7 @@ func make(seed_value := 1, noise := false, acting := false) -> Core:
 	g.setup(ProjectSettings.globalize_path("res://").path_join(DATA), seed_value)
 	g.noise = noise
 	g.acting = acting
-	g.foresee = fore
+	g.foresee = fore; g.by_agenda = ag
 	g.growth_now.resize(g.n)
 	return g
 
@@ -125,6 +125,18 @@ func foresight() -> void:
 	actors()
 	bench()
 var fore := false
+var ag := false
+func agenda() -> void:
+	fore = true; ag = true
+	others()
+	actors()
+	for y in [5]:
+		var g := make(3, true, true)
+		run(g, y)
+		print("AGENDA five years, matters taken up: ", g.tabled)
+		print("AGENDA instruments: ", g.taken)
+	bench()
+
 
 func actors() -> void:
 	var g := make(1, false, true)
