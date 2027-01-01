@@ -3,7 +3,7 @@ extends Control
 ## Window, navigation and commands. Owns the simulation and decides what each panel shows.
 
 const AUTOSAVE := "user://saves/autosave.statecraft"
-const SIDEBAR_W := 244.0
+const SIDEBAR_W := 208.0
 const PANEL_W := 424.0
 const PANEL_WIDE := 700.0   ## the briefing, when the window has room for two columns
 const GAP := 8.0
@@ -35,7 +35,10 @@ var _search: LineEdit
 var _results: Glass
 var _result_list: VBoxContainer
 var _end: Button
+var _dots := Rows.Dots.new()
+var _find: Button
 var _legend: Glass
+var _lines := Control.new()
 var _more: PopupMenu
 var _sheet: Control
 var _slide: Dictionary = {}
@@ -142,15 +145,17 @@ func _build() -> void:
 	_search.text_submitted.connect(func(_t: String) -> void: _open_first_result())
 	_search.focus_exited.connect(func() -> void: get_tree().create_timer(0.15).timeout.connect(_close_results_if_idle))
 	_search.gui_input.connect(_search_key)
-	var insp := UI.button("", "Plain", "panel-right", "Show or Hide Inspector")
-	insp.pressed.connect(func() -> void: run("inspector"))
+	_search.visible = false
+	_find = UI.button("", "Plain", "search", "Find Country")
+	_find.pressed.connect(func() -> void: run("find"))
 	var more := UI.button("", "Plain", "ellipsis", "More")
 	more.pressed.connect(func() -> void: _popup_more(more))
-	group.add_child(UI.pad(UI.hbox(UI.S1, [_search, insp, more]), 6, 6, 6, 6))
+	group.add_child(UI.pad(UI.hbox(UI.S1, [_search, _find, more]), 6, 6, 6, 6))
 	_tools.add_child(group)
 	_end = UI.button("End Month", "Prominent")
 	_end.size_flags_vertical = SIZE_SHRINK_CENTER
 	_end.pressed.connect(func() -> void: run("end_month"))
+	_tools.add_child(UI.pad(_dots, 4, 0, 4, 0))
 	_tools.add_child(_end)
 	add_child(_tools)
 
@@ -160,7 +165,11 @@ func _build() -> void:
 	_results.visible = false
 	add_child(_results)
 
-	_legend = Glass.new(0, 20)
+	_lines.mouse_filter = MOUSE_FILTER_IGNORE
+	_lines.set_anchors_preset(PRESET_FULL_RECT)
+	_lines.draw.connect(_draw_lines)
+	add_child(_lines)
+	_legend = Glass.new(0, 18)
 	add_child(_legend)
 	_slide = {"side": Spring.new(Vector3(1.0 if Prefs.values["sidebar"] else 0.0, 0, 0), 0.32), "insp": Spring.new(Vector3(1, PANEL_W, 0), 0.34)}
 	_make_commands()
@@ -230,8 +239,17 @@ func _layout() -> void:
 	_legend.position = Vector2(left + maxf(0.0, (size.x - right - left - _legend.size.x) * 0.5), size.y - _legend.size.y - GAP * 2)
 	map.insets = Rect2(left, top, right, 56)
 	map.set_process(true)
+	_lines.queue_redraw()
 	if _sheet:
 		_sheet.size = size
+
+
+## Single separators between chrome and map; nothing is boxed in.
+func _draw_lines() -> void:
+	if _sidebar.visible:
+		_lines.draw_rect(Rect2(_sidebar.position.x + SIDEBAR_W - 1, 0, 1, size.y), UI.c("separator"))
+	if _bar.visible:
+		_lines.draw_rect(Rect2(_bar.position.x, BAR_H - 1, _bar.size.x, 1), UI.c("separator"))
 
 
 ## Opaque content surface. Translucency is kept for the chrome that floats over the map.
@@ -280,6 +298,7 @@ func refresh() -> void:
 			var e := sim._desk_item(view_id)
 			c = Panels.briefing(self) if e.is_empty() else Panels.event(self, e)
 		"policy": c = Panels.policy(self, view_id)
+		"proposals": c = Panels.proposals(self)
 		"area": c = Panels.area(self, view_id)
 		"diplomacy": c = Panels.diplomacy(self)
 		"country": c = Panels.country(self, view_id)
@@ -322,34 +341,26 @@ func _fill_sidebar() -> void:
 		var room := Control.new()
 		room.custom_minimum_size.y = 28
 		_side_list.add_child(room)
-	_side_list.add_child(_nav("Briefing", "newspaper", "briefing", "", false))
-	_side_head("Needs an answer")
-	for e: Dictionary in sim.s["desk"]:
-		_side_list.add_child(_nav(e["title"], "scroll-text", "event", e["uid"], decision_index("event", e["uid"]) >= 0))
-	if sim.s["desk"].is_empty():
-		_side_list.add_child(UI.pad(UI.text("Nothing urgent", "Body", "secondary"), 8, 6, 8, 6))
-	_side_head("Proposals")
-	for pid: String in sim.s["agenda"]:
-		_side_list.add_child(_nav(sim.content["policies"][pid]["title"], {"economy": "coins", "society": "users", "state": "landmark", "security": "shield"}[sim.content["policies"][pid]["area"]], "policy", pid, decision_index("policy", pid) >= 0))
-	_side_head("Your country")
+	var open_desk := (sim.s["desk"] as Array).filter(func(e: Dictionary) -> bool: return decision_index("event", e["uid"]) < 0).size()
+	_side_list.add_child(_nav("Briefing", "newspaper", "briefing", "", open_desk, ["event"]))
+	_side_list.add_child(_nav("Proposals", "scroll-text", "proposals", "", 0, ["policy"]))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = UI.S4
+	_side_list.add_child(gap)
 	for a: String in Panels.AREAS:
-		_side_list.add_child(_nav(Panels.AREAS[a][0], Panels.AREAS[a][1], "area", a, false))
-	_side_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", false))
+		_side_list.add_child(_nav(Panels.AREAS[a][0], Panels.AREAS[a][1], "area", a))
+	_side_list.add_child(_nav("Diplomacy", "handshake", "diplomacy", "", 0, ["country"]))
 
 
-func _side_head(t: String) -> void:
-	_side_list.add_child(UI.pad(UI.text(t, "Caption", "secondary"), 8, 14, 8, 4))
-
-
-func _nav(title: String, icon: String, v: String, id: String, done: bool) -> Button:
-	var here := view == v and (view_id == id or id == "")
+func _nav(title: String, icon: String, v: String, id: String, count := 0, also: Array = []) -> Button:
+	var here := (view == v and (view_id == id or id == "")) or view in also
 	var row := UI.hbox(UI.S2, [UI.glyph(icon, 16, "accent_text"), UI.text(title, "Body")])
-	if done:
-		row.add_child(UI.glyph("circle-check", 14, "accent_text"))
+	if count > 0:
+		row.add_child(UI.text(str(count), "Headline", "secondary", false))
 	var b := Rows.Cell.new(row, "Row", 8, 7)
 	b.toggle_mode = true
 	b.button_pressed = here
-	b.accessibility_name = title + (", decided" if done else "")
+	b.accessibility_name = title + (", %d waiting" % count if count > 0 else "")
 	b.set_meta("nav", v + ":" + id)
 	b.pressed.connect(func() -> void:
 		show_view(v, id)
@@ -367,11 +378,11 @@ func _refocus(tag: String) -> void:
 func _fill_toolbar() -> void:
 	if view == "start":
 		return
-	_title.text = "%s  %s" % [names[sim.s["player"]], sim.date_text()]
+	_title.text = names[sim.s["player"]]
 	for k in _stats.get_children():
 		_stats.remove_child(k)
 		k.queue_free()
-	for spec: Array in [["approval", "politics"], ["growth", "economy"], ["inflation", "economy"], ["stability", "politics"]]:
+	for spec: Array in [["approval", "politics"]]:
 		var m: String = spec[0]
 		var row := UI.hbox(UI.S1, [UI.text(Fmt.NAMES[m], "Callout", "secondary", false), UI.text(Fmt.metric(m, sim.me()[m]).replace(" of 100", ""), "Headline", "label", false)])
 		if int(sim.s["month"]) > 0:
@@ -386,7 +397,9 @@ func _fill_toolbar() -> void:
 	_end.text = "End Month" if sim.s["over"].is_empty() else "Continue"
 	_end.tooltip_text = "%d of 3 decisions made" % used
 	_end.accessibility_description = _end.tooltip_text
-	_end.text = ("End Month  %d of 3" % used) if sim.s["over"].is_empty() else "Continue"
+	_dots.used = used
+	_dots.visible = sim.s["over"].is_empty()
+	_dots.queue_redraw()
 
 
 func _arrow(d: float, good: int) -> Glyph:
@@ -433,14 +446,15 @@ func _fill_legend() -> void:
 		k.queue_free()
 	if view == "start":
 		return
-	var seg := Rows.Segmented.new(MAP_MODES, map_mode, "Map colours")
-	seg.picked.connect(func(i: int) -> void:
-		map_mode = i
+	var pick := UI.button(MAP_MODES[map_mode], "Plain", "layers", "Change map colours")
+	pick.custom_minimum_size.y = 28
+	pick.pressed.connect(func() -> void:
+		map_mode = (map_mode + 1) % MAP_MODES.size()
 		paint_map()
 		_fill_legend()
 		_layout())
 	var ends: Array = [["Hostile", "Allied"], ["Shrinking", "Booming"], ["Fragile", "Firm"]][map_mode]
-	_legend.add_child(UI.pad(UI.hbox(UI.S3, [seg, UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 6, 5, 14, 5))
+	_legend.add_child(UI.pad(UI.hbox(UI.S2, [pick, UI.text(ends[0], "Callout", "secondary", false), Ramp.new(), UI.text(ends[1], "Callout", "secondary", false)]), 4, 4, 14, 4))
 
 
 class Ramp extends Control:
@@ -573,7 +587,7 @@ func _shortcut_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k.keycode == KEY_ESCAPE:
 		if _sheet: close_sheet()
-		elif _results.visible: _end_search()
+		elif _search.visible: _end_search()
 		elif view == "country": show_view("briefing")
 		get_viewport().set_input_as_handled()
 		return
@@ -599,7 +613,11 @@ func run(id: String) -> void:
 			show_view("start")]])
 		"open": _file_dialog(false)
 		"save": _file_dialog(true)
-		"find": _search.grab_focus()
+		"find":
+			_search.visible = true
+			_find.visible = false
+			_layout()
+			_search.grab_focus()
 		"briefing", "diplomacy": show_view(id)
 		"economy", "politics", "security": show_view("area", id)
 		"sidebar":
@@ -747,15 +765,22 @@ func _open_first_result() -> void:
 
 
 func _end_search() -> void:
-	_search.text = ""
-	_results.visible = false
+	_hide_search()
 	map.grab_focus()
 
 
 func _close_results_if_idle() -> void:
 	var f := get_viewport().gui_get_focus_owner()
 	if f == null or not (_results.is_ancestor_of(f) or f == _search):
-		_results.visible = false
+		_hide_search()
+
+
+func _hide_search() -> void:
+	_search.text = ""
+	_search.visible = false
+	_find.visible = true
+	_results.visible = false
+	_layout()
 
 
 # --- Sheets ----------------------------------------------------------------

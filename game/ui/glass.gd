@@ -21,8 +21,8 @@ func _notification(what: int) -> void:
 		m.set_shader_parameter("panel_size", size)
 		m.set_shader_parameter("radius", 0.0 if docked else radius)
 		m.set_shader_parameter("tint", UI.c("opaque") if UI.reduce_transparency else UI.c("glass"))
-		m.set_shader_parameter("edge", UI.c("edge"))
-		m.set_shader_parameter("shadow", Color.TRANSPARENT if docked else UI.c("shadow"))
+		m.set_shader_parameter("edge", Color.TRANSPARENT if docked else UI.c("edge"))
+		m.set_shader_parameter("shadow", Color(UI.c("glass"), 0.0) if docked else UI.c("shadow"))
 		queue_redraw()
 
 

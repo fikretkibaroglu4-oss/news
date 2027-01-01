@@ -257,7 +257,7 @@ func to_screen(p: Vector2) -> Vector2:
 
 
 func _restyle() -> void:
-	for spec: Array in [[_coast, "coast", 0.8], [_border, "border", 0.9], [_outline, "accent_text", 2.6], [_home_outline, "label", 1.8]]:
+	for spec: Array in [[_coast, "coast", 0.6], [_border, "border", 0.7], [_outline, "accent_text", 2.6], [_home_outline, "label", 1.8]]:
 		var m: ShaderMaterial = (spec[0] as MeshInstance2D).material
 		m.set_shader_parameter("line_color", UI.c(spec[1]))
 		m.set_shader_parameter("width_px", spec[2])
@@ -313,7 +313,7 @@ func _draw_overlay() -> void:
 			_overlay.draw_arc(at, 9.0, 0, TAU, 32, UI.c("accent_text"), 2.6, true)
 		var fs := clampi(int(8.0 + r * 0.16), 10, 15)
 		var w := font.get_string_size(names[id], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var show_it := r * 2.3 > w or id == selected or id == hovered or (z > 5.0) or (dot and z > 2.4)
+		var show_it := r * 1.9 > w or id == selected or id == hovered or (z > 5.0) or (dot and z > 2.4)
 		if not show_it:
 			continue
 		var below := r < 9.0

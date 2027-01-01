@@ -123,3 +123,51 @@ class Card extends PanelContainer:
 			set_meta("busy", true)
 			add_theme_stylebox_override("panel", UI.box(UI.c("fill"), 14, 14, 12))
 			remove_meta("busy")
+
+
+## Title that opens and closes its content. Closed unless the person opened it before.
+class Disclosure extends VBoxContainer:
+	static var opened: Dictionary = {}
+	var _body: Control
+	var _build: Callable
+	var _button: Button
+	var _key: String
+	func _init(title: String, key: String, build: Callable) -> void:
+		_key = key
+		_build = build
+		size_flags_horizontal = SIZE_EXPAND_FILL
+		add_theme_constant_override("separation", UI.S2)
+		_button = UI.button(title, "Link", "chevron-right")
+		_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		_button.toggle_mode = true
+		_button.button_pressed = opened.get(key, false)
+		_button.toggled.connect(func(on: bool) -> void:
+			opened[_key] = on
+			_apply())
+		add_child(_button)
+		_apply()
+	func _apply() -> void:
+		var on: bool = opened.get(_key, false)
+		_button.icon = UI.icon("chevron-down" if on else "chevron-right")
+		_button.accessibility_description = "Expanded" if on else "Collapsed"
+		if on and _body == null:
+			_body = _build.call()
+			add_child(_body)
+		if _body:
+			_body.visible = on
+
+
+## Three dots, one filled for each decision made this month.
+class Dots extends Control:
+	var used := 0
+	func _init() -> void:
+		custom_minimum_size = Vector2(34, 8)
+		size_flags_vertical = SIZE_SHRINK_CENTER
+		mouse_filter = MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		for i in 3:
+			var at := Vector2(4 + i * 13, size.y * 0.5)
+			if i < used:
+				draw_circle(at, 4, UI.c("accent_text"), true, -1, true)
+			else:
+				draw_arc(at, 3.4, 0, TAU, 24, UI.c("tertiary"), 1.3, true)

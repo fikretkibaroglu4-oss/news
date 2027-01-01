@@ -19,3 +19,4 @@ One line each, newest last. "Why" in brackets.
 15. Accent is now red. It marks the primary action, selection and unanswered matters. Topic colours appear only in cover art [HIG branding, Sept 2026: put brand colour in content, not controls]. The hostile end of the map became gold so it cannot be mistaken for the accent.
 16. Story pictures are drawn from the game map [no licensed photos needed, nothing that looks like real reporting].
 17. Data scripts identify themselves honestly as automated clients, as Wikidata's access policy asks.
+18. Player feedback, 1 Jan 2027: cleaner. Six sidebar rows, one figure in the toolbar, search as an icon, decisions as three dots. Causes, goals, minor actions and sources sit behind disclosures. Nothing was removed from the game.
