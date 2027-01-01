@@ -10,7 +10,7 @@ already does. The model understands; the simulation computes. Under 2 GB for gam
 
 ## Where it stands
 - **Written and working as code:** draft laws, changing and ending laws, talks with terms and counter-offers, own answers to events, their pages, contract tests (`tests/suites/terms.gd`, `study.gd`).
-- **Not good enough to play:** the model understands 4 of 18 unusual messages at step 200; the engine gives absurd results even for right readings (audit, section 2).
+- **Not good enough to play:** the model gets 4 of 18 unusual messages right at step 200, 9 at step 400 (later steps: audit, section 1); the engine gives absurd results even for right readings (audit, section 2).
 - **Waiting for the owner:** section 4 of the audit, the architecture that replaces size words and effect points. Nothing of it is built. Do not build before the owner agrees.
 - **Not started:** parties and ministers in the player's words; packaging the model with the game (`tools/mind/get.sh` is named in `tools/memory.sh` but does not exist, `tools/release.sh` does not pack it).
 
@@ -74,8 +74,17 @@ Stop training while measuring speed. Judge drafts by hand: field scores (`dev.py
 It is auditing the same systems and plans bills with stages (`sim.s.bills`), situations and treaties as objects. Our part uses `Sim.passing`, `SimImpact.fit`, `SimEffects.estimate`, `SimBudget`, `SimNeeds.survey`.
 Asked on 1 January: will votes go party by party, will `SimBudget.ledger` be the one place for taxes and budget lines, how will effects be sized, is a shared table of people and branches welcome? **No answer yet.**
 
+## Unfinished checks
+- **Memory and speed of the exported game with this adapter: not measured.** The last figure, 1,237 MB at most (game 526, model 711; Linux, drawn by the processor), is from before the laws, the talks and the
+  merged economy. `tools/memory.sh` runs the game by itself with `game/tests/memory_player.gd`, which still writes the old kind of orders and reads `Draft.results`; it has to write laws (`Draft.law`) and talks (`Talks.send`).
+- Windows, macOS and a really weak computer: never tested. All times are from 2 threads of a cloud machine; a whole law takes 4 to 11 seconds because it needs two to seven answers.
+- The untouched model was compared on the diagnostic set only, not on `dev.jsonl`.
+- Forty statement pairs are too few; more pairs, written before looking at results, would show whether training changes understanding.
+- The locked test has never been run. Run it once, when everything else is done.
+- Pages for laws and talks were looked at with a stand-in model, never with the real one. An own answer to an event was never looked at as a page.
+
 ## Next, in this order
-1. Results of the later checkpoints against the untouched model (audit, section 1). Memory and speed of game and model together with the trained adapter.
+1. The checks above, memory first.
 2. The owner's word on the architecture, then build it in the order given there.
 3. New training targets: no sizes, no reach; pairs that differ only in who gives and who gets; more unusual laws and talks. Never from the two test files.
 4. Every row in the audit's table of engine faults gone, checked with `given`. Talks with a term nobody knows must never end in silence.

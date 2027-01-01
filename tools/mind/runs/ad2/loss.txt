@@ -14,3 +14,8 @@
 260 loss 0.766 26.3 min
 280 loss 0.712 28.1 min
 300 loss 0.651 38.7 min
+320 loss 0.642 41.3 min
+340 loss 0.603 43.1 min
+360 loss 0.547 44.8 min
+380 loss 0.511 46.5 min
+400 loss 0.517 48.3 min
