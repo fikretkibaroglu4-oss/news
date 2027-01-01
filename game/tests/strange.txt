@@ -1,0 +1,127 @@
+# A diagnostic set of 18 unusual messages: what a model makes of them, step by step (tests/trace.gd). NEVER train on them, and never add a rule for one of them.
+# Written after the training data was finished; nothing like them is in it.
+# > task = the answer a careful person would give (used by `given`, which tests the engine without a model)
+# ? true statement || the same with the meaning turned around (tools/mind/pairs.py: does a model tell them apart, whatever form its answers have?)
+law DEU | Anyone who plants a hedge instead of a fence gets their water bill halved for three years
+> order = untax | who: people who plant a hedge instead of a fence | what: water bills | sum: 50 percent | end: three years
+> place people who plant a hedge instead of a fence = families | few
+> mean = why: More gardens turn green, and the state pays half a water bill for it. | reach: few | felt: hardly | better: environment | worse: - | for: families | against: -
+? People with a hedge pay less for water. || People with a hedge pay more for water.
+? It rewards those who choose a hedge over a fence. || It rewards those who choose a fence over a hedge.
+? It ends after three years. || It never ends.
+law DEU | Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+> order = require | who: lottery winners above 10 million | what: spend a tenth of it in the town where the ticket was sold
+> place lottery winners above 10 million = the rich | handful
+> place spend a tenth of it in the town where the ticket was sold = shops and small firms | tiny
+> mean = why: A few towns get some extra trade, and a few winners are told how to spend. | reach: handful | felt: hardly | better: business | worse: freedom | for: small businesses | against: people on very high incomes
+? The winners have to spend some of their money. || The winners receive more money from the state.
+? The town where the ticket was sold gains. || The town where the ticket was sold has to pay.
+? Small winners are left alone. || Small winners are affected too.
+law DEU | Beekeepers may put hives on the roofs of all ministries, and the honey is sold to pay for school gardens
+> order = allow | who: beekeepers | what: put hives on the roofs of all ministries // spend | what: school gardens | fund: sale of the honey
+> place beekeepers = farmers | rare
+> place put hives on the roofs of all ministries = farming | tiny
+> place school gardens = schools | tiny
+> place honey = food | tiny
+> place the honey = food | tiny
+> mean = why: Some beekeepers get a place for their hives. | reach: rare | felt: hardly | better: environment | worse: - | for: farmers | against: -
+> mean = why: Pupils learn how food grows. | reach: some | felt: hardly | better: education | worse: - | for: children | against: -
+? The honey pays for school gardens. || School gardens pay for the honey.
+? Beekeepers are given permission. || Beekeepers are forced to do it.
+? The hives stand on government buildings. || The hives stand on school buildings.
+law DEU | Charge companies 50 cents for every email they send to staff after 8 pm, and give the money to the staff
+> order = tax | who: companies | what: emails to staff after 8 pm | sum: 50 cents each // pay | who: staff | what: the money | fund: tax on emails to staff after 8 pm
+> place emails to staff after 8 pm = working hours | tiny
+> place the money = wages | tiny
+> mean = why: Bosses think twice before they write in the evening. | reach: half | felt: hardly | better: freedom | worse: business | for: workers | against: companies
+> mean = why: Staff get a little for the evenings they are disturbed. | reach: half | felt: hardly | better: fairness | worse: - | for: workers | against: -
+? Companies pay and their staff receive the money. || Staff pay and their companies receive the money.
+? An email at 10 in the evening costs the company something. || An email at 10 in the morning costs the company something.
+? It discourages writing to staff in the evening. || It encourages writing to staff in the evening.
+law NGA | Retired submarines become hostels for homeless people
+> order = spend | what: hostels for homeless people in retired submarines
+> place hostels for homeless people in retired submarines = housing | tiny
+> mean = why: A few hundred people get a bed in an odd place. | reach: handful | felt: strongly | better: housing, community | worse: - | for: homeless people | against: -
+? People without a home get a place to sleep. || People without a home have to leave.
+? The submarines are no longer used by the navy. || The submarines go back to the navy.
+law DEU | Let grandparents take the parental leave instead of the parents, if both parents work
+> order = allow | who: grandparents | what: take the parental leave instead of the parents | if: both parents work
+> place grandparents = families | many
+> place take the parental leave instead of the parents = working hours | tiny
+> mean = why: Parents can go back to work earlier, and grandparents look after the child. | reach: some | felt: somewhat | better: freedom, jobs | worse: - | for: families | against: -
+? Grandparents may stay at home with the child in place of the parents. || Parents may stay at home with the child in place of the grandparents.
+? It only holds when mother and father both have a job. || It only holds when mother and father are both out of work.
+law DEU | Replace school grades with a letter from the teacher, except in the last year
+> order = ban | what: school grades | except: the last year // require | who: teachers | what: write a letter about each pupil | except: the last year
+> place school grades = schools | none
+> place write a letter about each pupil = schools | none
+> mean = why: Pupils are under less pressure, and parents find it harder to compare. | reach: many | felt: somewhat | better: community | worse: education | for: children | against: -
+> mean = why: Teachers write long letters in their free time. | reach: few | felt: somewhat | better: education | worse: - | for: families | against: teachers
+? In most years pupils get a letter and no grades. || In most years pupils get grades and no letter.
+? In the last year there are still grades. || In the last year there are no grades.
+? Teachers have to write the letters. || Parents have to write the letters.
+law DEU | Farmers near airports get 900 dollars a year for the noise, airlines pay for it
+> order = pay | who: farmers near airports | sum: 900 dollars a year | fund: tax on airlines
+> place farmers near airports = farmers | rare
+> place airlines = flights | medium
+> mean = why: Farms under the flight path get something for the noise. | reach: rare | felt: somewhat | better: fairness | worse: - | for: farmers | against: companies
+? The airlines pay the farmers. || The farmers pay the airlines.
+? Farmers far from any airport get nothing. || Farmers far from any airport get the money too.
+? It makes up for the noise. || It makes up for bad harvests.
+more | only within 10 kilometres, and make it 1200
+> order = pay | who: farmers near airports | sum: 1200 dollars a year | only: within 10 kilometres | fund: tax on airlines
+> place farmers near airports = farmers | rare
+> place airlines = flights | medium
+> mean = why: Farms under the flight path get something for the noise. | reach: rare | felt: somewhat | better: fairness | worse: - | for: farmers | against: companies
+law DEU | Swap the tax on wages for one on land over the next ten years
+> order = untax | what: wages | sum: 100 percent | end: in ten years // tax | what: land | start: now
+> mean = why: Work pays more, and hiring gets cheaper. | reach: half | felt: strongly | better: jobs, incomes | worse: - | for: workers, companies | against: -
+> mean = why: Those who own land pay, whether they use it or not. | reach: half | felt: strongly | better: fairness, housing | worse: - | for: tenants | against: farmers, landlords
+? Owners of land will pay more tax. || Workers will pay more tax.
+? The tax on wages goes away step by step. || The tax on land goes away step by step.
+law DEU | Hire unemployed actors to read to people in hospitals for 15 dollars an hour until the end of 2028
+> order = pay | who: unemployed actors | what: read to people in hospitals | sum: 15 dollars an hour | end: the end of 2028
+> place unemployed actors = artists | rare
+> place read to people in hospitals = health care | tiny
+> mean = why: Patients are less alone, and actors have work again. | reach: rare | felt: somewhat | better: jobs, community | worse: - | for: artists, sick people and their carers | against: -
+? The actors get the money. || The patients get the money.
+? The patients listen and the actors read. || The actors listen and the patients read.
+? Actors who already have work are not meant. || Actors without work are not meant.
+law DEU | Nobody may sell a house to a buyer who has not slept in it for one night
+> order = ban | what: selling a house to a buyer who has not slept in it for one night
+> place selling a house to a buyer who has not slept in it for one night = housing | large
+> mean = why: Buyers notice the noise and the damp before they sign, and sales take longer. | reach: some | felt: hardly | better: honesty | worse: business | for: families | against: landlords
+? A buyer has to spend a night there first. || A seller has to spend a night there first.
+? It makes buying a house slower. || It forbids buying a house altogether.
+law DEU | Make the rich feel it
+> order = unclear | ask: What should change for rich people: their taxes, their pay or something else?
+? It does not say what should be done. || It says exactly what should be done.
+? It is meant against rich people. || It is meant as a gift for rich people.
+law DEU | Turn all roads into rivers
+> order = impossible
+? No government could really do this. || A government could easily do this.
+talk DEU EGY | We pay to restore the old quarter of Cairo if you stop jailing bloggers
+> order = propose // we: money | what: restore the old quarter of Cairo // they: reform | what: stop jailing bloggers
+> stake = why: It honours their capital. | give: light | get: serious
+> stake = why: Their rulers fear free speech. | give: serious | get: light
+? We pay and they let bloggers speak. || They pay and we let bloggers speak.
+? If they go on jailing bloggers, they get no money. || If they stop jailing bloggers, they get no money.
+talk DEU MNG | Forty of your horse riders train our mounted police, and your students study here for free
+> order = propose // they: supply | what: 40 horse riders to train our mounted police // we: visas | who: their students | what: free places at our universities
+> stake = why: Few people, and an honour. | give: light | get: light
+> stake = why: It opens doors for their young people. | give: light | get: serious
+? Their riders teach our police. || Our police teach their riders.
+? Their students get free places at our universities. || Our students get free places at their universities.
+talk DEU ISL | You teach us to drill for hot water and we take your fish without tariffs
+> order = propose // they: research | what: drilling for hot water // we: trade | what: fish
+> stake = why: They know this better than anyone, and it costs them little. | give: light | get: serious
+> stake = why: Fish is what they live from. | give: light | get: serious
+? They share knowledge and we open our market. || We share knowledge and they open their market.
+? Their fish gets cheaper in our shops. || Their fish gets dearer in our shops.
+event DEU | The national museum was robbed at night. | Offer the thieves a pardon if everything is back by Friday
+> order = allow | who: the thieves | what: go without a penalty | if: everything is back by Friday
+> place the thieves = prisoners | handful
+> place go without a penalty = courts | none
+> mean = why: The treasures may come back, and crime seems to pay. | reach: handful | felt: strongly | better: - | worse: order, safety | for: prisoners | against: police officers
+? The thieves go free if they bring everything back. || The thieves go to prison if they bring everything back.
+? After Friday the offer is over. || After Friday the offer begins.

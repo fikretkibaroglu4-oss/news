@@ -1,7 +1,8 @@
 extends SceneTree
 ## Ideas in a player's own words, from tests/ideas.txt, read by the real language model the way the game reads them:
 ## STATECRAFT_MIND=folder godot --headless --path game -s res://tests/ideas.gd [-- section ...]
-## Counts what came out right, what was asked back, and what was wrong without a question: only the last can mislead a player.
+## Counts what came out right, and two kinds of failures: wrong readings, and needless questions (a reasonable person would have understood).
+## Where a question is the right answer, asking counts as right.
 ## These ideas were written before any training example. They must not be used for training, or for choosing between two versions.
 
 var got := {}
@@ -34,11 +35,11 @@ func run() -> void:
 		var r: Array = _try(g, mind, section, l)
 		got[section]["ms"].append(Time.get_ticks_msec() - start)
 		got[section][r[0]] += 1
-		print("%s  [%s] %s\n      -> %s" % [{"right": "ok   ", "asked": "asked", "wrong": "WRONG"}[r[0]], section, l, r[1]])
+		print("%s  [%s] %s\n      -> %s" % [{"right": "ok   ", "asked": "ASKED", "wrong": "WRONG"}[r[0]], section, l, r[1]])
 	for s: String in got:
 		var ms: Array = got[s]["ms"]
 		ms.sort()
-		print("TOTAL %-8s right %d, asked back %d, wrong %d of %d, half of them within %.1f s, the slowest %.1f s" % [s, got[s]["right"], got[s]["asked"], got[s]["wrong"], ms.size(), ms[ms.size() / 2] / 1000.0, ms[-1] / 1000.0])
+		print("TOTAL %-8s right %d, needless questions %d, wrong %d of %d, half of them within %.1f s, the slowest %.1f s" % [s, got[s]["right"], got[s]["asked"], got[s]["wrong"], ms.size(), ms[ms.size() / 2] / 1000.0, ms[-1] / 1000.0])
 	mind.rest()
 	quit()
 

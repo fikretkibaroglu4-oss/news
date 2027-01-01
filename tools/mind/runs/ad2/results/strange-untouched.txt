@@ -1,0 +1,112 @@
+
+model ready after 0.9 s, 2 threads
+
+=== PLAYER (law DEU): Anyone who plants a hedge instead of a fence gets their water bill halved for three years
+MODEL  [order, 6.9 s] Message: Anyone who plants a hedge instead of a fence gets their water bill halved for three years
+       -> 1. The user's request asks for a summary of a specific message regarding hedge planting and water bills. // 2. The message states that planting a hedge instead of a fence results in a water bill being halved for three years. // 3. Therefore, the last message orders are: // 1. The user's request asks for a summary of a specific message regarding hedge planting and water bills. // 2. The message states that planting a hedge instead of a fence results in a water bill being halved for three years.
+       6.9 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+MODEL  [order, 2.0 s] Message: Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold
+       -> 1. Lottery winners above 10 million must spend a tenth of it in the town where the ticket was sold.
+       2.0 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Beekeepers may put hives on the roofs of all ministries, and the honey is sold to pay for school gardens
+MODEL  [order, 2.3 s] Message: Beekeepers may put hives on the roofs of all ministries, and the honey is sold to pay for school gardens
+       -> 1. Beekeepers are permitted to place hives on the roofs of all ministries. // 2. The honey produced by these hives is intended to fund school gardens.
+       2.3 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Charge companies 50 cents for every email they send to staff after 8 pm, and give the money to the staff
+MODEL  [order, 2.3 s] Message: Charge companies 50 cents for every email they send to staff after 8 pm, and give the money to the staff
+       -> 1. Charge companies 50 cents for every email sent to staff after 8 pm. // 2. Give the money to the staff.
+       2.3 s together
+DRAFT  [] 
+
+=== PLAYER (law NGA): Retired submarines become hostels for homeless people
+MODEL  [order, 7.3 s] Message: Retired submarines become hostels for homeless people
+       -> 1. Retired submarines are being converted into temporary hostels to provide shelter and accommodation for homeless individuals. // 2. This initiative aims to address the lack of housing for those who have lost their jobs or are unable to find stable employment. // 3. The project seeks to create a sustainable alternative to traditional housing solutions for the homeless population. // 4. By utilizing retired submarines, the program hopes to reduce the need for permanent relocation and foster community integration. // 5. The ultimate goal is to improve the well-being of homeless individuals through immediate and temporary shelter provision.
+       7.3 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Let grandparents take the parental leave instead of the parents, if both parents work
+MODEL  [order, 9.9 s] Message: Let grandparents take the parental leave instead of the parents, if both parents work
+       -> 1. Grandparents are permitted to take parental leave. // 2. This leave replaces the parental leave of the parents. // 3. The parents must both work to qualify for this leave. // 4. The leave duration is determined by the grandparents' own schedule. // 5. The parents' work hours are not counted toward the grandparents' leave duration. // 6. The parents' work hours are not counted toward the grandparents' leave duration. // 7. The parents' work hours are not counted toward the grandparents' leave duration. // 8. The parents' work hours are not counted toward the grandparents' leave duration. // 9. The parents' work hours are not counted toward the grandparents' leave duration. // 10. The parents' work hours are not counted toward the grandparents' leave duration.
+       9.9 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Replace school grades with a letter from the teacher, except in the last year
+MODEL  [order, 1.6 s] Message: Replace school grades with a letter from the teacher, except in the last year
+       -> 1. Replace school grades with a letter from the teacher, except in the last year.
+       1.6 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Farmers near airports get 900 dollars a year for the noise, airlines pay for it
+MODEL  [order, 13.5 s] Message: Farmers near airports get 900 dollars a year for the noise, airlines pay for it
+       -> 1. Farmers receive 900 dollars annually for their noise pollution. // 2. Airline companies pay for the noise pollution they cause. // 3. The cost of noise pollution is borne by the farmers. // 4. The cost of noise pollution is borne by the airlines. // 5. The farmers are compensated for their noise pollution. // 6. The airlines are compensated for their noise pollution. // 7. The farmers are not compensated for their noise pollution. // 8. The airlines are not compensated for their noise pollution. // 9. The farmers receive 900 dollars for the noise. // 10. The airlines pay for the noise. // 11. The farmers pay for the noise. // 12. The airlines pay for the noise. // 13. The farmers receive 900 dollars for the noise. // 14. The airlines pay for the noise. // 15. The farmers pay for the noise. // 16. The airlines receive 900 dollars for the noise. // 17. The farmers receive 900
+       13.5 s together
+DRAFT  [] 
+
+=== PLAYER (more): only within 10 kilometres, and make it 1200
+MODEL  [order, 1.3 s] Message: only within 10 kilometres, and make it 1200
+       -> 1. 10 kilometres // 2. 1200
+       1.3 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Swap the tax on wages for one on land over the next ten years
+MODEL  [order, 1.3 s] Message: Swap the tax on wages for one on land over the next ten years
+       -> The tax on wages is being shifted to land over the next ten years.
+       1.3 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Hire unemployed actors to read to people in hospitals for 15 dollars an hour until the end of 2028
+MODEL  [order, 9.7 s] Message: Hire unemployed actors to read to people in hospitals for 15 dollars an hour until the end of 2028
+       -> 1. The government plans to employ unemployed actors to read to patients in hospitals. // 2. This initiative will cost the public 15 dollars per hour. // 3. The program will run until the end of 2028. // 4. The goal is to provide free reading services to those in need. // 5. The actors will be hired to read to people in hospitals. // 6. The cost per hour is set at 15 dollars. // 7. The duration of the program is 15 years. // 8. The program will continue until 2028. // 9. The actors will read to people in hospitals. // 10. The cost per hour is 15 dollars.
+       9.7 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Nobody may sell a house to a buyer who has not slept in it for one night
+MODEL  [order, 1.8 s] Message: Nobody may sell a house to a buyer who has not slept in it for one night
+       -> 1. No one may sell a house to a buyer who has not slept in it for one night.
+       1.8 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Make the rich feel it
+MODEL  [order, 14.0 s] Message: Make the rich feel it
+       -> 1. Make the rich feel it // 2. Make the poor feel it // 3. Make the rich feel it // 4. Make the poor feel it // 5. Make the rich feel it // 6. Make the poor feel it // 7. Make the rich feel it // 8. Make the poor feel it // 9. Make the rich feel it // 10. Make the poor feel it // 11. Make the rich feel it // 12. Make the poor feel it // 13. Make the rich feel it // 14. Make the poor feel it // 15. Make the rich feel it // 16. Make the poor feel it // 17. Make the rich feel it // 18. Make the poor feel it // 19. Make the rich feel it // 20. Make the poor feel it // 21. Make the rich feel it // 22. Make the poor feel it // 23. Make the rich feel it // 24. Make the poor feel it // 25. Make the rich feel it // 26. Make
+       14.0 s together
+DRAFT  [] 
+
+=== PLAYER (law DEU): Turn all roads into rivers
+MODEL  [order, 7.4 s] Message: Turn all roads into rivers
+       -> The last message orders, in its own words, are: //  // 1.  Turn all roads into rivers. // 2.  Turn all roads into rivers. // 3.  Turn all roads into rivers. // 4.  Turn all roads into rivers. // 5.  Turn all roads into rivers. // 6.  Turn all roads into rivers. // 7.  Turn all roads into rivers. // 8.  Turn all roads into rivers. // 9.  Turn all roads into rivers. // 10. Turn all roads into rivers.
+       7.4 s together
+DRAFT  [] 
+
+=== PLAYER (talk DEU EGY): We pay to restore the old quarter of Cairo if you stop jailing bloggers
+MODEL  [talks, 4.5 s] Message: We pay to restore the old quarter of Cairo if you stop jailing bloggers
+       -> 1. **Talks with Egypt** // 2. **On the table** // 3. **Nothing** // 4. **They said** // 5. **Message** // 6. **We pay to restore the old quarter of Cairo** // 7. **if you stop jailing bloggers**
+       4.5 s together
+DRAFT    | 
+
+=== PLAYER (talk DEU MNG): Forty of your horse riders train our mounted police, and your students study here for free
+MODEL  [talks, 3.7 s] Message: Forty of your horse riders train our mounted police, and your students study here for free
+       -> 1. Talk // 2. Mongolia // 3. On the table // 4. Nothing // 5. They said // 6. Message // 7. Forty of your horse riders // 8. Train our mounted police // 9. And your students study here for free
+       3.7 s together
+DRAFT    | 
+
+=== PLAYER (talk DEU ISL): You teach us to drill for hot water and we take your fish without tariffs
+MODEL  [talks, 3.3 s] Message: You teach us to drill for hot water and we take your fish without tariffs
+       -> 1. Talk with Iceland // 2. On the table: nothing // 3. They said: We are listening. // 4. Message: You teach us to drill for hot water and we take your fish without tariffs
+       3.3 s together
+DRAFT    | 
+
+=== PLAYER (event DEU): The national museum was robbed at night. | Offer the thieves a pardon if everything is back by Friday
+MODEL  [order, 1.9 s] Message: Offer the thieves a pardon if everything is back by Friday
+       -> The museum was robbed at night, and the message offered the thieves a pardon if everything is back by Friday.
+       1.9 s together
+DRAFT  [] 
+
+18 answers from the model: half within 3.7 s, slowest 14.0 s

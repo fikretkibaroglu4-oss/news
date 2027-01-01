@@ -203,10 +203,14 @@ const DOING := {Study.LAW: "Reading your text", Study.DEAL: "Reading your text",
 
 
 ## The model's answer to one task it was trained for, or "". Called from the thread. See Study for the tasks.
+## `trained` off and `hints` ({task: text added to it}) are there to compare with the model as it was published (tests/trace.gd).
+var trained := 1.0
+var hints := {}
+
 func tell(task: String, text: String) -> String:
 	if _stop: return ""
 	stage = DOING.get(task, stage)
-	var body := {"prompt": "<|im_start|>system\n%s<|im_end|>\n<|im_start|>user\n%s%s" % [task, text.replace("<|", "").replace("|>", ""), TURN], "n_predict": 220, "temperature": 0, "cache_prompt": true, "stop": ["<|im_end|>"], "lora": [{"id": 0, "scale": 1.0}]}
+	var body := {"prompt": "<|im_start|>system\n%s<|im_end|>\n<|im_start|>user\n%s%s" % [task + String(hints.get(task, "")), text.replace("<|", "").replace("|>", ""), TURN], "n_predict": 220, "temperature": 0, "cache_prompt": true, "stop": ["<|im_end|>"], "lora": [{"id": 0, "scale": trained}]}
 	if FORMS.has(task): body["grammar"] = FORMS[task]
 	return String(_call("/completion", body).get("content", "")).strip_edges()
 

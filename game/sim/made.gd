@@ -14,6 +14,7 @@ extends RefCounted
 const DO := ["pay", "spend", "save", "tax", "untax", "ban", "allow", "require", "cap", "own", "sell", "talk", "force", "speak", "probe", "wait"]
 const COSTS := ["pay", "spend", "untax"]
 const LONG := 240           ## months a law without an end counts
+const MAX_COST := 20.0      ## percent of GDP a year
 const MOST := 12            ## laws of their own a player can have in force
 ## How many people something touches, as a share of the population, and how much of the economy is sold of it, in %.
 const REACH := {"all": 0.95, "half": 0.5, "many": 0.18, "some": 0.05, "few": 0.01, "rare": 0.0012, "handful": 0.00005}
@@ -69,6 +70,9 @@ static func check(sim: Sim, acts: Array) -> Dictionary:
 		if a["do"] in ["ban", "sell"] and a.get("what", "") == "elections" and a["do"] == "sell": out["barred"] = "This cannot be sold."
 	for a: Dictionary in acts:
 		if a["do"] in ["untax", "tax"] and a.get("what", "") == "elections": out["barred"] = "There is nothing to tax here."
+	if out["barred"] == "" and (out["gaps"] as Array).is_empty():
+		var c := cost(sim, acts)
+		if float(c["out"]) > MAX_COST: out["barred"] = "This would cost %s of the whole economy every year. No state could pay that." % SimText.percent(float(c["out"])) if float(c["out"]) < 100.0 else "This would cost more every year than the whole country earns."
 	return out
 
 

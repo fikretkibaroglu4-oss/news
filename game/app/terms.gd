@@ -68,7 +68,7 @@ static func _number(w: String) -> float:
 			times = BIG[s]
 			t = t.trim_suffix(s)
 	t = t.replace(",", "")
-	return float(t) * times if t.is_valid_float() else -1.0
+	return float(t) * times if t.is_valid_float() and not "e" in t and t.length() < 16 else -1.0
 
 
 ## {v, rate, yearly, each, once, unit}: an amount of money or a share, from words. v is in dollars, a year if `yearly`. {} if there is no amount.
@@ -134,7 +134,8 @@ static func months(sim: Sim, text: String, from_now := true) -> int:
 	return 1 if t in ["now", "today", "tonight", "tomorrow", "at once", "immediately"] else -1
 
 
-## The group or subject a phrase names, by the longest known word in it: [id, exactly]. ["", false] if none is known.
+## The group or subject a phrase names, by the longest known word in it: [id, exactly, all of it]. ["", false, false] if none is known.
+## "Private jets" are exactly a known word, and only a part of the luxury goods they belong to: the last one is false.
 static func find(sim: Sim, kind: String, phrase: String) -> Array:
 	var t := " %s " % " ".join(_bare(phrase))
 	var best := ""
@@ -148,7 +149,7 @@ static func find(sim: Sim, kind: String, phrase: String) -> Array:
 				best = id
 				size = w.length() if x != t else 999
 				full = x == t or t.trim_prefix(" the") == x or t.trim_prefix(" all") == x or t.trim_prefix(" every") == x
-	return [best, full]
+	return [best, full, best != "" and " ".join(_bare(String(all[best]["name"]))) == t.strip_edges()]
 
 
 ## Words without their plural, so that "every farmer" finds the farmers.
@@ -175,7 +176,10 @@ static func act(sim: Sim, x: Dictionary, more := {}) -> Dictionary:
 		var got := find(sim, pair[1], phrase)
 		if got[1]:
 			out[pair[0]] = got[0]
-			if pair[0] == "what" and x["do"] != "supply": out["about"] = ""
+			if pair[0] == "what" and got[2] and x["do"] != "supply": out["about"] = ""
+			if pair[0] == "what" and not got[2] and x["do"] in ["tax", "untax", "own", "sell", "ban", "save"]:   # how much there is of it makes the difference
+				if placed.has(phrase): out["market"] = placed[phrase][1]
+				else: out["open"].append([pair[1], phrase])
 		elif placed.has(phrase):
 			out[pair[0]] = placed[phrase][0]
 			if pair[0] == "who": out["heads"] = SimMade.REACH.get(placed[phrase][1], 0.05)
@@ -223,6 +227,8 @@ static func fund(sim: Sim, text: String, placed: Dictionary, open: Array) -> Dic
 		var got := find(sim, kind, rest)
 		if got[0] != "":
 			out["what" if kind == "things" else "who"] = got[0]
+			if kind == "things" and placed.has(rest): out["market"] = placed[rest][1]
+			elif kind == "things" and not got[2]: open.append(["things", rest])
 			return out
 	if placed.has(rest):
 		out["what"] = placed[rest][0]

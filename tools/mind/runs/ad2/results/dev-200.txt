@@ -1,0 +1,74 @@
+## Country: Egypt / Goal: bread has become too expensive 
+  want: cap | who: bakers who get cheap flour | what: bread // spend | what: buy wheat early for a whole year // pay | who: poor households | what: bread cards 
+  got:  spend | what: a factory that makes cheap bread // pay | who: farmers | what: lower prices // cap | what: the price of bread 
+
+## Country: Mexico / Goal: there must be less violence against women 
+  want: spend | what: shelters in every city // require | who: the police | what: act on the first report // require | who: violent men | what: an ankle bracelet 
+  got:  require | what: a law that bans violence against women // pay | who: women | what: a salary for every woman // spend | what: a police force that is trained to protect women 
+
+## Country: United States / Goal: medicine costs too much 
+  want: cap | what: the price of common medicines // allow | what: import medicine from Canada // spend | what: a public company that makes insulin 
+  got:  spend | what: hospitals // pay | who: companies | what: lower prices for medicines // pay | who: doctors | what: lower prices 
+
+## Measure: a savings account of 500 dollars for every newborn 
+  want: why: Every child starts adult life with something, whatever the parents have. | reach: few | felt: somewhat | better: fairness, incomes | worse: - | for: families | against: - 
+  got:  why: New parents can save more, and banks lose a customer. | reach: few | felt: somewhat | better: fairness, supply | worse: honesty | for: - | against: - 
+
+## Measure: bank bosses may earn at most 20 times what a cashier earns 
+  want: why: The gap in pay shrinks where people resent it most, and some bankers move abroad. | reach: handful | felt: somewhat | better: fairness | worse: business | for: workers | against: banks, people on very high incomes 
+  got:  why: Banks want more, and small shops lose a job. | reach: few | felt: somewhat | better: fairness, honesty | worse: business | for: - | against: small businesses, workers 
+
+## Measure: delivery apps have to employ their riders 
+  want: why: Riders get sick pay and a fixed wage, deliveries cost more and some riders lose the job. | reach: few | felt: strongly | better: fairness, incomes, health | worse: prices, jobs, business | for: low-paid workers | against: companies 
+  got:  why: More people can reach their food, and companies lose a way to get it. | reach: few | felt: somewhat | better: supply, fairness | worse: business | for: - | against: companies, workers 
+
+## Measure: every village gets a shop run by the state 
+  want: why: Old people can buy bread without a car, and private shops cannot compete. | reach: many | felt: strongly | better: supply, community, fairness | worse: business | for: people in the countryside, pensioners | against: small businesses 
+  got:  why: Everyone can buy, and the state has to pay for them. | reach: few | felt: somewhat | better: supply, fairness | worse: freedom | for: - | against: - 
+
+## Measure: Free legal advice in every town hall 
+  want: why: People without money learn what they are entitled to. | reach: many | felt: hardly | better: fairness, honesty | worse: - | for: people on low incomes, tenants | against: - 
+  got:  why: Lawyers can no longer hide behind a lawyer, and everyone can ask for a lawyer. | reach: few | felt: somewhat | better: fairness, honesty | worse: - | for: - | against: - 
+
+## Measure: land is given back to indigenous villages 
+  want: why: An old wrong is put right, and today's owners have to go. | reach: few | felt: strongly | better: fairness, community, environment | worse: order, business | for: minorities | against: farmers, companies 
+  got:  why: Land is safer, and the people there want it. | reach: few | felt: somewhat | better: community, fairness | worse: - | for: - | against: - 
+
+## Measure: No ads for loans on television 
+  want: why: Fewer families slip into debt. | reach: some | felt: hardly | better: incomes | worse: business | for: people on low incomes | against: banks 
+  got:  why: People who have borrowed more can see more, and banks lose a way to reach them. | reach: few | felt: hardly | better: honesty, fairness | worse: business | for: - | against: banks, small businesses 
+
+## Measure: prisoners get a month off for each trade certificate 
+  want: why: Prisoners leave with a skill and find work, so fewer come back. | reach: rare | felt: hardly | better: safety, jobs | worse: - | for: prisoners | against: police officers 
+  got:  why: Prisoners can work again, and the government loses a source of income. | reach: few | felt: somewhat | better: freedom, fairness | worse: - | for: - | against: - 
+
+## Measure: Sixteen year olds may drive tractors 
+  want: why: Farms get help from their own children, and there will be more accidents. | reach: few | felt: hardly | better: supply, freedom | worse: safety | for: farmers, young people | against: - 
+  got:  why: Farmers can work again, and some drivers get a new job. | reach: few | felt: somewhat | better: business, fairness | worse: freedom | for: farmers, workers | against: - 
+
+## Measure: Three cannabis plants at home are legal 
+  want: why: Small growers are no longer criminals, dealers lose customers, and some people smoke more. | reach: some | felt: somewhat | better: freedom, safety | worse: health | for: young people | against: - 
+  got:  why: More people can grow their own, and some shops lose a customer. | reach: few | felt: somewhat | better: freedom, fairness | worse: business | for: - | against: - 
+
+## Term: they lend us two pandas 
+  want: why: It is a friendly sign and no more. | give: light | get: light 
+  got:  why: They want to see us, and our pandas are already there. | give: light | get: great 
+
+## Term: they stop insulting us on television 
+  want: why: It costs them a little fun, and it would calm things here. | give: light | get: light 
+  got:  why: It is a great thing, and they have been there for years. | give: light | get: great 
+
+## Term: we let them join our common market 
+  want: why: Our farmers would fear the competition, and their economy would be transformed. | give: serious | get: great 
+  got:  why: It is a great idea, and they will be happy. | give: light | get: great 
+
+ideas 3 0.00
+meaning 10 0.45
+place 101 0.13
+stakes 3 0.50
+laws 24 0.70
+amend 7 0.82
+talks 11 0.61
+events 5 0.63
+context 2 1.00
+1.3 s each

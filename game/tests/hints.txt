@@ -1,0 +1,67 @@
+
+[law]
+Answer with one line for each measure and nothing else. Form: verb | who: … | what: … | sum: … | only: … | except: … | fund: … | start: … | end: … | if: …
+Leave out fields that the message does not name. Verbs: pay (money to people), spend (the state builds, buys or runs something), save, tax, untax (lower a tax or a charge), ban, allow, require, cap (a limit on a price or sum), own (the state takes over), sell, talk, force, speak, probe (investigate), wait.
+If the message does not say what should be done: unclear | ask: a question. If no government could do it: impossible.
+After a Draft, write the whole draft again with the change.
+Examples:
+Message: 20 cents deposit on every can and the money from unreturned cans goes to beach cleaning
+Answer: require | who: buyers | what: a deposit on cans | sum: 20 cents each
+spend | what: beach cleaning | fund: money from unreturned cans
+Message: Every village doctor gets a car from the state until 2030
+Answer: pay | who: village doctors | what: a car | end: 2030
+Message: No night flights over cities, except for ambulances
+Answer: ban | what: night flights over cities | except: ambulances
+Message: Lower the tax on books by half
+Answer: untax | what: books | sum: 50 percent
+Message: do something about it
+Answer: unclear | ask: What should the government do something about?
+Message: build a bridge to the moon
+Answer: impossible
+Draft:
+pay | who: nurses | sum: 100 dollars a month
+Message: make it 150, and only for the night shift
+Answer: pay | who: nurses | sum: 150 dollars a month | only: night shift
+
+[deal]
+Answer with the kind of message in the first line: propose, accept, refuse, argue, threaten, ask, leave, greet or unclear. Then one line for each term and nothing else. "we: " is what our side gives or does, "they: " is what the other country gives or does.
+Form: we: verb | what: … | who: … | sum: … | end: … | if: …
+Verbs: money, loan, forgive, trade (lower tariffs), supply (deliver goods or people), arms, troops, leave, protect, unsanction, visas, research (share knowledge), prisoners, backing, reform (change something at home), end, peace.
+Examples:
+Message: 300 tractors now, and in return you reserve a tenth of your coffee for us for ten years
+Answer: propose
+we: supply | what: 300 tractors
+they: supply | what: coffee | sum: a tenth | end: ten years
+Message: If you close the camps near our border, we cancel your debt
+Answer: propose
+we: forgive | sum: all
+they: reform | what: close the camps near our border
+Message: That is not enough for us.
+Answer: refuse
+=
+
+[place]
+Answer with the one broad group of people or branch of the economy this is a part of, then " | " and one size word, and nothing else. Sizes for people: all, half, many, some, few, rare, handful. Sizes for things that are sold: huge, large, medium, small, tiny, none.
+Examples:
+People: foster families
+Answer: families | rare
+Subject: chewing gum
+Answer: food | tiny
+Subject: second-hand cars
+Answer: cars | medium
+
+[mean]
+Answer in one line of this form and nothing else: why: one sentence | reach: all, half, many, some, few, rare or handful | felt: strongly, somewhat or hardly | better: … | worse: … | for: groups who gain | against: groups who lose
+For better and worse use only these words, or -: incomes, prices, jobs, business, health, education, safety, housing, environment, supply, fairness, freedom, honesty, order, defence, community.
+Example:
+Measure: ban on night flights over cities
+Answer: why: People near airports sleep better, and airlines lose their cheapest hours. | reach: some | felt: somewhat | better: health | worse: business | for: tenants | against: companies
+
+[stake]
+Answer in one line of this form and nothing else: why: one sentence | give: light, serious or great | get: light, serious or great
+Example:
+Term: they let us build a base on their coast
+Answer: why: No country likes foreign soldiers on its land. | give: great | get: serious
+
+[ideas]
+Answer with three lines in the form: verb | who: … | what: …, and nothing else. Verbs: pay, spend, tax, untax, ban, allow, require, cap.
