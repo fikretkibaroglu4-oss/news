@@ -29,10 +29,7 @@ static func apply(sim: Sim, effects: Array, id: String, vars: Dictionary, cause:
 		var who: String = vars.get("other", "") if e.get("to", "") == "other" else id
 		if who == "":
 			continue
-		var scale := 1.0
-		if e.has("size"):   # effect of a foreign act scales with the weight of the sender
-			var sender: String = id if who != id else String(vars.get("other", id))
-			scale = clampf(sqrt(float(sim.s["c"][sender]["gdp"]) / maxf(0.01, float(sim.s["c"][who]["gdp"]))) * float(e["size"]), 0.02, 1.6)
+		var scale := size_of(sim, e, who, id if who != id else String(vars.get("other", id)))
 		if e.has("m"):
 			if e.has("now"):
 				bump(sim, who, e["m"], float(e["now"]) * scale, cause)
@@ -158,11 +155,30 @@ static func fade_relations(sim: Sim) -> void:
 			sim.s["rel"][k] = v
 
 
+## The effect of a foreign act scales with the weight of the country it comes from.
+static func size_of(sim: Sim, e: Dictionary, who: String, sender: String) -> float:
+	return clampf(sqrt(float(sim.s["c"][sender]["gdp"]) / maxf(0.01, float(sim.s["c"][who]["gdp"]))) * float(e["size"]), 0.02, 1.6) if e.has("size") else 1.0
+
+
+## What one more measure adds on top of those already taken.
+static func marginal(sim: Sim, id: String, m: String, v: float) -> float:
+	var sum := 0.0
+	for mod: Dictionary in sim.s["mods"]:
+		if mod["c"] == id and mod["m"] == m:
+			sum += float(mod["v"])
+	return (sum + v) * SimEconomy.diminish(sim, id, m, sum + v) - sum * SimEconomy.diminish(sim, id, m, sum)
+
+
 ## What a choice is expected to do, with sizes and timing: [{m, now, later, months, stays, p}, ...] and the same for relations.
 ## `later` is how far a figure really gets, because each one moves only part of the way every month.
-static func estimate(effects: Array) -> Array:
+static func estimate(sim: Sim, effects: Array, other := "") -> Array:
 	var out := []
-	for e: Dictionary in effects:
+	var pid: String = sim.s["player"]
+	var all := effects.duplicate()
+	for e: Dictionary in effects:   # the armed forces are paid from the budget
+		if e.get("m", "") == "milex" and e.has("shift") and e.get("to", "") != "other":
+			all.append(e.merged({"m": "balance", "shift": -float(e["shift"])}, true))
+	for e: Dictionary in all:
 		var who := "them" if e.get("to", "") == "other" else "us"
 		var p := float(e.get("p", 1.0))
 		for k: String in ["rel", "rel_foe", "allies", "everyone", "by"]:
@@ -170,12 +186,15 @@ static func estimate(effects: Array) -> Array:
 				out.append({"m": k if k != "by" else String(e["bloc_rel"]), "who": "ties", "now": float(e[k]), "later": 0.0, "months": 0, "stays": false, "p": p})
 		if not e.has("m"):
 			continue
-		var row := {"m": e["m"], "who": who, "now": float(e.get("now", 0.0)), "later": 0.0, "months": 0, "stays": true, "p": p}
+		var id := pid if who == "us" else other
+		if id == "": continue
+		var scale := size_of(sim, e, id, (pid if who == "them" else other)) if other != "" else 1.0
+		var row := {"m": e["m"], "who": who, "now": float(e.get("now", 0.0)) * scale, "later": 0.0, "months": 0, "stays": true, "p": p}
 		if e.has("shift"):
 			var rate := float(Sim.METRICS[e["m"]][0])
 			var standing := not e.has("for")
 			var n := int(e.get("for", 1200))
-			row["later"] = float(e["shift"]) * (1.0 - pow(1.0 - rate, n))
+			row["later"] = marginal(sim, id, e["m"], float(e["shift"]) * scale) * (1.0 - pow(1.0 - rate, n))
 			row["months"] = (ceili(log(0.1) / log(1.0 - rate)) if standing else n) + int(e.get("lag", 0))
 			row["stays"] = standing
 		out.append(row)

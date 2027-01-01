@@ -40,7 +40,7 @@ func worth(g: Sim, effects: Array) -> float:
 			if goal["m"] == f[0]:
 				v += float(f[1]) * (1.0 if goal["op"] == ">" else -1.0)
 		if f[0] in ["approval", "stability"]:
-			v += float(f[1]) * 0.5
+			v += float(f[1]) * (2.0 if f[0] == "approval" and g.months_to_election(g.s["player"]) <= 12 else 0.5)   # a vote is near
 		if f[0] == "balance" and float(g.me()["balance"]) < -6.0:
 			v += float(f[1]) * 0.5
 	return v

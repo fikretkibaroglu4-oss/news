@@ -5,11 +5,11 @@ extends RefCounted
 
 ## What pushes each metric, in the order `step` works the numbers out.
 const PARTS := {
-	"growth": ["World demand", "Oil prices", "Instability", "High inflation", "Debt burden", "Sanctions", "War", "Ordinary fluctuation"],
+	"growth": ["World demand", "Oil prices", "Instability", "High inflation", "Debt burden", "Costly borrowing", "Sanctions", "War", "Ordinary fluctuation"],
 	"inflation": ["Oil prices", "Overheating economy", "Loose budget", "Sanctions", "War"],
 	"unemployment": ["Economic growth", "War"],
 	"balance": ["Tax revenue from growth", "Interest on debt", "Oil prices", "Military spending", "War"],
-	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "War"],
+	"approval": ["Economic growth", "Cost of living", "Jobs", "Time in office", "Large deficit", "War"],
 	"stability": ["Public mood", "Cost of living", "Jobs", "War"],
 	"integrity": [],
 	"freedom": [],
@@ -31,12 +31,14 @@ static func step(sim: Sim, id: String) -> void:
 	var war_weight := SimWorld.war_weight(sim, id) - float(b.get("war", 0.0))
 	var weariness := (4.0 - 0.9 * minf(20.0, SimWorld.war_months(sim, id) if b.get("war", 0.0) == 0.0 else float(sim.s["month"]) * 0.35 + 5.0)) if fighting else (5.0 if b.get("war", 0.0) > 0.0 else 0.0)
 	var sanction := sanction_load(sim, id)
+	# A deficit well beyond the usual one raises interest rates for everyone and worries voters.
+	var excess := clampf(float(b["balance"]) - 3.0 - float(c["balance"]), 0.0, 20.0)
 	var energy := float(d["energy_exports"])   # + exporter, - importer, as a share of GDP
 	var parts := {
 		"growth": [
 			float(w["demand"]) * open * 1.1, float(w["oil"]) * clampf(energy * 0.12, -0.6, 2.5),
 			-0.07 * maxf(0.0, 35.0 - float(c["stability"])), -minf(4.0, hot * 0.06),
-			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)),
+			-minf(3.0, 0.03 * maxf(0.0, float(c["debt"]) - float(b["debt"]) - 15.0)), -0.15 * excess,
 			-sanction, -3.0 * war_weight, sim.rng.randfn(0.0, 0.5) * (1.0 + open)],
 		"inflation": [
 			float(w["oil"]) * 0.9, clampf(gap * 0.25, -2.0, 4.0),
@@ -50,6 +52,7 @@ static func step(sim: Sim, id: String) -> void:
 			clampf(gap * 1.7, -14.0, 9.0), -minf(22.0, hot * 1.1),
 			clampf((float(b["unemployment"]) - float(c["unemployment"])) * 1.6, -14.0, 7.0),
 			-minf(9.0, float(sim.s["office"]) * 0.16) if id == sim.s["player"] else 0.0,
+			-0.7 * excess,
 			weariness],
 		"stability": [
 			(float(c["approval"]) - float(b["approval"])) * 0.35, -minf(14.0, hot * 0.4),
@@ -118,6 +121,30 @@ static func diminish(sim: Sim, id: String, m: String, sum: float) -> float:
 		"balance": cap = 6.0 if sum > 0.0 else INF
 	var k := absf(sum) / cap
 	return tanh(k) / k if k > 0.001 else 1.0
+
+
+## The balance, as a share of GDP, below which nobody lends. Rich countries get more room; those that start with a large deficit keep a little above it.
+static func lending_limit(sim: Sim, id: String) -> float:
+	return minf(-lerpf(7.0, 11.0, smoothstep(3000.0, 45000.0, sim.value("income", id))), float(sim.s["b"][id]["balance"]) - 3.5)
+
+
+## Where the budget is heading once everything already decided has taken hold.
+static func heading(sim: Sim, id: String) -> float:
+	var v := 0.0
+	var arms := 0.0
+	for mod: Dictionary in sim.s["mods"]:
+		if mod["c"] == id:
+			if mod["m"] == "balance": v += float(mod["v"])
+			elif mod["m"] == "milex": arms += float(mod["v"])
+	return float(sim.s["b"][id]["balance"]) + v * diminish(sim, id, "balance", v) - arms
+
+
+static func unaffordable(sim: Sim, id: String, effects: Array) -> bool:
+	var cost := 0.0
+	for e: Dictionary in effects:
+		if e.get("to", "") != "other" and e.has("shift"):
+			cost += float(e["shift"]) if e.get("m") == "balance" else (-float(e["shift"]) if e.get("m") == "milex" else 0.0)
+	return cost < -0.05 and minf(heading(sim, id), float(sim.s["c"][id]["balance"])) + cost < lending_limit(sim, id)
 
 
 ## Growth points lost to sanctions, by the combined size of the countries imposing them.

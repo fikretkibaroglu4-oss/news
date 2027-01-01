@@ -249,7 +249,8 @@ func focus_pair(a: String, b: String) -> void:
 	var room := Rect2(insets.position, free).grow(-48.0)
 	for id: String in [a, b]:
 		var l: Array = index["countries"][id]["label"]
-		if g.facing(_seat(id)) < 0.2 or not room.has_point(g.project(Globe.at(Vector2(l[0], l[1])))):
+		var seen := [_seat(id), Globe.at(Vector2(l[0], l[1]))].any(func(p: Vector3) -> bool: return g.facing(p) > 0.2 and room.has_point(g.project(p)))
+		if not seen:
 			focus_country(b)
 			return
 	_go(to, z)

@@ -89,8 +89,10 @@ func _go() -> void:
 		var g := Globe.new()
 		m.map._aim(g, m.map._cam.target)
 		var l: Array = m.map.index["countries"][id]["label"]
-		var at := Globe.at(Vector2(l[0], l[1]))
-		ok(g.facing(at) > 0.2 and Rect2(m.map.insets.position, m.map.size - m.map.insets.position - m.map.insets.size).has_point(g.project(at)), "the map shows %s beside its page" % id)
+		var free := Rect2(m.map.insets.position, m.map.size - m.map.insets.position - m.map.insets.size)
+		ok([m.map._seat(id), Globe.at(Vector2(l[0], l[1]))].any(func(at: Vector3) -> bool: return g.facing(at) > 0.2 and free.has_point(g.project(at))), "the map shows %s beside its page" % id)
+	m.open_country("ATA")
+	ok(m.view == "region" and m.map._cam.target.y < -60.0, "the map turns to Antarctica")
 	m.open_country("DEU")
 	await process_frame
 	Panels.opened_action = "visit"

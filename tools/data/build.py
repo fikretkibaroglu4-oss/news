@@ -213,34 +213,50 @@ for i in ids:
 
 # Which office the player holds where there is both an executive president and a prime minister (game design).
 PRESIDENT = {"FRA", "KOR", "UKR", "LKA", "SEN", "MOZ", "TZA", "NAM", "PER", "GUY", "RUS", "EGY", "DZA", "TUN", "CMR", "UGA", "KAZ", "UZB", "AZE", "BLR", "TGO", "CIV", "MRT", "RWA", "ZWE", "ZMB", "TJK", "TWN"}
+NO_VOTE = re.compile(r"transitional|absolute monarchy|communist|military regime|single-party|federation of monarchies")
+def appointed(i):
+    """True where no national vote decides who governs: absolute monarchies, one-party states, and kingdoms whose ruler picks the government."""
+    return bool(NO_VOTE.search(FB[i].get("system", "")) or re.search(r"(prime minister|minister of state) appointed by the (monarch|amir|king)\b", FB[i].get("how", "")))
+PRESIDENT |= {i for i in ids if re.search(r"(?<!semi-)presidential republic", FB[i].get("system", ""))}   # a president who governs, even where there is also a prime minister
 I2 = {NE[i]["ISO_A2_EH"]: i for i in ids}; PARL = {}
 for code, c in raw("ipu")["data"].items():
     i = I2.get(code[:2])
-    if i and c["kind"] == "lower_chamber": PARL[i] = {"term": c["term"], "dates": [d for d in c["elections"] if d < START]}
+    got = [d for d in c["elections"] if d < START]
+    # Some countries list old chambers beside the present one: the latest vote counts.
+    if i and c["kind"] == "lower_chamber" and got and (i not in PARL or got[-1] > PARL[i]["dates"][-1]): PARL[i] = {"term": c["term"], "dates": got}
 def election(i, hos, hog):
+    """The next vote with where the date comes from. "Verified" means the month itself was published; a date counted from the last vote is an estimate."""
+    for c in CUR["votes"]:
+        if c["c"] == i: return {**{k: c[k] for k in ("year", "month", "term")}, "office": "president" if i in PRESIDENT else "parliament", "source": "vote_" + i, "date": c["note"], "status": "verified"}
+    if appointed(i): return {}
+    v = regular_vote(i, hos, hog)
+    return {**v, **{k: x for k, x in {"source": "wd", "date": "counted from the inauguration", "status": "estimated"}.items() if k not in v}} if v else v
+def regular_vote(i, hos, hog):
     """Next regular polling month, counted from the last one. Early elections are for the simulation to decide."""
     def roll(y, m, term, shift=0):
         at = y * 12 + m - 1 + shift
         while at < 2026 * 12: at += term * 12
         return {"year": at // 12, "month": at % 12 + 1, "term": term}
     if hog.get("v") == "No separate office" or i in PRESIDENT:
-        t = FB[i]; n = re.search(r"(\w+|\d)-year term", t.get("how", "")); m = lambda s: [(int(y), MONTH.index(x) + 1) for x, y in re.findall("(" + "|".join(MONTH) + r")(?: \d{1,2},?)? (\d{4})", s)]
+        t = FB[i]; n = re.search(r"(\w+|\d)-year (?:single )?term", t.get("how", "")); m = lambda s: [(int(y), MONTH.index(x) + 1) for x, y in re.findall("(" + "|".join(MONTH) + r")(?: \d{1,2},?)? (\d{4})", s)]
         # In a two-round vote the first date is the first round, which opens the election.
         past, ahead = [d for d in m(t.get("last", "")) if d < (2026, 1)], [d for d in m(t.get("next", "")) + m(t.get("last", "")) if d >= (2026, 1)]
         term = {"four": 4, "five": 5, "six": 6, "seven": 7}.get(n[1], int(n[1]) if n[1].isdigit() else 0) if n else 0
+        if past and ahead and past[0][0] == 2025: term = ahead[0][0] - 2025   # the newest vote says how long the term now is
         if not term and past and ahead: term = ahead[0][0] - past[0][0]
         year = re.search(r"20\d\d", t.get("next", ""))
-        if 3 <= term <= 7 and ahead: return {"year": ahead[0][0], "month": ahead[0][1], "term": term, "office": "president", "source": "cia"}
-        if 3 <= term <= 7 and past and year and int(year[0]) >= 2026: return {"year": int(year[0]), "month": past[0][1], "term": term, "office": "president", "source": "cia"}
-        if 3 <= term <= 7 and past: return {**roll(*past[0], term), "office": "president", "source": "cia"}
+        if 3 <= term <= 7 and ahead: return {"year": ahead[0][0], "month": ahead[0][1], "term": term, "office": "president", "source": "cia", "date": raw("factbook")["data"]["edition"], "status": "verified"}
+        if 3 <= term <= 7 and past and year and int(year[0]) >= 2026: return {"year": int(year[0]), "month": past[0][1], "term": term, "office": "president", "source": "cia", "date": "year published, month as in the last vote", "status": "estimated"}
+        if 3 <= term <= 7 and past and past[0][0] + term + 2 < 2026: return {}   # a vote long overdue, with no date: none is being held
+        if 3 <= term <= 7 and past: return {**roll(*past[0], term), "office": "president", "source": "cia", "date": "counted from the vote of %d-%02d" % past[0], "status": "estimated"}
     terms = [int(float(t)) for o in COUNTRY.get(i, {}).get("hos_office", []) for t in WD["terms"].get(o["v"], []) if re.fullmatch(r"\+?\d+(\.0)?", t)]
     terms = [t for t in terms if 3 <= t <= 7]
     began = re.search(r"\d{4}-\d\d", hos.get("date", ""))
-    if (hog.get("v") == "No separate office" or i in PRESIDENT) and terms and began:
+    if "presidential" in FB[i].get("system", "") and (hog.get("v") == "No separate office" or i in PRESIDENT) and terms and began:
         y, m = map(int, began.group().split("-")); return {**roll(y, m, terms[0], -2), "office": "president"}   # polls open about two months before inauguration
     p = PARL.get(i)
-    if p and p["dates"]:
-        y, m = int(p["dates"][-1][:4]), int(p["dates"][-1][5:7]); return {**roll(y, m, min(7, max(2, int(p["term"] or 5)))), "office": "president" if i in PRESIDENT or hog.get("v") == "No separate office" else "parliament"}
+    if p and p["term"] and int(p["dates"][-1][:4]) + p["term"] + 2 >= 2026:   # no set term, or a vote long overdue: none is being held
+        y, m = int(p["dates"][-1][:4]), int(p["dates"][-1][5:7]); return {**roll(y, m, min(7, max(2, int(p["term"] or 5)))), "office": "president" if i in PRESIDENT or (hog.get("v") == "No separate office" and "presidential" in FB[i].get("system", "")) else "parliament", "source": "ipu", "date": "counted from the vote of " + p["dates"][-1][:7], "status": "estimated"}
     return {}
 UNV = raw("un_votes")["data"]["points"]
 nuclear = set(CUR["nuclear"]["v"])
@@ -248,6 +264,20 @@ nuclear = set(CUR["nuclear"]["v"])
 # --- Countries ---------------------------------------------------------------
 def r(x, n=2): return None if x is None else round(x, n)
 SHORT = {"CHN": "China", "COG": "Congo", "COD": "DR Congo", "CZE": "Czechia", "USA": "United States", "FSM": "Micronesia", "TUR": "Türkiye", "CPV": "Cabo Verde", "CIV": "Côte d’Ivoire", "TLS": "Timor-Leste", "BHS": "Bahamas", "GMB": "Gambia"}   # short names as the UN uses them, everyday ones where the UN form is long
+def defence(i, sipri):
+    """SIPRI first. Where it has nothing, the World Factbook: its latest estimate, or the middle of a range it gives."""
+    f = choose("milex", [("sipri", sipri)])
+    if f["v"] is not None: return f
+    for k, t in sorted(FB[i].get("arms", {}).items(), reverse=True):
+        y, v, span = re.search(r"(20\d\d)", k + t), re.search(r"([\d.]+)% of GDP", t), re.search(r"between 2010 and (20\d\d).*?(\d+)-(\d+)% of", t)
+        if span: return {"v": (int(span[2]) + int(span[3])) / 2, "source": "cia", "date": "middle of %s to %s percent, 2010 to %s" % (span[2], span[3], span[1]), "status": "estimated"}
+        if y and v and int(y[1]) <= 2025: return {"v": float(v[1]), "source": "cia", "date": y[1], "status": "estimated"}
+    return f
+ISSUER = {"DKK": "DNK", "NOK": "NOR", "CHF": "CHE", "NZD": "NZL", "AUD": "AUS"}
+CODE = {i: (re.findall(r"\(([A-Z]{3})\)", FB[i].get("money", "")) or [""])[0] for i in ids}
+def own_money(i):
+    """Whether the country runs its own currency, so that its central bank sets its interest rate."""
+    return i == "USA" or bool(FB[i].get("money")) and (not CODE[i] or ISSUER.get(CODE[i], i) == i and (CODE[i] in ISSUER or list(CODE.values()).count(CODE[i]) == 1))
 rows = {}
 for i in ids:
     m = IMFID.get(i, i); I = {k: IMF[k].get(m, {}) for k in IMF}; W = {k: WB[k].get(i, {}) for k in WB}
@@ -260,9 +290,10 @@ for i in ids:
          "unemployment": choose("unemployment", [("imf", I["unemployment"]), ("ilo", W["unemployment_ilo"])], ("ilo",)),
          "debt": choose("debt", [("imf", I["debt"]), ("wb", W["debt"])]),
          "balance": choose("balance", [("imf", I["balance"]), ("wb", W["balance"])]),
-         "milex": choose("milex", [("sipri", W["milex"])]),
+         "milex": defence(i, W["milex"]),
          "head_of_state": leader(i, "head_of_state"), "head_of_government": leader(i, "head_of_government"), "capital": capital(i)}
     f["levels"] = {k: level(i, k) for k in LEVELS}
+    if f["population"]["v"] is not None: f["population"]["status"] = "estimated"   # the World Bank itself calls these midyear estimates
     for k in WGI:
         v, y = last(WGI[k].get(i, {}))
         f[k] = {"v": r(min(99, max(1, (v + 2.5) * 20)), 1), "source": "wgi", "date": str(y), "status": "estimated"} if v is not None else missing
@@ -279,7 +310,7 @@ for i in ids:
     n = NE[i]
     at = WBC.get(i, {}).get("at", ["", ""])
     rows[i] = {"name": SHORT.get(i, n["NAME_EN"]), "official": n["FORMAL_EN"] or n["NAME_LONG"], "capital": f["capital"]["v"] or n["NAME_EN"], "region": n["SUBREGION"], "blocs": sorted(member[i]), "neighbors": sorted(neighbors[i]), "coastal": i not in landlocked, **({"capital_at": [float(at[0]), float(at[1])]} if at[0] else {}),
-               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
+               "openness": r(open_, 1), "energy_exports": r(energy, 1), "pop_growth": r(pg), **({"un_votes": r(UNV[i])} if i in UNV else {}), "nuclear": i in nuclear, "own_money": own_money(i), "system": FB[i].get("system", "").split(";")[0].strip(), "election": election(i, f["head_of_state"], f["head_of_government"]), "facts": f, "trend": r(statistics.median(growths)) if growths else None}
 def median(get): return statistics.median(v for v in map(get, rows.values()) if v is not None)
 KEYS = {"gdp": "gdp", "pop": "population", "growth": "growth", "inflation": "inflation", "unemployment": "unemployment", "debt": "debt", "balance": "balance", "milex": "milex", "stability": "stability", "integrity": "integrity", "freedom": "freedom"}
 med = {k: median(lambda c, k=k: c["facts"][k]["v"]) for k in KEYS.values()}; med_open, med_pg, med_trend = (median(lambda c, k=k: c[k]) for k in ("openness", "pop_growth", "trend"))
@@ -313,6 +344,7 @@ sources = {
  "unv": {"title": "Bailey, Strezhnev and Voeten (2017), Estimating dynamic state preferences from United Nations voting data; estimates to 2019", "short": "UN votes", "url": "https://github.com/evoeten/United-Nations-General-Assembly-Votes-and-Ideal-Points", "retrieved": when("un_votes")},
  "pacts": {"title": CUR["pacts"]["source"], "short": "Avalon Project", "url": CUR["pacts"]["url"], "retrieved": "2027-01-01"},
  **{"tension_" + t["a"] + t["b"]: {"title": t["what"] + ". " + t["source"], "short": "Tension", "url": t["url"], "retrieved": "2027-01-01"} for t in CUR["tensions"]},
+ **{"vote_" + c["c"]: {"title": NE[c["c"]]["NAME_EN"] + " votes: " + c["note"], "short": "Announced date", "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["votes"]},
  **{"lead_" + c["c"]: {"title": c["source"], "short": re.sub(r"[,:].*", "", c["source"]), "url": c["url"], "retrieved": "2027-01-01"} for c in CUR["leaders"]},
  "wikidata": {"title": "Wikidata, statements valid on 1 January 2026", "short": "Wikidata", "url": "https://www.wikidata.org", "retrieved": when("wikidata")}}
 blocs = {name: {"bond": bond, "defence": d} for name, bond, d in BLOCS.values()}

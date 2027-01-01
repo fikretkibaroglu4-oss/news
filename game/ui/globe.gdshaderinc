@@ -41,6 +41,10 @@ vec3 wrapped(sampler2D t, vec2 uv) {
 	vec2 dy = dFdy(uv);
 	dx.x -= round(dx.x);
 	dy.x -= round(dy.x);
+	float most = 24.0 / float(textureSize(t, 0).x);   // longitude races around the poles: never average more than a small patch
+	dx *= min(1.0, most / max(length(dx), 1e-9));
+	dy *= min(1.0, most / max(length(dy), 1e-9));
+	uv.y = clamp(uv.y, 0.02, 0.98);   // the picture repeats sideways only: the poles must not borrow from each other
 	return textureGrad(t, uv, dx, dy).rgb;
 }
 

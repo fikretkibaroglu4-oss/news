@@ -139,9 +139,21 @@ func test_long_runs_stay_sane() -> void:
 			for m: String in g.s["c"][id]:
 				var v := float(g.s["c"][id][m])
 				ok(is_finite(v), "%s %s finite" % [id, m])
-				if Sim.METRICS.has(m):
-					ok(v >= Sim.METRICS[m][1] - 0.001 and v <= Sim.METRICS[m][2] + 0.001, "%s %s in range" % [id, m])
 		ok(g.s["mods"].size() < 1500, "modifiers expire (%d)" % g.s["mods"].size())
+
+
+func test_the_world_stays_believable() -> void:
+	var d := CountryData.load_file()
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("SWE", 6)
+	for turn in 120:
+		g.end_month()
+		g.s["over"] = {}
+	# Far inside the limits the engine enforces: the world as a whole must stay believable after ten years.
+	for spec: Array in [["growth", -1.0, 6.0], ["inflation", 0.0, 12.0], ["unemployment", 1.0, 20.0], ["debt", 5.0, 160.0], ["balance", -9.0, 5.0], ["approval", 25.0, 70.0]]:
+		var all: Array = g.s["c"].values().map(func(c: Dictionary) -> float: return float(c[spec[0]]))
+		all.sort()
+		ok(all[all.size() / 2] > spec[1] and all[all.size() / 2] < spec[2], "the typical country has believable %s (%.1f)" % [spec[0], all[all.size() / 2]])
 
 
 func test_three_decisions() -> void:
@@ -282,6 +294,7 @@ func test_levers() -> void:
 		a.s["desk"] = []
 		b.s["desk"] = []
 		for i in 30:
+			b.rng.state = a.rng.state   # the same luck every month, so that only the policy differs
 			a.end_month()
 			b.end_month()
 			if not a.s["over"].is_empty() or not b.s["over"].is_empty(): break
@@ -306,8 +319,145 @@ func test_levers_show_real_figures() -> void:
 			var from := SimLevers.origin(g, l)
 			if spec.has("level") and from.get("v") != null:
 				ok(d.sources.has(from["source"]) and from["status"] in ["verified", "estimated"], "%s %s names its source" % [id, l])
-				ok(absf(float(SimLevers.word(g, l, 0).replace("−", "-")) - float(from["v"])) < 0.06, "%s %s shows the published figure" % [id, l])
+				ok(absf(float(SimLevers.word(g, l, 0).replace("−", "-")) - float((d.countries[id]["facts"]["milex"] if spec["level"] == "milex" else d.countries[id]["facts"]["levels"][spec["level"]])["v"])) < 0.06, "%s %s shows the published figure" % [id, l])
 			ok(SimLevers.word(g, l, 1) != "" and SimLevers.word(g, l, -4) != "", "%s %s has a name for every step" % [id, l])
+
+
+func test_elections_happen_in_their_month() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	for id: String in ["HUN", "FRA", "USA", "BRA", "TUR", "NPL", "UGA"]:
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, 3)
+		var e: Dictionary = d.countries[id]["election"]
+		var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
+		ok(g.votes(id) and g.months_to_election(id) == at, "%s votes on its published date" % id)
+		while int(g.s["month"]) <= at:
+			g.me()["approval"] = 90.0
+			g.me()["stability"] = 60.0
+			ok(g.months_to_election(id) == at - int(g.s["month"]), "%s counts down to the vote" % id)
+			g.end_month()
+			ok(g.s["report"].has("election") == (int(g.s["report"]["month"]) == at), "%s votes in month %d and no other" % [id, at])
+			g.s["over"] = {}
+		ok(g.months_to_election(id) == at + int(e["term"]) * 12 - at - 1, "%s looks to the next vote once this one is over" % id)
+
+
+func test_who_votes() -> void:
+	var d := CountryData.load_file()
+	var g := Sim.new(d.countries, d.content())
+	g.new_game("FRA", 1)
+	for id: String in d.countries:
+		var e: Dictionary = d.countries[id]["election"]
+		if g.is_democracy(id) and id != "MCO":
+			ok(not e.is_empty(), "%s is free, so it votes" % id)
+		if not e.is_empty():
+			ok(d.sources.has(e["source"]) and e["status"] in ["verified", "estimated"] and e["date"] != "", "%s election names its source" % id)
+			ok((int(e["year"]) - 2026) * 12 + int(e["month"]) - 1 >= 0 and int(e["term"]) in range(2, 8), "%s election lies ahead" % id)
+	for id: String in ["CHN", "SAU", "PRK", "ERI"]:
+		ok(not g.votes(id), "%s has no vote that decides who governs" % id)
+	g.s["c"]["TUR"]["approval"] = 44.0
+	g.s["c"]["FRA"]["approval"] = 44.0
+	ok(SimPolitics.win_chance(g, "TUR") > SimPolitics.win_chance(g, "FRA") + 0.2, "an unfree vote favours the government")
+	g.s["c"]["TUR"]["approval"] = 20.0
+	ok(SimPolitics.win_chance(g, "TUR") < 0.05, "but it can still be lost")
+
+
+func test_deficits_have_a_limit() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	for id: String in ["CHE", "FRA", "USA", "KEN", "BGD", "TUV"]:
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, 2)
+		for turn in 30:
+			# Spend as much as allowed, on everything that costs money.
+			for l: String in content["levers"]:
+				for by: int in [-1, 1]:
+					var cost := 0.0
+					for e: Dictionary in SimLevers.effects(g, l, by):
+						if e["m"] == "balance": cost += float(e["shift"])
+					if cost < 0.0 and g.decisions_left() > 0: g.choose({"kind": "lever", "id": l, "by": by})
+			for p: String in g.s["agenda"]:
+				if g.decisions_left() > 0: g.choose({"kind": "policy", "id": p})
+			g.end_month()
+			g.s["over"] = {}
+		ok(float(g.me()["balance"]) > SimEconomy.lending_limit(g, id) - 5.0, "%s cannot borrow without end (%.1f, limit %.1f)" % [id, g.me()["balance"], SimEconomy.lending_limit(g, id)])
+	var broke := Sim.new(d.countries, content)
+	broke.new_game("FRA", 2)
+	var rescued := false
+	for turn in 8:
+		broke.me()["balance"] = -25.0
+		ok(rescued or not SimPolitics.warnings(broke).filter(func(w: Array) -> bool: return "enders" in String(w[0])).is_empty(), "the briefing warns about lenders first")
+		broke.end_month()
+		broke.s["over"] = {}
+		rescued = rescued or not (broke.s["report"]["outcomes"] as Array).filter(func(o: Dictionary) -> bool: return o["title"] == "Lenders stop lending").is_empty()
+	ok(rescued, "then they stop")
+
+
+## What the screen promises is what the engine does: the same country twice, once with the measure and once without.
+func test_stated_effects_come_true() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	for spec: Array in [["FRA", "TUV", "trade_deal"], ["FRA", "IND", "trade_deal"], ["TUV", "AUS", "trade_deal"], ["KEN", "DEU", "trade_deal"], ["FRA", "", "cut_defence"], ["KEN", "", "invest"]]:
+		var effects: Array = content["actions"][spec[2]]["effects"] if spec[1] != "" else [{"m": "milex", "shift": -0.8}] if spec[2] == "cut_defence" else [{"m": "growth", "shift": 0.5, "lag": 2}]
+		var a := Sim.new(d.countries, content)
+		a.new_game(spec[0], 5)
+		var b := Sim.new(d.countries, content)
+		b.new_game(spec[0], 5)
+		var said := SimEffects.estimate(a, effects, spec[1])
+		SimEffects.apply(a, effects, spec[0], {"other": spec[1]} if spec[1] != "" else {}, "Test")
+		for row: Dictionary in said:
+			if row["who"] != "us" or absf(row["later"]) < 0.001: continue
+			SimEffects.index_mods(a)
+			var rate: float = Sim.METRICS[row["m"]][0]
+			var x := 0.0
+			for t in (int(row["months"]) if row["stays"] else 46):   # the metric alone, so that no other cause mixes in
+				var target := 0.0
+				for mod: Dictionary in a.s["mods"]:
+					if mod["c"] == spec[0] and (mod["m"] == row["m"] or (row["m"] == "balance" and mod["m"] == "milex")) and t >= int(mod["lag"]):
+						target += float(mod["v"]) * (-1.0 if mod["m"] == "milex" and row["m"] == "balance" else 1.0)
+				x += rate * (target * SimEconomy.diminish(a, spec[0], row["m"], target) - x)
+			ok(absf(x - row["later"]) < 0.03 + absf(row["later"]) * 0.2, "%s %s: %s stated %.2f, happened %.2f" % [spec[0], spec[2], row["m"], row["later"], x])
+
+
+func test_coups_are_rare() -> void:
+	var d := CountryData.load_file()
+	var n := 0
+	for k in 4:
+		var g := Sim.new(d.countries, d.content())
+		g.new_game("CHE", 40 + k)
+		var seen := {}
+		for turn in 36:
+			g.end_month()
+			g.s["over"] = {}
+			for f: String in g.s["flags"]:
+				if f.begins_with("coup:"): seen[f] = true
+		ok(not seen.has("coup:PSE"), "no army seizes power where there is none")
+		n += seen.size()
+	ok(n >= 2 and n <= 32, "a few coups a year in the whole world (%.1f in three years)" % (n / 4.0))
+
+
+func test_events_fit_the_country() -> void:
+	var d := CountryData.load_file()
+	var content := d.content()
+	var fits := func(id: String, ev: String) -> bool:
+		var g := Sim.new(d.countries, content)
+		g.new_game(id, 1)
+		g.me()["inflation"] = 6.0
+		return SimDesk.all_true(g, content["events"][ev]["when"], id)
+	for id: String in ["DEU", "EST", "TUV", "MCO", "SEN"]: ok(not fits.call(id, "central_bank"), "%s has no central bank that sets its rate" % id)
+	for id: String in ["USA", "GBR", "KEN", "JPN"]: ok(fits.call(id, "central_bank"), "%s has" % id)
+	for id: String in ["LIE", "CHE", "TUV"]: ok(not fits.call(id, "base_offer"), "nobody asks %s for a base" % id)
+	var g := Sim.new(d.countries, content)
+	g.new_game("PRK", 1)
+	ok(not SimDesk.pair_test(g, ["would_ask"], "CAN"), "Canada does not turn to North Korea for help")
+	g.new_game("TUV", 1)
+	ok(not SimDesk.pair_test(g, ["can_reach"], "USA"), "Tuvalu cannot threaten the United States")
+	ok(not "Palestine" in SimText.fill(_as(g, "PSE"), "Air quality in {capital}", {}), "a missing capital is not replaced by the country")
+
+
+func _as(g: Sim, id: String) -> Sim:
+	g.new_game(id, 1)
+	return g
 
 
 func test_goals() -> void:

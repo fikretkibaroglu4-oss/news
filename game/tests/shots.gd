@@ -98,7 +98,6 @@ func _go() -> void:
 	Prefs.values["appearance"] = "light"
 	m._restyle()
 	m.open_country("ATA")
-	m.map.show_world()
 	await shot("10_antarctica")
 	m.show_view("area", "politics")
 	await shot("16_politics")

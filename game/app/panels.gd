@@ -39,9 +39,9 @@ static func header(title: String, sub: String, more: Control = null, flag := "")
 
 
 ## The size of what a choice should do, strongest first, on one line.
-static func outlook(effects: Array) -> Control:
+static func outlook(g: Sim, effects: Array, other := "") -> Control:
 	var parts := PackedStringArray()
-	var est := SimEffects.estimate(effects)
+	var est := SimEffects.estimate(g, effects, other)
 	for f: Array in SimEffects.forecast(effects).slice(0, 5):
 		var v := 0.0
 		for row: Dictionary in est:
@@ -57,9 +57,10 @@ const TIES := {"rel": "Relations with %s", "rel_foe": "Relations with their riva
 
 
 ## Every expected effect with its size and timing.
-static func expected(effects: Array, other := "") -> Control:
+static func expected(g: Sim, effects: Array, them := "") -> Control:
 	var rows := []
-	for e: Dictionary in SimEffects.estimate(effects):
+	var other := g.country_name(them) if them != "" else ""
+	for e: Dictionary in SimEffects.estimate(g, effects, them):
 		var name_: String = (TIES.get(e["m"], "Relations with %s members" % e["m"]) if e["who"] == "ties" else Fmt.NAMES[e["m"]])
 		if "%s" in name_: name_ = name_ % (other if other != "" else "them")
 		if e["who"] == "them": name_ = "%s in %s" % [name_, other if other != "" else "their country"]
@@ -70,7 +71,7 @@ static func expected(effects: Array, other := "") -> Control:
 		if absf(e["later"]) >= 0.05:
 			said.append("%s%s %s %s" % [Fmt.signed(e["later"]), unit, "after" if e["stays"] else "for", "%d months" % e["months"] if int(e["months"]) < 30 else "about %d years" % roundi(int(e["months"]) / 12.0)])
 		if said.is_empty():
-			continue
+			said.append("too small to notice")
 		var value := ", ".join(said)
 		if float(e["p"]) < 1.0: value += " (%d%% chance)" % roundi(float(e["p"]) * 100.0)
 		rows.append(UI.hbox(UI.S3, [UI.text(name_, "Callout", "secondary"), _right(value)]))
@@ -201,7 +202,7 @@ static func _reform(app: Main, pid: String, with_area := false) -> Control:
 	var p: Dictionary = app.sim.content["policies"][pid]
 	var planned := app.decision_index("policy", pid) >= 0
 	var lead: Control = UI.glyph({"economy": "trending-up", "society": "users", "state": "landmark", "security": "shield"}[p["area"]], 18, "secondary") if with_area else null
-	return _row(app, lead, p["title"], UI.text("In this month’s plan", "Callout", "accent_text") if planned else outlook(p["effects"]), "chevron-right", func() -> void: app.show_view("policy", pid))
+	return _row(app, lead, p["title"], UI.text("In this month’s plan", "Callout", "accent_text") if planned else outlook(app.sim, p["effects"]), "chevron-right", func() -> void: app.show_view("policy", pid))
 
 
 ## The promises: the ones in force, which can be given up, and others to take on.
@@ -351,7 +352,7 @@ static func event(app: Main, e: Dictionary) -> Control:
 		var o: Dictionary = ev["options"][i]
 		var title := g.fill(o["label"], e["vars"])
 		var info := UI.vbox(3, [UI.text(title, "Headline"), UI.text(g.fill(o["hint"], e["vars"]), "Body", "secondary")])
-		info.add_child(expected(o["effects"], g.country_name(e["vars"]["other"]) if e["vars"].has("other") else "") if i == choice else outlook(o["effects"]))
+		info.add_child(expected(g, o["effects"], e["vars"].get("other", "")) if i == choice else outlook(g, o["effects"], e["vars"].get("other", "")))
 		if o.has("chance"):
 			info.add_child(UI.text("Chance of success: %s" % odds(float(o["chance"])), "Callout", "secondary"))
 		var cell := Rows.Cell.new(UI.hbox(UI.S3, [info, UI.glyph("circle-check" if i == choice else "circle", 20, "accent_text" if i == choice else "tertiary")]), "Option", 16, 12)
@@ -363,7 +364,7 @@ static func event(app: Main, e: Dictionary) -> Control:
 		list.add_child(cell)
 	box.add_child(list)
 	if ev.has("ignored") and choice < 0:
-		box.add_child(UI.pad(UI.vbox(2, [UI.text("If you leave it to your ministers", "Caption", "secondary"), outlook(ev["ignored"].get("effects", []))]), 16, 0, 16, 0))
+		box.add_child(UI.pad(UI.vbox(2, [UI.text("If you leave it to your ministers", "Caption", "secondary"), outlook(g, ev["ignored"].get("effects", []), e["vars"].get("other", ""))]), 16, 0, 16, 0))
 	if ev.has("source"):
 		box.add_child(UI.text(("Source: %s, %s." if ev["source"].get("kind", "") == "fact" else "On the real calendar before the game starts. Source: %s, %s.") % [ev["source"]["title"], ev["source"]["date"]], "Caption", "secondary"))
 	if ev.has("cast") or e["vars"].has("other"):
@@ -394,7 +395,7 @@ static func policy(app: Main, pid: String) -> Control:
 	var box := _article(app, p["area"], g.s["player"], p["title"], "One-off reform", p["text"])
 	box.add_child(_act_button(app, {"kind": "policy", "id": pid, "label": p["title"]}, "Start This Reform", at))
 	box.add_child(Rows.section("What to Expect"))
-	box.add_child(Rows.list([expected(p["effects"]), Rows.fact("Chance to pass", odds(g.pass_chance(pid))), Rows.fact("Can be repeated after", "%d months" % int(p.get("cooldown", 18)))]))
+	box.add_child(Rows.list([expected(g, p["effects"]), Rows.fact("Chance to pass", odds(g.pass_chance(pid))), Rows.fact("Can be repeated after", "%d months" % int(p.get("cooldown", 18)))]))
 	return box
 
 
@@ -501,7 +502,7 @@ static func _lever(app: Main, id: String) -> Control:
 		if open:
 			more.add_child(UI.text(l["text"], "Callout"))
 		more.add_child(UI.text("One step %s" % ("down" if by < 0 else "up"), "Caption", "secondary"))
-		more.add_child(expected(SimLevers.effects(g, id, by if by != 0 else 1)))
+		more.add_child(expected(g, SimLevers.effects(g, id, by if by != 0 else 1)))
 		if g.is_democracy(g.s["player"]):
 			more.add_child(UI.hbox(UI.S3, [UI.text("Chance to pass", "Callout", "secondary"), _right(odds(SimLevers.chance(g, id)))]))
 		if open:
@@ -634,7 +635,7 @@ static func _action_card(app: Main, aid: String, id: String) -> Control:
 	var a: Dictionary = g.content["actions"][aid]
 	var p := {"kind": "action", "id": aid, "target": id, "label": g.fill(a["title"], {"other": id})}
 	var at := app.decision_index("action", aid, id)
-	var box := UI.vbox(UI.S2, [UI.text(a["label"], "Title3"), UI.text(a["text"], "Body", "secondary"), expected(a.get("effects", []), g.country_name(id))])
+	var box := UI.vbox(UI.S2, [UI.text(a["label"], "Title3"), UI.text(a["text"], "Body", "secondary"), expected(g, a.get("effects", []), id)])
 	if a.has("accept"):
 		box.add_child(Rows.fact("Chance they accept", odds(g.action_chance(aid, id))))
 	if a.get("grave", false) and at < 0:
@@ -669,7 +670,9 @@ static func country(app: Main, id: String) -> Control:
 				why.add_child(UI.hbox(UI.S3, [UI.text(part[0], "Callout", "secondary"), _right(Fmt.signed(part[1], 0), 0.3)]))
 			return why)))
 	box.add_child(Rows.section("Today"))
-	var now := [Rows.fact("Government", "Elected" if g.is_democracy(id) else "Not freely elected")]
+	var now := [Rows.fact("Government", ("Freely elected" if g.is_democracy(id) else "Elected, but not in free elections") if not (g.data[id].get("election", {}) as Dictionary).is_empty() else "Not chosen by national vote")]
+	if g.months_to_election(id) < 900:
+		now.append(Rows.fact("Next election", g.date_text(g.months_to_election(id))))
 	for m: String in ["growth", "inflation", "stability"]:
 		now.append(Rows.fact(Fmt.NAMES[m], Fmt.metric(m, c[m])))
 	for foe: String in g.at_war(id):

@@ -7,6 +7,7 @@ extends RefCounted
 ## change can be attributed exactly to its causes (see `_move`).
 
 const STATE_VERSION := 2
+const FREE := 42.0   ## voice and accountability score from which elections count as free
 const MAX_DECISIONS := 3
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 ## metric: [monthly adjustment rate, min, max]
@@ -208,7 +209,12 @@ func military(id: String) -> float:
 
 
 func is_democracy(id: String) -> bool:
-	return float(s["c"][id]["freedom"]) >= 42.0
+	return float(s["c"][id]["freedom"]) >= FREE
+
+
+## Whether a national vote decides who governs here. It need not be a free one. None is held while another army attacks.
+func votes(id: String) -> bool:
+	return not (data[id].get("election", {}) as Dictionary).is_empty() and not invaded(id)
 
 
 func decisions_left() -> int:
@@ -233,6 +239,10 @@ func why_not(p: Dictionary) -> String:
 			return "Already decided this month."
 	if decisions_left() <= 0:
 		return "You have used all three decisions this month."
+	if String(p["kind"]) in ["policy", "lever"]:
+		var plan: Array = content["policies"][p["id"]]["effects"] if p["kind"] == "policy" else SimLevers.effects(self, p["id"], int(p["by"]))
+		if SimEconomy.unaffordable(self, s["player"], plan):
+			return "Lenders would not finance this. Find money first."
 	match String(p["kind"]):
 		"event":
 			if desk_item(p["id"]).is_empty():
@@ -440,7 +450,7 @@ func value(what: String, id: String) -> float:
 
 func months_to_election(id: String) -> int:
 	var e: Dictionary = data[id].get("election", {})
-	if e.is_empty() or not is_democracy(id) or invaded(id):
+	if not votes(id):
 		return 999
 	var at := (int(e["year"]) - 2026) * 12 + int(e["month"]) - 1
 	while at < int(s["month"]):

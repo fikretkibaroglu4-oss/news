@@ -138,8 +138,11 @@ def factbook():
             d = json.loads(f.read_text()); g = d.get("Government", {}); x = g.get("Executive branch", {})
             tld = re.search(r"(?<![a-z])\.([a-z]{2})\b", d.get("Communications", {}).get("Internet country code", {}).get("text", ""))
             if not tld or not x: continue
-            clean = lambda k: re.sub(r"<[^>]+>", " ", html.unescape(x.get(k, {}).get("text", ""))).strip()
-            out[{"uk": "GB"}.get(tld[1], tld[1].upper())] = {"state": clean("chief of state"), "government": clean("head of government"), "how": clean("election/appointment process"), "last": clean("most recent election date"), "next": clean("expected date of next election")}
+            tidy = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(t or ""))).strip()
+            clean = lambda k: tidy(x.get(k, {}).get("text", ""))
+            arms = d.get("Military and Security", {}).get("Military expenditures", {})
+            out[{"uk": "GB"}.get(tld[1], tld[1].upper())] = {"state": clean("chief of state"), "government": clean("head of government"), "how": clean("election/appointment process"), "last": clean("most recent election date"), "next": clean("expected date of next election"),
+                "system": tidy(g.get("Government type", {}).get("text")), "money": tidy(d.get("Economy", {}).get("Exchange rates", {}).get("Currency", {}).get("text")), "arms": {k: tidy(v["text"]) for k, v in (arms | ({"range": {"text": arms["text"]}} if "text" in arms else {})).items() if isinstance(v, dict) and k != "note"}}
     return save("factbook", u, {"edition": day, "countries": out})
 def protocol():
     """UN Protocol list of heads of state and government, as text."""

@@ -22,7 +22,7 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 		return text
 	var pid: String = sim.s["player"]
 	var c: Dictionary = sim.s["c"][pid]
-	var put := {"country": sim.country_name(pid), "capital": String(sim.data[pid]["capital"]), "forces": "army" if float(c["milex"]) > 0.05 else "police"}
+	var put := {"country": sim.country_name(pid), "capital": capital(sim, pid), "forces": "army" if float(c["milex"]) > 0.05 else "police"}
 	if "{election}" in text:
 		put["election"] = sim.date_text(sim.months_to_election(pid))
 	for m: String in ["inflation", "growth", "unemployment"]:
@@ -39,7 +39,10 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	if vars.has("other"):
 		var o: String = vars["other"]
 		put["other"] = sim.country_name(o)
-		put["other_capital"] = String(sim.data[o]["capital"])
+		put["other_capital"] = capital(sim, o)
+		var near: bool = o in sim.data[pid]["neighbors"]
+		put["clash"] = ("at the border with " if near else "at sea with ") + sim.country_name(o)
+		put["outpost"] = "border post" if near else "patrol ship"
 		put["relation"] = sim.relation_word(sim.rel(pid, o)).to_lower()
 		for w: Dictionary in sim.s["wars"]:
 			if Sim.key(w["a"], w["b"]) == Sim.key(pid, o):
@@ -49,6 +52,12 @@ static func fill(sim: Sim, text: String, vars: Dictionary) -> String:
 	if vars.has("foe"):
 		put["foe"] = sim.country_name(vars["foe"])
 	return tidy(text.format(put))
+
+
+## Where no capital is agreed on, the country's name stands in for it in the data, and the word itself in a sentence.
+static func capital(sim: Sim, id: String) -> String:
+	var t := String(sim.data[id]["capital"])
+	return t if t != String(sim.data[id]["name"]) or sim.data[id].get("facts", {}).get("capital", {}).get("v") != null else "the capital"
 
 
 static func percent(v: float) -> String:

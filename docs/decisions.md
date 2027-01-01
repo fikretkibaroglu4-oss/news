@@ -50,3 +50,7 @@ One line each, newest last. "Why" in brackets.
 46. Leaders and presidential election months are checked against a third source, the CIA World Factbook. Eight heads of government that the lists got wrong or left out were read from news reports and are marked "estimated".
 47. A government falls only after more than two months below the breaking point, with a warning first. Growth from reforms is capped lower than before, because stacking them gave India 9.7 percent a year.
 48. The Pacific Islands Forum no longer counts as a shared organisation.
+49. Countries with regular but unfree elections vote too; the field tilts toward the government by 0.55 points of approval for each point of freedom below 42 [design value]. One-party states, absolute monarchies and kingdoms whose ruler picks the government do not.
+50. Lenders finance deficits up to about 7 percent of GDP in poor countries and 11 percent in rich ones, or 3.5 points beyond the starting deficit if that is larger [design values].
+51. The World Factbook fills gaps in defence spending and names the system of government and the currency. The central bank only appears where a country has its own money.
+52. A scrolled page keeps its title in a bar at the top, with Back and Close, as Apple's apps do.

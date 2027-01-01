@@ -19,7 +19,7 @@ const LIGHT := {
 	"surface": Color("ffffff"), "glass": Color(0.99, 0.99, 0.995, 0.82), "sheet": Color(0.972, 0.974, 0.974, 0.95), "opaque": Color("f5f5f7"), "edge": Color(0.1, 0.12, 0.2, 0.16), "shadow": Color(0.0, 0.0, 0.0, 0.13),
 	"fill": Color(0.1, 0.12, 0.2, 0.065), "fill_hover": Color(0.1, 0.12, 0.2, 0.105), "fill_press": Color(0.1, 0.12, 0.2, 0.16), "separator": Color(0.1, 0.12, 0.2, 0.13),
 	"good": Color("0a6b66"), "bad": Color("9a4a00"), "dim": Color(0.08, 0.1, 0.16, 0.28),
-	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "sea_text": Color("0f4f86"), "map_halo": Color(1, 1, 1, 0.8),
+	"sea": Color("3f9ae0"), "shallow": Color("84c8f4"), "land": Color("f3f0e5"), "border": Color("6f6b78", 0.8), "coast": Color("3d86b8", 0.55), "map_text": Color("26282c"), "sea_text": Color("06294a"), "map_halo": Color(1, 1, 1, 0.8),
 	"haze": Color("ffffff", 0.5),
 	"low": Color("a8700a"), "mid": Color("f5f2ea"), "high": Color("2f6cc4"),
 }

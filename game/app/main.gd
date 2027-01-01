@@ -31,6 +31,8 @@ var _insp_scroll: ScrollContainer
 var _insp_body: MarginContainer
 var _close: Button
 var _back: Button
+var _bar: Panel           ## the page's title, once it has scrolled out of sight
+var _bar_title: Label
 var _tools: Glass
 var _left: Txt
 var _dots := Rows.Dots.new()
@@ -123,6 +125,14 @@ func _build() -> void:
 	_inspector.add_child(holder)
 	_back = _circle("chevron-left", "Back", "back")
 	_close = _circle("x", "Close", "inspector")
+	_bar = Panel.new()
+	_bar.mouse_filter = MOUSE_FILTER_STOP
+	_bar_title = UI.text("", "Headline", "label", false)
+	_bar_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bar_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_bar.add_child(_bar_title)
+	holder.add_child(_bar)
+	_insp_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _place_bar())
 	holder.add_child(_back)
 	holder.add_child(_close)
 	add_child(_inspector)
@@ -248,6 +258,7 @@ func _layout() -> void:
 	_close.position = Vector2(PANEL_W - 48.0, 18.0)
 	_back.visible = not back.is_empty() or (start and view_id != "")
 	_back.position = Vector2(18, 18)
+	_place_bar()
 	var edge := lerpf(PAD + rail, left + PANEL_W, clampf(_slide["insp"].target.x, 0.0, 1.0))
 	_tools.visible = not start
 	_tools.reset_size()
@@ -263,6 +274,17 @@ func _layout() -> void:
 	map.insets = Rect2(edge, 0.0, 0.0, 0.0)
 	map.covers.assign([_rail, _inspector, _tools, _modes_box, _zoom_box, _legend].filter(func(p: Control) -> bool: return p.visible).map(func(p: Control) -> Rect2: return p.get_rect().grow(4)))
 	map.set_process(true)
+
+
+## Content scrolls under a bar with the title and the buttons, never under the buttons alone.
+func _place_bar() -> void:
+	var y := float(_insp_scroll.scroll_vertical)
+	_bar.visible = y > 2.0
+	_bar.size = Vector2(PANEL_W, 60.0)
+	_bar_title.position = Vector2(56.0, 18.0)
+	_bar_title.size = Vector2(PANEL_W - 112.0, 30.0)
+	_bar.self_modulate.a = clampf(y / 24.0, 0.0, 1.0)
+	_bar_title.modulate.a = clampf((y - float(_insp_body.get_theme_constant("margin_top")) - 8.0) / 20.0, 0.0, 1.0)
 
 
 ## The map answers what is being read: relations beside Diplomacy, growth beside Economy. A mode the person picks wins.
@@ -363,6 +385,14 @@ func refresh() -> void:
 		_insp_body.remove_child(k)
 		k.queue_free()
 	_insp_body.add_child(c)
+	var heads := c.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.theme_type_variation in [&"LargeTitle", &"Title1", &"Title2"])
+	_bar_title.text = (heads[0] as Label).text if not heads.is_empty() else ""
+	var top := UI.box(UI.c("opaque"), 0, 0, 0)
+	top.corner_radius_top_left = 20
+	top.corner_radius_top_right = 20
+	top.border_width_bottom = 1
+	top.border_color = UI.c("separator")
+	_bar.add_theme_stylebox_override("panel", top)
 	get_window().title = "Statecraft" if view == "start" else "%s, %s" % [names[sim.s["player"]], sim.date_text()]
 	_layout()
 
@@ -370,6 +400,7 @@ func refresh() -> void:
 func open_country(id: String) -> void:
 	if REGIONS.has(id):
 		map.select(id)
+		map.focus_country(id)
 		if view == "start":
 			view_id = id
 			refresh()

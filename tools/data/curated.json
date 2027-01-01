@@ -184,6 +184,64 @@
    "since": "2025-05-05",
    "source": "Jurist, November 2024: the constitution abolished the post of prime minister",
    "url": "https://www.jurist.org/news/2024/11/gabon-referendum-approves-new-constitution-restoring-civilian-government/"
+  },
+  {
+   "c": "SMR",
+   "office": "head_of_state",
+   "v": "Matteo Rossi and Lorenzo Bugli",
+   "since": "2025-10-01",
+   "source": "World Factbook, 2026 edition",
+   "url": "https://github.com/factbook/factbook.json"
+  },
+  {
+   "c": "BRN",
+   "office": "head_of_state",
+   "v": "Hassanal Bolkiah",
+   "since": "1967-10-05",
+   "source": "World Factbook, 2026 edition",
+   "url": "https://github.com/factbook/factbook.json"
+  },
+  {
+   "c": "SYR",
+   "office": "head_of_government",
+   "v": "No separate office",
+   "since": "2025-03-13",
+   "source": "European Union Agency for Asylum, Syria country focus 2025",
+   "url": "https://euaa.europa.eu/coi/syria/2025/country-focus/1-state-structure-and-governance/11-separation-powers-and-government-formation"
+  }
+ ],
+ "votes": [
+  {
+   "c": "NPL",
+   "year": 2026,
+   "month": 3,
+   "term": 5,
+   "note": "Set on 12 September 2025 when the House was dissolved",
+   "url": "https://www.ifes.org/tools-resources/election-snapshots/elections-nepal-2026-general-elections"
+  },
+  {
+   "c": "BGD",
+   "year": 2026,
+   "month": 2,
+   "term": 5,
+   "note": "Schedule announced on 11 December 2025",
+   "url": "https://thewire.in/south-asia/bangladesh-announces-february-12-2026-as-date-of-next-general-elections"
+  },
+  {
+   "c": "THA",
+   "year": 2026,
+   "month": 2,
+   "term": 4,
+   "note": "Approved by the Election Commission on 15 December 2025",
+   "url": "https://thailand.prd.go.th/en/content/category/detail/id/48/iid/457218"
+  },
+  {
+   "c": "XKX",
+   "year": 2029,
+   "month": 12,
+   "term": 4,
+   "note": "Last vote held on 28 December 2025, four-year term",
+   "url": "https://www.osw.waw.pl/en/publikacje/analyses/2025-12-30/snap-elections-kosovo-kurti-regains-support"
   }
  ]
 }

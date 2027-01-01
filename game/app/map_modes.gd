@@ -8,7 +8,7 @@ const NAMES := ["Map", "Relations", "Growth", "Stability"]
 static func _value(app: Main, id: String) -> float:
 	match app.shown_mode():
 		1: return app.sim.rel(app.sim.s["player"], id) / 70.0
-		2: return (float(app.sim.s["c"][id]["growth"]) - 2.0) / 5.0
+		2: return float(app.sim.s["c"][id]["growth"]) / 6.0
 	return (float(app.sim.s["c"][id]["stability"]) - 50.0) / 45.0
 
 

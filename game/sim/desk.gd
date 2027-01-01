@@ -110,6 +110,8 @@ static func test(sim: Sim, c: Array, id: String) -> bool:
 		"no_flag": return not sim.s["flags"].has(c[1])
 		"democracy": return sim.is_democracy(id) == bool(c[1])
 		"parliamentary": return (sim.data[id].get("election", {}).get("office", "") == "parliament") == bool(c[1])
+		"own_money": return bool(sim.data[id].get("own_money", true)) == bool(c[1])
+		"is_not": return not id in c[1]
 		"coastal": return bool(sim.data[id]["coastal"]) == bool(c[1])
 		"is": return id in c[1]
 		"bloc": return c[1] in sim.data[id]["blocs"]
@@ -130,6 +132,11 @@ static func pair_test(sim: Sim, c: Array, other: String) -> bool:
 		"at_war": return not sim.at_war(other).is_empty()
 		"needs_aid": return sim.value("income", other) < 12000.0 or sim.s["flags"].has("disaster:" + other) or sim.invaded(other)
 		"other_flag": return sim.s["flags"].has(String(c[1]) + ":" + other)
+		"is_not": return not (other in c[1])
+		"great_power": return float(sim.s["c"][other]["gdp"]) > 1000.0 and bool(sim.data[other].get("nuclear", false))
+		"would_ask": return other in sim.data[pid]["neighbors"] or (sim.value("income", other) < 15000.0 and float(sim.me()["gdp"]) > float(sim.s["c"][other]["gdp"]) * 0.2)
+		"can_reach":   # a neighbour, or a country the armed forces could really threaten from afar
+			return other in sim.data[pid]["neighbors"] or (float(sim.me()["gdp"]) * float(sim.me()["milex"]) > 1000.0 and sim.military(pid) > sim.military(other) * 0.3)
 	push_error("Unknown pair test %s" % c)
 	return false
 
@@ -156,6 +163,8 @@ static func cast_for(sim: Sim, ev: Dictionary, rels: Dictionary) -> Dictionary:
 			continue
 		if ev["cast"] != "enemy" and id in sim.at_war(pid):
 			continue   # countries at war with each other do not trade, ask favours or quarrel over fish
+		if not (ev.get("pair", []) as Array).all(func(c: Array) -> bool: return pair_test(sim, c, id)):
+			continue
 		var near: bool = id in sim.data[pid]["neighbors"]
 		var size := sqrt(float(sim.s["c"][id]["gdp"]))
 		var w := 0.0

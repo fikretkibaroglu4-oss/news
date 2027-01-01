@@ -46,7 +46,10 @@ static func foreign_moves(sim: Sim) -> void:
 		if id == pid:
 			continue
 		var c: Dictionary = sim.s["c"][id]
-		if float(c["stability"]) < 22.0 and sim.rng.randf() < (22.0 - float(c["stability"])) * 0.0016:
+		# Rare, as in life: a handful a year across the world, never twice in a few years, and only where there is an army to do it.
+		if float(c["stability"]) < 20.0 and float(c["milex"]) > 0.05 and not "milex" in sim.data[id].get("assumed", []) and not sim.invaded(id) \
+				and not sim.s["flags"].has("coup:" + id) and sim.rng.randf() < (20.0 - float(c["stability"])) * 0.0007:
+			sim.s["flags"]["coup:" + id] = int(sim.s["month"]) + 60
 			SimEffects.apply(sim, [{"m": "stability", "now": -6.0}, {"m": "growth", "shift": -4.0, "for": 9}, {"m": "freedom", "shift": -8.0, "for": 36}], id, {}, "Coup")
 			c["approval"] = 45.0
 			report_news(sim, "The army seizes power in %s." % sim.country_name(id), "Stability had been collapsing for months", [id], 5)
