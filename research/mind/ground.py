@@ -128,6 +128,7 @@ def spans(t):
     return [(f(v), f(mo) if mo else None, " ".join(W[max(0, a - 4):a]) + " [" + " ".join(W[a:b]) + "] " + " ".join(W[b:b + 5])) for v, mo, a, b in R]
 ROLE = {"amount": "the size of the change: how much or how many, more or less", "age": "an age of people", "until": "how long it goes on, until it ends", "from": "how long from now until it starts", "inspectors": "how many people check or enforce it", "income_below": "an income: it is for people who have less than that", "income_above": "an income: it is for people who have more than that", "only_if": "a level of debt, prices or unemployment in the country, as a condition", "x": "something else"}
 FIG = {"output": "output", "debt": "government debt", "balance": "the budget balance", "unemployment": "unemployment", "poverty": "poverty", "inflation": "inflation or prices", "population": "population"}
+SIZE = {"give": "how much money each of them gets", "tax": "by how much the tax or price changes", "meals": "how many meals"}
 KIND2 = KIND[:-1] + [("nothing by itself: it only says when, how long, under which condition, for whom or who checks it", "part"), KIND[-1]]
 def roles(m, t):
     G = "You check what a decision says. Go only by its words."; ask1 = lambda q, o, turns=None: (lambda p: max(range(len(o)), key=lambda i: p[i]))(m.pick(G, q, o, turns)); best = lambda q, D, turns=None: list(D)[ask1(q, list(D.values()), turns)]
@@ -146,10 +147,16 @@ def roles(m, t):
         whole = t if one else c; N = S0 if one else spans(c); a = A["acts"][k["act"]]; P = act(k["act"], a)["properties"]; can = set(P) | (set(P["who"]["properties"]) if "who" in P else set()); l = dict(k); w = {}; r = {}
         for v, mo, sn in N:
             o = {x: y for x, y in ROLE.items() if x in can or x == "x"}
+            if "amount" in o: o["amount"] = SIZE.get(k.get("service") or k["act"], o["amount"])
             if mo is None: o.pop("until", 0); o.pop("from", 0)
             else: o = {x: y for x, y in o.items() if x in ("until", "from", "x", "amount")}
             x = best(f"Decision: {whole}\nWhat does the number in brackets stand for: \"{sn.strip()}\"?", o, min(4, len(o))); r.setdefault(x, []).append((v, mo, sn)); log[-1].append([sn, x])
         if "amount" in P and not r.get("amount") and len(r.get("x", [])) == 1: r["amount"] = r.pop("x")    # the law needs a size and one number is left
+        if "amount" in P and not r.get("amount") and len(N) > 1:    # a law of this kind needs a size: ask for it directly
+            i2 = ask1(f"Decision: {whole}\nWhich part says {SIZE.get(k.get('service') or k['act'], 'how much or how many more or less')}?", [x[2].strip() for x in N] + ["none of these"], min(4, len(N) + 1))
+            if i2 < len(N):
+                for x in r: r[x] = [y for y in r[x] if y != N[i2]]
+                r["amount"] = [N[i2]]
         if "amount" in P:
             v = r.get("amount", [[None]])[0][0]; us = P["unit"]["enum"]
             if v is None and k.get("service") == "meals": v = 1

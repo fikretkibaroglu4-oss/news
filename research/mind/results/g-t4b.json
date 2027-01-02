@@ -1067,12 +1067,12 @@ true,
 }
 ],
 true,
-35.5,
+38.2,
 [
 [
 "Everyone over 65 gets 40 dollars a month more.",
 "money paid to people",
-0.96,
+1.0,
 [
 "Everyone over [65] gets 40 dollars a month",
 "age"
@@ -1095,7 +1095,7 @@ true,
 }
 ],
 true,
-28.4,
+28.0,
 [
 [
 "Hire enough nurses and doctors for five thousand more patients.",
@@ -1116,11 +1116,11 @@ true,
 "on": "tobacco",
 "amount": 20,
 "unit": "percent of price",
-"until": 6
+"from": 6
 }
 ],
-false,
-38.0,
+true,
+42.3,
 [
 [
 "Smoking costs 20% more from January.",
@@ -1137,7 +1137,7 @@ false,
 ],
 [
 "from january , thats [6] months from now",
-"until"
+"from"
 ]
 ]
 ]
@@ -1147,16 +1147,16 @@ false,
 [
 {
 "act": "not possible here",
-"missing": "Rename the currency after my dog."
+"missing": "The currency will be renamed after my dog."
 }
 ],
 true,
-12.3,
+14.7,
 [
 [
 "The currency will be renamed after my dog.",
-"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
-0.97
+"something else, none of these",
+0.99
 ]
 ]
 ],
@@ -1165,23 +1165,16 @@ true,
 [
 {
 "act": "give",
-"amount": 80,
-"unit": "dollars a month",
-"who": {
-"age": [
-20,
-26
-]
-}
+"missing": "amount"
 }
 ],
-true,
-43.8,
+false,
+42.8,
 [
 [
 "Students aged 20 to 26 get 80 dollars a month.",
 "money paid to people",
-0.96,
+1.0,
 [
 "Students aged [20] to 26 get 80 dollars",
 "age"
@@ -1192,7 +1185,7 @@ true,
 ],
 [
 "20 to 26 get [80] dollars a month",
-"amount"
+"age"
 ]
 ]
 ]
@@ -1209,7 +1202,7 @@ true,
 }
 ],
 false,
-34.6,
+38.7,
 [
 [
 "Town hospitals lose five percent for three years.",
@@ -1244,7 +1237,7 @@ false,
 }
 ],
 true,
-35.4,
+38.7,
 [
 [
 "If inflation exceeds 12 percent, sales tax decreases by one point.",
@@ -1267,11 +1260,12 @@ true,
 {
 "act": "provide",
 "service": "safety",
-"missing": "amount"
+"amount": 3000,
+"unit": "places"
 }
 ],
-false,
-20.5,
+true,
+32.0,
 [
 [
 "More police stations will be built at 3000 places.",
@@ -1279,7 +1273,7 @@ false,
 1.0,
 [
 "More police : [3000] places .",
-"x"
+"amount"
 ]
 ]
 ]
@@ -1288,19 +1282,24 @@ false,
 "No child may work, 200 inspectors look after it. And imports get 2 points cheaper",
 [
 {
+"act": "forbid",
+"what": "child work",
+"inspectors": 200
+},
+{
 "act": "tax",
 "on": "imports",
 "amount": -2,
 "unit": "points"
 }
 ],
-false,
-43.7,
+true,
+43.8,
 [
 [
 "No child may work.",
-"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
-0.78
+"a ban on child work",
+0.91
 ],
 [
 "Two hundred inspectors look after it.",
@@ -1312,11 +1311,11 @@ false,
 "the duty on goods from abroad",
 1.0,
 [
-"child may work , [200] inspectors look after it .",
-"x"
+"child may work . [Two hundred] inspectors look after it .",
+"inspectors"
 ],
 [
-". And imports get [2] points cheaper",
+"Imports get [two] points cheaper .",
 "amount"
 ]
 ]
@@ -1327,16 +1326,16 @@ false,
 [
 {
 "act": "not possible here",
-"missing": "Make the mountains taller"
+"missing": "Make the mountains taller."
 }
 ],
 true,
-10.7,
+12.0,
 [
 [
 "Make the mountains taller.",
-"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
-0.85
+"something else, none of these",
+0.96
 ]
 ]
 ]
