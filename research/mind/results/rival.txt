@@ -1,0 +1,6 @@
+refused offers, one argument each: true and to the point turns 91 of 678 into yes | false 0 of 17947 | beside the point 0 of 5399 | said twice helps 0 of 678 | a true argument made it worse 0
+a true argument to the point changes the answer (yes or another counter-offer) in 76 of 243
+after a broken promise the same later-paid offer is worth less in 962 of 962; five kept ones restore 108% (median)
+belief about the player True : deals 80%, rounds 1.39, joint gain per talk mean 44.50, median 2.82
+belief about the player False: deals 69%, rounds 1.64, joint gain per talk mean 68.81, median 2.38
+signed against own interest: 0 of 1043 deals; under pressure 0 of 9000 rounds

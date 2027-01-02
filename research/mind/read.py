@@ -4,6 +4,7 @@ old    the form of the earlier study, its prompt word for word
 new    clauses that keep the order of a natural sentence: who, must/may/..., does what, to whom; empty fields may be left out
 two    first said again in plain full sentences (free text), then the new form
 best   four more readings by chance (temperature 0.8); the model then says which restated version means the same as the message, place averaged out
+fix    new form, then plain checks by rule (a number, a condition word or a whole sentence of the message has no counterpart; both sides of a deal): if one complains, the model sees its own reading and the complaint and writes again, once
 think  new form after reasoning, budget N tokens (think384, think1024 ...)
 Nothing here mentions or derives from a case in final.py."""
 import sys, json, time, re
@@ -69,7 +70,28 @@ def read(m, c, mode):
         if len(T) == 1: r = list(T.values())[0][0]; r["sure"] = 1.0; return r
         p = m.pick("You check the record of what a head of government said. Choose the version that means exactly what was said: same people, same roles, nothing lost, nothing added.", u, list(T))
         b = max(range(len(T)), key=lambda i: p[i]); r = list(T.values())[b][0]; r["sure"] = round(p[b], 2); r["others"] = [x for x in T if x != back(r)]; return r
+    if mode == "fix":
+        r = js(m.chat(sy, u, 350, sh, sc)); w = lint(c, r)
+        if not w: return r
+        q = js(m.chat(sy, u + "\nA first record was: " + json.dumps({k: v for k, v in (r or {}).items()}, ensure_ascii=False) + "\nChecked by hand: " + "; ".join(w) + ".\nWrite the whole record again, right this time.", 350, sh, sc))
+        if q: q["complaint"] = w; q["first"] = back(r)
+        return q or r
     if mode.startswith("think"): return js(m.chat(sy, u, 400, sh, sc, think=int(mode[5:])))
+NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "half": .5, "halve": .5, "double": 2, "triple": 3, "third": 3, "quarter": 4, "twice": 2, "fifth": 5}
+def nums(t): return {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", t) if x.strip(",")} | {float(v) for k, v in NUM.items() if re.search(rf"\b{k}\b", t, re.I)}
+def lint(c, r):
+    """Complaints any engine could make without understanding. Not a judgement of meaning."""
+    if not r: return ["nothing was written"]
+    t, b = c[3], back(r); w = []
+    lost = nums(t) - nums(b + " " + b.replace("-", " "))
+    if lost and not re.search(r"double|triple|halve|half|fifth|third|quarter", t, re.I): w.append("these numbers of the message are missing: " + ", ".join(f"{x:g}" for x in sorted(lost)))
+    for p, k in ((r"\b(unless|except|but not|other than)\b", "except"), (r"\b(only if|as long as|provided|only when)\b", "if")):
+        if re.search(p, t, re.I) and not any(x.get(k) or x.get("if") for x in r.get("clauses", [])): w.append(f"the message has a condition or an exception ('{re.search(p, t, re.I)[0]}'), the record has none")
+    if c[1] != "talks":
+        for x in r.get("clauses", []):
+            if x.get("mode", "").startswith("state") and re.search(r"\bpay|give|fund", x.get("does", "")) and not x.get("to"): w.append("somebody is paid or given something, but it is not said who (field to)")
+            if x.get("who") and x.get("to") and x["who"].lower() == x["to"].lower(): w.append("the same people give and receive")
+    return w
 if __name__ == "__main__":
     model, out, part = sys.argv[1:4]; m = Mind(model); cases = {"dev": dev, "final": final}[part].C
     try: O = json.load(open(out))
