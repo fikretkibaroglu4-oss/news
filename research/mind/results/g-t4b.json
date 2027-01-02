@@ -1,0 +1,172 @@
+{
+"model": "t4b-q8.gguf",
+"dev/one": [
+[
+"Everyone over 65 gets 40 dollars a month more.",
+[
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 65,
+"to": 999
+},
+"place": "country"
+}
+}
+],
+false,
+13.1,
+""
+],
+[
+"Hire enough nurses and doctors for five thousand more patients",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "places"
+}
+],
+true,
+4.8,
+""
+],
+[
+"smokes cost 20% more from january, thats 6 months from now",
+[
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price",
+"from": 12,
+"until": 18
+}
+],
+false,
+6.7,
+""
+],
+[
+"Rename the currency after my dog.",
+[
+{
+"act": "not possible here",
+"missing": "renaming currency"
+}
+],
+true,
+3.1,
+""
+]
+],
+"dev/steps": [
+[
+"Everyone over 65 gets 40 dollars a month more.",
+[
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 65,
+"to": 999
+},
+"place": "country"
+},
+"until": 12
+}
+],
+false,
+27.2,
+{
+"clauses": [
+{
+"who": "everyone over 65",
+"mode": "state_does",
+"does": "get money",
+"to": "themselves",
+"amount": "40 dollars a month",
+"when": "every month"
+}
+]
+}
+],
+[
+"Hire enough nurses and doctors for five thousand more patients",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "places"
+}
+],
+true,
+19.3,
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "hire nurses and doctors",
+"amount": "enough for five thousand more patients"
+}
+]
+}
+],
+[
+"smokes cost 20% more from january, thats 6 months from now",
+[
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price",
+"from": 1,
+"until": 12
+}
+],
+false,
+22.6,
+{
+"clauses": [
+{
+"who": "smokes",
+"mode": "state_does",
+"does": "cost more",
+"amount": "20%",
+"when": "from january",
+"except": "than before"
+}
+]
+}
+],
+[
+"Rename the currency after my dog.",
+[
+{
+"act": "not possible here",
+"missing": "renaming currency"
+}
+],
+true,
+17.6,
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "rename the currency",
+"to": "my dog's name"
+}
+]
+}
+]
+]
+}

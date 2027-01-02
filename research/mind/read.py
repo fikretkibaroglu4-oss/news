@@ -49,7 +49,7 @@ def back(r, talk=False):
         L.append(s)
     return (f"[{r['move']}]" + (f" because {r['reason']}" if r.get("reason") else "") + " " if "move" in r else "") + " | ".join(L)
 def setup(kind): return (TALK_SYS, TALK_SHOTS, TALK) if kind == "talks" else (LAW_SYS, LAW_SHOTS, LAW)
-def user(c): return (c[2] + "\n" if c[2] else "") + ("We say: " if c[1] == "talks" else "The head of government: ") + c[3]
+def user(c): return framed(c)
 def read(m, c, mode):
     sy, sh, sc = setup(c[1]); u = user(c); n0 = len(m.calls)
     if mode == "old":
@@ -100,6 +100,6 @@ if __name__ == "__main__":
         t0 = time.time(); R = {}
         for c in cases:
             n0 = len(m.calls); t = time.time(); r = read(m, c, mode); R[c[0]] = [r, round(time.time() - t, 1), sum(x[2] for x in m.calls[n0:])]
-        O[part + "/" + mode] = R; json.dump(O, open(out, "w"), ensure_ascii=False, indent=0)
+        O[part + "/" + mode + ("+names" if os.environ.get("FRAME") else "")] = R; json.dump(O, open(out, "w"), ensure_ascii=False, indent=0)
         print(model[:24], part, mode, "valid", sum(bool(v[0]) for v in R.values()), "%.0f s" % (time.time() - t0), flush=True)
     m.close()

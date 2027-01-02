@@ -13,8 +13,10 @@ for part in sys.argv[3:]:
             R.append([d, [max(range(4), key=lambda i: p[i]) == f[1] for p, f in zip(x, (a, b))], [[round(v, 2) for v in p] for p in x]])
         print(out["model"][:28], "K pairs", sum(all(r[1]) for r in R), "of", len(R), "| single", sum(sum(r[1]) for r in R), "of", 2 * len(R), flush=True)
     else:
+        only = os.environ.get("ONLY")
         for i, kind, ctx, t, gold, Q in {"dev": dev, "final": final}[part].C:
-            u = (ctx + "\n" if ctx else "") + ("We say: " if kind == "talks" else "The head of government: ") + t
+            if only and kind != only: continue
+            u = framed((i, kind, ctx, t))
             P = [m.pick(SY, u + "\nQuestion: " + q[0], q[1:]) for q in Q]
             R.append([i, kind, [p[0] == max(p) for p in P], [round(p[0], 2) for p in P]])
         by = {}

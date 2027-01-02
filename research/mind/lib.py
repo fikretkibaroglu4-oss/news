@@ -74,3 +74,10 @@ def js(t):
         m = re.search(r"\{.*\}", t, re.S)
         try: return json.loads(m.group(0)) if m else None
         except Exception: return None
+
+def framed(c):
+    """The message with what the engine knows about it: who speaks to whom, so that "you" and "we" have names. Used when FRAME is set; plain otherwise."""
+    if c[1] != "talks": return (c[2] + "\n" if c[2] else "") + "The head of government: " + c[3]
+    if not os.environ.get("FRAME"): return c[2] + "\nWe say: " + c[3]
+    w = re.match(r"Talks with (\w+)", c[2])[1]
+    return re.sub(r"\bthey: ", f"{w}: ", re.sub(r"\bThey said: ", f"{w} said: ", c[2])) + f"\nOur message to {w} (in it, \"you\" and \"your\" mean {w}; \"I\", \"we\" and \"our\" mean us): " + c[3]

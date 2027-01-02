@@ -5,6 +5,13 @@ DEV = [
 ("Hire enough nurses and doctors for five thousand more patients",[{"act":"provide","service":"health","amount":5000,"unit":"places"}]),
 ("smokes cost 20% more from january, thats 6 months from now",[{"act":"tax","on":"tobacco","amount":20,"unit":"percent of price","from":6}]),
 ("Rename the currency after my dog.",[]),
+# added to DEV after the first look at the 4B model (it took "in the country" and "for a year" over from the example); C untouched
+("Students aged 20 to 26 get 80 dollars a month",[{"act":"give","who":{"age":[20,26]},"amount":80,"unit":"dollars a month"}]),
+("Town hospitals lose five percent, for three years",[{"act":"provide","service":"health","who":{"place":"town"},"amount":-5,"unit":"percent","until":36}]),
+("If inflation goes over 12 percent, sales tax down by 1 point",[{"act":"tax","on":"goods","amount":-1,"unit":"points","only_if":[["inflation","above",12]]}]),
+("More police: 3000 places.",[{"act":"provide","service":"safety","amount":3000,"unit":"places"}]),
+("No child may work, 200 inspectors look after it. And imports get 2 points cheaper",[{"act":"forbid","what":"child work","inspectors":200},{"act":"tax","on":"imports","amount":-2,"unit":"points"}]),
+("Make the mountains taller",[]),
 ]
 C = [
 ("Kids in the villages get a hot lunch at school every day.",[{"act":"provide","service":"meals","who":{"pupils":True,"place":"country"},"amount":1,"unit":"meals a day"}]),

@@ -1,0 +1,243 @@
+{
+"model": "t4b-q8.gguf",
+"dev/new": {
+"d01": [
+{
+"clauses": [
+{
+"who": "zoos that keep elephants alone",
+"mode": "must",
+"does": "find them a companion",
+"when": "within a year",
+"except": "give them away to one that can"
+}
+]
+},
+12.2,
+52
+],
+"d02": [
+{
+"clauses": [
+{
+"who": "bus passengers",
+"mode": "state_does",
+"does": "get free bus",
+"when": "over 70s",
+"except": "rush hour"
+}
+]
+},
+5.2,
+45
+],
+"d03": [
+{
+"clauses": [
+{
+"who": "companies",
+"mode": "must",
+"does": "pay wages",
+"to": "a pregnant woman",
+"when": "until the child starts school",
+"except": "none"
+}
+]
+},
+5.6,
+49
+],
+"d04": [
+{
+"clauses": [
+{
+"who": "bars",
+"mode": "state_stops",
+"does": "calculate the price of water",
+"when": "for Leitungswasser",
+"except": "for Eis und Zitrone"
+}
+]
+},
+5.9,
+50
+],
+"d05": [
+{
+"clauses": [
+{
+"who": "the mines",
+"mode": "state_does",
+"does": "pay for the miners' lungs",
+"except": "the health fund"
+}
+]
+},
+4.8,
+39
+],
+"d06": [
+{
+"clauses": [
+{
+"who": "pesticides",
+"mode": "must_not",
+"does": "be sold",
+"if": "its maker has not drunk from the river below the field for a month"
+}
+]
+},
+5.7,
+46
+],
+"d07": [
+{
+"clauses": [
+{
+"who": "cafes",
+"mode": "may",
+"does": "use the pavement",
+"when": "not in front of schools"
+},
+{
+"who": "cafes",
+"mode": "must",
+"does": "pay a fee",
+"to": "the city",
+"amount": "10 dollars a day",
+"when": "for the pavement",
+"if": "they use the pavement",
+"except": "cafes in front of schools"
+}
+]
+},
+11.7,
+103
+],
+"d08": [
+{
+"clauses": [
+{
+"who": "hunters",
+"mode": "may",
+"does": "shoot wolves",
+"when": "in winter",
+"except": "the ones that took sheep"
+}
+]
+},
+6.1,
+43
+],
+"d09": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "give our old rescue helicopters"
+},
+{
+"who": "they",
+"does": "give first pick of climbing guides for our army"
+}
+]
+},
+10.6,
+48
+],
+"d10": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "give 120 buses",
+"when": "for two years"
+},
+{
+"who": "they",
+"does": "accept 120 buses",
+"when": "for two years"
+}
+]
+},
+7.3,
+62
+],
+"d11": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "mend the roads they ruined"
+},
+{
+"who": "they",
+"does": "allow free passage for our trucks"
+},
+{
+"who": "we",
+"does": "mend the roads",
+"when": "every spring"
+}
+]
+},
+7.5,
+66
+],
+"d12": [
+{
+"clauses": [
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "answer a letter",
+"to": "a prisoner",
+"when": "every evening"
+},
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "publish letters",
+"to": "both letters"
+}
+]
+},
+13.8,
+74
+],
+"d13": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_stops",
+"does": "rent a flat",
+"to": "the presidential palace",
+"when": "as a hospital"
+}
+]
+},
+5.1,
+45
+],
+"d14": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "invite",
+"to": "the mothers of the rebels",
+"when": "to the peace talks",
+"except": "the rebels"
+}
+]
+},
+6.7,
+52
+]
+}
+}
