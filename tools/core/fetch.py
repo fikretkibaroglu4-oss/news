@@ -57,6 +57,24 @@ def wb(k, code, src):
     return k, out
 
 
+# Bills of states that were not paid, put off or struck off: World Bank, International Debt Statistics (borrowers of the Bank only)
+IDS = {"late_principal_states": "DT.AXA.OFFT.CD", "late_principal_private": "DT.AXA.PRVT.CD", "late_interest_states": "DT.IXA.OFFT.CD", "late_interest_private": "DT.IXA.PRVT.CD", "put_off": "DT.TXR.DPPG.CD", "struck_off": "DT.DSF.DPPG.CD", "forgiven": "DT.DFR.DPPG.CD"}
+def ids(k, code):
+    f = CACHE / f"ids_{k}.json"
+    if not f.exists():
+        rows = []; page = 1
+        while True:
+            d = json.loads(get(f"https://api.worldbank.org/v2/sources/6/country/all/series/{code}/counterpart-area/WLD/time/all?format=json&per_page=15000&page={page}")); rows += [[{v["concept"]: v["id"] for v in r["variable"]}, r["value"]] for r in d["source"]["data"] if r["value"] is not None]
+            if page >= d["pages"]: break
+            page += 1
+        f.write_text(json.dumps(rows))
+    out = {}
+    for v, x in json.loads(f.read_text()):
+        y = v["Time"].strip("YR")
+        if v["Country"] in ISO and y.isdigit() and int(y) >= FROM: out.setdefault(v["Country"], {})[y] = float(f"{x:.6g}")
+    return k, out
+
+
 def imf(code):
     d = json.loads(kept(f"imf_{code}.json", f"https://www.imf.org/external/datamapper/api/v1/{code}"))["values"][code]
     alias = {"UVK": "XKX", "WBG": "PSE"}
@@ -119,7 +137,7 @@ def numbers():
 def main():
     raw = {}
     with cf.ThreadPoolExecutor(6) as pool:
-        jobs = [pool.submit(wb, k, c, 2) for k, c in WB.items()] + [pool.submit(wb, k, c, s) for k, (c, s) in {**WB_OTHER, **{k: (c, 2) for k, c in WB2.items()}, **WB2_OTHER}.items()] + [pool.submit(imf, c) for c in IMF]
+        jobs = [pool.submit(wb, k, c, 2) for k, c in WB.items()] + [pool.submit(wb, k, c, s) for k, (c, s) in {**WB_OTHER, **{k: (c, 2) for k, c in WB2.items()}, **WB2_OTHER}.items()] + [pool.submit(imf, c) for c in IMF] + [pool.submit(ids, k, c) for k, c in IDS.items()]
         for j in cf.as_completed(jobs):
             k, v = j.result(); raw[k] = v
     numbers()
