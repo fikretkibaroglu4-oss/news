@@ -8,7 +8,7 @@ ap.add_argument("server"); ap.add_argument("model"); ap.add_argument("out"); ap.
 ap.add_argument("--budget", type=int, default=0); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--lora"); ap.add_argument("--spans", action="store_true", help="X: every field must be a run of words of the message or a value of the draft, so nothing can be invented")
 a = ap.parse_args()
 with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
-cmd = [a.server + "/llama-server", "-m", a.model, "--host", "127.0.0.1", "--port", str(port), "-np", "1", "-c", "2048", "-b", "128", "-ub", "128", "--no-repack", "-cram", "0", "-t", str(a.threads), "--jinja", "--no-webui"]
+cmd = [a.server + "/llama-server", "-m", a.model, "--host", "127.0.0.1", "--port", str(port), "-np", "1", "-c", "4096" if "T" in a.parts else "2048", "-b", "128", "-ub", "128", "--no-repack", "-cram", "0", "-t", str(a.threads), "--jinja", "--no-webui"]
 if a.lora: cmd += ["--lora", a.lora]
 if a.budget: cmd += ["--reasoning-budget", str(a.budget)]
 srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=open(a.out + ".log", "w"), env={**os.environ, "LD_LIBRARY_PATH": a.server})
@@ -97,6 +97,21 @@ try:
             side = lambda s: "; ".join(t for w, t in c["table"] if w == s) or "nothing"
             u = f"Talks with {c['with']}. On the table: we: {side('we')}. they: {side('they')}.\nThey said: {c['said'] or 'We are listening.'}\nWe say: {c['t']}"
             r, dt, n = chat(N_SYS, u, 200, N_SHOTS, sch); res["N"].append([c["t"], text(r), round(dt, 2), n])
+    if "T" in a.parts:   # part X again, asked the way models for tools are trained: every act is a tool, no examples, no form to learn
+        acts = {"give": "Money or things go to somebody", "take": "Somebody has to pay a tax, duty, levy or price", "spend": "The state spends money on something", "save": "The state spends less on something", "forbid": "Something becomes forbidden", "allow": "Something becomes allowed",
+                "require": "Somebody gets a duty", "limit": "A limit for a price, number or size", "take_over": "The state takes or buys something", "sell_off": "The state sells or hands over something it owns"}
+        d = {"who": "the people, firms or bodies concerned", "what": "the thing or activity", "amount": "sum, price, rate or number", "paid_by": "where the money comes from", "when": "start, end, duration", "only_if": "a condition", "except": "who or what is left out"}
+        tools = [{"type": "function", "function": {"name": k, "description": v, "parameters": {"type": "object", "properties": {p: {"type": "string", "description": q} for p, q in d.items()}, "required": ["what"]}}} for k, v in acts.items()]; res["X"] = []
+        for c in load("extract")["cases"]:
+            u = ("Draft so far: " + json.dumps([{k: v for k, v in m.items() if v} for m in c["draft"]]) + "\nChange to the draft: " if "draft" in c else "") + c["t"]
+            sy = "You carry out the orders of the head of government with the tools. Use the words of the order and fill in only what it says. Several measures need several calls. For a change to a draft, call the tools for the whole draft as it is after the change. If the message is a question, a mere wish, or impossible, call no tool and say so."
+            t = time.time(); r = post("/v1/chat/completions", {"messages": [{"role": "system", "content": sy}, {"role": "user", "content": u}], "tools": tools, "parallel_tool_calls": True, "temperature": 0, "max_tokens": 420 + a.budget, "chat_template_kwargs": {"enable_thinking": think}})
+            m = r["choices"][0]["message"]; ms = []
+            for x in m.get("tool_calls") or []:
+                try: g = json.loads(x["function"]["arguments"])
+                except Exception: g = {}
+                ms.append({**E0, **{k: str(v) for k, v in g.items()}, "do": x["function"]["name"]})
+            res["X"].append([c["t"], json.dumps({"kind": "order" if ms else c.get("kind", "none").split("|")[0], "measures": ms, "said": "" if ms else text(r["choices"][0])[:200]}), round(time.time() - t, 2), r["usage"]["completion_tokens"]])
     if "V" in a.parts:
         res["V"] = []
         sy = "You write one or two sentences that a person in a political game says. Use only the facts given. Keep numbers exactly as they are. Add no other facts, names, numbers or promises."
