@@ -1,0 +1,25 @@
+# What is asked, and the bars, fixed before any run (2 January 2027)
+
+The earlier test asked whether a model can fill a form. Here each question is separate, so a failure can be placed.
+
+| Part | Set | Isolates | Right means | Chance |
+|---|---|---|---|---|
+| **U** understanding | `tests/final.py`, 48 messages, 3 questions each with 4 answers | does the model know what was meant, with no form to fill. Every answer stands once in each place and the chances are averaged, so a liking for A or for "yes" cannot help or hurt | all 3 questions of a message | 1.6% |
+| **R** reading | same 48 | can the meaning be written down so that the engine can use it, in the old form and in a new one | judged by hand without names, in random order, identical answers once: would the law, offer or act built from it be the one meant? | ~0 |
+| **K** context | `tests/context.py`, 12 pairs | same decision, two countries, different right answer: does the situation count, or only the sentence | both of a pair | 6% |
+
+**Is the test itself fair?** U, R and K count as fair only if a reader who knows nothing of the answers gets ≥ 90% right. That is checked with the strongest models this machine can hold (far too big to ship) and by writing every gold reading in the new form. Questions that two strong models both answer "wrongly" are listed and looked at; they are not removed from the score, but reported.
+
+**Meaning apart from form and from corrections by the engine.** Every R result is reported in three columns: the raw answer of the model; after the engine's own corrections (which ones is listed); and share of answers that were at least valid in form. Only the first is called understanding.
+
+**Controls that must be there.** A reader without any model (rules and word lists); the untouched 0.8B of today; the same architecture at 4B unpacked and at 9B.
+
+**Small numbers.** 48 messages: a difference of under about 9 messages can be chance (two-sided 5%, paired differences judged with the sign test). Said where it applies.
+
+**Use of the sets.** `tests/dev.py` for trying things out. `final.py` and `context.py` only for frozen configurations; each run is listed in the report, also bad ones. After the report they are spent.
+
+**Bars.** For acting without confirmation: 95% right and no silent error above 1%. For a draft that the player reads back and mends: 80% right at first reading. Why 80%: one mend in five messages; below that the player writes to a secretary who mostly mishears. Both are judgements, not facts.
+
+**Play parts** (talks, rivals, consequences) are measured by what happens, not by wording: does changing one true fact change the outcome in the right direction, does a false or irrelevant argument change nothing, does a broken promise matter later. Bars stand beside each experiment in its file, written before its run.
+
+## Changes after this commit
