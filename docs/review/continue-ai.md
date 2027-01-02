@@ -16,6 +16,19 @@ Treat my work as one witness, not as the answer. It was narrow: nearly all of it
 | No training without approval; no outside costs | 500 MB game, 1,000 MB AI, 100 MB reserve |
 | Brutal honesty | Qwen3.5 0.8B as yardstick |
 
+## Permanent development principles
+Set by the owner on 2 January 2027. They hold for every session and every part of the project.
+
+- **Find problems yourself.** Take responsibility for discovering them; do not rely on the owner to question the work.
+- **Before significant implementation:** challenge your assumptions, look into alternatives, and establish what evidence would show that your approach is wrong.
+- **After implementation:** actively try to disprove your own conclusions. Look at edge cases, unintended consequences, hidden assumptions, artificial constraints and interactions with other systems.
+- **Check the tests.** Verify that they measure what they claim. Where appropriate, introduce controlled failures in isolated copies to confirm that the tests detect them.
+- **Independent review** before a substantial milestone is called complete: use a reviewer subagent where available. Give it the original requirements and the implementation without steering it towards your conclusions. It critically investigates correctness, architecture, realism, gameplay and quality of verification.
+- **Settle what it finds.** Investigate and resolve legitimate findings independently, repeat verification after significant corrections, and document honestly whatever stays unresolved.
+- **Implementation, correctness, realism and actual gameplay quality are four different things.** Never assume that one proves the others.
+- **Use your own judgement throughout.** Do not wait for the owner to name obvious next steps or to question questionable decisions.
+- **In proportion.** Apply this according to the significance of the work: no needless bureaucracy, excessive narration or wasted context.
+
 ## Before you begin
 
 ```bash
