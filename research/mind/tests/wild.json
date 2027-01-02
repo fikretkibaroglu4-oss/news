@@ -480,5 +480,22 @@
 "only people who live on less than 5 dollars a day"
 ],
 "person": "a young activist, informal"
+},
+{
+"text": "General, I see you are pushing through a sharp increase of 2 percentage points on corporate profits that will hold for the next four years. You want to tighten that belt for a full four-year stretch to ensure our forces remain well-equipped.",
+"laws": [
+{
+"act": "tax",
+"on": "profit",
+"amount": 2,
+"unit": "points",
+"until": 48
+}
+],
+"facts": [
+"tax on company profits goes up by 2 percentage points",
+"it lasts 4 years"
+],
+"person": "an old general, short orders"
 }
 ]
