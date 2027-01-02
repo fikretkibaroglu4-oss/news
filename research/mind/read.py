@@ -5,6 +5,7 @@ new    clauses that keep the order of a natural sentence: who, must/may/..., doe
 two    first said again in plain full sentences (free text), then the new form
 best   four more readings by chance (temperature 0.8); the model then says which restated version means the same as the message, place averaged out
 fix    new form, then plain checks by rule (a number, a condition word or a whole sentence of the message has no counterpart; both sides of a deal): if one complains, the model sees its own reading and the complaint and writes again, once
+words  no form. The law stays a plain sentence that the player reads; drafts and talks are edited part by part: for each part on the table the engine asks whether it stays, changes or goes, has only the changed part written again, then asks whether something new is given, by us or by them
 think  new form after reasoning, budget N tokens (think384, think1024 ...)
 Nothing here mentions or derives from a case in final.py."""
 import sys, json, time, re
@@ -76,7 +77,31 @@ def read(m, c, mode):
         q = js(m.chat(sy, u + "\nA first record was: " + json.dumps({k: v for k, v in (r or {}).items()}, ensure_ascii=False) + "\nChecked by hand: " + "; ".join(w) + ".\nWrite the whole record again, right this time.", 350, sh, sc))
         if q: q["complaint"] = w; q["first"] = back(r)
         return q or r
+    if mode == "words": return words(m, c, u)
     if mode.startswith("think"): return js(m.chat(sy, u, 400, sh, sc, think=int(mode[5:])))
+def words(m, c, u):
+    G = "You keep the record of a government. Go only by what was said."; ask = lambda q, o: (lambda p: max(range(len(o)), key=lambda i: p[i]))(m.pick(G, u + "\n" + q, o)); w = lambda q, n=70: m.chat(G + " Answer with one short, complete sentence in English, in plain words, nothing else.", u + "\n" + q, n).strip().split("\n")[0]
+    if c[1] == "talks":
+        tb = re.search(r"On the table: (.*?)\. They said:", c[2])[1]; they = re.match(r"Talks with (\w+)", c[2])[1]; out = []
+        mv = ["offer", "accept", "refuse", "reason", "threat", "question", "gift"]; say = ["it offers or changes terms", "it accepts what is on the table", "it refuses", "it gives an argument, the terms stay", "it threatens", "it asks something", "it gives something and wants nothing for it"]; k = mv[ask("What does our letter do?", say)]
+        items = [(s, x.strip()) for s, x in re.findall(r"(we|they): (.*?)(?=\. they:|\. we:|$)", tb) if x.strip() and x.strip() != "nothing"]
+        for s, x in items:
+            name = "our side gives" if s == "we" else f"{they} gives"; z = ask(f"On the table is: {name}: {x}. What becomes of this part after our letter?", ["it stays as it is", "it stays, but amount, time or condition changes", "it is dropped"])
+            if z == 0: out.append({"who": s, "does": x})
+            if z == 1: out.append({"who": s, "does": w(f"On the table was: {name}: {x}. Say this part as it stands after our letter.")})
+        for s, a in (("we", "our side"), ("they", they)):
+            old = " besides what is already on the table" if items else ""
+            if ask(f"Does our letter name something new that {a} shall give or do{old}?", ["yes", "no"]) == 0: out.append({"who": s, "does": w(f"What new thing shall {a} give or do according to our letter? Begin with \"{'We' if s == 'we' else they}\".")})
+        return {"move": k, "clauses": out}
+    parts = [x.strip() for x in re.split(r"\d+\. ", re.sub(r"^Draft: ?", "", c[2])) if x.strip()] if c[2] else []; out = []
+    for x in parts:
+        z = ask(f"Part of the draft: \"{x}\" What becomes of this part after the message?", ["it stays as it is", "it is changed or limited", "it is dropped"])
+        if z == 0: out.append({"does": x})
+        if z == 1: out.append({"does": w(f"Part of the draft: \"{x}\" Write this part anew, as it stands after the message, with everything that still holds.")})
+    if parts:
+        if ask("Does the message add a rule that changes none of the parts of the draft but stands beside them?", ["yes", "no"]) == 0: out.append({"does": w("Write only the new rule.")})
+        return {"clauses": out}
+    return {"clauses": [{"does": x} for x in m.chat(PLAIN + " One or two sentences are enough. Do not write \"the head of government decides\".", u, 160).strip().split("\n") if x.strip()][:4]}
 NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "half": .5, "halve": .5, "double": 2, "triple": 3, "third": 3, "quarter": 4, "twice": 2, "fifth": 5}
 def nums(t): return {float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", t) if x.strip(",")} | {float(v) for k, v in NUM.items() if re.search(rf"\b{k}\b", t, re.I)}
 def lint(c, r):
