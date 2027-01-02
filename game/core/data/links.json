@@ -13,7 +13,7 @@
  "integrity": {"kind": "index", "record": 20, "pace": 5.0, "better": 1, "name": "Honesty of the state", "unit": "index, about -2.5 to 2.5", "trend": -0.00404, "own": 0.01313, "poor": 0.0006, "walk": 0.08142, "keep": 0.0},
  "order": {"kind": "index", "record": 20, "pace": 1.0, "better": 1, "name": "Public order", "unit": "index, about -2.5 to 2.5", "trend": 0.00103, "own": 0.03115, "poor": 0.02098, "walk": 0.1285, "keep": 0.0},
  "invest": {"kind": "log", "record": 20, "pace": 0.75, "better": 0, "name": "Will to invest", "unit": "private investment as a share of output", "trend": 0.00504, "own": 0.12808, "poor": 0.17679, "walk": 0.09343, "keep": 0.0},
- "knowhow": {"kind": "log", "record": 150, "pace": 5.0, "better": 1, "name": "Output from the same people and machines", "unit": "index", "trend": -0.0003, "own": 0.02702, "poor": 0.00583, "walk": 0.04445, "keep": 0.0}
+ "knowhow": {"kind": "log", "record": 150, "pace": 5.0, "better": 1, "name": "Output from the same people and machines", "unit": "index", "trend": 0.0, "own": 0.0, "poor": 0.0, "walk": 0.04445, "keep": 0.0, "by": "know"}
 },
 "links": [
  {"to": "child_deaths", "from": "health", "w": -0.33, "low": -0.5, "high": -0.1, "grade": "A", "source": "Bokhari, Gai and Gottret 2007: -0.25 to -0.42 for public spending, instrumental variables; the authors say it may be too large", "fit": -0.1985},

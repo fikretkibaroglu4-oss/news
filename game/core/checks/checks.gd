@@ -85,7 +85,7 @@ func books() -> void:
 			var all := 0.0
 			for a in S.ACCOUNTS: all += x[S.PURSE + a]
 			_worst(worst, where, "claims", absf(all) / turned[i], l.id); sign_ += signf(all)
-			_worst(worst, where, "debt", absf(x[S.PURSE + CoreAccounts.STATE] + x[S.DEBT] + x[S.DEBT + 1]) / turned[i], l.id)
+			_worst(worst, where, "debt", absf(x[S.PURSE + CoreAccounts.STATE] - x[S.FUND] + x[S.DEBT] + x[S.DEBT + 1]) / turned[i], l.id)
 			var due := debt0[i]      # what was owed, what was spent, what came in: from the lines of the budget alone
 			for k in 22: due += x[S.LEDGER + k] * (-1.0 if k < 7 or k == 19 or k == 20 else 1.0)
 			_worst(worst, where, "ledger", absf(due - x[S.DEBT] - x[S.DEBT + 1]) / turned[i], l.id)

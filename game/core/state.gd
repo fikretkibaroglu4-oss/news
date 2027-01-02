@@ -38,9 +38,20 @@ const GREW := PRICE + 1                     ## growth of output a head: last yea
 const PAID := GREW + 3                      ## share of its bills that the state pays
 const TALKS := PAID + 1                     ## years of talks with lenders still to come; 0 = pays its interest
 const ODD := TALKS + 1                       ## interest beyond or below what world rate, inflation and risk explain; dies down
-const LEDGER := ODD + 1                   ## what went through the budget since the start, by line (Accounts.LINE)
-const NOW := LEDGER + 24                    ## what came out last month, for questions and for the next step (see N_)
-const DRIVE := NOW + 67                     ## drivers of conditions, now
+const FUND := ODD + 1                        ## what the state owns in claims on others, mostly abroad
+const INFLATION := FUND + 1                 ## prices, a year; then the part of it that people expect to last
+const COIN := INFLATION + 2                 ## part of output that the state pays with money made for it
+const CREDIT := COIN + 1                    ## owed to banks by firms and homes, as a part of output; then what it was in the last years
+const BAD := CREDIT + 2                     ## part of it that is not served
+const BANKS := BAD + 1                      ## what belongs to the banks themselves, as a part of what they lent
+const CRUNCH := BANKS + 1                   ## what credit/output grows or shrinks by, a year
+const RESCUE := CRUNCH + 1                  ## what the state still has to put into failed banks; then how often they failed
+const LEARNS := RESCUE + 2                  ## know-how taken over from others since the start; then its speed, a year
+const LEDGER := LEARNS + 2                   ## what went through the budget since the start, by line (Accounts.LINE)
+const LINES := 27
+const NOW := LEDGER + LINES                    ## what came out last month, for questions and for the next step (see N_)
+const NOWS := 69
+const DRIVE := NOW + NOWS                     ## drivers of conditions, now
 const SIZE := DRIVE + DRIVERS
 
 ## Places in NOW.
@@ -75,17 +86,19 @@ const N_TRADE := 63      ## sold abroad minus bought abroad
 const N_BOUGHT := 64     ## abroad
 const N_OFFERED := 65    ## what would be sold abroad if the world bought as at the start
 const N_DEAR := 66       ## part of what homes spend that only pays for taxes and customs which make things dearer than at the start
+const N_RESEARCH := 67   ## people who do research, counted in usual pay
+const N_FISCAL := 68     ## the part of inflation that comes from new money
 
 ## Names, for saves and for questions: [name, first place, how many].
 const TABLE := [["heads", HEADS, AGES * HOMES], ["years", YEARS, AGES], ["learnt", LEARNT, AGES], ["capital", CAPITAL, 2], ["living", LIVING, HOMES], ["purse", PURSE, ACCOUNTS], ["debt", DEBT, 2], ["rate", RATE, 1],
 	["staff", STAFF, SERVED * 4], ["built", BUILT, SERVED], ["office", OFFICE, 1], ["z", Z, CONDS], ["world", WORLD, CONDS], ["fade", FADE, CONDS], ["far", FAR, CONDS], ["poorer", POORER, CONDS], ["push", PUSH, LINKS],
-	["habit", HABIT, 3], ["harm", HARM, 1], ["gap", GAP, 1], ["price", PRICE, 1], ["grew", GREW, 3], ["paid", PAID, 1], ["talks", TALKS, 1], ["odd", ODD, 1], ["ledger", LEDGER, 24], ["now", NOW, 67], ["drive", DRIVE, DRIVERS]]
+	["habit", HABIT, 3], ["harm", HARM, 1], ["gap", GAP, 1], ["price", PRICE, 1], ["grew", GREW, 3], ["paid", PAID, 1], ["talks", TALKS, 1], ["odd", ODD, 1], ["fund", FUND, 1], ["inflation", INFLATION, 2], ["coin", COIN, 1], ["credit", CREDIT, 2], ["bad", BAD, 1], ["banks", BANKS, 1], ["crunch", CRUNCH, 1], ["rescue", RESCUE, 2], ["learns", LEARNS, 2], ["ledger", LEDGER, LINES], ["now", NOW, NOWS], ["drive", DRIVE, DRIVERS]]
 
 # --- p: facts of the start that stay. Filled by name from start.json, the rest worked out once by Core.begin ------------------------
 const P := [["women", 21], ["fertility", 7], ["mortality", 21], ["moves", 21], ["work", 21], ["skill", 10], ["idle", 10], ["owners", 10], ["pay_tax", 10], ["pension", 10], ["benefit", 10], ["remit", 10], ["spend_rate", 10], ["spread", 10],
 	["health", 4], ["schools", 4], ["safety", 4], ["use", 4], ["take", 5], ["give", 8], ["habits", 3], ["z0", 13], ["luck", 13], ["drift", 13], ["bend_births", 1], ["to_town", 1], ["jobless", 1], ["jobless_young", 1], ["wage", 1], ["return", 1], ["private_health", 1],
 	["payout", 1], ["owners_extra", 1], ["growth_past", 1], ["swing", 1], ["inflation", 1], ["rate", 1], ["ppp", 1], ["survey", 1],
-	["base", 67], ["base_drive", 29], ["base_living", 10], ["income0", 10], ["living0", 1], ["bought0", 1], ["interest0", 1], ["talk_years", 1], ["staff_need", 3], ["goods", 3], ["build", 3], ["built0", 3], ["staff0", 3], ["others0", 3], ["goods0", 3], ["own_part", 3], ["capital0", 2], ["profit_rate", 1], ["belief", 1], ["assets", 1], ["risk0", 1], ["output0", 1]]
+	["money", 4], ["banking", 5], ["research", 1], ["pension_law", 1], ["old0", 1], ["base", NOWS], ["base_drive", 29], ["base_living", 10], ["income0", 10], ["living0", 1], ["bought0", 1], ["interest0", 1], ["talk_years", 1], ["staff_need", 3], ["goods", 3], ["build", 3], ["built0", 3], ["staff0", 3], ["others0", 3], ["goods0", 3], ["own_part", 3], ["capital0", 2], ["profit_rate", 1], ["belief", 1], ["assets", 1], ["risk0", 1], ["output0", 1]]
 static var p_size := 0
 static var at := _places()       ## name -> first place in p
 
@@ -130,7 +143,9 @@ class Land extends RefCounted:
 			"balance": return (x[NOW + N_TAKEN] - x[NOW + N_SPENT]) / x[NOW + N_OUTPUT] * 100.0
 			"unemployment": return x[NOW + N_JOBLESS] * 100.0 if known("unemployment") else null
 			"poverty": return CoreAccounts.poor(self, 3.0) * 100.0 if known("poverty") else null
-			"inflation": return p[CoreState.at["inflation"]] * 100.0
+			"inflation": return x[INFLATION] * 100.0
+			"wealth": return x[FUND] / x[NOW + N_OUTPUT] * 100.0 if known("assets") else null
+			"bad_loans": return x[BAD] * 100.0 if known("bad_loans") else null
 			"population": return x[NOW + N_POP]
 		var c := CoreTables.conds.find(what)
 		return null if c < 0 or not known(what) else level(c)
@@ -145,6 +160,10 @@ var luck := true                 ## false: no dice, for comparing causes
 var market := 1.0                ## what the world buys, against what all would sell it at their prices: links the trade of all countries (Core.step)
 var level := 0.0                 ## the price of all countries together, each counted by what it buys abroad: trade goes by who is dearer than the others, not by all being dear
 var lopsided := 1.0              ## what the statistics of the start have sold against bought, a fact of the start
+var front := 0.0                 ## best practice of the world, log against the start: moved by all who do research (Know)
+var front0 := 0.0                ## where it stood at the start, on the scale of know-how
+var effort0 := 0.0               ## how many did research at the start
+var pull: Array = []             ## for each money that others use or follow: [strain, inflation beyond its start, what strain did to it so far, inflation from new money] of those who make it
 var parts := 1                   ## steps a month; 2 is for checking that the story does not hang on the step
 var record: Array = []           ## every command, so that a game can be played again
 
@@ -166,10 +185,10 @@ static func _mix(v: int) -> int:      # splitmix64; the product may overflow, wh
 
 # --- Saves: by name, so that a later version can add and drop ------------------------------------------------------
 
-const FORMAT := 1
+const FORMAT := 2
 
 func pack() -> Dictionary:
-	var d := {"format": FORMAT, "month": month, "year0": year0, "seed": seed, "luck": luck, "parts": parts, "market": market, "level": level, "record": record.duplicate(true), "lands": {}}
+	var d := {"format": FORMAT, "month": month, "year0": year0, "seed": seed, "luck": luck, "parts": parts, "market": market, "level": level, "front": front, "record": record.duplicate(true), "lands": {}}
 	for l in lands:
 		var c := {"laws": l.laws.duplicate(true), "next": l.next}
 		for t: Array in TABLE: c[t[0]] = l.x.slice(t[1], t[1] + t[2])
@@ -182,7 +201,7 @@ func pack() -> Dictionary:
 func unpack(d: Dictionary) -> PackedStringArray:
 	var odd := PackedStringArray()
 	if int(d.get("format", 0)) != FORMAT: odd.append("format"); return odd
-	month = d["month"]; year0 = d["year0"]; seed = d["seed"]; luck = d["luck"]; parts = d["parts"]; market = d["market"]; level = d["level"]; record = (d["record"] as Array).duplicate(true)
+	month = d["month"]; year0 = d["year0"]; seed = d["seed"]; luck = d["luck"]; parts = d["parts"]; market = d["market"]; level = d["level"]; front = d["front"]; record = (d["record"] as Array).duplicate(true)
 	for id: String in d["lands"]:
 		if not index.has(id): odd.append(id); continue
 		var l := lands[index[id]]; var c: Dictionary = d["lands"][id]

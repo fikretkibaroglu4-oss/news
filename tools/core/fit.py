@@ -102,10 +102,10 @@ def main():
         walk = math.sqrt(max(1e-8, s2 * T - noise / T)); kappa = lambda k: -math.log(1 - min(0.95, max(0.0, k))) / T
         out[t] = {"trend": round(float(b[0]), 5), "own": round(kappa(b[1]), 5), "poor": round(kappa(b[2]), 5), "walk": round(walk, 5), "n": len(R), "held_out": [round(float(v), 3) for v in r2], "links": {k: [round(v, 4) for v in w] for k, w in zip(D, W)}}
         for l, w in zip(L, W): l["fit"] = round(w[3], 4)
-        info.update({k: out[t][k] for k in ("trend", "own", "poor", "walk")})
+        info.update({k: out[t][k] for k in (("walk",) if info.get("by") else ("trend", "own", "poor", "walk"))})      # know-how moves by CoreKnow
         o = out[t]; print("%-13s %4d | %5.2f %5.2f | %+.4f; %.3f %.3f; %.3f; %s" % (t, len(R), *r2, o["trend"], o["own"], o["poor"], o["walk"], ", ".join("%s %.2f, %.2f (%.2f) -> %.2f" % (k, *w[:4]) for k, w in o["links"].items())))
     for t, info in spec["conditions"].items():
-        if t in SERIES: info["keep"], gain = keeps(t); out[t]["keep"] = [info["keep"], gain]; print("  %-13s of what was unexplained in 2000-2010 stays %.2f, which explains %.2f of what is unexplained after" % (t, info["keep"], gain))
+        if t in SERIES and not info.get("by"): info["keep"], gain = keeps(t); out[t]["keep"] = [info["keep"], gain]; print("  %-13s of what was unexplained in 2000-2010 stays %.2f, which explains %.2f of what is unexplained after" % (t, info["keep"], gain))
     (HERE / "fitted.json").write_text(json.dumps(out, indent=1) + "\n")
     lines = lambda v: ",\n".join(" " + json.dumps(x) for x in v)
     path.write_text('{\n"note": %s,\n"conditions": {\n%s\n},\n"links": [\n%s\n]\n}\n' % (json.dumps(spec["note"]), ",\n".join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in spec["conditions"].items()), lines(spec["links"])))
@@ -120,7 +120,7 @@ def without(fold, folds, path):
         if t not in SERIES: continue
         L = [l for l in SPEC["links"] if l["to"] == t and l["from"] in SERIES]; R = rows(t, [l["from"] for l in L]); W = weigh(t, L, R, info["pace"] <= 1.5); T = float(np.mean([r[6] for r in R]))
         b, _, _ = solve([(r[0], r[1] - sum(w[3] * d for w, d in zip(W, r[4])), r[2], r[3], [], 0, r[6], r[7], r[8]) for r in R], [], []); kappa = lambda k: -math.log(1 - min(0.95, max(0.0, k))) / T
-        new["conditions"][t] = {"trend": float(b[0]), "own": kappa(b[1]), "poor": kappa(b[2])}
+        new["conditions"][t] = {"trend": 0.0, "own": 0.0, "poor": 0.0} if info.get("by") else {"trend": float(b[0]), "own": kappa(b[1]), "poor": kappa(b[2])}
         for l, w in zip(L, W): new["links"][SPEC["links"].index(l)] = w[3]
     json.dump(new, open(path, "w"))
 

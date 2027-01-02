@@ -15,7 +15,9 @@ const O_MEALS := 28          ## worth of meals for each kind of household
 const O_RUN := 38            ## running costs: offices that pay out, inspectors
 const O_COVER := 39          ## share of pupils with a meal
 const O_OBEY := 40           ## share who stop: smoking, unused, child work
-const O_SIZE := 43
+const O_RESEARCH := 43       ## money for research
+const O_COIN := 44           ## part of output to be paid with new money; below nothing: never, not even when nobody lends
+const O_SIZE := 45
 
 const START_UP := 0.75       ## years until most of those entitled are registered (D: cash programmes take one to two years)
 const OFFICE_COST := 0.06    ## cost of paying out, of what is paid (Grosh and others 2008: 8 to 10 percent where means are checked, less where not)
@@ -136,7 +138,7 @@ static func check(l: CoreState.Land, law: Dictionary) -> Dictionary:
 
 static func _fits(law: Dictionary, unit: String) -> bool:
 	match str(law["act"]):
-		"provide": return unit in {"roads": ["dollars a year", "percent"], "meals": ["meals a day"]}.get(law.get("service"), ["places", "dollars a year", "percent"])
+		"provide": return unit in {"roads": ["dollars a year", "percent"], "research": ["dollars a year", "percent"], "meals": ["meals a day"]}.get(law.get("service"), ["places", "dollars a year", "percent"])
 		"tax": return (unit == "percent of price") == (law.get("on") == "tobacco")
 	return true
 
@@ -214,6 +216,9 @@ static func orders(l: CoreState.Land, month: int, dt: float) -> PackedFloat64Arr
 					elif unit == "dollars a year": places = v * 1e-6 / (each * (1.0 + goods + build))
 					o[O_PLACES + s] += places
 					law["costs"] = places * each * (1.0 + goods + build); law["reached"] = places
+				elif d["service"] == "research":
+					var m := maxf(0.0, v * 1e-6) if unit == "dollars a year" else maxf(0.0, v) * 0.01 * p[at["research"]] * x[n + S.N_OUTPUT]
+					o[O_RESEARCH] += m; law["costs"] = m; law["reached"] = m / pay
 				elif d["service"] == "roads":
 					var m := v * 1e-6 if unit == "dollars a year" else v * 0.01 * p[at["give"] + 3] * p[at["output0"]] * _index(l)
 					o[O_ROADS] += m; law["costs"] = m
@@ -223,6 +228,10 @@ static func orders(l: CoreState.Land, month: int, dt: float) -> PackedFloat64Arr
 					var heads := meant(l, who, month, got); var sum := 0.0; var count := 0.0
 					for h in S.HOMES: var c: float = heads[h] * part * law["cover"] * reach; var m: float = c * v * MEAL * 200e-6 / p[at["ppp"]]; o[O_MEALS + h] += m; got[h] = m; sum += m; count += c
 					law["gave"] = got; o[O_COVER] += count / maxf(1e-9, x[n + S.N_PUPILS]); law["reached"] = count; law["costs"] = sum
+			"print":
+				if v <= 0.0: o[O_COIN] = -1.0
+				elif o[O_COIN] >= 0.0: o[O_COIN] += v * 0.01
+				law["costs"] = 0.0
 			"forbid":
 				var i := 0 if d["what"] == "smoking" else 2; var doers: float = part * (1.0 if d.has("share") else p[at["habits"] + i]) * (x[n + S.N_POP] if i == 0 else 1.0)
 				if i == 2:

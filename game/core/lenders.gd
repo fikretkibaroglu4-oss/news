@@ -14,8 +14,13 @@ const TALK_YEARS := 2.33      ## length of talks, mean of 28 months (Das, Papaio
 const CALM := 0.08            ## speed at which what a state pays beyond or below world rate and risk returns to them: 0.45 of it is still there after ten years (B: effective real rates of 149 states, 2000 to 2020)
 ## Inflation that lenders ask to be paid for: that of the country for what is owed at home; for what is owed abroad, in other people's money, only what that loses.
 static func expected(l: CoreState.Land) -> float:
-	var all := l.x[S.DEBT] + l.x[S.DEBT + 1]; var away := clampf(l.x[S.DEBT + 1] / all, 0.0, 1.0) if all > 1e-9 else 0.0; var own := l.p[CoreState.at["inflation"]]
+	var all := l.x[S.DEBT] + l.x[S.DEBT + 1]; var away := clampf(l.x[S.DEBT + 1] / all, 0.0, 1.0) if all > 1e-9 else 0.0; var own := l.x[S.INFLATION + 1]
+	if not foreign(l): return own
 	return own * (1.0 - away) + minf(own, ABROAD_LOSES) * away
+
+
+## Whether what is owed abroad is owed in the money of others: so for all that borrow from the World Bank and publish it. Richer states owe in the money they use themselves.
+static func foreign(l: CoreState.Land) -> bool: return l.known("debt_abroad")
 
 
 const ABROAD_LOSES := 0.02     ## what the money in which states borrow abroad loses in a year: what its central banks aim at
@@ -42,11 +47,11 @@ static func gain(wide: float) -> float:
 ## The most that lenders would hold, in millions.
 static func limit(l: CoreState.Land) -> float:
 	var x := l.x; var p := l.p; var at := CoreState.at; var n := S.NOW
-	# What lenders expect of growth: three tenths of what was above or below the usual is still there a decade later (Pritchett and Summers 2014). Fewer people are certain, though: who will be missing at work is born, or not, already.
+	# What lenders expect of growth: not the last years (they fade: Pritchett and Summers 2014) but what it is made of, know-how taken over and the machines that follow it, and people. Who will be missing at work is born, or not, already.
 	var swing := p[at["swing"]]; var people := (x[n + S.N_BORN] - x[n + S.N_DIED] + x[n + S.N_MOVED]) / x[n + S.N_POP]
-	var beyond := 0.3 * (x[S.GREW + 1] - WORLD_RATE) + people * (0.3 if people > 0.0 else 1.0)
+	var beyond := x[S.LEARNS + 1] / (1.0 - CoreAccounts.ALPHA) - WORLD_RATE + people * (0.3 if people > 0.0 else 1.0)
 	var g := minf(0.999, gain(swing * sqrt(TERM)) * exp(beyond * TERM))
-	return p[at["belief"]] * TURN_OVER * maxf(0.0, x[n + S.N_TAKEN]) * TERM * g / (1.0 - g) + p[at["assets"]] * x[n + S.N_OUTPUT]      # what the state owns in claims on others, published for 86 states; its returns are in its other income
+	return p[at["belief"]] * TURN_OVER * maxf(0.0, x[n + S.N_TAKEN]) * TERM * g / (1.0 - g) + maxf(0.0, x[S.FUND])
 
 
 ## Chance that the debt outgrows what lenders carry before it falls due, and the extra interest that makes up for it.

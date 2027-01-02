@@ -16,7 +16,7 @@ src = {}; notes = {}
 # ---- figures: published, or a stand-in that says so --------------------------------------------------------------
 def most_alike(c):
     i, o = income[c], old_share[c]; return sorted((d for d in income if d != c), key=lambda d: abs(income[d] - i) + 4 * abs(old_share[d] - o))
-FAULTY = {("ZWE", "schools_gov")}      # 60 percent of GDP is published for 2020, every other year 2 to 9: a unit error at the source
+FAULTY = {("ZWE", "schools_gov"), ("VEN", "research")}      # the second: billions of percent of GDP at the source      # 60 percent of GDP is published for 2020, every other year 2 to 9: a unit error at the source
 def get(c, key, name, scale=1.0, reach=25):
     """Published value up to the start, else the middle of the 15 most alike that have one."""
     v, y = near(name, c, LAST, reach) if (c, name) not in FAULTY else (None, None)
@@ -211,7 +211,8 @@ def country(c):
     p["ppp"] = ppp; p["wage"] = wage; p["output0"] = gdp; p["growth_past"] = growth; p["swing"] = swing(c)
     # --- debts. Who holds them: foreigners hold what the World Bank counts as external public debt; for rich countries about a third (D)
     ext = near("debt_ext_public", c, LAST)[0]; ext = min(0.95, ext / 1e6 / max(1e-9, debt * gdp)) if ext and debt else 0.33; s["debt_abroad"] = [round(ext, 4), LAST, 1] if near("debt_ext_public", c, LAST)[0] else [None, LAST, 0]
-    net = near("imf_GGXWDN_G01_GDP_PT", c, LAST, 5)[0]; s["assets"] = [round(debt * 100 - net, 2) if net is not None else None, LAST, int(net is not None)]; p["assets"] = max(0.0, debt - net / 100) if net is not None else 0.0      # where nobody publishes them, lenders cannot count on them either
+    net = near("imf_GGXWDN_G01_GDP_PT", c, LAST, 5)[0]; s["assets"] = [round(debt * 100 - net, 2) if net is not None else None, LAST, int(net is not None)]; p["assets"] = owned(c, debt, gdp, exp - rev)[0]
+    p["money"] = moneys(c); p["banking"] = banking(c, s, debt, ext); p["pension_law"] = pension_law(c); p["research"] = max(0.0005, get(c, "research", "research", 0.01, 12))
     infl = expected_inflation(c); nominal = owed / debt if debt > 0.02 else 0.05; s["inflation"] = [round(infl * 100, 2), LAST, 1]
     p["inflation"] = infl; p["rate"] = nominal; x["debt"] = [debt * gdp * (1 - ext), debt * gdp * ext]; s["rate"] = [round(nominal * 100, 3), s["interest"][1], s["interest"][2]]
     # --- habits
@@ -252,6 +253,56 @@ def survey(live, per, gdp, ppp, poor, q):
     return math.sqrt(lo * hi)
 
 
+# ---- money, banks, research, what states own ---------------------------------------------------------------------------
+ANCHORS = ["USA", "FRA", "AUS", "ZAF", "IND", "SGP"]      # one country for each money that others use or follow; the core only sees the number of the group
+SINCE = {"HRV": 2023, "BGR": 2026}                       # joined the euro later than the published years show
+SAID = {"AND": ("FRA", 1), "GIN": None}                  # no rate published: Andorra uses the euro by treaty of 2011
+def moneys(c):
+    """Own money, or that of others: read from the yearly rates of eight years. [1 own, group, base money, 1 if it counts for the group]"""
+    s = RAW["dollar"]; ys = [y for y in range(LAST - 9, LAST - 1)]; v = lambda q: [s.get(q, {}).get(str(y)) for y in ys]; a = v(c)
+    if c in ANCHORS: return [0.0 if c == "FRA" and YEAR > 2001 else 1.0, float(ANCHORS.index(c)), BASE_MONEY, 1.0]
+    if YEAR == 2026 and c in SAID and SAID[c] or c in SINCE and YEAR >= SINCE[c]: return [0.0, 1.0, 0.0, 1.0]
+    if None in a or len(a) < 5: return [1.0, -1.0, BASE_MONEY, 0.0]
+    best = None
+    for b in ANCHORS:
+        w = v(b)
+        if None in w: continue
+        r = [math.log(p / q) for p, q in zip(a, w)]; m = sum(r) / len(r); sd = math.sqrt(sum((x - m) ** 2 for x in r) / len(r))
+        if best is None or sd < best[0]: best = (sd, b, max(map(abs, r)))
+    if best[0] < 0.0015 and best[2] < 0.003: return [0.0, float(ANCHORS.index(best[1])), 0.0, 1.0 if best[1] == "FRA" else 0.0]
+    if best[0] < 0.008: return [0.0, float(ANCHORS.index(best[1])), 0.0, 0.0]
+    return [1.0, -1.0, BASE_MONEY, 0.0]
+BASE_MONEY = 0.10      # cash and what banks keep at the central bank, part of output (C: 5 to 15 percent where money is not much hoarded)
+# What states own where the IMF publishes no net debt: percent of output or billions of dollars, with who says so. Estimates of others, not accounts: only used inside.
+OWNS = {"KIR": ("%", 340, "World Bank, MPO April 2025"), "NRU": ("%", 152, "World Bank, MPO April 2025"), "TUV": ("%", 261, "Tuvalu Trust Fund 2021"), "KWT": ("bn", 1000, "estimate, universalassetowners.com 2026"), "QAT": ("bn", 574, "estimate, Global SWF 2026"),
+        "ARE": ("bn", 1110, "estimate, Zawya 2025, ADIA alone"), "BRN": ("bn", 78, "estimate, Caproasia 2025"), "SGP": ("bn", 1088, "estimates, GIC and Temasek, Caproasia 2025")}
+LASTS = {"TLS": (9, "World Bank, MPO April 2025: Petroleum Fund used up within ten years")}
+def owned(c, debt, gdp, lack):
+    """Claims of the state on others, part of output, and whether an accountant published them."""
+    net = near("imf_GGXWDN_G01_GDP_PT", c, LAST, 5)[0]
+    if net is not None: return max(0.0, debt - net / 100), 1
+    if YEAR == 2026 and c in OWNS: k, v, _ = OWNS[c]; return (v / 100 if k == "%" else v * 1000 / gdp), 0
+    if YEAR == 2026 and c in LASTS: return LASTS[c][0] * max(0.0, lack), 0
+    # Else from what flowed: surpluses that did not go into paying back debt, minus deficits that were not borrowed, in dollars, since anybody counted.
+    f = 0.0
+    for y in range(max(1990, LAST - 30), LAST + 1):
+        b, g, d0, d1, g0 = (RAW[k].get(c, {}).get(str(q)) for k, q in (("imf_GGXCNL_NGDP", y), ("gdp", y), ("imf_GGXWDG_NGDP", y - 1), ("imf_GGXWDG_NGDP", y), ("gdp", y - 1)))
+        if b is None or not g: continue
+        new = d1 / 100 * g - d0 / 100 * g0 if None not in (d0, d1, g0) else 0.0; surplus = b / 100 * g
+        f = max(0.0, f + (surplus + min(0.0, new) if surplus > 0 else min(0.0, surplus + max(0.0, new))))
+    return f / 1e6 / gdp, 0
+EU = set("AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE NOR".split())
+def pension_law(c):
+    """How much of ageing reaches pensions under present law. In the EU spending goes from 11.4 percent of output in 2022 to 12.1 in 2045 while the old for each worker rise by half: an eighth of it
+    (2024 Ageing Report); OECD 8.8 to 10.0 in 2050, three tenths (Pensions at a Glance 2025). Others: 0.33 +-0.17, all spending of states against the share of old people 1995 to 2015 (B)."""
+    return 0.15 if c in EU else 0.3
+def banking(c, s, debt, ext):
+    """Credit to firms and homes, part not served, own capital against what was lent, part of state debt at home that banks hold, part not served at the peak of a crisis."""
+    cr = max(0.02, get(c, "credit", "credit", 0.01)); bad = max(0.003, get(c, "bad_loans", "bad_loans", 0.01)); k = max(0.04, get(c, "bank_capital", "bank_capital", 0.01)); st = get(c, "bank_state", "bank_state", 0.01)
+    rich = max(0.0, min(1.0, (income[c] - math.log(8000)) / math.log(4)))      # 11 percent in rich, 30 in other countries (Laeven and Valencia 2018)
+    return [cr, bad, k, min(0.9, st / max(0.01, debt * (1 - ext))), 0.30 - 0.19 * rich]
+
+
 def tidy(v):
     if isinstance(v, float): return float("%.7g" % v)
     if isinstance(v, list): return [tidy(q) for q in v]
@@ -285,9 +336,9 @@ def usual(out):
 if __name__ == "__main__":
     basics(); out = {}
     for c in sorted(base): out[c] = country(c)
-    usual(out)
+    usual(out); know = sorted(v["p"]["z0"][list(CONDS).index("knowhow")] for c, v in out.items() if src[c]["capital"][2]); front = know[int(len(know) * 0.9)] + 0.3      # Know.ABOVE
     to = ROOT / ("game/core/data/start.json" if YEAR == 2026 else "research/core2/start%d.json" % YEAR); to.parent.mkdir(parents=True, exist_ok=True)
-    to.write_text(json.dumps(tidy({"year": YEAR, "countries": {c: {**v, "src": src[c]} for c, v in out.items()}}), separators=(",", ":")))
+    to.write_text(json.dumps(tidy({"year": YEAR, "moneys": ANCHORS, "front": front, "countries": {c: {**v, "src": src[c]} for c, v in out.items()}}), separators=(",", ":")))
     pub = {}; 
     for c in out:
         for k, v in src[c].items(): pub.setdefault(k, [0, 0])[v[2]] += 1

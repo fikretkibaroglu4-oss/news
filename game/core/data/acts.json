@@ -17,10 +17,11 @@
 "acts": {
  "give": {"says": "money to people", "who": true, "arguments": {"amount": {"type": "amount", "units": ["dollars a month", "percent of pay"], "needed": true, "says": "for each person; percent of pay = of what a year's work usually earns"}}},
  "tax": {"says": "a tax raised or lowered", "who": ["income_above", "income_below"], "arguments": {"on": {"type": "one of", "values": ["pay", "profit", "goods", "imports", "tobacco"], "needed": true}, "amount": {"type": "amount", "units": ["points", "percent of price"], "needed": true, "says": "points: of pay, profit, price or value, added to what is taken today; tobacco: percent added to its price"}}},
- "provide": {"says": "services and things", "who": true, "arguments": {"service": {"type": "one of", "values": ["health", "schools", "safety", "roads", "meals"], "needed": true}, "amount": {"type": "amount", "units": ["places", "dollars a year", "percent", "meals a day"], "needed": true, "says": "places: staff with all that goes with one; percent: of what present law spends; negative = cut"}}},
+ "provide": {"says": "services and things", "who": true, "arguments": {"service": {"type": "one of", "values": ["health", "schools", "safety", "roads", "meals", "research"], "needed": true}, "amount": {"type": "amount", "units": ["places", "dollars a year", "percent", "meals a day"], "needed": true, "says": "places: staff with all that goes with one; percent: of what present law spends; negative = cut"}}},
+ "print": {"says": "the state pays bills with money made for it; only where the money is its own", "who": false, "arguments": {"amount": {"type": "amount", "units": ["percent of output"], "needed": true, "says": "a year; 0 = never, not even when nobody lends"}}},
  "forbid": {"says": "something people do", "who": false, "arguments": {"what": {"type": "one of", "values": ["smoking", "child work"], "needed": true}, "inspectors": {"type": "number", "needed": false, "says": "staff who check; none = only those obey who would anyway"}}}
 },
 "kept_unread": ["title", "text", "origin", "version", "note"],
-"better": {"output": 1, "debt": -1, "balance": 1, "unemployment": -1, "poverty": -1, "inflation": -1, "population": 0},
-	"figures": ["output", "debt", "balance", "unemployment", "poverty", "inflation", "population"]
+"better": {"output": 1, "debt": -1, "balance": 1, "unemployment": -1, "poverty": -1, "inflation": -1, "population": 0, "wealth": 1, "bad_loans": -1},
+	"figures": ["output", "debt", "balance", "unemployment", "poverty", "inflation", "population", "wealth", "bad_loans"]
 }

@@ -49,4 +49,4 @@ static func _run(l: CoreState.Land, year: float, dt: float) -> void:
 		x[S.WORLD + c] += trend[c] * exp(-year / record[c]) * maxf(0.0, 1.0 - exp(stops[c] - p[zero + c] - x[S.Z + c])) * dt
 		var a := x[S.FAR + c] * (1.0 - exp(-own[c] * dt)); var b := x[S.POORER + c] * (1.0 - exp(-poorer[c] * dt))
 		x[S.FAR + c] -= a; x[S.POORER + c] -= b; x[S.FADE + c] += a + b + p[drift + c] * exp(-year / STAY) * dt
-		x[S.Z + c] = z[c] + x[S.WORLD + c] + x[S.FADE + c]
+		x[S.Z + c] = z[c] + x[S.WORLD + c] + x[S.FADE + c] + (x[S.LEARNS] if c == 12 else 0.0)

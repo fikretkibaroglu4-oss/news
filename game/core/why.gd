@@ -12,12 +12,13 @@ static func causes(l: CoreState.Land, what: String) -> Array:
 	if what == "debt":
 		var sign_ := 1.0
 		for k in CoreAccounts.LINE.size():
-			sign_ = -1.0 if k < 7 or k in [19, 20] else 1.0
+			sign_ = -1.0 if k < 7 or k in [19, 20, 22, 24] else 1.0
 			if l.x[S.LEDGER + k] != 0.0: out.append({"cause": CoreAccounts.LINE[k], "share": sign_ * l.x[S.LEDGER + k]})
 	elif c >= 0:
 		var names := Array(CoreTables.conds) + CoreConditions.OTHER
 		for k in CoreConditions.to.size():
 			if CoreConditions.to[k] == c: out.append({"cause": names[CoreConditions.from[k]], "share": l.x[S.PUSH + k]})
+		if what == "knowhow": out.append({"cause": "taken over from others", "share": l.x[S.LEARNS]})
 		out.append({"cause": "what happens everywhere", "share": l.x[S.WORLD + c]}); out.append({"cause": "unexplained", "share": l.x[S.FADE + c]})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["share"]) > absf(b["share"]))
 	return out
