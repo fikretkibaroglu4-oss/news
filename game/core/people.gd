@@ -62,10 +62,12 @@ static func step(l: CoreState.Land, t: int, into: float, dt: float) -> void:
 		var r := _age(p, m0, k, f) if k > 1 else p[m0 + 1] * f
 		r *= exp(za * (FOLLOWS[k - 1] * (1.0 - f) + FOLLOWS[k] * f))
 		if k >= 4 and k <= 12: r = maxf(0.0, r + violent)
-		var come := exp(_age(p, mv, k, f) * still * dt); var a := k * S.HOMES
-		for h in S.HOMES:
-			var n := x[a + h]; var d := n * (1.0 - exp(-r * POOR[h >> 1] * dt)); var c := (n - d) * (come - 1.0)
-			died += d; moved += c; x[a + h] = n - d + c
+		var come := exp(_age(p, mv, k, f) * still * dt) - 1.0; var a := k * S.HOMES
+		for s in 5:
+			var goes: float = 1.0 - exp(-r * POOR[s] * dt)
+			for h in range(a + s * 2, a + s * 2 + 2):
+				var n := x[h]; var d := n * goes; var c := (n - d) * come
+				died += d; moved += c; x[h] = n - d + c
 	# From the country to town: the young.
 	var go := 1.0 - exp(-p[at["to_town"]] * dt)
 	if go > 0.0:
