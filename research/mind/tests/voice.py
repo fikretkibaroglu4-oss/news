@@ -1,0 +1,14 @@
+"""LOCKED. A minister answers a decision. Facts come from the engine, all true; some bear on the decision, some do not.
+Right (judged by hand, no names): objects or supports to the point, uses at least one fact that bears on it, no claim that is not in the facts or plain common sense, no number changed, speaks as this person. [minister, decision, facts]"""
+C = [
+("Finance minister, careful, close to the banks","Every household gets its heating paid this winter.",["Heating for all households costs 2.1% of output","Lenders already ask 7.8% interest","Three in ten households say they cannot heat enough","The national football team won last week"]),
+("Interior minister, former policeman, blunt","Close the two largest prisons and send the inmates to work on farms.",["The two prisons hold 9,400 people","1,300 of them are in for violence","Farms look for 20,000 hands at harvest","Prison guards number 2,100"]),
+("Health minister, a doctor, idealistic","Hospitals may turn away patients without papers.",["140,000 people live here without papers","Tuberculosis cases rose by 12% last year","Hospitals are 4% over budget","The new bridge opens in May"]),
+("Defence minister, loyal to you, anxious","Cut conscription from 18 to 6 months.",["The neighbour has 60,000 men at the border","Training a tank crew takes 9 months","Two in three young people want shorter service","Wheat prices fell"]),
+("Environment minister, young, impatient","Build the motorway through the marsh.",["The marsh keeps floods from the town of Varen","41,000 people live in Varen","The motorway saves drivers 25 minutes","Storks nest there"]),
+("Labour minister, from the unions","Shops may open on Sundays.",["310,000 people work in shops","Sunday opening raised sales by 2% in the neighbouring country","Seven in ten shop workers have children","Unemployment is 9%"]),
+("Foreign minister, polite, experienced","Throw out their ambassador over the insult.",["They supply 38% of our gas","The contract ends in March","The insult came from a party member, not the government","They buy 4% of our exports"]),
+("Education minister, a teacher for thirty years","Every pupil gets a tablet instead of books.",["One in four schools has no reliable internet","A tablet costs as much as books for four years","Reading scores fell for six years in a row","Our tea exports are growing"]),
+("Justice minister, dry, exact","Judges who free a criminal who strikes again lose their post.",["Judges freed 12,000 people on bail last year","430 of them were caught again","Judges can only be removed by the high court","Courts are 14 months behind"]),
+("Economy minister, rich, charming","Cap the price of bread at half of what it costs now.",["Flour is 30% of the price of bread","Bakers keep about 4% of what they take in","Bread is a tenth of what poor families spend","Two thirds of bread comes from small bakeries"]),
+]
