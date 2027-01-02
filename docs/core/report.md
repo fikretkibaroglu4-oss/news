@@ -39,7 +39,7 @@ Missing altogether: prices and wages as such, exchange rates, banks, oil and far
 | Country codes in the core | none |
 | What the core does not know | comes back by name; 24 senseless laws and 9 senseless changes do nothing. **Found only by my last probes**: before them, a `NaN` from outside broke a country |
 | Somebody bears every tax | tax of 5 points on pay, goods, imports: people can buy 4 to 5% less after a year. **Also found only at the end**: all tests had passed while customs and taxes on goods left the poverty figure and "who gains" untouched, because both looked at money spent and not at what it buys |
-| Old game | 85 tests, 109,235 checks pass, the same as before; nothing in `game/` outside `game/core/` is changed |
+| Old game | 85 tests, 109,235 checks pass, the same as before; no file in `game/` outside `game/core/` is changed; three missing `.uid` files, which Godot writes itself, were added (`mind`, `memory_player`, `spoken`) |
 
 **The old game's screen test fails now and then on GitHub**, not because of the core: `Out of bounds get index '0'`, in about half of the runs on this branch and on `claude/ai-research`, which changes nothing in `game/`. It passed in all runs on `claude/architecture-review` and in 13 of 13 runs here. Cause not found, line not known (the log shows only the message). Left alone, because the playable game is not to be touched in S1.
 
