@@ -29,6 +29,15 @@ def near(name, c, year, reach=25):
 def logit(p): p = min(99.9, max(0.1, p)) / 100; return math.log(p / (1 - p))
 
 
+CONDS = json.loads((ROOT / "game/core/data/links.json").read_text())["conditions"]
+def to_z(name, v):
+    """A condition on the scale on which causes add up; the core has the same in CoreState.to_z."""
+    d = CONDS[name]; k = d["kind"]
+    if k == "index": return v
+    if k == "log": return math.log(max(0.01, v + d.get("plus", 0)))
+    top = d.get("of", 100.0); q = min(0.999, max(0.001, v / top)); return math.log(q / (1 - q))
+
+
 _k = {}
 def capital(c, year):
     """Machines and buildings in constant dollars by adding up investment since the first year published (perpetual inventory)."""

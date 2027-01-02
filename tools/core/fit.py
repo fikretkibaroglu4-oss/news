@@ -8,7 +8,7 @@ regression moves it hardly at all. Trend and catching up are then estimated with
 Writes "fit" into links.json and everything else into fitted.json."""
 import json, math, sys
 import numpy as np
-from panel import RAW, HERE, ALPHA, at, capital, logit
+from panel import RAW, HERE, ALPHA, at, capital, logit, to_z
 ln = lambda v: None if v is None or v <= 0 else math.log(v)
 lg = lambda v: None if v is None else logit(v)
 def mul(*v): return None if any(x is None for x in v) else math.prod(v)
@@ -22,9 +22,9 @@ def knowhow(c, y):
     return None if not k or not q or not e or not p else math.log(q) - ALPHA * math.log(k) - (1 - ALPHA) * (math.log(e * p) + 0.1 * (s or 0))
 def growth(c, y):    # above zero in an upswing: how this decade's growth compares with the one before: what people are used to
     a, b, d = income(c, y), income(c, y - 3), income(c, y - 10); return None if None in (a, b, d) else (a - b) / 3 - (b - d) / 7
-SERIES = {"child_deaths": lambda c, y: ln(at("child_deaths", c, y)), "adult_deaths": adult, "births": lambda c, y: ln(at("births", c, y)), "water": lambda c, y: lg(at("water", c, y)), "power": lambda c, y: lg(at("power", c, y)),
- "homicides": lambda c, y: ln((at("homicides", c, y) or -1) + 0.2), "road_deaths": lambda c, y: ln(at("road_deaths", c, y)), "integrity": lambda c, y: at("wgi_integrity", c, y), "order": lambda c, y: at("wgi_order", c, y),
- "attendance": lambda c, y: ln(at("school_life", c, y)), "knowhow": knowhow, "invest": lambda c, y: ln(at("invest", c, y)),
+def of(name, series): return lambda c, y: None if (v := at(series, c, y)) is None else to_z(name, v)
+SERIES = {**{k: of(k, v) for k, v in {"child_deaths": "child_deaths", "births": "births", "water": "water", "power": "power", "homicides": "homicides", "road_deaths": "road_deaths", "integrity": "wgi_integrity", "order": "wgi_order", "attendance": "school_life", "invest": "invest"}.items()},
+ "adult_deaths": adult, "knowhow": knowhow,
  "income": income, "living": income, "family_living": income, "health": perhead("health_all"), "schools": perhead("schools_gov"), "schooling": lambda c, y: at("attained", c, y), "jobless_young": lambda c, y: lg(at("youth_unemployment", c, y)),
  "inequality": lambda c, y: lg(at("gini", c, y)), "upswing": growth}
 LONG = [(2000, 2010), (2010, 2019)]; SHORT = [(y, y + 3) for y in range(2001, 2019, 3)]
@@ -87,6 +87,7 @@ def main():
         walk = math.sqrt(max(1e-8, s2 * T - noise / T)); kappa = lambda k: -math.log(1 - min(0.95, max(0.0, k))) / T
         out[t] = {"trend": round(float(b[0]), 5), "own": round(kappa(b[1]), 5), "poor": round(kappa(b[2]), 5), "walk": round(walk, 5), "n": len(R), "held_out": [round(float(v), 3) for v in r2], "links": {k: [round(v, 4) for v in w] for k, w in zip(D, W)}}
         for l, w in zip(L, W): l["fit"] = round(w[3], 4)
+        info.update({k: out[t][k] for k in ("trend", "own", "poor", "walk")})
         o = out[t]; print("%-13s %4d | %5.2f %5.2f | %+.4f; %.3f %.3f; %.3f; %s" % (t, len(R), *r2, o["trend"], o["own"], o["poor"], o["walk"], ", ".join("%s %.2f, %.2f (%.2f) -> %.2f" % (k, *w[:4]) for k, w in o["links"].items())))
     (HERE / "fitted.json").write_text(json.dumps(out, indent=1) + "\n")
     lines = lambda v: ",\n".join(" " + json.dumps(x) for x in v)

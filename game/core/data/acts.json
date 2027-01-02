@@ -1,0 +1,25 @@
+{
+"note": "The closed list of what a law can do in this version, readable without the core. An act, argument, unit, service, habit or filter that is not here comes back by name and is not carried out. New entries may be added; nothing here changes meaning.",
+"version": 1,
+"common": {
+ "from": {"type": "month", "says": "months from now until it starts", "needed": false},
+ "until": {"type": "month", "says": "months from now until it ends", "needed": false},
+ "only_if": {"type": "conditions", "says": "list of {figure, is: above|below, value}; asked every month, all must hold", "needed": false},
+ "share": {"type": "share", "says": "part of the group or thing that is meant, 0 to 1, where the core cannot count it itself", "needed": false}
+},
+"who": {
+ "age": {"type": "range", "says": "[from, to] in years, both included"},
+ "place": {"type": "one of", "values": ["town", "country"]},
+ "income_below": {"type": "amount", "units": ["dollars a day", "percent of usual"], "says": "what a person lives on, before this law"},
+ "income_above": {"type": "amount", "units": ["dollars a day", "percent of usual"], "says": "the same, from above"},
+ "pupils": {"type": "yes", "says": "only those who go to school"}
+},
+"acts": {
+ "give": {"says": "money to people", "who": true, "arguments": {"amount": {"type": "amount", "units": ["dollars a month", "percent of pay"], "needed": true, "says": "for each person; percent of pay = of what a year's work usually earns"}}},
+ "tax": {"says": "a tax raised or lowered", "who": ["income_above", "income_below"], "arguments": {"on": {"type": "one of", "values": ["pay", "profit", "goods", "imports", "tobacco"], "needed": true}, "amount": {"type": "amount", "units": ["points", "percent of price"], "needed": true, "says": "points: of pay, profit, price or value, added to what is taken today; tobacco: percent added to its price"}}},
+ "provide": {"says": "services and things", "who": true, "arguments": {"service": {"type": "one of", "values": ["health", "schools", "safety", "roads", "meals"], "needed": true}, "amount": {"type": "amount", "units": ["places", "dollars a year", "percent", "meals a day"], "needed": true, "says": "places: staff with all that goes with one; percent: of what present law spends; negative = cut"}}},
+ "forbid": {"says": "something people do", "who": false, "arguments": {"what": {"type": "one of", "values": ["smoking", "child work"], "needed": true}, "inspectors": {"type": "number", "needed": false, "says": "staff who check; none = only those obey who would anyway"}}}
+},
+"kept_unread": ["title", "text", "origin", "version", "note"],
+"figures": ["output", "debt", "balance", "unemployment", "poverty", "inflation", "population"]
+}

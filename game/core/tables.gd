@@ -1,0 +1,31 @@
+class_name CoreTables
+extends RefCounted
+## What is read once and never changes: the start of every country with sources, links, acts.
+
+const DIR := "res://core/data/"
+static var acts: Dictionary = _read("acts.json")
+static var links: Dictionary = _read("links.json")
+static var conds: PackedStringArray = PackedStringArray(links["conditions"].keys())
+
+
+static func _read(name: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(DIR + name))
+
+
+static func start(path := DIR + "start.json") -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+static var _plus := _each("plus", 0.0)
+static var _of := _each("of", 100.0)
+static var _kind := _each("kind", "log")
+static func _each(what: String, other: Variant) -> Array:
+	return Array(conds).map(func(c: String) -> Variant: return links["conditions"][c].get(what, other))
+
+
+## From the scale on which causes add up (log, log-odds, index) to what people read.
+static func from_z(c: int, z: float) -> float:
+	match _kind[c]:
+		"log": return exp(z) - _plus[c]
+		"share": return _of[c] / (1.0 + exp(-z))
+	return z

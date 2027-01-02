@@ -6,7 +6,7 @@ only used inside; whoever asks for the figure is told that it is unknown.
 Everything is in millions of dollars of the start date, people, and years. Shares written as D are judgement; docs/core/assumptions.md lists them."""
 import json, math, sys
 from statistics import NormalDist, median
-from panel import RAW, ROOT, ALPHA, WEAR, at, near, capital
+from panel import RAW, ROOT, ALPHA, WEAR, CONDS, to_z, at, near, capital
 N = NormalDist(); YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2026; LAST = YEAR - 1
 GAME = json.loads((ROOT / "game/data/countries.json").read_text())["countries"]
 AGES = 21; STRATA = 5; LIFE = [0, 1] + list(range(5, 101, 5))
@@ -91,7 +91,7 @@ def country(c):
     # --- conditions, as published
     kids = [get(c, "child_deaths", "child_deaths"), (get(c, "adult_m", "adult_m") + get(c, "adult_f", "adult_f")) / 2, get(c, "births", "births")]
     s["adult_deaths"] = [round(kids[1], 2) if s["adult_m"][2] else None, s["adult_m"][1], s["adult_m"][2]]; s.pop("adult_m"); s.pop("adult_f")
-    cond = {"child_deaths": kids[0], "adult_deaths": kids[1], "births": kids[2], "water": get(c, "water", "water"), "power": get(c, "power", "power"), "homicides": get(c, "homicides", "homicides") + 0.2, "road_deaths": get(c, "road_deaths", "road_deaths"),
+    cond = {"child_deaths": kids[0], "adult_deaths": kids[1], "births": kids[2], "water": get(c, "water", "water"), "power": get(c, "power", "power"), "homicides": get(c, "homicides", "homicides"), "road_deaths": get(c, "road_deaths", "road_deaths"),
             "integrity": get(c, "integrity", "wgi_integrity"), "order": get(c, "order", "wgi_order"), "learning": get(c, "learning", "test_scores")}
     life, years = near("school_life", c, LAST)[0], near("school_years", c, LAST)[0]
     cond["attendance"] = min(18.0, get(c, "attendance", "school_life") if life else get(c, "attendance", "school_years"))
@@ -207,7 +207,7 @@ def country(c):
     s["capital"] = [round(ky, 3) if k else None, min(2024, LAST), 1 if k else 0]
     public_k = gi / (0.04 + max(0.0, growth)); ky = max(ky, public_k * 1.3); x["capital"] = [(ky - public_k) * gdp, public_k * gdp]
     p["use"] = [private_i, g["exports"], g["imports"], g["cons"]]; p["take"] = [take[k] for k in ("profit", "goods", "trade", "other", "aid")]; p["give"] = [health, school, safe, gi, admin, arms, other, social]
-    p["ppp"] = ppp; x["output"] = gdp; p["growth_past"] = growth; p["swing"] = swing(c)
+    p["ppp"] = ppp; p["wage"] = wage; p["output0"] = gdp; p["growth_past"] = growth; p["swing"] = swing(c)
     # --- debts. Who holds them: foreigners hold what the World Bank counts as external public debt; for rich countries about a third (D)
     ext = near("debt_ext_public", c, LAST)[0]; ext = min(0.95, ext / 1e6 / max(1e-9, debt * gdp)) if ext and debt else 0.33; s["debt_abroad"] = [round(ext, 4), LAST, 1] if near("debt_ext_public", c, LAST)[0] else [None, LAST, 0]
     infl = expected_inflation(c); nominal = owed / debt if debt > 0.02 else 0.05; s["inflation"] = [round(infl * 100, 2), LAST, 1]
@@ -220,7 +220,7 @@ def country(c):
     poor = near("poverty", c, LAST)[0]; get(c, "poverty", "poverty"); p["survey"] = survey(live, per, gdp, ppp, poor, q)
     p["spread"] = [v * sigma(q) for v in (0.45, 0.45, 0.15, 0.15, 0.13, 0.13, 0.15, 0.15, 0.45, 0.45)]
     s["conditions"] = None; s.pop("conditions"); cond["invest"] = private_i; made = sum(heads[a] * p["work"][a] * math.exp(p["return"] * x["years"][a]) for a in range(AGES)) * (1 - u)
-    cond["knowhow"] = gdp * ppp / (x["capital"][0] * ppp) ** ALPHA / (made / 1e6) ** (1 - ALPHA); p["level"] = {k: cond[k] for k in KIND}
+    cond["knowhow"] = gdp * ppp / (x["capital"][0] * ppp) ** ALPHA / (made / 1e6) ** (1 - ALPHA); p["level"] = {k: cond[k] for k in CONDS}
     return {"x": x, "p": p}
 
 
@@ -257,14 +257,12 @@ def tidy(v):
     return v
 
 
-KIND = {k: v["kind"] for k, v in json.loads((ROOT / "game/core/data/links.json").read_text())["conditions"].items()}
-def to_z(kind, v): return math.log(max(0.01, v)) if kind == "log" else v if kind == "index" else math.log(min(99.9, max(0.1, v)) / (100 - min(99.9, max(0.1, v))))
 def usual(out):
     """How far each country lies from what is usual for its income, and how far its income puts it from the middle: what fades at the fitted speed."""
     fit = json.loads((ROOT / "tools/core/fitted.json").read_text()); scatter = math.sqrt(sum(v["p"]["swing"] ** 2 for v in out.values()) / len(out))
     for v in out.values(): v["p"].update({"far": [], "poorer": [], "luck": [], "z0": []})
-    for k, kind in KIND.items():
-        ys = {c: to_z(kind, v["p"]["level"][k]) for c, v in out.items()}; known = [c for c in ys if src[c].get(k, [0, 0, 1])[2]]; f = fit.get(k, {"own": 0, "poor": 0, "walk": 0})
+    for k in CONDS:
+        ys = {c: to_z(k, v["p"]["level"][k]) for c, v in out.items()}; known = [c for c in ys if src[c].get(k, [0, 0, 1])[2]]; f = fit.get(k, {"own": 0, "poor": 0, "walk": 0})
         xs = {c: income[c] for c in out}; mx = sum(xs[c] for c in known) / len(known); my = sum(ys[c] for c in known) / len(known)
         slope = sum((xs[c] - mx) * (ys[c] - my) for c in known) / sum((xs[c] - mx) ** 2 for c in known)
         for c, v in out.items():
