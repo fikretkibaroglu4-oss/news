@@ -15,6 +15,7 @@ bend = lambda x: math.copysign(math.log2(1 + abs(x)), x)
 def effects(r):
     F = {}
     for y in r["changed"]:
+        if y["with"] is None or y["without"] is None: continue    # nobody publishes it: no actor can argue with it
         d = y["with"] - y["without"]; s = STEP.get(y["figure"]) or REL.get(y["figure"], .02) * abs(y["without"] or 1); F[y["figure"]] = (bend(d / s) * y["better"], d, y)
     C = {w["place"][0] + str(w["fifth"]): (bend(w["percent"] / 1), w["percent"], w) for w in r["who"]}; return F, C
 def kinds(l):
@@ -49,11 +50,15 @@ def variants(l):
         x = {"act": "tax", "on": t[0], "amount": [t[1], "points"]}
         if "high" in what: x["who"] = {"income_above": [300, "percent of usual"]}
         V += [(what, [l, x])] + [(n + ", " + what, [v[0], x]) for n, v in V[:2] if len(v) == 1]
+    if l["act"] == "tax":
+        for o, f in (("goods", 1), ("pay", 1), ("profit", 2), ("imports", 1)):
+            if o != l["on"] and l["on"] != "tobacco": V.append((f"the same through {({'goods': 'the sales tax', 'pay': 'the tax on wages', 'profit': 'the tax on profits', 'imports': 'duties'})[o]}", [{"act": "tax", "on": o, "amount": [max(-8, min(8, l["amount"][0] * f)), "points"]}]))
+        V.append(("the same only from high wages", [{"act": "tax", "on": "pay", "amount": [max(-8, min(8, l["amount"][0] * 2)), "points"], "who": {"income_above": [300, "percent of usual"]}}]))
     for k in ("health10", "police10", "poor15", "roads20", "meals"): V.append((T.L[k][0].lower() + " instead", [T.L[k][1]]))
     return V
 def aim(r):
-    """What the player gets out of it: the best effects, leaving money aside."""
-    F, C = effects(r); G = [(v[0], ("figure", k)) for k, v in F.items() if k not in ("debt", "balance", "output") and v[0] > 0] + [(v[0], ("cell", k)) for k, v in C.items() if v[0] > 0]; return [g for _, g in sorted(G, key=lambda x: -x[0])[:3]]
+    """What the player gets out of it: the three best effects. First version left money aside, so that "more police" passed as another way to a tax rise; corrected after the first run (results/actors-first.txt)."""
+    F, C = effects(r); G = [(v[0], ("figure", k)) for k, v in F.items() if v[0] > 0] + [(v[0], ("cell", k)) for k, v in C.items() if v[0] > 0]; return [g for _, g in sorted(G, key=lambda x: -x[0])[:3]]
 def kept(A, r0, r1):
     a, b = effects(r0), effects(r1); raw = lambda e, g: (e[0] if g[0] == "figure" else e[1]).get(g[1], (0,))[0]; return sum(max(0, min(1, raw(b, g) / raw(a, g))) for g in A) / len(A) if A else 1.0
 if __name__ == "__main__":

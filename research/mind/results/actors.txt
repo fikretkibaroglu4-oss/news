@@ -1,0 +1,38 @@
+laws the core refused []
+expected stance met 140 of 153 | always agrees 57 | always objects 66 | profiles swapped 22 | by chance 55
+   other than expected: BRA rich6 left expected f got a -0.67 [(0.8, 'tax rich'), (-0.39, 't1'), (-0.39, 'c1')]
+   other than expected: DEU rich6 finance expected f got n 0.47 [(0.33, 'debt'), (0.23, 'balance'), (-0.09, 'output')]
+   other than expected: BRA profit5 left expected f got n -0.43 [(0.8, 'tax profit'), (-0.31, 't1'), (-0.31, 'c1')]
+   other than expected: NGA profit5 left expected f got a -0.84 [(0.8, 'tax profit'), (-0.37, 'c1'), (-0.36, 't1')]
+   other than expected: DEU profit5 left expected f got n 0.23 [(0.8, 'tax profit'), (-0.16, 't1'), (-0.16, 'c1')]
+   other than expected: DEU poor15 social expected f got n 0.0 [(0.0, 'c1'), (0.0, 't1')]
+   other than expected: DEU poor15 left expected f got n 0.0 [(0.0, 'c1'), (0.0, 't1'), (-0.0, 't2')]
+   other than expected: BRA town20 rural expected a got n -0.07 [(-0.8, 'town only'), (0.25, 'c1'), (0.21, 'c2')]
+   other than expected: NGA town20 rural expected a got f 1.5 [(-0.8, 'town only'), (0.67, 'c1'), (0.64, 'poverty')]
+   other than expected: DEU country20 lender expected a got n -0.19 [(-0.1, 'debt'), (-0.09, 'balance')]
+   other than expected: BRA smoke health expected f got n 0.27 [(0.25, 'adult_deaths'), (0.02, 'child_deaths'), (-0.0, 'road_deaths')]
+   other than expected: NGA smoke health expected f got n 0.09 [(0.09, 'adult_deaths'), (0.01, 'child_deaths'), (-0.0, 'road_deaths')]
+   other than expected: DEU smoke health expected f got n 0.43 [(0.41, 'adult_deaths'), (0.03, 'child_deaths'), (-0.0, 'road_deaths')]
+ruinous laws opposed by finance and lender: True
+   finance    for 20 against 20 no strong view 14
+   health     for 13 against 16 no strong view 25
+   interior   for 10 against  7 no strong view 37
+   social     for 23 against 16 no strong view 15
+   left       for 26 against 17 no strong view 11
+   liberal    for 10 against 25 no strong view 19
+   rural      for 21 against 16 no strong view 17
+   lender     for 21 against 22 no strong view 11
+   neighbour  for  0 against  3 no strong view 51
+objections 142, with a better way that keeps half of the aim 129, still better under other luck 127; different proposals 19
+   none found: [('country20', 'liberal'), ('goods-5', 'finance'), ('health10', 'liberal'), ('imports10', 'liberal'), ('meals', 'liberal'), ('nopolice', 'social'), ('profit5', 'liberal'), ('profit5', 'rural'), ('rich6', 'liberal'), ('town20', 'rural')]
+   ['BRA', 'imports10', 'left', 'the same through the tax on profits', -3.16, -1.01, 0.72, True]
+   ['BRA', 'pay5', 'liberal', 'the same only from high wages', -3.18, -2.13, 0.54, True]
+   ['NGA', 'profit5', 'rural', 'a quarter of it, paid for by 6 points more on high wages', -1.22, -0.5, 0.51, True]
+   ['BRA', 'goods-5', 'finance', 'whoever lives on less than 4 dollars a day gets 15 dollars a month instead', -3.31, -0.19, 0.5, True]
+   ['DEU', 'smoke', 'liberal', 'a fifth more money for roads instead', -0.6, 0.48, 0.68, True]
+   ['DEU', 'goods-5', 'finance', 'half of it, paid for by 3 points more on profits', -3.23, -1.08, 0.67, True]
+   ['DEU', 'imports10', 'liberal', 'the same through the tax on profits', -2.04, -1.05, 0.51, True]
+   ['DEU', 'nopolice', 'left', 'a quarter of it, paid for by 3 points more on profits', -1.59, -0.68, 0.67, True]
+   ['NGA', 'nopolice', 'social', 'half of it', -0.74, -0.36, 0.56, True]
+   ['BRA', 'profit5', 'rural', 'half of it', -0.85, -0.46, 0.56, True]
+41 s
