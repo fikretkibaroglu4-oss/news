@@ -9,26 +9,26 @@ S = [("IND", "India", "Everybody over 60 in the villages gets 15 dollars a month
      ("NGA", "Nigeria", "Nobody washes in the rivers we drink from any more, whoever does it sweeps the market for a week", "")]
 MIN = {"debt": "the minister of finance", "balance": "the minister of finance", "homicides": "the minister of the interior", "attendance": "the minister of education", "child_deaths": "the minister of health", "adult_deaths": "the minister of health", "unemployment": "the minister of labour", "poverty": "the minister of social affairs", "inflation": "the head of the central bank"}
 SAY = {"debt": "government debt", "balance": "the yearly balance of the budget", "homicides": "murders", "attendance": "years children spend at school", "child_deaths": "children who die before five", "adult_deaths": "adults who die before sixty", "unemployment": "people without work", "poverty": "people in extreme poverty", "inflation": "prices", "output": "what the country produces"}
-BAD = {"debt": 1, "balance": -1, "homicides": 1, "attendance": -1, "child_deaths": 1, "adult_deaths": 1, "unemployment": 1, "poverty": 1, "inflation": 1, "output": -1}
 m = Mind(A[1], threads=2, ctx=4096, extra=A[3:]); peak = [0]; go = True; out = []
 def watch():
     while go: peak[0] = max(peak[0], m.pss()); time.sleep(.2)
 threading.Thread(target=watch, daemon=True).start()
 for c, name, msg, reply in S:
-    r = {"country": name, "player": msg}; t = time.time(); x = js(m.chat(SY, "Decision: " + msg, 260, SHOT, ALL)); L = []; r["first"] = x["laws"]
-    for l in x["laws"]: L += [l] if l["act"] == "not possible here" else exact(m, msg, l)[0]
+    r = {"country": name, "player": msg}; t = time.time(); L, r["steps"] = roles(m, msg)
     r["laws"] = L; r["s_reading"] = round(time.time() - t, 1); K = [to_core(l) for l in L if l["act"] != "not possible here"]
     if K:
         a = plan.ask_core([{"country": c, "months": 48, "variants": [K]}])[0]; r["ms_engine"] = round(a["ms"]); D = a["results"][0]; r["answers"] = D["answers"]; F = []
         for y in D["changed"]:
             k = y["figure"]
-            if k not in SAY: continue
-            d = y["with"] - y["without"]; rel = d / (abs(y["without"]) or 1); F.append([k, rel * BAD[k] if k not in ("balance", "debt") else d * BAD[k] / 100, f"{SAY[k]}: {'up' if d > 0 else 'down'} by {abs(d if k in ('debt', 'balance') else 100 * rel):.1f}{' points of output' if k in ('debt', 'balance') else ' percent'} after four years"])
+            if k not in SAY or not y["better"]: continue
+            d = y["with"] - y["without"]; rel = d / (abs(y["without"]) or 1); F.append([k, rel * -y['better'] if k not in ("balance", "debt") else d * -y['better'] / 100, f"{SAY[k]}: {'up' if d > 0 else 'down'} by {abs(d if k in ('debt', 'balance') else 100 * rel):.1f}{' points of output' if k in ('debt', 'balance') else ' percent'} after four years"])
+        H = [w for w in D["who"] if abs(w["percent"]) > .05]; ord5 = {1: "poorest", 2: "second poorest", 3: "middle", 4: "second richest", 5: "richest"}; say = lambda w: f"the {ord5[w['fifth']]} fifth in {'the countryside' if w['place'] == 'country' else 'the towns'} ({w['heads'] / 1e6:.0f} million people) has {abs(w['percent']):.1f} percent {'more' if w['percent'] > 0 else 'less'} to live on"
+        r["who"] = [say(w) for w in (H[:1] + H[-1:] if len(H) > 1 else H)]
         F.sort(key=lambda f: -f[1]); r["facts"] = F; W2 = [f for f in F if f[1] > 0][:2]; G = [f for f in F if f[1] < 0][-2:]
         if W2:
             t = time.time(); who = MIN.get(W2[0][0], "the prime minister"); r["minister"] = who
             r["objection"] = m.chat("You are a minister speaking to your head of government in a cabinet meeting. Say in one or two sentences what you think of the decision, to the point, in your own manner. Use only the facts given; invent no numbers, names or events.", f"You are: {who}\nDecision: {msg}\nYou are against it, because:\n- " + "\n- ".join(f[2] for f in W2), 90); r["s_objection"] = round(time.time() - t, 1)
-            t = time.time(); O = [f[2] for f in W2 + G] + ["something that is not in this list"]; p = m.pick("You follow a debate. Say which fact the speaker's answer is about.", f"Decision: {msg}\nThe minister objected.\nThe head of government answers: {reply}\nWhich fact is it about?", O); r["reply"] = reply; r["tied_to"] = [[o, round(v, 2)] for o, v in zip(O, p)]; r["s_tie"] = round(time.time() - t, 1)
+            t = time.time(); O = [f[2] for f in W2 + G] + ["something that is not in this list"]; p = m.pick("You follow a debate. Say which fact the speaker's answer is about.", f"Decision: {msg}\nThe minister objected.\nThe head of government answers: {reply}\nWhich fact is it about?", O); r["reply_of_the_player"] = reply; r["tied_to"] = [[o, round(v, 2)] for o, v in zip(O, p)]; r["s_tie"] = round(time.time() - t, 1)
     else:
         t = time.time(); r["links"] = []
         for k, w in (("child_deaths", "children who die before five"), ("homicides", "murders"), ("attendance", "years children spend at school"), ("unemployment", "people without work")):

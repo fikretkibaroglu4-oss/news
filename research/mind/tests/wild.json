@@ -452,5 +452,33 @@
 "only people aged 16 to 20"
 ],
 "person": "a chatty mayor who explains why first"
+},
+{
+"text": "Hey, we need to push for an extra 20 million dollars a year to finally fix these roads instead of leaving them in ruins. But more importantly, the state should stop wasting money and instead start giving 8 dollars a month directly to anyone struggling to survive on less than 5 dollars a day.",
+"laws": [
+{
+"act": "provide",
+"service": "roads",
+"amount": 20000000,
+"unit": "dollars a year"
+},
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"income_below": [
+5,
+"dollars a day"
+]
+}
+}
+],
+"facts": [
+"20 million dollars more a year for roads",
+"the state gives money to people: 8 dollars a month each",
+"only people who live on less than 5 dollars a day"
+],
+"person": "a young activist, informal"
 }
 ]
