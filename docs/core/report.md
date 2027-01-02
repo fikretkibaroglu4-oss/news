@@ -22,7 +22,7 @@
 11. **Customs fall wholly on homes.** Firms that use imported parts and exporters pay nothing; 5 points cost homes 4.3% of what they can buy, which is probably too much for them and too little for the rest.
 12. **Killings have no upper end.** With chance, one country in a hundred stands above 150 per 100,000 after 60 years. The highest ever published is 138 (El Salvador), for a short time.
 
-Missing altogether: prices and wages as such, exchange rates, banks, oil and farming, energy and climate, war, other governments, votes, pension reforms that are already law. 29 of the 36 links between conditions are from single studies, patterns or judgement (15 B, 12 C, 3 D; 6 A).
+Missing altogether: prices and wages as such, exchange rates, banks, oil and farming, energy and climate, war, other governments, votes, pension reforms that are already law. 30 of the 36 links between conditions are from single studies, patterns or judgement (15 B, 12 C, 3 D; 6 A).
 
 ## 1 to 6: must hold
 
@@ -40,6 +40,8 @@ Missing altogether: prices and wages as such, exchange rates, banks, oil and far
 | What the core does not know | comes back by name; 24 senseless laws and 9 senseless changes do nothing. **Found only by my last probes**: before them, a `NaN` from outside broke a country |
 | Somebody bears every tax | tax of 5 points on pay, goods, imports: people can buy 4 to 5% less after a year. **Also found only at the end**: all tests had passed while customs and taxes on goods left the poverty figure and "who gains" untouched, because both looked at money spent and not at what it buys |
 | Old game | 85 tests, 109,235 checks pass, the same as before; nothing in `game/` outside `game/core/` is changed |
+
+**The old game's screen test fails now and then on GitHub**, not because of the core: `Out of bounds get index '0'`, in about half of the runs on this branch and on `claude/ai-research`, which changes nothing in `game/`. It passed in all runs on `claude/architecture-review` and in 13 of 13 runs here. Cause not found, line not known (the log shows only the message). Left alone, because the playable game is not to be touched in S1.
 
 ## 7: loops, shocks, half steps, quiet years
 - Loops and their ends: [loops.md](loops.md). Bounds: [limits.md](limits.md), 102, of which 10 stand in for something unknown.
