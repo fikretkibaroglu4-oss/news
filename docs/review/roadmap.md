@@ -21,7 +21,7 @@ Nothing starts before the owner approves. Each stage ends with a build that runs
 | **A1 Form** | AI | law page with slots, lists from `view.ontology`, questions only from the engine, no model needed | All 30 recorded laws can be entered by hand; a wrong reading is mended by one click per slot |
 | **A2 Reader** | AI | model proposes the slots; see [ai.md](ai.md) | Bars of `research/ai/CRITERIA.md` on new unseen messages. Not reached → the page says "please check", never acts by itself |
 | **A3 Talks** | AI | terms and argument read from the player's answer, engine values them | No offered term lost without a word (200 unseen answers); same |
-| **A4 Voice** | AI | `view.facts` put into words of ministers, parties, states | No number or claim in the text that is not in the facts (checked by rule, 100% of 500 texts) |
+| **A4 Voice** | AI | Sentences with gaps for ministers, parties, states, filled from `view.facts`, by character, mood and history | No sentence twice within a game year; every claim comes from a fact; 200 samples read by hand. A model only if one passes the voice part of `research/ai` without a single wrong claim |
 | **UI1–3** | whoever owns the stage | Pages of [architecture.md](architecture.md) §13 on `view` only | No `sim.s[` in `app/` or `ui/`; screenshots looked at; 60 pictures a second while a month runs |
 | **6 Join** | both | old `sim/` deleted, packaging with model, tuning | 1.6 GB peak for the whole game on Windows, macOS, Linux with 4 GB RAM and no graphics card; month ≤ 0.5 s felt; 20 whole games of 20 years without a dead end |
 | **7 Locked test** | AI | `ideas.txt`, once | as in `CLAUDE.md` |

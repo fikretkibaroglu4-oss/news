@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """score.py RESULT.json ...: automatic scores by CRITERIA.md. With --judge FILE: also writes the cases the checks reject, shuffled and without model names.
---verdicts FILE: adds hand verdicts (id -> 1/0, 's' for a silent error that was judged wrong)."""
+--verdicts FILE: hand verdicts (id -> 1 or 0) overrule the checks, which let some wrong readings pass."""
 import json, pathlib, random, re, sys, hashlib
 from score_lib import *
 args = sys.argv[1:]; judge = verd = None
@@ -17,7 +17,7 @@ for f in args:
         for c, x in zip(cases, r[part]):
             g = bool(ok(c, js(x[1]))); auto += g; k = key(part, x[0], x[1])
             if not g: todo[k] = (c, x[1])
-            hand += g or bool(verd and verd.get(k) == 1)
+            hand += verd.get(k, g) == 1 if verd else g
         line.append("%s auto %d%s /%d" % (part, auto, " judged %d" % hand if verd else "", len(cases)))
     if "M" in r:
         cond = way = lose = nl = nw = 0

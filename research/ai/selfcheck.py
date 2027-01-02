@@ -16,7 +16,7 @@ for _ in range(400):
     try:
         if post("/health", None)["status"] == "ok": break
     except Exception: time.sleep(.2)
-rows = []
+rows = []; V2 = json.load(open(sl.here / "results/verdicts.json"))   # hand verdicts overrule the checks
 for c, x in zip(sl.X, json.load(open(src))["X"]):
     o = sl.js(x[1])
     if "kind" in c or not o or not o.get("measures"): continue
@@ -26,7 +26,7 @@ for c, x in zip(sl.X, json.load(open(src))["X"]):
     for t in post("/v1/chat/completions", b)["choices"][0]["logprobs"]["content"][0]["top_logprobs"]:
         w = t["token"].strip().lower()
         if w in p: p[w] += math.exp(t["logprob"])
-    rows.append([sl.key("X", x[0], x[1]), bool(sl.xok(c, o)), round(math.log(p["yes"] / p["no"]), 2), r])
+    rows.append([sl.key("X", x[0], x[1]), bool(V2.get(sl.key("X", x[0], x[1]), sl.xok(c, o))), round(math.log(p["yes"] / p["no"]), 2), r])
 srv.kill(); json.dump(rows, open(out, "w"), indent=0)
 g = [x[2] for x in rows if x[1]]; w = [x[2] for x in rows if not x[1]]
 print("right %d wrong %d auc %.2f (0.5 = no use)" % (len(g), len(w), sum((a > b) + .5 * (a == b) for a in g for b in w) / max(1, len(g) * len(w))))

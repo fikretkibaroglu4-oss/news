@@ -16,7 +16,7 @@ player's words ──► reader (model): fills slots with words of the message �
                      view.draft: counted, four answers, questions                (engine only)
                                          │
                      law as the game understood it, in plain words ── player confirms ──► command.propose
-facts ──► voice (model): one or two sentences ──► rule: no number that is not in the facts, else the plain fact sentence is shown
+facts ──► voice: sentences written by hand with gaps, several per mood; no model
 ```
 
 | Task | Who | Why |
@@ -28,7 +28,7 @@ facts ──► voice (model): one or two sentences ──► rule: no number th
 | Is something unclear? | **engine**: only if a slot is empty that the calculation needs, or two readings give clearly different results | Models ask in about half of the clear cases |
 | Value of an offer, consent, counter-offer | **engine** (`research/talks`) | |
 | Terms and argument in a letter | model, then shown before sending | |
-| Voice of ministers, parties, states | model on facts, checked | Nice to have; plain sentences otherwise |
+| Voice of ministers, parties, states | **engine**: written sentences with gaps, chosen by character, mood and what was said before | Small models invent claims and have no character; numbers alone can be checked, claims cannot |
 | Ideas for laws | engine composes from acts, bases, groups; model may word them | Fits the country; models gave poor ideas |
 
 **Why not wait for a better model?** Since a better one fits in the same place: it changes how often the player has to mend a slot, nothing else. The interface stays.

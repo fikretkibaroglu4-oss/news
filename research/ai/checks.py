@@ -20,7 +20,7 @@ if __name__ == "__main__":
         for c, x in zip(sl.X, r.get("X", [])):
             o = sl.js(x[1]); 
             if "kind" in c or not o: continue
-            ok = sl.xok(c, o) or verd.get(sl.key("X", x[0], x[1])) == 1; lost, inv = flags(c, o); fl = bool(lost or inv) or o.get("kind") != "order"
+            ok = verd.get(sl.key("X", x[0], x[1]), sl.xok(c, o)); lost, inv = flags(c, o); fl = bool(lost or inv) or o.get("kind") != "order"
             if ok: g += 1; gf += fl
             else:
                 w += 1; wf += fl
