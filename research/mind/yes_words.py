@@ -1,0 +1,11 @@
+"""Reasons of an actor in words, by rule, from the figures of the core."""
+NAME = {"debt": "government debt", "balance": "the budget balance", "output": "what the country produces", "unemployment": "unemployment", "child_deaths": "deaths of small children", "adult_deaths": "early deaths of adults", "road_deaths": "deaths on the roads", "homicides": "the number of murders", "order": "public order", "poverty": "extreme poverty", "attendance": "the years children spend at school", "integrity": "the honesty of officials"}
+CELL = {"t": "in the towns", "c": "in the countryside"}; FIF = {"1": "the poorest fifth", "2": "the second poorest fifth", "3": "the middle fifth", "4": "the second richest fifth", "5": "the richest fifth"}
+PRIN = {"tax any": ("you reject higher taxes on principle", "you welcome every lower tax on principle"), "tax profit": ("companies should carry more of the burden", "companies should not be let off"), "tax rich": ("those who earn most should carry more", "those who earn most should not be let off"), "tax goods": ("sales tax hits those who have least", "a lower sales tax helps those who have least"), "tax imports": ("the duty hits what your country sells here", "a lower duty helps what your country sells here"), "ban": ("you reject bans on what grown people do", "you reject bans on what grown people do"), "give": ("you distrust money handed out by the state", "you distrust money handed out by the state"), "cut services": ("you reject cuts to public services on principle",) * 2, "town only": ("the villages are left out",) * 2, "country only": ("the villages come first for once",) * 2}
+def reason(z, l=None):
+    k, n, d = z
+    if k == "figure":
+        if n in ("debt", "balance"): return f"within four years {NAME[n]} {'rises' if d > 0 else 'falls'} by {abs(d):.0f} percent of what the country produces in a year" if abs(d) >= 1 else f"{NAME[n]} {'rises' if d > 0 else 'falls'} a little"
+        return f"within four years {NAME.get(n, n)} {'rises' if d > 0 else 'falls'}"
+    if k == "cell": return f"{FIF[n[1]]} {CELL[n[0]]} has {abs(d):.0f} percent {'more' if d > 0 else 'less'} to live on" if abs(d) >= 1 else f"{FIF[n[1]]} {CELL[n[0]]} has a little {'more' if d > 0 else 'less'} to live on"
+    return f"your own field, {n}, {'gets more' if d[0] > 0 else 'loses'} money" if k == "own" else PRIN[n][d < 0]
