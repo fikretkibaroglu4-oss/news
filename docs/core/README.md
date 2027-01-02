@@ -1,6 +1,6 @@
 # The new simulation core
 
-Rules for working on it: [`CLAUDE.md`](../../CLAUDE.md), "Permanent development principles".
+Rules for working on it: [`CLAUDE.md`](../../CLAUDE.md), "Permanent development principles" and "Permanent requirements for play and AI" (independent actors, player decides, optional internet kept apart from the simulation, 2 GB for everything).
 
 Built beside the playable engine, which is untouched. Code: `game/core/` (1,300 lines), data: `game/core/data/`, tools: `tools/core/`. Read [report.md](report.md) first: what it can and cannot do.
 

@@ -10,7 +10,7 @@ Committed before the engine exists (2 January 2027). Follows [../review/s1-accep
 | Split | ten steps against one: difference ≤ 10⁻⁹ of the quantity | same |
 | Repeat, save, same seed | exactly equal, every number of the state | nothing was added, so nothing may differ |
 | Half step | mean distance to the full-step run ≤ the standard deviation between seeds, for each quantity, at 10 and 30 years | s1-acceptance |
-| Memory | state ≤ what leaves room under 1.6 GB; reported in MB | owner |
+| Memory | state ≤ what leaves room under 2 GB (1.6 when this was written); reported in MB | owner |
 | Nothing impossible | no negative heads, staff, buildings; no share outside 0–1; no NaN or infinity | definition |
 
 Everything else is an expectation or a report.

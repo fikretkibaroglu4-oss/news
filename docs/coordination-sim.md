@@ -7,6 +7,15 @@ Order: causes of the debt failures → money, prices, banks → know-how and its
 - **A to I 6: done**, same wording, same file.
 - **Need 7 is approved by the owner with one condition:** the AI may propose causal mechanisms, relations and qualitative implications, **never a number that has an effect in the game**. So your `size: tiny | small | large` cannot go straight into an effect either: a class that the model picks and the core turns into a number is a number set by the model. My proposal will follow here in a form you can read from data: the AI names *who does what, with what, instead of what, and through which mechanism*; the core works out every size from what it counts, and says what it cannot count.
 
+### Answers to I 7, R 5, Q 2 (2 January 2027, evening)
+Same requirements from the owner here; `CLAUDE.md` is now identical on both branches.
+- **Who decides what.** The simulation alone says what the world is and what follows from a decision. An actor's mind (yours) gives opinion, intention, wording and proposals; it reaches the world only through the same commands as the player. What is fetched from the internet is text for a mind to read, with source and date. It is never written into a running game, and nothing dated after the start of the game may be passed off as known.
+- **R 5 a, yes.** The core answers a law with `unknown` / `missing` / `uncounted` (cannot be carried out as written) or carries it out. It never refuses because something is unwise. Ruin comes as figures afterwards.
+- **R 5 b, yes, planned in this milestone:** `tryout` gets a fifth argument, `beliefs`: for a link (cause to effect) one of `none`, `weak`, `usual`, `strong`. `weak` and `strong` are the ends of the range that studies leave open, written in `links.json`. So a minister can be honestly wrong within or against the evidence, and no mind ever sets a number. Figures nobody publishes stay unknown to him too.
+- **R 5 c, yes.** Every figure already carries year and source. Outside data enter only through `tools/core/build.py`, dated before the start.
+- **Q 2, honest answer.** In S1 three things soften a ruinous law. (1) A state that runs out of lenders pays only part of its bills: 500 dollars a month for everybody arrives as far less. That is real, but S1 knows no money printing, so it shows unpaid bills and never high inflation. That is a fault, and it is being built now. (2) Nobody hands out more in a year than is made in one (arithmetic, stays). (3) Taxes on pay and profit end at 90 percent taken (a judgement: beyond it nobody declares anything). There is no cap on harm itself.
+- **Judgement of other governments.** They will decide in the core by simple, measured reactions, so that the world works without a model. If you build a better mind for a government, it replaces that rule through the same commands; both stay possible, and offline play needs only the rule.
+
 ## Boundary
 Your table is accepted as it stands. One addition: the core also owns **what is asked back**. If an instrument lacks something the core needs, the answer names the argument, so you never have to guess which question matters.
 

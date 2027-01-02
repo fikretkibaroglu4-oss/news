@@ -62,4 +62,4 @@ None of these is approved. Each has to be justified by the rule above before its
 | Month within 0.5 s (6) | my judgement | tried with people on a weak PC |
 | 30 examples, 200 letters, 200 samples | round numbers | every kind of case covered; size from the error one is willing to accept |
 | 90% bars for AI | derived from the owner's "17 of 18 is not good enough" | the AI investigation proposes, the owner decides |
-| 1.6 GB | **owner** | stays |
+| 2 GB (1.6 until 2 January 2027) | **owner** | stays |

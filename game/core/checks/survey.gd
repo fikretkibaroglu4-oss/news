@@ -30,6 +30,7 @@ func _init() -> void:
 	for l in c.world.lands: out[l.id] = [row(l, l.x.slice(S.LEDGER, S.LEDGER + 24))]
 	for y in int(o["years"]):
 		if o.has("care"): _care(c)
+		if o.has("hold"): _hold(c, o["hold"].split(","), y)
 		var was := c.world.lands.map(func(l: CoreState.Land) -> PackedFloat64Array: return l.x.slice(S.LEDGER, S.LEDGER + 24))
 		for m in 12: c.step()
 		for i in c.world.lands.size(): out[c.world.lands[i].id].append(row(c.world.lands[i], was[i]))
@@ -49,3 +50,24 @@ func _care(c: Core) -> void:
 		for k in 4: spend += l.p[CoreState.at["give"] + k] * 100.0
 		for law: Dictionary in [{"act": "tax", "on": "pay", "amount": {"value": e * 0.25 / l.p[CoreState.at["wage"]], "unit": "points"}}, {"act": "tax", "on": "goods", "amount": {"value": e * 0.25 / 0.6, "unit": "points"}}]: c.command(l.id, {"do": "propose", "law": law})
 		for s: String in ["health", "schools", "safety", "roads"]: c.command(l.id, {"do": "propose", "law": {"act": "provide", "service": s, "amount": {"value": maxf(-60.0, -e * 0.5 / spend * 100.0), "unit": "percent"}}})
+
+
+## For finding causes: holds one suspected cause still and lets the rest run. pensions: their part of output stays. hope: lenders expect the growth of the start. balance: a deficit before interest beyond
+## what was usual is closed by a hand from outside. inflow: what the state owes grows by nothing but interest.
+var was_share := {}
+func _hold(c: Core, what: PackedStringArray, year: int) -> void:
+	var at := CoreState.at; var n := S.NOW
+	for l in c.world.lands:
+		var x := l.x; var y := x[n + S.N_OUTPUT]
+		if year == 0: was_share[l.id] = [0.0, x[S.GREW + 1], l.p.duplicate()]; l.p = l.p.duplicate()
+		if "pensions" in what:
+			var now := 0.0
+			for h in S.HOMES: now += l.p[at["pension"] + h] * x[n + S.N_OLD + h] * x[n + S.N_PAY]
+			now /= y
+			if year == 0: was_share[l.id][0] = now
+			elif now > 0.0:
+				for h in S.HOMES: l.p[at["pension"] + h] *= was_share[l.id][0] / now
+		if "hope" in what: l.p[at["hope"]] = was_share[l.id][1]
+		if "balance" in what:
+			var gap := (x[n + S.N_SPENT] - x[S.RATE] * (x[S.DEBT] + x[S.DEBT + 1]) - x[n + S.N_TAKEN]) / y; var first: PackedFloat64Array = was_share[l.id][2]
+			if gap > 0.0: l.p[at["take"] + 3] = minf(0.6, l.p[at["take"] + 3] + gap)

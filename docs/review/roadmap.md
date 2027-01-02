@@ -23,7 +23,7 @@
 | *A3 Talks (suspended)* | AI | terms and argument read from the player's answer, engine values them | No offered term lost without a word (200 unseen answers); same |
 | *A4 Voice (suspended)* | AI | Sentences with gaps for ministers, parties, states, filled from `view.facts`, by character, mood and history | No sentence twice within a game year; every claim comes from a fact; 200 samples read by hand. A model only if one passes the voice part of `research/ai` without a single wrong claim |
 | **UI1–3** | whoever owns the stage | Pages of [architecture.md](architecture.md) §13 on `view` only | No `sim.s[` in `app/` or `ui/`; screenshots looked at; 60 pictures a second while a month runs |
-| **6 Join** | both | old `sim/` deleted, packaging with model, tuning | 1.6 GB peak for the whole game on Windows, macOS, Linux with 4 GB RAM and no graphics card; month ≤ 0.5 s felt; 20 whole games of 20 years without a dead end |
+| **6 Join** | both | old `sim/` deleted, packaging with model, tuning | 2 GB peak (1.6 until 2 January 2027) for the whole game on Windows, macOS, Linux with 4 GB RAM and no graphics card; month ≤ 0.5 s felt; 20 whole games of 20 years without a dead end |
 | **7 Locked test** | AI | `ideas.txt`, once | as in `CLAUDE.md` |
 
 The old engine stays in the game until S2 and UI1–2 are done; then the switch is made in one step. The two never feed one game together.
