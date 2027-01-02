@@ -33,7 +33,7 @@ class Mind:
         """Probability of each option. Every option stands once in every place (or `turns` of them) and the logs are averaged, so that place counts for nothing."""
         if os.environ.get("MIND_NEW"):
             a, _, b = user.rpartition("\n"); return s.decide(a, system + " " + b.replace("Question: ", ""), options)
-        k = len(options); L = "ABCDEFGHIJKL"; tot = [0.0] * k; ts = turns or k
+        k = len(options); L = "ABCDEFGHIJKLMNOP"; tot = [0.0] * k; ts = turns or k
         for r in range(ts):
             o = [(i + r) % k for i in range(k)]
             q = user + "\n" + "\n".join(f"{L[j]}) {options[i]}" for j, i in enumerate(o)) + "\nAnswer with the letter only."
