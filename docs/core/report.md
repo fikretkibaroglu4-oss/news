@@ -9,7 +9,7 @@
 
 ## What failed or is weak
 
-1. **Debt goes its own way when nobody governs.** With the laws of 2026 kept for 60 years, 138 of 196 states fail to pay at some time, 149 with chance; 7% of countries a year. China is among them within ten years: it spends 33% and takes 25% of output in the series used. This is arithmetic of unchanged laws, not a forecast, but a player who does nothing will see a world of defaults. With a plain rule that brings deficits down (`care=1`) it is 54 to 57 countries in 60 years, 1.1 to 1.4% a year. **Other states need a government before this core can carry a game.** That is not in S1.
+1. **Debt goes its own way when nobody governs.** With the laws of 2026 kept for 60 years, 137 of 196 states fail to pay at some time, 149 with chance; 7% of countries a year. China is among them within ten years: it spends 33% and takes 25% of output in the series used. This is arithmetic of unchanged laws, not a forecast, but a player who does nothing will see a world of defaults. With a plain rule that brings deficits down (`care=1`) it is 54 to 57 countries in 60 years, 1.1 to 1.4% a year. **Other states need a government before this core can carry a game.** That is not in S1.
 2. **Countries that fail early and should not**, in runs with a cautious government: Singapore, Ivory Coast, Brunei, Bahrain among others. Likely causes, not each checked: no oil and no state funds' income beyond what is published, assets of the state unknown for 111 countries.
 3. **Slumps heal too fast.** After a blow three times the usual deviation (median 8% of output), all but half a percent is back a year later, and 0.9% is missing after ten. After real financial and political crises several percent stay missing (Cerra and Saxena 2008). Missing here: banks, failing firms, skills lost out of work. 120 of 196 are within 1% after ten years; 8 are more than 2% below after forty.
 4. **Growth runs out.** From 1.7% a head in the first ten years to 0.7% after year 30. Taken apart: machines 0.8, then 0.2; schooling and jobs 0.5, then 0.4; roads 0.2; know-how 0.05 throughout. The core has **no progress of its own in the world's know-how**, because after taking out schooling and roads the series of 1990 to 2019 show none for the average country. Whether that holds for 60 years is open, and it decides how rich the world of a long game is. I did not put in a number to make it look better.
@@ -19,13 +19,14 @@
 8. **The rule for lenders is no longer tested independently.** I let lenders believe countries that pay little interest. Its list of countries beyond the rule is plausible (AGO ARG BHR BOL COG ERI GAB GRC LBN LBY MWI PSE SDN SGP SOM SSD VEN YEM: mostly states in real trouble, Singapore is wrong), but I had seen it before the last change.
 9. **Water reaches neither people nor money in 19 rich countries, road deaths in 3**, within 20 years. Nearly everybody has clean water there; the effect is below what is counted.
 10. **One figure in six is a stand-in** from similar countries. Marked, never told, but used.
-11. **Killings have no upper end.** With chance, one country in a hundred stands above 150 per 100,000 after 60 years. The highest ever published is 138 (El Salvador), for a short time.
+11. **Customs fall wholly on homes.** Firms that use imported parts and exporters pay nothing; 5 points cost homes 4.3% of what they can buy, which is probably too much for them and too little for the rest.
+12. **Killings have no upper end.** With chance, one country in a hundred stands above 150 per 100,000 after 60 years. The highest ever published is 138 (El Salvador), for a short time.
 
 Missing altogether: prices and wages as such, exchange rates, banks, oil and farming, energy and climate, war, other governments, votes, pension reforms that are already law. 29 of the 36 links between conditions are from single studies, patterns or judgement (15 B, 12 C, 3 D; 6 A).
 
 ## 1 to 6: must hold
 
-`python3 tools/core/check.py`: RESULTHERE
+`python3 tools/core/check.py`: 151 statements hold, none fails (six minutes on four processors).
 
 | | Result |
 |---|---|
@@ -36,11 +37,12 @@ Missing altogether: prices and wages as such, exchange rates, banks, oil and far
 | Absurd laws (900% tax, 10¹⁶ dollars each, 10¹² inspectors) | nothing breaks, one country in five tried for each law; 8,300 laws by chance in three worlds of 30 years |
 | Repeat, save and go on, try-out before a step | exactly equal |
 | Country codes in the core | none |
-| What the core does not know | comes back by name; 24 senseless laws and 9 senseless changes do nothing. **Found only by my last probe**: before it, a `NaN` from outside broke a country |
-| Old game | OLDHERE |
+| What the core does not know | comes back by name; 24 senseless laws and 9 senseless changes do nothing. **Found only by my last probes**: before them, a `NaN` from outside broke a country |
+| Somebody bears every tax | tax of 5 points on pay, goods, imports: people can buy 4 to 5% less after a year. **Also found only at the end**: all tests had passed while customs and taxes on goods left the poverty figure and "who gains" untouched, because both looked at money spent and not at what it buys |
+| Old game | 85 tests, 109,235 checks pass, the same as before; nothing in `game/` outside `game/core/` is changed |
 
 ## 7: loops, shocks, half steps, quiet years
-- Loops and their ends: [loops.md](loops.md). Bounds: [limits.md](limits.md), 100, of which 10 stand in for something unknown.
+- Loops and their ends: [loops.md](loops.md). Bounds: [limits.md](limits.md), 102, of which 10 stand in for something unknown.
 - **Half steps**: no quantity differs more than chance does (bar 1, five seeds, 30 years).
 - **Quiet years.** Growth a head 2026 to 2036: mean 1.7% without and 1.8% with chance, deviation between countries 2.1 with chance (seen 1990 to 2019: 1.8 and 1.8). From year 30 to 60 it is 0.7%, see failure 4. People: 8.76 billion in 2036 (UN 8.88), 9.39 in 2050 (9.66), 9.62 in 2060 (9.97), 9.6 in 2086 (10.3): **lower than the UN**.
 
@@ -100,7 +102,18 @@ School attendance: too few countries with data at both ends.
 - **Not a clean test.** Staff for order and test scores are from later years, for want of older ones. I saw replay results before some changes (listed in [expectations.md](expectations.md)). Studies used for the sizes were written with these same decades in view.
 
 ## 13: cost
-SPEEDHERE
+On one of four processors of this machine (a server, not a player's computer), nothing else running:
+
+| | |
+|---|---|
+| Start | 96 ms |
+| One month, 196 countries | 62 ms |
+| One law tried for four years | about 20 ms |
+| State in memory | 1.5 MB |
+| What the process grows by | 3 MB, 7 MB at the highest |
+| A save | 0.8 MB |
+
+Memory of game and small model together peaked at 1,210 MB in the last review ([../review/ai.md](../review/ai.md)). The core would add about 7 MB: well under 1.6 GB. That is a **sum, not a joint measurement**: shell, core and model have not run together yet. 62 ms a month is a visible hitch if it runs on the thread that draws; it should run on another one.
 
 ## Judgement on my own work
 What I would defend: one row for a country, books with two ends, staff that must be trained, laws that say what shall be, explanations that add up, lenders instead of a debt ceiling. What I would not: any claim that the sizes of second-round effects are right; the pace after slumps; anything about states with oil. The first thing to do next is a government for other states (even a plain rule), then prices with banks. Before that, two weeks of play by a person will find more than my tests did.

@@ -91,3 +91,5 @@ The expectations above were not changed. The **core** was, after results were se
 | What smokers spend (0.15 to 0.08 of what homes spend, if all smoked); hidden smoking and child work fall by halves, not exponentially, with inspectors | 0.15 was judgement and twice the European accounts; exponentially, a few thousand inspectors ended smoking altogether | tools |
 | Limits for laws nobody could carry out (taxes of 900%, 10¹⁵ inspectors) | the state became no number | extreme |
 | Numbers, lists and shares are checked at the door; a change is done whole or not at all | `NaN`, `"20"`, `"children"` broke a country | my own probes at the end |
+| Poverty, "who gains" and income limits in laws look at what money buys | a tax on goods or customs looked free for the poor | trying each tax by hand at the end |
+| Nobody spends more on tobacco than all they live on | a tax of 10¹⁶ percent broke the state | extreme |
