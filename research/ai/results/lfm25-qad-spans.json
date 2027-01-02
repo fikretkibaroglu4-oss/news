@@ -1,0 +1,299 @@
+{
+"model": "/tmp/claude-0/s/251858680665/scratchpad/m/lfm25-qad/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf",
+"budget": 0,
+"lora": null,
+"threads": 2,
+"X": [
+[
+"Landlords who leave a flat empty for a year pay its rent to the city",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"city\", \"what\": \"rent\", \"amount\": \"\", \"paid_by\": \"city\", \"when\": \"for a year\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"require\", \"who\": \"flat\", \"what\": \"to the city\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"for a year\", \"only_if\": \"\", \"except\": \"\"}]}",
+16.76,
+110
+],
+[
+"Dairy farms sell their surplus milk to schools at cost price",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"sell_off\", \"who\": \"schools\", \"what\": \"surplus milk\", \"amount\": \"at cost price\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.55,
+65
+],
+[
+"Give every family carer 300 euros a month, paid by a levy on private jets",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"every family carer\", \"what\": \"300 euros a month\", \"amount\": \"300 euros\", \"paid_by\": \"a levy on private jets\", \"when\": \"month\", \"only_if\": \"\", \"except\": \"\"}]}",
+7.37,
+74
+],
+[
+"All ferries except those to the islands switch to electric motors by 2032",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take_over\", \"who\": \"\", \"what\": \"electric motors\", \"amount\": \"switch to electric motors\", \"paid_by\": \"\", \"when\": \"by 2032\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"forbid\", \"who\": \"\", \"what\": \"ferries\", \"amount\": \"to the islands\", \"paid_by\": \"\", \"when\": \"by 2032\", \"only_if\": \"\", \"except\": \"\"}]}",
+10.41,
+118
+],
+[
+"Close the salt mine at Halden unless the company cleans the river first",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take_over\", \"who\": \"the company\", \"what\": \"the salt mine at Halden\", \"amount\": \"unless\", \"paid_by\": \"\", \"when\": \"unless the company cleans the river first\", \"only_if\": \"\", \"except\": \"\"}]}",
+7.31,
+75
+],
+[
+"Nobody should be fined any more for collecting rainwater",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"collecting rainwater\", \"what\": \"rainwater\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.15,
+59
+],
+[
+"Cap the fee for a passport at 20 dollars",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"limit\", \"who\": \"passport\", \"what\": \"fee\", \"amount\": \"20 dollars\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.12,
+60
+],
+[
+"Double the pay of volunteer firefighters during the dry season and take the money from the anniversary parade",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"money from the anniversary parade\", \"what\": \"pay\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"give\", \"who\": \"volunteer firefighters\", \"what\": \"pay\", \"amount\": \"during the dry season\", \"paid_by\": \"the money\", \"when\": \"dry season\", \"only_if\": \"\", \"except\": \"\"}]}",
+10.67,
+120
+],
+[
+"Shops under 200 square metres may open on Sundays",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"Shops under 200 square metres\", \"what\": \"open\", \"amount\": \"Sundays\", \"paid_by\": \"\", \"when\": \"open\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.93,
+70
+],
+[
+"Two teachers in every class of more than thirty, starting with the first grade",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"teachers\", \"what\": \"teachers\", \"amount\": \"in every class\", \"paid_by\": \"\", \"when\": \"starting with the first grade\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.83,
+68
+],
+[
+"Buy the old tobacco factory and let young musicians rehearse there for free",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"young musicians\", \"what\": \"rehearse\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"sell_off\", \"who\": \"old tobacco factory\", \"what\": \"tobacco factory\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+9.72,
+110
+],
+[
+"Import duty on cut flowers goes up by a tenth, roses excepted",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"goes\", \"what\": \"duty\", \"amount\": \"up by a tenth\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"roses\"}]}",
+6.72,
+66
+],
+[
+"Raise the fuel duty by 5 cents once petrol costs less than it did in 2024",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"fuel duty\", \"what\": \"5 cents\", \"amount\": \"fuel duty\", \"paid_by\": \"\", \"when\": \"once\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"spend\", \"who\": \"once\",\"what\": \"petrol costs less\", \"amount\": \"5 cents\", \"paid_by\": \"\", \"when\": \"once\", \"only_if\": \"\", \"except\": \"\"}]}",
+10.43,
+118
+],
+[
+"Put an end to the subsidy for company cars, but leave vans alone",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"subsidy\", \"what\": \"company cars\", \"amount\": \"end\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"allow\", \"who\": \"vans\", \"what\": \"subsidy\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+9.4,
+105
+],
+[
+"Prisoners may earn a day off their sentence for every book they finish",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"Prisoners\", \"what\": \"a day off their sentence\", \"amount\": \"for every book they finish\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.93,
+67
+],
+[
+"Hand the lighthouses to whoever will keep them painted, for one euro",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"whoever will keep them painted\", \"what\": \"lighthouses\", \"amount\": \"one euro\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.92,
+68
+],
+[
+"Every village without a doctor gets a visiting one twice a week until 2030",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"village\", \"what\": \"a visiting one\", \"amount\": \"twice a week\", \"paid_by\": \"\", \"when\": \"until 2030\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.96,
+69
+],
+[
+"A curfew for delivery drones between ten at night and six in the morning",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"delivery drones\", \"what\": \"curfew\", \"amount\": \"between ten at night and six in the morning\", \"paid_by\": \"\", \"when\": \"night and six in the morning\", \"only_if\": \"\", \"except\": \"\"}]}",
+8.13,
+78
+],
+[
+"Whoever fosters two or more children gets a larger council flat",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"require\", \"who\": \"fosters\", \"what\": \"two or more children\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.51,
+59
+],
+[
+"Charge cruise ships by the ton of smoke and hand the takings to the fishing harbours",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"cruise ships\", \"what\": \"ton of smoke\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"sell_off\", \"who\": \"fishing harbours\", \"what\": \"takings\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+9.85,
+110
+],
+[
+"Let apprentices inspect the workshops of their masters once a year",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"apprentices\", \"what\": \"inspect the workshops of their masters\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"once a year\", \"only_if\": \"\", \"except\": \"\"}]}",
+7.06,
+68
+],
+[
+"Banks that close a branch have to fund a mobile one for the villages",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"require\", \"who\": \"branch\", \"what\": \"fund a mobile one\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"for the villages\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.69,
+64
+],
+[
+"No advertising for loans on school grounds or within sight of them",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"advertising\", \"what\": \"loans\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"require\", \"who\": \"school grounds\", \"what\": \"advertising\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+9.25,
+102
+],
+[
+"Half the seats on hospital boards go to nurses",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"nurses\", \"what\": \"seats\", \"amount\": \"Half\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.64,
+61
+],
+[
+"Pay pensioners who teach a trade 15 dollars an hour, at most ten hours a week",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"pensioners who teach a trade\", \"what\": \"15 dollars an hour\", \"amount\": \"at most ten hours a week\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+7.26,
+72
+],
+[
+"Stop buying bottled water for ministries and save the money for wells in the north",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"bottled water\", \"what\": \"bottled water\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"save\", \"who\": \"money\", \"what\": \"for wells\", \"amount\": \"the money\", \"paid_by\": \"\", \"when\": \"for wells in the north\", \"only_if\": \"\", \"except\": \"\"}]}",
+10.72,
+114
+],
+[
+"make it 400 and add those who care for friends",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"family carers\", \"what\": \"300 euros a month\", \"amount\": \"400\", \"paid_by\": \"levy on private jets\", \"when\": \"\", \"only_if\": \"\", \"except\": \"add those who care for friends\"}]}",
+8.8,
+76
+],
+[
+"not in the capital though",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"shops under 200 square metres\", \"what\": \"open on Sundays\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.42,
+63
+],
+[
+"let the airlines pay instead",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"sound-proof windows for homes near airports\", \"amount\": \"\", \"paid_by\": \"a cut in defence\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+7.01,
+67
+],
+[
+"Drop the second one",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"glass bottles at festivals\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}, {\"do\": \"require\", \"who\": \"festivals\", \"what\": \"offer free water\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"the second one\"}]}",
+12.7,
+106
+],
+[
+"Only if the harvest fails, and no longer than two years",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"farmers\", \"what\": \"seed for the next year\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"if the harvest fails\", \"except\": \"\"}]}",
+6.35,
+67
+],
+[
+"Turn that around: the schools pay and the bakers deliver",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"require\", \"who\": \"bakers\", \"what\": \"buy bread ovens for schools\", \"amount\": \"\", \"paid_by\": \"bakers\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.57,
+65
+],
+[
+"How many people work in the salt mines?",
+"{\"kind\": \"question\", \"measures\": []}",
+1.61,
+13
+],
+[
+"I want people to be less lonely",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"people\", \"what\": \"less lonely\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.2,
+56
+],
+[
+"Make every citizen twenty centimetres taller by Christmas",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"citizen\", \"what\": \"twenty centimetres\", \"amount\": \"taller\", \"paid_by\": \"\", \"when\": \"by Christmas\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.79,
+67
+],
+[
+"What would happen if we left the customs union?",
+"{\"kind\": \"question\", \"measures\": []}",
+1.65,
+13
+]
+],
+"V": [
+[
+"Ines Calder, finance minister, careful with money",
+"The speaker emphasizes the need to be cautious with public funds, highlighting the significant costs and rising borrowing requirements.",
+3.93,
+22
+],
+[
+"Tomas Birk, health minister, loyal",
+"The speaker emphasizes the need for additional healthcare resources, highlighting the current shortage in the north and the potential impact of investing in nursing schools.",
+3.8,
+28
+],
+[
+"The opposition leader, Mara Oduya",
+"The opposition leader states that bread costs 31% more than a year ago.",
+2.84,
+17
+],
+[
+"The ambassador of Norway",
+"The speaker states that Norway sells gas to the government under a contract until 2031.  \nThey have requested a price reduction of 15%.  \nNorway's budget relies on this gas supply.",
+4.81,
+41
+],
+[
+"The union of bus drivers",
+"The speaker states that the union of bus drivers is threatening a strike.  \nThey mention that drivers have worked 54 hours a week since January, which exceeds the legal limit of 48 hours.",
+4.58,
+40
+],
+[
+"The prime minister of Laos",
+"The speaker mentions offering to build 120 kilometres of railway and requests mining rights. They also state that Laos owes 2.4 billion dollars to another state.",
+4.06,
+34
+],
+[
+"Pilar Quist, minister of justice, independent",
+"The speaker warns that the new law allows ministers to dismiss judges.  \nEleven judges have resigned, and the court will decide the law on 3 June.",
+4.0,
+33
+],
+[
+"A farmers' association",
+"The speaker emphasizes the importance of supporting farmers by highlighting recent environmental changes and the benefits of the new bill.",
+3.09,
+22
+],
+[
+"The general staff",
+"The speaker states that half of the 140 tanks can drive and that shells last for 12 days of fighting.",
+3.37,
+24
+],
+[
+"The mayor of the capital",
+"The speaker emphasizes the increase in rents and the impact of the new tax on empty flats.",
+3.03,
+21
+],
+[
+"The central bank",
+"The speaker notes that prices are increasing by 11.4% annually. They also mention that the bank has raised its rate from 9% to 12%.",
+4.25,
+34
+],
+[
+"Jonas Weil, environment minister, impatient",
+"The speaker expresses impatience and highlights that fine dust levels in two cities are five times the healthy limit.",
+3.44,
+23
+]
+],
+"pss_mb": 758
+}

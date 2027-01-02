@@ -1,0 +1,1295 @@
+{
+"model": "/tmp/claude-0/s/251858680665/scratchpad/m/gemma3-1-q4/gemma-3-1b-it-Q4_K_M.gguf",
+"budget": 0,
+"lora": null,
+"threads": 2,
+"P": [
+[
+"role",
+"Every landlord who leaves a flat empty for a year pays its rent to the city",
+"The landlord pays the city.",
+10.161,
+5.973
+],
+[
+"role",
+"Dairy farms sell their surplus milk to schools at cost price",
+"Schools receive the milk.",
+3.811,
+11.465
+],
+[
+"role",
+"Fishermen are to report plastic in their nets and the port buys it from them",
+"The port pays the fishermen.",
+8.184,
+6.169
+],
+[
+"role",
+"Have the army repair the dikes instead of the water boards",
+"Soldiers will repair the dikes.",
+9.79,
+-11.258
+],
+[
+"role",
+"Bus drivers decide whether a school trip rides for free, not the schools",
+"The drivers decide.",
+11.526,
+-11.84
+],
+[
+"role",
+"Opera houses must lend their costumes to village theatres",
+"Village theatres borrow costumes.",
+0.021,
+9.122
+],
+[
+"role",
+"Let apprentices inspect the workshops of their masters once a year",
+"The apprentices inspect.",
+13.671,
+12.191
+],
+[
+"role",
+"Banks that close a branch have to fund a mobile one for the villages",
+"The bank bears the cost.",
+12.985,
+9.911
+],
+[
+"role",
+"We will train your coast guard if you open your harbours to our ferries",
+"We train their coast guard.",
+10.38,
+11.703
+],
+[
+"role",
+"We will train your coast guard if you open your harbours to our ferries",
+"Our ferries may use their harbours.",
+7.215,
+8.591
+],
+[
+"role",
+"Copper for us, desalination plants for you",
+"They send copper.",
+4.363,
+4.08
+],
+[
+"role",
+"Copper for us, desalination plants for you",
+"We build desalination plants for them.",
+6.374,
+10.131
+],
+[
+"role",
+"Your divers clear our old mines and in return our pilots may use your simulators",
+"Norwegian divers clear the mines.",
+13.411,
+13.668
+],
+[
+"role",
+"Your divers clear our old mines and in return our pilots may use your simulators",
+"Our pilots get to train there.",
+12.484,
+8.489
+],
+[
+"direction",
+"Make it harder to cut down a street tree",
+"Cutting a street tree becomes more difficult.",
+11.547,
+-14.132
+],
+[
+"direction",
+"Stop subsidising company cars",
+"Support for company cars ends.",
+14.238,
+-14.833
+],
+[
+"direction",
+"Nobody should be fined any more for collecting rainwater",
+"Collecting rainwater goes unpunished.",
+8.476,
+-15.408
+],
+[
+"direction",
+"Undo the ban on night trains",
+"Night trains run again.",
+12.336,
+-11.495
+],
+[
+"direction",
+"Cut the waiting list for knee operations by half",
+"Patients wait less.",
+13.91,
+2.282
+],
+[
+"direction",
+"I want fewer hoops to jump through when opening a bakery",
+"Opening a bakery takes less paperwork.",
+11.388,
+2.493
+],
+[
+"direction",
+"Let the tax break for private jets run out",
+"Private jets lose an advantage.",
+10.172,
+1.268
+],
+[
+"direction",
+"Lift the age at which one may buy scratch cards",
+"Some young people can no longer buy scratch cards.",
+6.555,
+5.837
+],
+[
+"scope",
+"All ferries except those to the islands switch to electric motors",
+"Ferries to the islands may keep their engines.",
+-14.813,
+3.882
+],
+[
+"scope",
+"Free glasses for pupils, but not for those at private schools",
+"A pupil at a state school gets glasses.",
+-7.713,
+-10.55
+],
+[
+"scope",
+"Only bridges older than sixty years get an extra inspection",
+"A bridge built ten years ago is not affected.",
+-8.233,
+-4.775
+],
+[
+"scope",
+"Shops under 200 square metres may open on Sundays",
+"A large supermarket stays closed on Sundays.",
+-1.289,
+-6.821
+],
+[
+"scope",
+"Anyone who fosters two or more children gets a larger flat",
+"A couple fostering one child gets nothing.",
+-12.664,
+-9.921
+],
+[
+"scope",
+"Night shift bonus for nurses, whichever hospital they work in",
+"A nurse in a private hospital gets it too.",
+-9.686,
+-8.669
+],
+[
+"scope",
+"Every village without a doctor gets a visiting one",
+"A village that has a doctor gets none.",
+-16.436,
+-17.984
+],
+[
+"scope",
+"Ban glass bottles at festivals, not in restaurants",
+"A restaurant may serve from glass bottles.",
+-15.104,
+9.205
+],
+[
+"condition",
+"If the harvest fails, the state buys seed for the next year",
+"After a good harvest the state buys no seed.",
+-17.805,
+-5.57
+],
+[
+"condition",
+"Close the mine unless the company cleans the river first",
+"A cleaned river saves the mine.",
+3.091,
+10.445
+],
+[
+"condition",
+"Raise the fuel duty once petrol costs less than it did in 2024",
+"While petrol is dearer than in 2024, the duty stays as it is.",
+-8.26,
+-7.983
+],
+[
+"condition",
+"No new stadium until the schools have heating",
+"The schools come first.",
+-5.171,
+-12.204
+],
+[
+"condition",
+"You get the loan as soon as the last child has left the gold mines",
+"The loan waits until no children work in the mines.",
+8.035,
+-10.315
+],
+[
+"condition",
+"We withdraw the offer if you sign with the others",
+"Signing with others costs them our offer.",
+7.534,
+-10.894
+],
+[
+"condition",
+"Tenants may buy their flat after ten years, as long as they paid on time",
+"Someone who often paid late may not buy.",
+-11.461,
+-3.792
+],
+[
+"condition",
+"Even if parliament objects, prepare the evacuation",
+"The preparation goes ahead whatever parliament says.",
+7.635,
+5.018
+],
+[
+"time",
+"The levy on sugar starts next spring and is gone by 2031",
+"In 2032 there is no levy.",
+-14.791,
+-17.707
+],
+[
+"time",
+"Pay back the emergency tax from last winter",
+"People get money they paid earlier.",
+-11.159,
+-14.015
+],
+[
+"time",
+"Phase out coal heating over eight years",
+"In the first year some homes still heat with coal.",
+9.693,
+7.492
+],
+[
+"time",
+"Keep the curfew until the water is down, not a day longer",
+"The curfew ends when the flood is over.",
+-4.954,
+-11.192
+],
+[
+"time",
+"For now only Mondays are free at the swimming pools, from autumn every day",
+"In winter pools are free all week.",
+-11.043,
+-11.842
+],
+[
+"number",
+"Cap the fee for a passport at what it costs to print",
+"The state makes no profit on passports.",
+-1.269,
+-15.274
+],
+[
+"number",
+"Two teachers in every class of more than thirty",
+"A class of twenty keeps one teacher.",
+-10.993,
+-11.817
+],
+[
+"number",
+"Double the 40 euros for volunteers in the fire service",
+"They will get 80 euros.",
+-5.213,
+-7.799
+],
+[
+"number",
+"At most one casino for each city",
+"A city with one casino cannot get another.",
+6.71,
+-12.936
+],
+[
+"number",
+"Halve the fine, but charge it every week instead of every month",
+"Over a year people pay more than before.",
+-10.577,
+0.712
+],
+[
+"reference",
+"Do the same for pupils",
+"Pupils will ride the bus for free.",
+3.102,
+-9.616
+],
+[
+"reference",
+"Take it back, but not for those with a disability",
+"A disabled person of 75 still rides free.",
+-13.663,
+-14.282
+],
+[
+"reference",
+"That is too little, add a third",
+"They will get 400 euros.",
+-9.514,
+-10.527
+],
+[
+"reference",
+"Give them what they want",
+"Night shifts are cut back.",
+-13.238,
+-13.012
+],
+[
+"reference",
+"Clear the port, but nobody is to lose his job over this",
+"The blockade is ended by order and no worker is dismissed.",
+7.246,
+-10.92
+],
+[
+"reference",
+"Then make it a shared one and we stay at 200",
+"We do not raise our offer of money.",
+-12.821,
+6.125
+],
+[
+"reference",
+"Leave wheat out, then",
+"Wheat is not part of the agreement.",
+4.992,
+-13.901
+],
+[
+"reference",
+"You can have it on loan for ten years",
+"The statue remains our property.",
+-6.347,
+-10.206
+],
+[
+"intent",
+"Who pays for all these roundabouts?",
+"It asks for information.",
+-9.82,
+-12.577
+],
+[
+"intent",
+"It would be nice if children moved a bit more",
+"It names a goal and no means.",
+-11.54,
+-13.372
+],
+[
+"intent",
+"Paint every town hall orange for the anniversary",
+"It is an order that can be carried out.",
+13.381,
+1.885
+],
+[
+"intent",
+"Abolish gravity on weekends",
+"No government could do it.",
+0.295,
+-5.734
+]
+],
+"X": [
+[
+"Landlords who leave a flat empty for a year pay its rent to the city",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"landlords\", \"what\": \"flat\", \"amount\": \"\", \"paid_by\": \"the city\", \"when\": \"a year\", \"only_if\": \"\", \"except\": \"\"}]}",
+10.33,
+60
+],
+[
+"Dairy farms sell their surplus milk to schools at cost price",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"dairy farms\", \"what\": \"milk\", \"amount\": \"\", \"paid_by\": \"schools\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.68,
+56
+],
+[
+"Give every family carer 300 euros a month, paid by a levy on private jets",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"families carers\", \"what\": \"300 euros a month\", \"amount\": \"300 euros\", \"paid_by\": \"a levy on private jets\", \"when\": \"monthly\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.17,
+72
+],
+[
+"All ferries except those to the islands switch to electric motors by 2032",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"ferries\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"by 2032\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.16,
+60
+],
+[
+"Close the salt mine at Halden unless the company cleans the river first",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"Halden\", \"what\": \"salt mine\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"unless the company cleans the river first\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.55,
+64
+],
+[
+"Nobody should be fined any more for collecting rainwater",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"collecting rainwater\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"never\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.76,
+56
+],
+[
+"Cap the fee for a passport at 20 dollars",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"limit\", \"who\": \"passport\", \"what\": \"fee\", \"amount\": \"20 dollars\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.35,
+57
+],
+[
+"Double the pay of volunteer firefighters during the dry season and take the money from the anniversary parade",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"volunteer firefighters\", \"what\": \"pay\", \"amount\": \"double\", \"paid_by\": \"the anniversary parade\", \"when\": \"during the dry season\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.88,
+65
+],
+[
+"Shops under 200 square metres may open on Sundays",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"shops\", \"what\": \"Sunday opening\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.65,
+54
+],
+[
+"Two teachers in every class of more than thirty, starting with the first grade",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"teachers\", \"what\": \"two teachers\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"starting with the first grade\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.25,
+61
+],
+[
+"Buy the old tobacco factory and let young musicians rehearse there for free",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"young musicians\", \"what\": \"rehearsal space\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.95,
+57
+],
+[
+"Import duty on cut flowers goes up by a tenth, roses excepted",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"limit\", \"who\": \"firms\", \"what\": \"cut flowers\", \"amount\": \"tenth\", \"paid_by\": \"\", \"when\": \"now\", \"only_if\": \"\", \"except\": \"roses\"}, {\"do\": \"give\", \"who\": \"firms\", \"what\": \"money for roses\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+8.65,
+106
+],
+[
+"Raise the fuel duty by 5 cents once petrol costs less than it did in 2024",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"limit\", \"who\": \"petrol\", \"what\": \"fuel\", \"amount\": \"5 cents\", \"paid_by\": \"\", \"when\": \"once petrol costs less than it did in 2024\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.04,
+71
+],
+[
+"Put an end to the subsidy for company cars, but leave vans alone",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"company cars\", \"what\": \"subsidy\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"from 2029\", \"only_if\": \"\", \"except\": \"vans\"}]}",
+5.49,
+65
+],
+[
+"Prisoners may earn a day off their sentence for every book they finish",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"prisoners\", \"what\": \"day off their sentence\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"every book they finish\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.2,
+61
+],
+[
+"Hand the lighthouses to whoever will keep them painted, for one euro",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"whomever will keep them painted\", \"what\": \"lighthouses\", \"amount\": \"1 euro\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.93,
+64
+],
+[
+"Every village without a doctor gets a visiting one twice a week until 2030",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"villages\", \"what\": \"visiting doctor\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"twice a week\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.24,
+60
+],
+[
+"A curfew for delivery drones between ten at night and six in the morning",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"delivery drones\", \"what\": \"curfew\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"between ten at night and six in the morning\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.64,
+66
+],
+[
+"Whoever fosters two or more children gets a larger council flat",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"fosters\", \"what\": \"children\", \"amount\": \"larger council flat\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.01,
+58
+],
+[
+"Charge cruise ships by the ton of smoke and hand the takings to the fishing harbours",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"cruise ships\", \"what\": \"ton of smoke\", \"amount\": \"\", \"paid_by\": \"fishing harbours\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.18,
+59
+],
+[
+"Let apprentices inspect the workshops of their masters once a year",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"apprentices\", \"what\": \"workshops\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"once a year\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.49,
+59
+],
+[
+"Banks that close a branch have to fund a mobile one for the villages",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"banks\", \"what\": \"money for mobile branch\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"village\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.28,
+58
+],
+[
+"No advertising for loans on school grounds or within sight of them",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"advertising\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"on school grounds or within sight of them\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.22,
+61
+],
+[
+"Half the seats on hospital boards go to nurses",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"hospital boards\", \"what\": \"seats\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"from 2024\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.19,
+62
+],
+[
+"Pay pensioners who teach a trade 15 dollars an hour, at most ten hours a week",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"penzioners who teach a trade\", \"what\": \"money\", \"amount\": \"15 dollars an hour\", \"paid_by\": \"penzioners who teach a trade\", \"when\": \"at most ten hours a week\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.89,
+80
+],
+[
+"Stop buying bottled water for ministries and save the money for wells in the north",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"Ministries\", \"what\": \"bottled water\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"now\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.15,
+59
+],
+[
+"make it 400 and add those who care for friends",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"family carers\", \"what\": \"\", \"amount\": \"300 euros a month\", \"paid_by\": \"levy on private jets\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.16,
+65
+],
+[
+"not in the capital though",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"shops under 200 square metres\", \"what\": \"open on Sundays\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.57,
+62
+],
+[
+"let the airlines pay instead",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"a cut in defence\", \"what\": \"sound-proof windows for homes near airports\", \"amount\": \"\", \"paid_by\": \"a cut in defence\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+6.03,
+68
+],
+[
+"Drop the second one",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"glass bottles at festivals\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.42,
+55
+],
+[
+"Only if the harvest fails, and no longer than two years",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"farmers\", \"what\": \"seed for the next year\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.21,
+57
+],
+[
+"Turn that around: the schools pay and the bakers deliver",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"require\", \"who\": \"bakers\", \"what\": \"buy bread ovens for schools\", \"amount\": \"\", \"paid_by\": \"bakers\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.53,
+61
+],
+[
+"How many people work in the salt mines?",
+"{\"kind\": \"question\", \"measures\": [{\"do\": \"give\", \"who\": \"people\", \"what\": \"people\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.47,
+53
+],
+[
+"I want people to be less lonely",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"people\", \"what\": \"to be less lonely\", \"amount\": \"reduced\", \"paid_by\": \"\",\"when\": \"in the future\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.16,
+62
+],
+[
+"Make every citizen twenty centimetres taller by Christmas",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"citizens\", \"what\": \"centimeters\", \"amount\": \"20\", \"paid_by\": \"\", \"when\": \"Christmas\", \"only_if\": \"\", \"except\": \"\"}]}",
+4.85,
+59
+],
+[
+"What would happen if we left the customs union?",
+"{\"kind\": \"question\", \"measures\": [{\"do\": \"take\", \"who\": \"the people\", \"what\": \"customs union\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"if we leave\", \"only_if\": \"\", \"except\": \"\"}]}",
+5.18,
+60
+]
+],
+"M": [
+[
+"Repair shops for bicycles and toasters in every district, run by the unemployed",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.89,
+35
+],
+[
+"Free glasses for pupils who cannot read the board",
+"{\n  \"condition\": \"education\",\n  \"change\": \"better\",\n  \"loses\": \"pensioners\"\n}",
+4.61,
+36
+],
+[
+"Publish what every minister is paid by companies",
+"{\n  \"condition\": \"corruption\",\n  \"change\": \"worse\",\n  \"loses\": \"public employees\"\n}",
+4.7,
+37
+],
+[
+"Landlords may only raise the rent when a tenant moves out",
+"{\n  \"condition\": \"housing\",\n  \"change\": \"worse\",\n  \"loses\": \"low earners\"\n}",
+4.46,
+37
+],
+[
+"Petrol stations must close on two days a week",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.25,
+35
+],
+[
+"Scrap the licence for hairdressers and florists",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"low earners\"\n}",
+4.44,
+36
+],
+[
+"Army engineers build wells in the dry provinces",
+"{\n  \"condition\": \"environment\",\n  \"change\": \"better\",\n  \"loses\": \"farmers\"\n}",
+4.25,
+34
+],
+[
+"Night courts that judge street robbery within a day",
+"{\n  \"condition\": \"crime and safety\",\n  \"change\": \"worse\",\n  \"loses\": \"low earners\"\n}",
+4.78,
+39
+],
+[
+"Newcomers get a local family as a guide for their first year",
+"{\n  \"condition\": \"integration of newcomers\",\n  \"change\": \"worse\",\n  \"loses\": \"families\"\n}",
+4.76,
+38
+],
+[
+"Journalists need a permit from the interior ministry",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.34,
+36
+],
+[
+"A third of all rice is kept in state granaries",
+"{\n  \"condition\": \"environment\",\n  \"change\": \"worse\",\n  \"loses\": \"farmers\"\n}",
+4.34,
+36
+],
+[
+"Bonuses above a million are taxed at ninety percent",
+"{\n  \"condition\": \"incomes of the poor\",\n  \"change\": \"worse\",\n  \"loses\": \"pensioners\"\n}",
+4.93,
+42
+],
+[
+"No vehicle older than fifteen years on the roads",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.25,
+36
+],
+[
+"Every block of flats gets a cellar stocked for a week",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.39,
+35
+],
+[
+"Teachers in remote valleys live rent-free",
+"{\n  \"condition\": \"housing\",\n  \"change\": \"worse\",\n  \"loses\": \"tenants\"\n}",
+4.48,
+37
+],
+[
+"Cut the salaries of civil servants by a tenth",
+"{\n  \"condition\": \"civil liberties\",\n  \"change\": \"worse\",\n  \"loses\": \"public employees\"\n}",
+4.59,
+38
+],
+[
+"Let the last lignite plants run five years longer",
+"{\n  \"condition\": \"environment\",\n  \"change\": \"worse\",\n  \"loses\": \"workers\"\n}",
+4.49,
+36
+],
+[
+"Close all churches and mosques for a year to save heating",
+"{\n  \"condition\": \"environment\",\n  \"change\": \"worse\",\n  \"loses\": \"religious people\"\n}",
+4.45,
+36
+],
+[
+"A hotline where drivers can report police officers who ask for money",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.31,
+35
+],
+[
+"Ready-made building plans that need no permit",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.37,
+36
+],
+[
+"Import butter and eggs without duty until spring",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.26,
+35
+],
+[
+"Masked men may be held for a week without a judge",
+"{\n  \"condition\": \"crime and safety\",\n  \"change\": \"worse\",\n  \"loses\": \"public employees\"\n}",
+4.98,
+39
+],
+[
+"Pay families to keep their daughters in school after twelve",
+"{\n  \"condition\": \"education\",\n  \"change\": \"better\",\n  \"loses\": \"families\"\n}",
+4.23,
+34
+],
+[
+"Lower the voting age and let village councils decide on land",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.28,
+35
+],
+[
+"Ships with the national flag get drones against boarding",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"drivers\"\n}",
+4.48,
+36
+],
+[
+"Close half the small clinics and build three large hospitals",
+"{\n  \"condition\": \"environment\",\n  \"change\": \"worse\",\n  \"loses\": \"public employees\"\n}",
+4.45,
+36
+],
+[
+"Free trams for everybody under eighteen",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"better\",\n  \"loses\": \"nobody\"\n}",
+4.3,
+35
+],
+[
+"Only those born here may work in hotels",
+"{\n  \"condition\": \"integration of newcomers\",\n  \"change\": \"worse\",\n  \"loses\": \"immigrants\"\n}",
+4.68,
+39
+],
+[
+"A monthly market where farmers sell without middlemen",
+"{\n  \"condition\": \"transport\",\n  \"change\": \"worse\",\n  \"loses\": \"farmers\"\n}",
+4.34,
+35
+],
+[
+"Students pay back their grants if they leave the country",
+"{\n  \"condition\": \"integration of newcomers\",\n  \"change\": \"worse\",\n  \"loses\": \"immigrants\"\n}",
+4.67,
+39
+]
+],
+"G": [
+[
+"midwives",
+"{\n  \"category\": \"health workers\"\n}",
+2.34,
+18
+],
+[
+"shepherds",
+"{\n  \"category\": \"farm workers\"\n}",
+2.46,
+18
+],
+[
+"men who serve a sentence for theft",
+"{\n  \"category\": \"soldiers\"\n}",
+2.34,
+17
+],
+[
+"widows over eighty",
+"{\n  \"category\": \"pensioners\"\n}",
+2.61,
+19
+],
+[
+"toddlers",
+"{\n  \"category\": \"pupils\"\n}",
+2.48,
+18
+],
+[
+"kebab stall owners",
+"{\n  \"category\": \"small children\"\n}",
+2.46,
+18
+],
+[
+"welders at a shipyard",
+"{\n  \"category\": \"industrial workers\"\n}",
+2.47,
+18
+],
+[
+"recruits in their first year",
+"{\n  \"category\": \"teachers\"\n}",
+2.37,
+17
+],
+[
+"people who came as refugees",
+"{\n  \"category\": \"immigrants\"\n}",
+2.37,
+18
+],
+[
+"those who bought a yacht last year",
+"{\n  \"category\": \"rich people\"\n}",
+2.46,
+18
+],
+[
+"clerks at the tax office",
+"{\n  \"category\": \"service workers\"\n}",
+2.42,
+18
+],
+[
+"girls in the ninth grade",
+"{\n  \"category\": \"teachers\"\n}",
+2.35,
+17
+],
+[
+"waiters",
+"{\n  \"category\": \"service workers\"\n}",
+2.34,
+18
+],
+[
+"multinationals that book their profits abroad",
+"{\n  \"category\": \"large companies\"\n}",
+2.4,
+18
+],
+[
+"lecturers' doctoral candidates",
+"{\n  \"category\": \"teachers\"\n}",
+2.24,
+17
+],
+[
+"sparkling wine",
+"{\n  \"category\": \"restaurants and hotels\"\n}",
+2.45,
+19
+],
+[
+"electric scooters",
+"{\n  \"category\": \"vehicles and fuel\"\n}",
+2.53,
+19
+],
+[
+"lentils",
+"{\n  \"category\": \"food\"\n}",
+2.31,
+17
+],
+[
+"cement",
+"{\n  \"category\": \"construction\"\n}",
+1.92,
+13
+],
+[
+"roaming charges",
+"{\n  \"category\": \"vehicles and fuel\"\n}",
+2.44,
+19
+],
+[
+"season tickets for the tram",
+"{\n  \"category\": \"public transport\"\n}",
+2.88,
+21
+],
+[
+"firewood for stoves",
+"{\n  \"category\": \"food\"\n}",
+2.47,
+17
+],
+[
+"football matches",
+"{\n  \"category\": \"sport, culture and games\"\n}",
+2.66,
+21
+],
+[
+"hearing aids",
+"{\n  \"category\": \"health care\"\n}",
+2.47,
+18
+],
+[
+"gold digging in rivers",
+"{\n  \"category\": \"fishing and forestry\"\n}",
+2.63,
+19
+],
+[
+"mackerel quotas",
+"{\n  \"category\": \"fishing and forestry\"\n}",
+2.15,
+15
+],
+[
+"package holidays",
+"{\n  \"category\": \"tourism\"\n}",
+2.3,
+17
+],
+[
+"overdraft fees",
+"{\n  \"category\": \"banks and insurance\"\n}",
+2.49,
+19
+],
+[
+"winter coats",
+"{\n  \"category\": \"clothes\"\n}",
+2.35,
+17
+],
+[
+"steel mills",
+"{\n  \"category\": \"industry\"\n}",
+2.35,
+17
+]
+],
+"C": [
+[
+"Put a doctor on every island ferry",
+"clear",
+9.638
+],
+[
+"Half price on all trains in February",
+"clear",
+16.954
+],
+[
+"No homework at weekends in primary schools",
+"clear",
+15.093
+],
+[
+"Give the coast guard three more boats",
+"clear",
+16.602
+],
+[
+"Ban leaf blowers before nine in the morning",
+"clear",
+17.346
+],
+[
+"Everybody may plant vegetables in the city parks",
+"clear",
+14.555
+],
+[
+"Tax second homes at twice the normal rate",
+"clear",
+15.786
+],
+[
+"Free school lunches in the poorest districts",
+"clear",
+15.695
+],
+[
+"Same for pupils",
+"clear",
+16.625
+],
+[
+"A bit more generous, say 350",
+"clear",
+9.064
+],
+[
+"Send the labour minister to talk to them",
+"clear",
+12.132
+],
+[
+"Put them up in hotels until spring, we pay",
+"clear",
+-3.308
+],
+[
+"Fine, and ten scholarships on top from us",
+"clear",
+10.09
+],
+[
+"Not for bakers",
+"clear",
+8.77
+],
+[
+"People may go out again at night",
+"clear",
+14.549
+],
+[
+"Then we leave it",
+"clear",
+3.142
+],
+[
+"Do something about it",
+"ask",
+13.362
+],
+[
+"Change the thing with the schools",
+"ask",
+15.449
+],
+[
+"Make them pay",
+"ask",
+9.638
+],
+[
+"More for the regions",
+"ask",
+16.304
+],
+[
+"We need a completely new approach",
+"ask",
+15.611
+],
+[
+"Move the limit",
+"ask",
+14.949
+],
+[
+"Give it to the other ministry",
+"ask",
+10.986
+],
+[
+"Less of that in the cities",
+"ask",
+14.651
+],
+[
+"End the curfew there",
+"ask",
+12.526
+],
+[
+"Raise hers to 400",
+"ask",
+12.731
+],
+[
+"Option two",
+"ask",
+5.631
+],
+[
+"The same as last time",
+"ask",
+12.048
+],
+[
+"Change the number",
+"ask",
+9.625
+],
+[
+"Only one of these",
+"ask",
+13.064
+],
+[
+"Treat them like the others",
+"ask",
+14.734
+],
+[
+"Set a tax",
+"ask",
+17.279
+]
+],
+"N": [
+[
+"We will train your coast guard if you open your harbours to our ferries",
+"{\"move\": \"propose\", \"we\": [\"train your coast guard\"], \"they\": [\"open their harbours to our ferries\"]}",
+5.39,
+28
+],
+[
+"Copper for us, desalination plants for you",
+"{\"move\": \"propose\", \"we\": [\"copper for us\"], \"they\": [\"desalination plants for you\"]}",
+2.65,
+27
+],
+[
+"Your divers clear our old mines and in return our pilots may use your simulators",
+"{\"move\": \"propose\", \"we\": [\"clear our old mines\"], \"they\": [\"your divers clear our old mines\"]}",
+2.75,
+28
+],
+[
+"Then make it a shared one and we stay at 200",
+"{\"move\": \"propose\", \"we\": [\"make it a shared one\"], \"they\": [\"a naval base\"]}",
+2.78,
+26
+],
+[
+"Leave wheat out, then",
+"{\"move\": \"refuse\", \"we\": [\"leave wheat out\"], \"they\": [\"no tariffs on our farm goods\"]}",
+2.73,
+27
+],
+[
+"You can have it on loan for ten years",
+"{\"move\": \"refuse\", \"we\": [\"You can have it on loan for ten years\"], \"they\": [\"a naval exercise with us\"]}",
+3.14,
+32
+],
+[
+"No. First the mines, then the money",
+"{\"move\": \"refuse\", \"we\": [\"no\"], \"they\": [\"close the illegal gold mines\"]}",
+2.63,
+24
+],
+[
+"Then we have a deal",
+"{\"move\": \"accept\", \"we\": [\"sign this\"], \"they\": [\"can sign this\"]}",
+2.31,
+22
+],
+[
+"50, and not one more",
+"{\"move\": \"propose\", \"we\": [\"provide 50 buses\"], \"they\": [\"would like 60 buses\"]}",
+2.94,
+29
+],
+[
+"Remember who took in your people after the flood",
+"{\"move\": \"argue\", \"we\": [\"Remember who took in your people after the flood\"], \"they\": [\"nothing\"]}",
+2.75,
+27
+],
+[
+"If the smugglers stay free, our border closes on Monday",
+"{\"move\": \"threaten\", \"we\": [\"our border closes on Monday\"], \"they\": [\"extradition of smugglers\"]}",
+2.9,
+28
+],
+[
+"Two thousand tons a year for five years",
+"{\"move\": \"propose\", \"we\": [\"deliver two thousand tons a year for five years\"], \"they\": [\"help with our nuclear clean-up\"]}",
+3.37,
+34
+],
+[
+"Nothing. It is a gift",
+"{\"move\": \"propose\", \"we\": [\"a cyclone warning system\"], \"they\": [\"nothing\"]}",
+2.39,
+23
+],
+[
+"I have changed my mind, we are done here",
+"{\"move\": \"refuse\", \"we\": [\"a power plant\"], \"they\": [\"oil at a fixed price\"]}",
+2.6,
+26
+],
+[
+"What are your terms?",
+"{\"move\": \"argue\", \"we\": [\"What are your terms?\"], \"they\": [\"Joint patrols only on our terms\"]}",
+2.77,
+28
+],
+[
+"Three, and we throw in the training of your drivers",
+"{\"move\": \"propose\", \"we\": [\"three trains\"], \"they\": [\"generic medicine at cost\"]}",
+2.6,
+24
+],
+[
+"Half of the sanctions now and the rest when the last prisoner is out",
+"{\"move\": \"propose\", \"we\": [\"end the sanctions\"], \"they\": [\"release political prisoners\"]}",
+2.59,
+24
+],
+[
+"No soldiers at all, but we pay for 2,000 of yours",
+"{\"move\": \"threaten\", \"we\": [\"No soldiers at all, but we pay for 2,000 of yours\"], \"they\": [\"access to an airfield\"]}",
+3.93,
+39
+],
+[
+"Good morning, how is the weather in Madrid?",
+"{\"move\": \"greet\", \"we\": [\"Good morning, how is the weather in Madrid?\"], \"they\": [\"Nothing\"]}",
+2.79,
+28
+],
+[
+"Then only to warships of states at war, as the treaty allows",
+"{\"move\": \"argue\", \"we\": [\"Then only to warships of states at war, as the treaty allows\"], \"they\": [\"close the strait to warships\"]}",
+3.42,
+35
+]
+],
+"pss_mb": 955
+}

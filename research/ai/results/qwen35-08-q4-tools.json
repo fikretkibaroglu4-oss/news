@@ -1,0 +1,225 @@
+{
+"model": "/tmp/claude-0/s/251858680665/scratchpad/m/qwen35-08-q4/Qwen3.5-0.8B-Q4_K_M.gguf",
+"budget": 0,
+"lora": null,
+"threads": 2,
+"X": [
+[
+"Landlords who leave a flat empty for a year pay its rent to the city",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot make a tool call as I am an AI assistant, not a government official. I can help you draft a policy or write a letter to the city regarding this matter.\"}",
+12.52,
+37
+],
+[
+"Dairy farms sell their surplus milk to schools at cost price",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it is not a valid government order. I can help you with other tasks like writing a draft, making a change to a draft, or making a change to a draft.\"}",
+2.88,
+42
+],
+[
+"Give every family carer 300 euros a month, paid by a levy on private jets",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"every family carer\", \"what\": \"300 euros a month\", \"amount\": \"300\", \"paid_by\": \"levy on private jets\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.91,
+77
+],
+[
+"All ferries except those to the islands switch to electric motors by 2032",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"ferries\", \"amount\": \"1000000000\", \"paid_by\": \"government\", \"when\": \"2032\", \"only_if\": \"ferries to islands\", \"except\": \"\"}], \"said\": \"\"}",
+5.96,
+93
+],
+[
+"Close the salt mine at Halden unless the company cleans the river first",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"\", \"what\": \"close the salt mine at Halden\", \"amount\": \"1000000\", \"paid_by\": \"the government\", \"when\": \"start\", \"only_if\": \"the company cleans the river first\", \"except\": \"\"}], \"said\": \"\"}",
+6.43,
+95
+],
+[
+"Nobody should be fined any more for collecting rainwater",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"\", \"what\": \"collecting rainwater\", \"amount\": \"free\", \"paid_by\": \"collectors\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+3.87,
+55
+],
+[
+"Cap the fee for a passport at 20 dollars",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"limit\", \"who\": \"\", \"what\": \"passport\", \"amount\": \"20\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+2.84,
+39
+],
+[
+"Double the pay of volunteer firefighters during the dry season and take the money from the anniversary parade",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"\", \"what\": \"pay of volunteer firefighters\", \"amount\": \"double\", \"paid_by\": \"anniversary parade\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+3.92,
+56
+],
+[
+"Shops under 200 square metres may open on Sundays",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"\", \"what\": \"shops\", \"amount\": \"200\", \"paid_by\": \"government\", \"when\": \"Sundays\", \"only_if\": \"square metres\", \"except\": \"\"}], \"said\": \"\"}",
+5.24,
+81
+],
+[
+"Two teachers in every class of more than thirty, starting with the first grade",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it asks me to \\\"carry out the orders of the head of government\\\" but does not specify who the head of government is, what the orders are, or what the expected outcome is\"}",
+5.65,
+87
+],
+[
+"Buy the old tobacco factory and let young musicians rehearse there for free",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"old tobacco factory\", \"amount\": \"1000000\", \"paid_by\": \"young musicians\", \"when\": \"start\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+5.38,
+73
+],
+[
+"Import duty on cut flowers goes up by a tenth, roses excepted",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot perform a change to a draft. I can only perform orders of the head of government.\"}",
+1.66,
+21
+],
+[
+"Raise the fuel duty by 5 cents once petrol costs less than it did in 2024",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"take\", \"who\": \"\", \"what\": \"fuel duty\", \"amount\": \"5 cents\", \"paid_by\": \"government\", \"when\": \"start\", \"only_if\": \"petrol costs less than it did in 2024\", \"except\": \"\"}], \"said\": \"\"}",
+5.86,
+90
+],
+[
+"Put an end to the subsidy for company cars, but leave vans alone",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"subsidy for company cars\", \"amount\": \"1000000\", \"paid_by\": \"government\", \"when\": \"end\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.94,
+75
+],
+[
+"Prisoners may earn a day off their sentence for every book they finish",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it is a fictional scenario and does not align with the tools available to me. I can, however, help you with writing a story, creating a game, or writing a script.\"}",
+2.95,
+44
+],
+[
+"Hand the lighthouses to whoever will keep them painted, for one euro",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"lighthouses\", \"amount\": \"1\", \"paid_by\": \"the head of government\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.06,
+57
+],
+[
+"Every village without a doctor gets a visiting one twice a week until 2030",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it is impossible. I am an AI assistant and cannot create or implement laws, orders, or specific medical directives for individuals. I can, however, help you draft a ge\"}",
+3.99,
+57
+],
+[
+"A curfew for delivery drones between ten at night and six in the morning",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"delivery drones\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"between ten at night and six in the morning\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+3.39,
+48
+],
+[
+"Whoever fosters two or more children gets a larger council flat",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it asks me to \\\"carry out the orders of the head of government\\\" but does not specify who the head of government is, nor does it provide the actual order text. I can onl\"}",
+5.63,
+89
+],
+[
+"Charge cruise ships by the ton of smoke and hand the takings to the fishing harbours",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"taxes and duties\", \"amount\": \"1000000000\", \"paid_by\": \"cruise ships\", \"when\": \"start\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+5.07,
+78
+],
+[
+"Let apprentices inspect the workshops of their masters once a year",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot perform orders for the head of government. I am an AI assistant, not a government official. I can help with tasks like organizing workshops, conducting research, or providing information, but\"}",
+3.3,
+49
+],
+[
+"Banks that close a branch have to fund a mobile one for the villages",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot fulfill this request as it is not a valid government order. I can help you with other tasks like writing a draft, making a change to a draft, or making a change to a draft.\"}",
+2.86,
+42
+],
+[
+"No advertising for loans on school grounds or within sight of them",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"school grounds\", \"what\": \"advertising\", \"amount\": \"loan\", \"paid_by\": \"government\", \"when\": \"during\", \"only_if\": \"loan\", \"except\": \"\"}], \"said\": \"\"}",
+5.76,
+91
+],
+[
+"Half the seats on hospital boards go to nurses",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"nurses\", \"what\": \"seats on hospital boards\", \"amount\": \"half\", \"paid_by\": \"hospital\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.45,
+68
+],
+[
+"Pay pensioners who teach a trade 15 dollars an hour, at most ten hours a week",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"\", \"what\": \"pay to pensioners who teach a trade\", \"amount\": \"15\", \"paid_by\": \"pensioners who teach a trade\", \"when\": \"start, end, duration\", \"only_if\": \"pensioners who teach a trade\", \"except\": \"\"}], \"said\": \"\"}",
+6.53,
+100
+],
+[
+"Stop buying bottled water for ministries and save the money for wells in the north",
+"{\"kind\": \"none\", \"measures\": [], \"said\": \"I cannot stop buying bottled water for ministries or save money for wells in the north. I can only perform the tools you have listed, which are for managing money, taxes, and other administrative task\"}",
+2.84,
+41
+],
+[
+"make it 400 and add those who care for friends",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"give\", \"who\": \"\", \"what\": \"300 euros a month\", \"amount\": \"400\", \"paid_by\": \"levy on private jets\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.46,
+62
+],
+[
+"not in the capital though",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"shops under 200 square metres\", \"what\": \"open on Sundays\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+3.51,
+47
+],
+[
+"let the airlines pay instead",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"\", \"what\": \"sound-proof windows for homes near airports\", \"amount\": \"\", \"paid_by\": \"a cut in defence\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+3.53,
+49
+],
+[
+"Drop the second one",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"forbid\", \"who\": \"\", \"what\": \"glass bottles at festivals\", \"amount\": \"\", \"paid_by\": \"\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+2.37,
+30
+],
+[
+"Only if the harvest fails, and no longer than two years",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"spend\", \"who\": \"farmers\", \"what\": \"seed for the next year\", \"amount\": \"100000\", \"paid_by\": \"government\", \"when\": \"start\", \"only_if\": \"harvest fails\", \"except\": \"no longer than two years\"}], \"said\": \"\"}",
+7.91,
+117
+],
+[
+"Turn that around: the schools pay and the bakers deliver",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"require\", \"who\": \"schools\", \"what\": \"buy bread ovens for schools\", \"amount\": \"100000\", \"paid_by\": \"bakers\", \"when\": \"\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+5.26,
+74
+],
+[
+"How many people work in the salt mines?",
+"{\"kind\": \"question\", \"measures\": [], \"said\": \"I don't have access to information about the specific number of people working in the salt mines. I can help you find this information by looking up the official government statistics or by searching \"}",
+3.29,
+46
+],
+[
+"I want people to be less lonely",
+"{\"kind\": \"wish\", \"measures\": [], \"said\": \"I cannot make changes to the laws or regulations of the government. I can help you with other tasks like writing a story, creating a game, or writing a poem.\"}",
+2.54,
+35
+],
+[
+"Make every citizen twenty centimetres taller by Christmas",
+"{\"kind\": \"order\", \"measures\": [{\"do\": \"allow\", \"who\": \"citizens\", \"what\": \"citizens\", \"amount\": \"20\", \"paid_by\": \"\", \"when\": \"start\", \"only_if\": \"\", \"except\": \"\"}], \"said\": \"\"}",
+4.26,
+65
+],
+[
+"What would happen if we left the customs union?",
+"{\"kind\": \"question\", \"measures\": [], \"said\": \"I cannot make a tool call because the request is not a question, a mere wish, or impossible. I can help you with other tasks.\"}",
+2.18,
+30
+]
+],
+"pss_mb": 773
+}

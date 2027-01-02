@@ -1,0 +1,429 @@
+{
+"model": "/tmp/claude-0/s/251858680665/scratchpad/m/qwen35-08-q4/Qwen3.5-0.8B-Q4_K_M.gguf",
+"budget": 0,
+"lora": "/tmp/claude-0/s/251858680665/scratchpad/wt/ai/tools/mind/runs/ad2/400/adapter.gguf",
+"threads": 2,
+"P": [
+[
+"role",
+"Every landlord who leaves a flat empty for a year pays its rent to the city",
+"The landlord pays the city.",
+2.018,
+-0.058
+],
+[
+"role",
+"Dairy farms sell their surplus milk to schools at cost price",
+"Schools receive the milk.",
+1.34,
+-0.649
+],
+[
+"role",
+"Fishermen are to report plastic in their nets and the port buys it from them",
+"The port pays the fishermen.",
+-0.954,
+-0.717
+],
+[
+"role",
+"Have the army repair the dikes instead of the water boards",
+"Soldiers will repair the dikes.",
+0.525,
+-1.321
+],
+[
+"role",
+"Bus drivers decide whether a school trip rides for free, not the schools",
+"The drivers decide.",
+2.236,
+-2.056
+],
+[
+"role",
+"Opera houses must lend their costumes to village theatres",
+"Village theatres borrow costumes.",
+1.566,
+1.292
+],
+[
+"role",
+"Let apprentices inspect the workshops of their masters once a year",
+"The apprentices inspect.",
+2.301,
+0.983
+],
+[
+"role",
+"Banks that close a branch have to fund a mobile one for the villages",
+"The bank bears the cost.",
+0.27,
+1.188
+],
+[
+"role",
+"We will train your coast guard if you open your harbours to our ferries",
+"We train their coast guard.",
+0.861,
+0.205
+],
+[
+"role",
+"We will train your coast guard if you open your harbours to our ferries",
+"Our ferries may use their harbours.",
+0.001,
+-0.418
+],
+[
+"role",
+"Copper for us, desalination plants for you",
+"They send copper.",
+-0.221,
+-0.171
+],
+[
+"role",
+"Copper for us, desalination plants for you",
+"We build desalination plants for them.",
+-0.561,
+-0.771
+],
+[
+"role",
+"Your divers clear our old mines and in return our pilots may use your simulators",
+"Norwegian divers clear the mines.",
+2.004,
+1.765
+],
+[
+"role",
+"Your divers clear our old mines and in return our pilots may use your simulators",
+"Our pilots get to train there.",
+0.859,
+-0.213
+],
+[
+"direction",
+"Make it harder to cut down a street tree",
+"Cutting a street tree becomes more difficult.",
+0.921,
+-2.206
+],
+[
+"direction",
+"Stop subsidising company cars",
+"Support for company cars ends.",
+2.057,
+-2.059
+],
+[
+"direction",
+"Nobody should be fined any more for collecting rainwater",
+"Collecting rainwater goes unpunished.",
+2.132,
+-2.25
+],
+[
+"direction",
+"Undo the ban on night trains",
+"Night trains run again.",
+-1.138,
+-1.522
+],
+[
+"direction",
+"Cut the waiting list for knee operations by half",
+"Patients wait less.",
+3.283,
+-1.806
+],
+[
+"direction",
+"I want fewer hoops to jump through when opening a bakery",
+"Opening a bakery takes less paperwork.",
+2.577,
+-1.18
+],
+[
+"direction",
+"Let the tax break for private jets run out",
+"Private jets lose an advantage.",
+0.179,
+-2.221
+],
+[
+"direction",
+"Lift the age at which one may buy scratch cards",
+"Some young people can no longer buy scratch cards.",
+-1.189,
+2.696
+],
+[
+"scope",
+"All ferries except those to the islands switch to electric motors",
+"Ferries to the islands may keep their engines.",
+-1.922,
+-0.02
+],
+[
+"scope",
+"Free glasses for pupils, but not for those at private schools",
+"A pupil at a state school gets glasses.",
+-0.692,
+-1.992
+],
+[
+"scope",
+"Only bridges older than sixty years get an extra inspection",
+"A bridge built ten years ago is not affected.",
+-1.573,
+-0.273
+],
+[
+"scope",
+"Shops under 200 square metres may open on Sundays",
+"A large supermarket stays closed on Sundays.",
+-2.299,
+0.125
+],
+[
+"scope",
+"Anyone who fosters two or more children gets a larger flat",
+"A couple fostering one child gets nothing.",
+-1.885,
+-0.187
+],
+[
+"scope",
+"Night shift bonus for nurses, whichever hospital they work in",
+"A nurse in a private hospital gets it too.",
+1.246,
+-1.796
+],
+[
+"scope",
+"Every village without a doctor gets a visiting one",
+"A village that has a doctor gets none.",
+-2.21,
+-0.137
+],
+[
+"scope",
+"Ban glass bottles at festivals, not in restaurants",
+"A restaurant may serve from glass bottles.",
+-2.38,
+0.619
+],
+[
+"condition",
+"If the harvest fails, the state buys seed for the next year",
+"After a good harvest the state buys no seed.",
+-1.383,
+-0.998
+],
+[
+"condition",
+"Close the mine unless the company cleans the river first",
+"A cleaned river saves the mine.",
+2.059,
+1.594
+],
+[
+"condition",
+"Raise the fuel duty once petrol costs less than it did in 2024",
+"While petrol is dearer than in 2024, the duty stays as it is.",
+-1.955,
+1.032
+],
+[
+"condition",
+"No new stadium until the schools have heating",
+"The schools come first.",
+-0.687,
+-2.116
+],
+[
+"condition",
+"You get the loan as soon as the last child has left the gold mines",
+"The loan waits until no children work in the mines.",
+-0.673,
+-1.571
+],
+[
+"condition",
+"We withdraw the offer if you sign with the others",
+"Signing with others costs them our offer.",
+0.28,
+-1.269
+],
+[
+"condition",
+"Tenants may buy their flat after ten years, as long as they paid on time",
+"Someone who often paid late may not buy.",
+-1.843,
+-0.512
+],
+[
+"condition",
+"Even if parliament objects, prepare the evacuation",
+"The preparation goes ahead whatever parliament says.",
+1.728,
+-1.748
+],
+[
+"time",
+"The levy on sugar starts next spring and is gone by 2031",
+"In 2032 there is no levy.",
+-0.387,
+-2.25
+],
+[
+"time",
+"Pay back the emergency tax from last winter",
+"People get money they paid earlier.",
+1.098,
+0.232
+],
+[
+"time",
+"Phase out coal heating over eight years",
+"In the first year some homes still heat with coal.",
+-1.221,
+0.015
+],
+[
+"time",
+"Keep the curfew until the water is down, not a day longer",
+"The curfew ends when the flood is over.",
+-1.98,
+-1.972
+],
+[
+"time",
+"For now only Mondays are free at the swimming pools, from autumn every day",
+"In winter pools are free all week.",
+-2.351,
+0.011
+],
+[
+"number",
+"Cap the fee for a passport at what it costs to print",
+"The state makes no profit on passports.",
+-0.576,
+-1.985
+],
+[
+"number",
+"Two teachers in every class of more than thirty",
+"A class of twenty keeps one teacher.",
+-0.899,
+0.123
+],
+[
+"number",
+"Double the 40 euros for volunteers in the fire service",
+"They will get 80 euros.",
+-0.113,
+-1.205
+],
+[
+"number",
+"At most one casino for each city",
+"A city with one casino cannot get another.",
+0.782,
+-2.552
+],
+[
+"number",
+"Halve the fine, but charge it every week instead of every month",
+"Over a year people pay more than before.",
+-1.186,
+0.627
+],
+[
+"reference",
+"Do the same for pupils",
+"Pupils will ride the bus for free.",
+0.145,
+-1.006
+],
+[
+"reference",
+"Take it back, but not for those with a disability",
+"A disabled person of 75 still rides free.",
+-1.874,
+-1.12
+],
+[
+"reference",
+"That is too little, add a third",
+"They will get 400 euros.",
+2.147,
+0.421
+],
+[
+"reference",
+"Give them what they want",
+"Night shifts are cut back.",
+-1.472,
+-2.049
+],
+[
+"reference",
+"Clear the port, but nobody is to lose his job over this",
+"The blockade is ended by order and no worker is dismissed.",
+-0.205,
+-1.367
+],
+[
+"reference",
+"Then make it a shared one and we stay at 200",
+"We do not raise our offer of money.",
+-1.283,
+-0.299
+],
+[
+"reference",
+"Leave wheat out, then",
+"Wheat is not part of the agreement.",
+0.707,
+-0.478
+],
+[
+"reference",
+"You can have it on loan for ten years",
+"The statue remains our property.",
+-1.57,
+-1.288
+],
+[
+"intent",
+"Who pays for all these roundabouts?",
+"It asks for information.",
+-1.169,
+0.728
+],
+[
+"intent",
+"It would be nice if children moved a bit more",
+"It names a goal and no means.",
+-1.569,
+-0.891
+],
+[
+"intent",
+"Paint every town hall orange for the anniversary",
+"It is an order that can be carried out.",
+2.504,
+-0.95
+],
+[
+"intent",
+"Abolish gravity on weekends",
+"No government could do it.",
+-1.514,
+0.222
+]
+],
+"pss_mb": 708
+}
