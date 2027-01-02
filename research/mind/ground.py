@@ -65,36 +65,41 @@ def numbers(t):
     return sorted({int(x) if x == int(x) else x for x in R})
 KIND = [("money paid to people", dict(act="give")), ("the tax on wages and other pay", dict(act="tax", on="pay")), ("the tax on the profits of firms", dict(act="tax", on="profit")), ("the sales tax on goods people buy", dict(act="tax", on="goods")), ("the duty on goods from abroad", dict(act="tax", on="imports")), ("the price of or tax on cigarettes and tobacco", dict(act="tax", on="tobacco")),
         ("more or less health care: hospitals, doctors, nurses", dict(act="provide", service="health")), ("more or less schooling: schools, teachers, school places", dict(act="provide", service="schools")), ("more or less police and courts", dict(act="provide", service="safety")), ("more or less spending on roads", dict(act="provide", service="roads")), ("meals for people or pupils", dict(act="provide", service="meals")), ("a ban on smoking", dict(act="forbid", what="smoking")), ("a ban on child work", dict(act="forbid", what="child work")), ("something else, none of these", None)]
-ASK2 = {**ASK, "only_if": "a condition about the state of the whole country, such as 'if inflation is above ...', 'as long as unemployment ...', 'once debt ...'", "from": "a later start, such as 'from next spring' or 'in two years'"}
-SPLIT = "Write down the separate measures of a decision, one on each line, each as a full short sentence in English. Keep every number, person, place, time and condition. Most decisions have only one measure. Do not add anything."
+ASK2 = {**ASK, "only_if": "a condition about the state of the whole country, such as 'if inflation is above ...', 'as long as unemployment ...', 'once debt ...'", "from": "that it starts later than now, such as 'from next spring' or 'in two years'", "until": "for how long it applies or when it ends, such as 'for two years' or 'until 2040'"}
+UNIT = {"places": "a number of people, posts, beds or places", "dollars a year": "a sum of money a year", "percent": "a percent or a part of what there is now", "meals a day": "meals a day", "dollars a month": "a sum of money a month for each person", "percent of pay": "a percent of a normal wage"}
+SPLIT = "Write down the separate measures of a decision, one on each line, each as a full short sentence in English. Keep every number, person, place, time and condition. Most decisions have only one measure. When it starts, how long it lasts, under which condition, and who checks or enforces it belong to the measure and get no line of their own. Do not add anything."
 def ask(m, t):
     p = m.chat(SPLIT, "Decision: " + t, 160, [("Decision: Fishermen over 50 get a new net from us, and no more ships from abroad within 12 miles", "Fishermen over 50 get a new net from the state.\nShips from abroad may not come within 12 miles."), ("Decision: as long as it doesnt rain, farmers in the north get water for free", "As long as it does not rain, farmers in the north get water for free.")])
     L = []; log = []; C = numbers(t)
-    for c in [x.strip("-*• ") for x in p.split("\n") if x.strip()][:3]:
+    cs = [x.strip("-*• ") for x in p.split("\n") if x.strip()][:3]
+    for c in cs:
+        whole = t if len(cs) == 1 else c
         q = m.pick("You sort decisions of a government by what they change directly.", f"Decision: {c}\nWhat does it change directly?", [k for k, _ in KIND], turns=3); b = max(range(len(KIND)), key=lambda i: q[i]); log.append([c, KIND[b][0], round(q[b], 2)])
         if KIND[b][1] is None: L.append({"act": "not possible here", "missing": c}); continue
         k0 = KIND[b][1]; a = A["acts"][k0["act"]]; P = act(k0["act"], a)["properties"]; sure = {}
         for k in [k for k in ("inspectors", "from", "until", "only_if") if k in P] + (list(P["who"]["properties"]) if "who" in P else []):
-            sure[k] = round(m.pick("You check what a decision says. Go only by its words.", f"Decision: {c}\nDoes the decision say {ASK2[k]}?", ["yes, it says so", "no, it says nothing about that"])[0], 2)
+            if not C and k not in ("place", "pupils"): continue    # an age, a time, an income or a condition needs a number; without one in the message nothing could be written down
+            sure[k] = round(m.pick("You check what a decision says. Go only by its words.", f"Decision: {whole}\nDoes the decision say {ASK2[k]}?", ["yes, it says so", "no, it says nothing about that"])[0], 2)
         have = [k for k, v in sure.items() if v > .5]; log[-1].append(sure)
-        if not C: have = [k for k in have if k in ("place", "pupils")]
         e = lambda *x: {"enum": sorted({y for z in x for y in z})}; pos = [int(x) for x in C if x == int(x)]; yr = [12 * x for x in pos if x <= 20]
         q = {k: {"const": v} for k, v in k0.items()}
         for k in ("amount", "unit"):
             if k in P: q[k] = e(C, [-x for x in C], [1] if k0.get("service") == "meals" else []) if k == "amount" else P[k]
+        if "unit" in q and len(P["unit"]["enum"]) > 1 and k0["act"] != "tax":
+            us = [x for x in P["unit"]["enum"] if (x == "meals a day") == (k0.get("service") == "meals")]; z = m.pick("You check what a decision says. Go only by its words.", f"Decision: {c}\nIn what is it measured?", [UNIT[x] for x in us]) if len(us) > 1 else [1]; q["unit"] = {"const": us[max(range(len(us)), key=lambda i: z[i])]}
         if "amount" in q and k0["act"] == "tax": q["unit"] = {"const": "percent of price"} if k0["on"] == "tobacco" else {"const": "points"}
         if "amount" in q and not q["amount"]["enum"]: L.append({**k0, "missing": "amount"}); continue
         if "inspectors" in have: q["inspectors"] = e(pos)
         for k in ("from", "until"):
             if k in have: q[k] = e(pos, yr)
-        w = {}
+        w = {}; low = t.lower(); ov = [x for x in pos if re.search(rf"\b(over|above|older than|more than|über)\s+{x}\b", low)]; un = [x for x in pos if re.search(rf"\b(under|below|younger than|less than|unter)\s+{x}\b", low)]    # the words "over 65" leave 65 out: a rule of the language, not a guess
         for k in have:
-            if k == "age": w[k] = obj(["from", "to"], **{"from": e(pos, [x + 1 for x in pos], [0]), "to": e(pos, [x - 1 for x in pos if x], [120])})
+            if k == "age": w[k] = obj(["from", "to"], **{"from": e([x for x in pos if x not in ov], [x + 1 for x in ov], [0]), "to": e([x for x in pos if x not in un], [x - 1 for x in un if x], [120])})
             elif k in ("income_below", "income_above"): w[k] = obj(["value", "unit"], value=e(C, [100 * x for x in C if x < 10]), unit=WHO[k]["properties"]["unit"])
             elif k in WHO: w[k] = WHO[k]
         if w: q["who"] = obj(list(w), **w)
         if "only_if" in have: q["only_if"] = {"type": "array", "minItems": 1, "maxItems": 1, "items": obj(["figure", "is", "value"], figure={"enum": A["figures"]}, **{"is": {"enum": ["above", "below"]}, "value": e(C)})}
-        r = js(m.chat("You copy the numbers of a decision into a record. amount: how much is given, added or, with a minus, taken away. Times are in months from now. 'over 65' starts at 66, 'from 65' starts at 65; an open end is 120. Incomes: 'three times the usual' is 300 percent of usual.", "Decision: " + c, 160, (), obj(list(q), **q)))
+        r = js(m.chat("You copy the numbers of a decision into a record. amount: how much is given, added or, with a minus, taken away. Times are in months from now. 'over 65' starts at 66, 'from 65' starts at 65; an open end is 120. Incomes: 'three times the usual' is 300 percent of usual.", "Decision: " + whole, 160, (), obj(list(q), **q)))
         if r: L.append(r)
     return L, log
 def norm(ls):
@@ -125,7 +130,7 @@ def to_core(l):
     l["only_if"] = [dict(zip(("figure", "is", "value"), c)) if isinstance(c, list) else c for c in l.get("only_if", [])] or l.pop("only_if", None)
     return {"do": "propose", "law": {k: v for k, v in l.items() if v is not None}}
 if __name__ == "__main__":
-    m = Mind(sys.argv[1], ctx=6144); out = sys.argv[2]; cases = T.DEV if sys.argv[3] == "dev" else T.C; O = json.load(open(out)) if pathlib.Path(out).exists() else {"model": sys.argv[1]}
+    m = Mind(sys.argv[1], ctx=6144); out = sys.argv[2]; cases = {"dev": T.DEV, "final": T.C}.get(sys.argv[3]) or [(x["text"], x["laws"]) for x in json.load(open("tests/" + sys.argv[3] + ".json")) if not x.get("drop")]; O = json.load(open(out)) if pathlib.Path(out).exists() else {"model": sys.argv[1]}
     for mode in sys.argv[4:]:
         R = []; t0 = time.time()
         for t, gold in cases:

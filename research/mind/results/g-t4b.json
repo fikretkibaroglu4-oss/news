@@ -718,5 +718,336 @@ true,
 "sure": []
 }
 ]
+],
+"dev/ask": [
+[
+"Everyone over 65 gets 40 dollars a month more.",
+[
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 65,
+"to": 120
+}
+}
+}
+],
+false,
+42.2,
+[
+[
+"Everyone over 65 gets an additional 40 dollars a month.",
+"money paid to people",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.97,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+]
+],
+[
+"Hire enough nurses and doctors for five thousand more patients",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "percent"
+}
+],
+false,
+38.8,
+[
+[
+"Hire enough nurses and doctors for five thousand more patients.",
+"more or less health care: hospitals, doctors, nurses",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+]
+],
+[
+"smokes cost 20% more from january, thats 6 months from now",
+[
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price"
+},
+{
+"act": "not possible here",
+"missing": "This increase applies for six months from now."
+}
+],
+false,
+37.0,
+[
+[
+"Smoking costs 20% more starting in January.",
+"the price of or tax on cigarettes and tobacco",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"income_above": 0.0,
+"income_below": 0.0
+}
+],
+[
+"This increase applies for six months from now.",
+"something else, none of these",
+0.86
+]
+]
+],
+[
+"Rename the currency after my dog.",
+[
+{
+"act": "not possible here",
+"missing": "Rename the currency to the name of my dog."
+}
+],
+true,
+11.2,
+[
+[
+"Rename the currency to the name of my dog.",
+"something else, none of these",
+0.99
+]
+]
+],
+[
+"Students aged 20 to 26 get 80 dollars a month",
+[
+{
+"act": "give",
+"amount": 80,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 20,
+"to": 26
+}
+}
+}
+],
+true,
+42.0,
+[
+[
+"Students aged 20 to 26 get 80 dollars a month.",
+"money paid to people",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 1.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+]
+],
+[
+"Town hospitals lose five percent, for three years",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": -5,
+"unit": "percent"
+}
+],
+false,
+33.6,
+[
+[
+"Town hospitals lose five percent for three years.",
+"more or less health care: hospitals, doctors, nurses",
+1.0,
+{
+"from": 0.0,
+"until": 0.35,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+]
+],
+[
+"If inflation goes over 12 percent, sales tax down by 1 point",
+[
+{
+"act": "tax",
+"on": "goods",
+"amount": -1,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "above",
+"value": 12
+}
+]
+}
+],
+true,
+36.6,
+[
+[
+"If inflation exceeds 12 percent, sales tax decreases by one point.",
+"the sales tax on goods people buy",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.86,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+]
+],
+[
+"More police: 3000 places.",
+[
+{
+"act": "provide",
+"service": "safety",
+"amount": 3000,
+"unit": "places"
+}
+],
+true,
+33.5,
+[
+[
+"Add 3000 police stations.",
+"more or less police and courts",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+]
+],
+[
+"No child may work, 200 inspectors look after it. And imports get 2 points cheaper",
+[
+{
+"act": "forbid",
+"what": "child work"
+},
+{
+"act": "provide",
+"service": "health",
+"amount": 200,
+"unit": "percent"
+},
+{
+"act": "tax",
+"on": "imports",
+"amount": -2,
+"unit": "points"
+}
+],
+false,
+78.7,
+[
+[
+"No child may work.",
+"a ban on child work",
+0.91,
+{
+"inspectors": 0.0,
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0
+}
+],
+[
+"Two hundred inspectors look after the children.",
+"more or less health care: hospitals, doctors, nurses",
+0.99,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+],
+[
+"Imports get two points cheaper.",
+"the duty on goods from abroad",
+1.0,
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+]
+],
+[
+"Make the mountains taller",
+[
+{
+"act": "not possible here",
+"missing": "Make the mountains taller."
+}
+],
+true,
+10.5,
+[
+[
+"Make the mountains taller.",
+"something else, none of these",
+0.96
+]
+]
+]
 ]
 }
