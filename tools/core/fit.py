@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Sizes of links, catching up, world trends and luck, from changes inside countries, together with what studies say beforehand.
+Change of a condition = world trend + catching up x distance to what is usual + links x change of causes + the rest. Spans of ten years; of three for
+conditions that answer within 18 months, since an upswing or a slump is over after ten.
+How studies and history are weighed: a regression on history is biased to an unknown degree (rich years bring many things at once, badly measured causes look
+weak, help goes where need is). That unknown is given the same width as the studies' own range. So history can move a link halfway at most, and a weak
+regression moves it hardly at all. Trend and catching up are then estimated with the links held at their new size. Judged on countries left out.
+Writes "fit" into links.json and everything else into fitted.json."""
+import json, math, sys
+import numpy as np
+from panel import RAW, HERE, ALPHA, at, capital, logit
+ln = lambda v: None if v is None or v <= 0 else math.log(v)
+lg = lambda v: None if v is None else logit(v)
+def mul(*v): return None if any(x is None for x in v) else math.prod(v)
+def income(c, y): return ln(None if not at("gdp_ppp_real", c, y) or not at("pop", c, y) else at("gdp_ppp_real", c, y) / at("pop", c, y))
+def perhead(name):   # a share of GDP as money per head, constant prices
+    def f(c, y): i = income(c, y); s = at(name, c, y); return None if i is None or not s else i + math.log(s / 100)
+    return f
+def adult(c, y): a, b = at("adult_m", c, y), at("adult_f", c, y); return None if not a or not b else math.log((a + b) / 2)
+def knowhow(c, y):
+    k = capital(c, y); q = at("gdp_real", c, y); e = at("employed", c, y); p = at("pop", c, y); s = at("attained", c, y, 10)
+    return None if not k or not q or not e or not p else math.log(q) - ALPHA * math.log(k) - (1 - ALPHA) * (math.log(e * p) + 0.1 * (s or 0))
+def growth(c, y):    # above zero in an upswing: how this decade's growth compares with the one before: what people are used to
+    a, b, d = income(c, y), income(c, y - 3), income(c, y - 10); return None if None in (a, b, d) else (a - b) / 3 - (b - d) / 7
+SERIES = {"child_deaths": lambda c, y: ln(at("child_deaths", c, y)), "adult_deaths": adult, "births": lambda c, y: ln(at("births", c, y)), "water": lambda c, y: lg(at("water", c, y)), "power": lambda c, y: lg(at("power", c, y)),
+ "homicides": lambda c, y: ln((at("homicides", c, y) or -1) + 0.2), "road_deaths": lambda c, y: ln(at("road_deaths", c, y)), "integrity": lambda c, y: at("wgi_integrity", c, y), "order": lambda c, y: at("wgi_order", c, y),
+ "attendance": lambda c, y: ln(at("school_life", c, y)), "knowhow": knowhow, "invest": lambda c, y: ln(at("invest", c, y)),
+ "income": income, "living": income, "family_living": income, "health": perhead("health_all"), "schools": perhead("schools_gov"), "schooling": lambda c, y: at("attained", c, y), "jobless_young": lambda c, y: lg(at("youth_unemployment", c, y)),
+ "inequality": lambda c, y: lg(at("gini", c, y)), "upswing": growth}
+LONG = [(2000, 2010), (2010, 2019)]; SHORT = [(y, y + 3) for y in range(2001, 2019, 3)]
+rng = np.random.default_rng(7)
+
+
+def rows(target, drivers, spans=LONG):
+    out = []
+    for a, b in spans:
+        usual = []
+        for c in RAW["pop"]:
+            y, x = SERIES[target](c, a), income(c, a)
+            if y is not None and x is not None: usual.append((c, x, y))
+        if len(usual) < 40: continue
+        slope, base = np.polyfit([u[1] for u in usual], [u[2] for u in usual], 1); mean = np.mean([u[1] for u in usual])
+        for c, x, y in usual:
+            z = SERIES[target](c, b); d = [None if None in (p := SERIES[k](c, b), q := SERIES[k](c, a)) else p - q for k in drivers]
+            if z is None or c not in RAW["births"]: continue
+            T = b - a
+            out.append((c, (z - y) / T, (base + slope * x - y) / T, slope * (mean - x) / T, [0.0 if v is None else v / T for v in d], sum(v is None for v in d), T, a))
+    return out
+
+
+def solve(R, prior, width, keep=None):
+    """Posterior of [trend, catching up, catching up of the poor, links]. Missing causes count as no change and widen nothing: they are few."""
+    X = np.array([[1, r[2], r[3], *r[4]] for r in R]); y = np.array([r[1] for r in R]); free = np.array([1.0, 0.3, 0.3] + width); mid = np.array([0.0, 0.0, 0.0] + prior)
+    s2 = np.var(y)
+    for _ in range(20):
+        A = X.T @ X / s2 + np.diag(1 / free ** 2); b = np.linalg.solve(A, X.T @ y / s2 + mid / free ** 2); s2 = np.mean((y - X @ b) ** 2)
+    return b, np.sqrt(np.diag(np.linalg.inv(A))), s2
+
+
+def weigh(t, L, R, fast):
+    """Link sizes after history: [before, regression, its error, after, width after]."""
+    if not L: return []
+    use = rows(t, [l["from"] for l in L], SHORT) if fast else R
+    b, se, _ = solve(use, [0.0] * len(L), [20.0] * len(L)); out = []
+    for l, v, e in zip(L, b[3:], se[3:]):
+        w = (l["high"] - l["low"]) / 4; a, h = 1 / w ** 2, 1 / (e ** 2 + w ** 2); new = (a * l["w"] + h * v) / (a + h)
+        out.append([l["w"], float(v), float(e), float(min(l["high"], max(l["low"], new))), float((a + h) ** -0.5)])
+    return out
+
+
+def main():
+    path = HERE.parent.parent / "game/core/data/links.json"; spec = json.loads(path.read_text()); out = {}
+    print("%-13s %4s | %s | %s" % ("condition", "n", "held out R2: +catching up, +links", "trend a year; catching up own, poor; luck a year; links: study, regression (error) -> used"))
+    for t, info in spec["conditions"].items():
+        if t not in SERIES: continue
+        L = [l for l in spec["links"] if l["to"] == t and l["from"] in SERIES]; D = [l["from"] for l in L]; R = rows(t, D); fast = info["pace"] <= 1.5
+        names = sorted({r[0] for r in R}); rng.shuffle(names); err = np.zeros(3); y = np.array([r[1] for r in R])
+        off = lambda r, W: (r[0], r[1] - sum(w[3] * d for w, d in zip(W, r[4])), r[2], r[3], [], 0, r[6], r[7])
+        for f in range(10):
+            test = set(names[f::10]); tr = [r for r in R if r[0] not in test]; te = [r for r in R if r[0] in test]; W = weigh(t, L, tr, fast)
+            err[0] += sum((r[1] - np.mean([q[1] for q in tr])) ** 2 for r in te)
+            for m, V in ((1, []), (2, W)):
+                b, _, _ = solve([off(r, V) for r in tr], [], []); err[m] += sum((off(r, V)[1] - np.dot([1, r[2], r[3]], b)) ** 2 for r in te)
+        r2 = 1 - err[1:] / err[0]; W = weigh(t, L, R, fast); b, se, s2 = solve([off(r, W) for r in R], [], [])
+        T = float(np.mean([r[6] for r in R])); noise = 0.0
+        if t in ("integrity", "order"): noise = 2 * float(np.mean([v for c in RAW["wgi_%s_se" % t].values() for v in c.values()])) ** 2 * 0.5   # half: errors of one source are much alike from year to year
+        walk = math.sqrt(max(1e-8, s2 * T - noise / T)); kappa = lambda k: -math.log(1 - min(0.95, max(0.0, k))) / T
+        out[t] = {"trend": round(float(b[0]), 5), "own": round(kappa(b[1]), 5), "poor": round(kappa(b[2]), 5), "walk": round(walk, 5), "n": len(R), "held_out": [round(float(v), 3) for v in r2], "links": {k: [round(v, 4) for v in w] for k, w in zip(D, W)}}
+        for l, w in zip(L, W): l["fit"] = round(w[3], 4)
+        o = out[t]; print("%-13s %4d | %5.2f %5.2f | %+.4f; %.3f %.3f; %.3f; %s" % (t, len(R), *r2, o["trend"], o["own"], o["poor"], o["walk"], ", ".join("%s %.2f, %.2f (%.2f) -> %.2f" % (k, *w[:4]) for k, w in o["links"].items())))
+    (HERE / "fitted.json").write_text(json.dumps(out, indent=1) + "\n")
+    lines = lambda v: ",\n".join(" " + json.dumps(x) for x in v)
+    path.write_text('{\n"note": %s,\n"conditions": {\n%s\n},\n"links": [\n%s\n]\n}\n' % (json.dumps(spec["note"]), ",\n".join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in spec["conditions"].items()), lines(spec["links"])))
+
+
+if __name__ == "__main__": main()
