@@ -8,12 +8,12 @@ Treat my work as one witness, not as the answer. It was narrow: nearly all of it
 
 | The owner's requirements | Only my conclusions: confirm, change or refute |
 |---|---|
-| Whole game with AI at most 1.6 GB, weak PCs, no graphics card; Windows, macOS, Linux | The game must be complete without AI |
+| Whole game with AI at most 2 GB (1.6 until 2 January 2027), weak PCs, no graphics card; Windows, macOS, Linux | The game must be complete without AI |
 | The model never supplies facts or quantities | The engine also decides direction, winners and losers |
 | No hardcoding, no rules for test cases, no needless questions, nothing wrong with confidence | The player confirms every reading in a form with slots |
 | Player-written laws use the same mechanics as all others | One message, one reading, one shot |
 | `ideas.txt` and `strange.txt` stay locked: no training, no rules, no tuning | Speech from written sentences, no model |
-| No training without approval; no outside costs | 500 MB game, 1,000 MB AI, 100 MB reserve |
+| No training without approval; no outside costs | The split of the memory between game, AI and reserve |
 | Brutal honesty | Qwen3.5 0.8B as yardstick |
 
 ## Permanent development principles
@@ -28,6 +28,20 @@ Set by the owner on 2 January 2027. They hold for every session and every part o
 - **Implementation, correctness, realism and actual gameplay quality are four different things.** Never assume that one proves the others.
 - **Use your own judgement throughout.** Do not wait for the owner to name obvious next steps or to question questionable decisions.
 - **In proportion.** Apply this according to the significance of the work: no needless bureaucracy, excessive narration or wasted context.
+
+## Permanent requirements for play and AI
+Set by the owner on 2 January 2027, evening. They hold for every session.
+
+**Independent political actors, no yes-men.** Ministers, advisers, opposition leaders, foreign governments and other political actors can challenge the player's decisions, name flaws, explain risks, disagree and propose alternatives, out of their knowledge, interests, ideology, responsibilities and circumstances. The same holds for diplomacy, military decisions, economic policy and every other political interaction.
+- Advice is not authority. An economically disastrous but legally possible law can be explained as a terrible idea, exactly and with reasons, and the player may still submit it to parliament, seek support for it and face the consequences. Player agency is preserved.
+- Do not manufacture disagreement. Do not artificially weaken political actors either.
+
+**Optional internet access**, part of the AI architecture, for unfamiliar concepts, economic activities, legislation, historical precedents, official statistics and other information that genuinely improves understanding and play.
+- Reliable primary sources first; verify; give sources and dates where relevant; protect the player's privacy.
+- Real-world information and the evolving simulation stay distinct. Never silently overwrite simulated history, never introduce future knowledge.
+- The game stays fully playable offline without losing its fundamental abilities.
+
+**Memory: 2 GB for the whole game including AI** (replaces 1.6 GB). More memory is allowed, not a thing to be used up. Models and designs excluded under the old limit are to be assessed again.
 
 ## Before you begin
 
