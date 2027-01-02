@@ -3,6 +3,7 @@
 one      message -> laws in one go, held to the grammar
 fields   as `one`; then the engine asks for every argument the chosen act could have whether the message says anything about it (a question with two answers, place averaged), and has the law written again with exactly those fields: none that was not said, none that was forgotten
 steps    first said in plain clauses (read.py, `new`), then each clause -> one law: act, then only the arguments of that act (a grammar for each act)
+ask      no form at all until the end: the message is split into single measures in words; the model points at the kind of act in a plain list; the engine asks for each argument whether it is said; only then is a tiny record written, whose numbers can only be numbers of the message (also as words, doubled to a minus, years turned into months, "over 65" as 66). So no number can come from the model
 Scored by program against tests/ground.py."""
 import sys; from lib import *; import importlib.util as u, subprocess as sp; import read
 q = u.spec_from_file_location("gt", pathlib.Path(__file__).parent / "tests/ground.py"); T = u.module_from_spec(q); q.loader.exec_module(T)
@@ -44,6 +45,58 @@ def exact(m, t, law):
     if "only_if" in q: q["only_if"] = {**q["only_if"], "minItems": 1}
     need = [k for k in q if k in ("act", "service", "on", "what", "amount", "unit")] + [k for k in q if k in have] + (["who"] if w else [])
     return js(m.chat(SY, "Decision: " + t, 200, SHOT, obj(["laws"], laws={"type": "array", "minItems": 1, "maxItems": 1, "items": obj(need, **q)})))["laws"], sure
+WN = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "a": 1, "an": 1}; MUL = {"hundred": 1e2, "thousand": 1e3, "million": 1e6, "billion": 1e9}
+def numbers(t):
+    """Every number the message holds, as figures, by rule."""
+    t = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", t.lower()); R = []; W = re.findall(r"\d+(?:\.\d+)?|[a-z]+", t); i = 0
+    while i < len(W):
+        v = float(W[i]) if W[i][0].isdigit() else WN.get(W[i]); j = i + 1
+        if v is not None:
+            if v in (20, 30, 40, 50, 60, 70, 80, 90) and j < len(W) and 0 < WN.get(W[j], 0) < 10 and W[j] not in ("a", "an"): v += WN[W[j]]; j += 1
+            k = j
+            while k < len(W) and W[k] in MUL: v *= MUL[W[k]]; k += 1
+            if W[i] not in ("a", "an") or k > j: R.append(v)
+            j = k
+        i = j
+    for w, v in (("third", 33), ("half", 50), ("halve", 50), ("quarter", 25), ("fifth", 20), ("tenth", 10), ("double", 100), ("triple", 200)):
+        if re.search(rf"\b{w}", t): R.append(v)
+    for w, v in (("once", 1), ("twice", 2), ("half a year", 6), ("a year", 12)):
+        if re.search(rf"\b({w})\b", t): R.append(v)
+    return sorted({int(x) if x == int(x) else x for x in R})
+KIND = [("money paid to people", dict(act="give")), ("the tax on wages and other pay", dict(act="tax", on="pay")), ("the tax on the profits of firms", dict(act="tax", on="profit")), ("the sales tax on goods people buy", dict(act="tax", on="goods")), ("the duty on goods from abroad", dict(act="tax", on="imports")), ("the price of or tax on cigarettes and tobacco", dict(act="tax", on="tobacco")),
+        ("more or less health care: hospitals, doctors, nurses", dict(act="provide", service="health")), ("more or less schooling: schools, teachers, school places", dict(act="provide", service="schools")), ("more or less police and courts", dict(act="provide", service="safety")), ("more or less spending on roads", dict(act="provide", service="roads")), ("meals for people or pupils", dict(act="provide", service="meals")), ("a ban on smoking", dict(act="forbid", what="smoking")), ("a ban on child work", dict(act="forbid", what="child work")), ("something else, none of these", None)]
+ASK2 = {**ASK, "only_if": "a condition about the state of the whole country, such as 'if inflation is above ...', 'as long as unemployment ...', 'once debt ...'", "from": "a later start, such as 'from next spring' or 'in two years'"}
+SPLIT = "Write down the separate measures of a decision, one on each line, each as a full short sentence in English. Keep every number, person, place, time and condition. Most decisions have only one measure. Do not add anything."
+def ask(m, t):
+    p = m.chat(SPLIT, "Decision: " + t, 160, [("Decision: Fishermen over 50 get a new net from us, and no more ships from abroad within 12 miles", "Fishermen over 50 get a new net from the state.\nShips from abroad may not come within 12 miles."), ("Decision: as long as it doesnt rain, farmers in the north get water for free", "As long as it does not rain, farmers in the north get water for free.")])
+    L = []; log = []; C = numbers(t)
+    for c in [x.strip("-*• ") for x in p.split("\n") if x.strip()][:3]:
+        q = m.pick("You sort decisions of a government by what they change directly.", f"Decision: {c}\nWhat does it change directly?", [k for k, _ in KIND], turns=3); b = max(range(len(KIND)), key=lambda i: q[i]); log.append([c, KIND[b][0], round(q[b], 2)])
+        if KIND[b][1] is None: L.append({"act": "not possible here", "missing": c}); continue
+        k0 = KIND[b][1]; a = A["acts"][k0["act"]]; P = act(k0["act"], a)["properties"]; sure = {}
+        for k in [k for k in ("inspectors", "from", "until", "only_if") if k in P] + (list(P["who"]["properties"]) if "who" in P else []):
+            sure[k] = round(m.pick("You check what a decision says. Go only by its words.", f"Decision: {c}\nDoes the decision say {ASK2[k]}?", ["yes, it says so", "no, it says nothing about that"])[0], 2)
+        have = [k for k, v in sure.items() if v > .5]; log[-1].append(sure)
+        if not C: have = [k for k in have if k in ("place", "pupils")]
+        e = lambda *x: {"enum": sorted({y for z in x for y in z})}; pos = [int(x) for x in C if x == int(x)]; yr = [12 * x for x in pos if x <= 20]
+        q = {k: {"const": v} for k, v in k0.items()}
+        for k in ("amount", "unit"):
+            if k in P: q[k] = e(C, [-x for x in C], [1] if k0.get("service") == "meals" else []) if k == "amount" else P[k]
+        if "amount" in q and k0["act"] == "tax": q["unit"] = {"const": "percent of price"} if k0["on"] == "tobacco" else {"const": "points"}
+        if "amount" in q and not q["amount"]["enum"]: L.append({**k0, "missing": "amount"}); continue
+        if "inspectors" in have: q["inspectors"] = e(pos)
+        for k in ("from", "until"):
+            if k in have: q[k] = e(pos, yr)
+        w = {}
+        for k in have:
+            if k == "age": w[k] = obj(["from", "to"], **{"from": e(pos, [x + 1 for x in pos], [0]), "to": e(pos, [x - 1 for x in pos if x], [120])})
+            elif k in ("income_below", "income_above"): w[k] = obj(["value", "unit"], value=e(C, [100 * x for x in C if x < 10]), unit=WHO[k]["properties"]["unit"])
+            elif k in WHO: w[k] = WHO[k]
+        if w: q["who"] = obj(list(w), **w)
+        if "only_if" in have: q["only_if"] = {"type": "array", "minItems": 1, "maxItems": 1, "items": obj(["figure", "is", "value"], figure={"enum": A["figures"]}, **{"is": {"enum": ["above", "below"]}, "value": e(C)})}
+        r = js(m.chat("You copy the numbers of a decision into a record. amount: how much is given, added or, with a minus, taken away. Times are in months from now. 'over 65' starts at 66, 'from 65' starts at 65; an open end is 120. Incomes: 'three times the usual' is 300 percent of usual.", "Decision: " + c, 160, (), obj(list(q), **q)))
+        if r: L.append(r)
+    return L, log
 def norm(ls):
     R = []
     for l in ls or []:
@@ -77,7 +130,8 @@ if __name__ == "__main__":
         R = []; t0 = time.time()
         for t, gold in cases:
             s = time.time(); p = ""
-            if mode == "steps":
+            if mode == "ask": L, p = ask(m, t)
+            elif mode == "steps":
                 p = read.read(m, ("x", "law", "", t), "new"); L = []
                 for c in (p or {}).get("clauses", []): x = js(m.chat(SY, "Decision: " + read.back({"clauses": [c]}), 200, SHOT, obj(["laws"], laws={"type": "array", "minItems": 1, "maxItems": 1, "items": LAW}))); L += (x or {}).get("laws", [])
             else:

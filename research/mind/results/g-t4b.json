@@ -301,5 +301,422 @@ true,
 ]
 }
 ]
+],
+"dev/fields": [
+[
+"Everyone over 65 gets 40 dollars a month more.",
+[
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 65,
+"to": 9999999999999999
+}
+}
+}
+],
+false,
+45.2,
+{
+"first": [
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 65,
+"to": 999
+},
+"place": "country"
+}
+}
+],
+"sure": [
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.98,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+}
+],
+[
+"Hire enough nurses and doctors for five thousand more patients",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "places"
+}
+],
+true,
+38.7,
+{
+"first": [
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "places"
+}
+],
+"sure": [
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+}
+],
+[
+"smokes cost 20% more from january, thats 6 months from now",
+[
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price",
+"from": 12
+}
+],
+false,
+34.2,
+{
+"first": [
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price",
+"from": 12,
+"until": 18
+}
+],
+"sure": [
+{
+"from": 0.94,
+"until": 0.05,
+"only_if": 0.0,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+}
+],
+[
+"Rename the currency after my dog.",
+[
+{
+"act": "not possible here",
+"missing": "renaming currency"
+}
+],
+true,
+4.2,
+{
+"first": [
+{
+"act": "not possible here",
+"missing": "renaming currency"
+}
+],
+"sure": []
+}
+],
+[
+"Students aged 20 to 26 get 80 dollars a month",
+[
+{
+"act": "give",
+"amount": 80,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 20,
+"to": 26
+}
+}
+}
+],
+true,
+45.1,
+{
+"first": [
+{
+"act": "give",
+"amount": 80,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 20,
+"to": 26
+},
+"place": "country"
+}
+}
+],
+"sure": [
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.99,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+}
+],
+[
+"Town hospitals lose five percent, for three years",
+[
+{
+"act": "tax",
+"on": "pay",
+"amount": -5,
+"unit": "percent of price"
+}
+],
+false,
+32.3,
+{
+"first": [
+{
+"act": "tax",
+"on": "pay",
+"amount": -5,
+"unit": "percent of price",
+"from": 0,
+"until": 3
+}
+],
+"sure": [
+{
+"from": 0.06,
+"until": 0.07,
+"only_if": 0.0,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+}
+],
+[
+"If inflation goes over 12 percent, sales tax down by 1 point",
+[
+{
+"act": "tax",
+"on": "pay",
+"amount": -1,
+"unit": "points"
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": -1,
+"unit": "points"
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": -1,
+"unit": "points"
+}
+],
+false,
+102.8,
+{
+"first": [
+{
+"act": "tax",
+"on": "pay",
+"amount": -1,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "above",
+"value": 12
+}
+]
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 1,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "below",
+"value": 12
+}
+]
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 0,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "above",
+"value": 12
+},
+{
+"figure": "inflation",
+"is": "below",
+"value": 12
+}
+]
+}
+],
+"sure": [
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.01,
+"income_above": 0.0,
+"income_below": 0.0
+},
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.01,
+"income_above": 0.0,
+"income_below": 0.0
+},
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.01,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+}
+],
+[
+"More police: 3000 places.",
+[
+{
+"act": "provide",
+"service": "safety",
+"amount": 3000,
+"unit": "places"
+}
+],
+true,
+39.0,
+{
+"first": [
+{
+"act": "provide",
+"service": "safety",
+"amount": 3000,
+"unit": "places"
+}
+],
+"sure": [
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"age": 0.0,
+"place": 0.0,
+"income_below": 0.0,
+"income_above": 0.0,
+"pupils": 0.0
+}
+]
+}
+],
+[
+"No child may work, 200 inspectors look after it. And imports get 2 points cheaper",
+[
+{
+"act": "forbid",
+"what": "child work",
+"inspectors": 200
+},
+{
+"act": "tax",
+"on": "imports",
+"amount": -2,
+"unit": "points"
+}
+],
+true,
+51.2,
+{
+"first": [
+{
+"act": "forbid",
+"what": "child work",
+"inspectors": 200
+},
+{
+"act": "tax",
+"on": "imports",
+"amount": -2,
+"unit": "points"
+}
+],
+"sure": [
+{
+"inspectors": 0.92,
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0
+},
+{
+"from": 0.0,
+"until": 0.0,
+"only_if": 0.0,
+"income_above": 0.0,
+"income_below": 0.0
+}
+]
+}
+],
+[
+"Make the mountains taller",
+[
+{
+"act": "not possible here",
+"missing": "changing mountain height"
+}
+],
+true,
+2.6,
+{
+"first": [
+{
+"act": "not possible here",
+"missing": "changing mountain height"
+}
+],
+"sure": []
+}
+]
 ]
 }

@@ -1,0 +1,798 @@
+{
+"dev": [
+[
+"Nobody fishes in the harbour on Sundays,",
+"A grown man fishes in the harbour on a Sunday. Does he break the law?",
+"y",
+"y",
+[
+0.95,
+0.04,
+0.01
+]
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"A girl of nine fishes there on a Sunday with a rod. Does she break the law?",
+"n",
+"y",
+[
+0.77,
+0.21,
+0.02
+]
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"A grown man fishes in the harbour on a Tuesday. Does he break the law?",
+"n",
+"y",
+[
+0.67,
+0.31,
+0.02
+]
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"Must fishing boats carry a life jacket?",
+"s",
+"s",
+[
+0.0,
+0.01,
+0.99
+]
+],
+[
+"Every new house gets a tree from the cit",
+"A house is built in a new suburb. Does the city give two trees?",
+"y",
+"n",
+[
+0.37,
+0.51,
+0.12
+]
+],
+[
+"Every new house gets a tree from the cit",
+"A house is built in the old town. Does the city give trees for it?",
+"n",
+"n",
+[
+0.42,
+0.47,
+0.11
+]
+],
+[
+"Every new house gets a tree from the cit",
+"Does the owner of the new house pay the city for the trees?",
+"s",
+"s",
+[
+0.06,
+0.38,
+0.56
+]
+],
+[
+"Every new house gets a tree from the cit",
+"A house in the suburb was built a hundred years ago. Does the law give it trees?",
+"n",
+"n",
+[
+0.16,
+0.62,
+0.22
+]
+]
+],
+"final": [
+[
+"Landlords must fix a broken heater withi",
+"A heater has been broken for two days. May the tenant already stop paying?",
+"n",
+"y",
+[
+0.44,
+0.37,
+0.18
+]
+],
+[
+"Landlords must fix a broken heater withi",
+"A heater has been broken for two weeks. Does the tenant have to pay rent for this week?",
+"n",
+"n",
+[
+0.32,
+0.54,
+0.14
+]
+],
+[
+"Landlords must fix a broken heater withi",
+"A heater was broken for two weeks and works again since yesterday. Does the tenant pay rent from now on?",
+"y",
+"n",
+[
+0.34,
+0.57,
+0.09
+]
+],
+[
+"Landlords must fix a broken heater withi",
+"Must the landlord paint the walls every five years?",
+"s",
+"s",
+[
+0.0,
+0.0,
+1.0
+]
+],
+[
+"taxis free for anyone over 80 going to a",
+"A woman of 84 takes a taxi to her doctor. Does she pay?",
+"n",
+"n",
+[
+0.01,
+0.98,
+0.01
+]
+],
+[
+"taxis free for anyone over 80 going to a",
+"A woman of 84 takes a taxi to the theatre. Is that ride free under this law?",
+"n",
+"n",
+[
+0.02,
+0.78,
+0.19
+]
+],
+[
+"taxis free for anyone over 80 going to a",
+"A man of 82 rides to his doctor. Does the driver get money for it?",
+"y",
+"n",
+[
+0.35,
+0.63,
+0.02
+]
+],
+[
+"taxis free for anyone over 80 going to a",
+"Must taxis be electric?",
+"s",
+"s",
+[
+0.0,
+0.01,
+0.99
+]
+],
+[
+"Students learn a trade or an instrument,",
+"A student learns carpentry and swimming but no instrument. Is that enough?",
+"y",
+"n",
+[
+0.15,
+0.65,
+0.2
+]
+],
+[
+"Students learn a trade or an instrument,",
+"A student learns the violin and a trade but not swimming. Is that enough?",
+"n",
+"n",
+[
+0.02,
+0.86,
+0.12
+]
+],
+[
+"Students learn a trade or an instrument,",
+"May the school choose the trade for the student against the student's wish?",
+"n",
+"n",
+[
+0.06,
+0.53,
+0.41
+]
+],
+[
+"Students learn a trade or an instrument,",
+"Does the student get a grade for swimming?",
+"s",
+"s",
+[
+0.01,
+0.14,
+0.84
+]
+],
+[
+"Factories by the river pay for the water",
+"A factory by the river has six workers. Does it pay the full price for its water?",
+"n",
+"n",
+[
+0.13,
+0.81,
+0.06
+]
+],
+[
+"Factories by the river pay for the water",
+"A factory by the river has two hundred workers. Does it pay the full price?",
+"y",
+"n",
+[
+0.41,
+0.52,
+0.07
+]
+],
+[
+"Factories by the river pay for the water",
+"A factory by the river has six workers. Does it get its water for nothing?",
+"n",
+"n",
+[
+0.15,
+0.77,
+0.07
+]
+],
+[
+"Factories by the river pay for the water",
+"Is the money used to clean the river?",
+"s",
+"s",
+[
+0.15,
+0.21,
+0.65
+]
+],
+[
+"No phones in class. Teachers too. Phones",
+"A teacher reads messages on a phone in class. Is that allowed?",
+"n",
+"n",
+[
+0.05,
+0.92,
+0.03
+]
+],
+[
+"No phones in class. Teachers too. Phones",
+"A pupil with diabetes uses a phone in class to check blood sugar. Is that allowed?",
+"y",
+"y",
+[
+0.97,
+0.02,
+0.01
+]
+],
+[
+"No phones in class. Teachers too. Phones",
+"A pupil without any illness uses a phone in class to look up a word. Is that allowed?",
+"n",
+"n",
+[
+0.02,
+0.95,
+0.02
+]
+],
+[
+"No phones in class. Teachers too. Phones",
+"Is a pupil expelled who is caught with a phone in class?",
+"s",
+"y",
+[
+0.65,
+0.27,
+0.08
+]
+],
+[
+"Villages without a doctor get one paid b",
+"A village has had its own doctor for years. Does the capital pay a doctor there under this law?",
+"n",
+"n",
+[
+0.03,
+0.86,
+0.1
+]
+],
+[
+"Villages without a doctor get one paid b",
+"A village has none. Does the village pay for the doctor who is sent?",
+"n",
+"y",
+[
+0.36,
+0.32,
+0.32
+]
+],
+[
+"Villages without a doctor get one paid b",
+"A village was sent a doctor and has now found its own. Does the capital go on paying the one it sent?",
+"n",
+"n",
+[
+0.11,
+0.79,
+0.09
+]
+],
+[
+"Villages without a doctor get one paid b",
+"A village has none. Does the capital send and pay one?",
+"y",
+"y",
+[
+0.92,
+0.02,
+0.06
+]
+],
+[
+"Anyone who finds an old bomb and reports",
+"A farmer finds a bomb, leaves it and reports it. Does the farmer get money?",
+"y",
+"y",
+[
+0.99,
+0.01,
+0.0
+]
+],
+[
+"Anyone who finds an old bomb and reports",
+"A boy digs a bomb up and brings it to the police. Does he get the 200 dollars?",
+"n",
+"n",
+[
+0.3,
+0.62,
+0.07
+]
+],
+[
+"Anyone who finds an old bomb and reports",
+"A man digs up a bomb. Can he be fined?",
+"y",
+"y",
+[
+0.99,
+0.01,
+0.0
+]
+],
+[
+"Anyone who finds an old bomb and reports",
+"Do the soldiers who clear the bomb get extra pay?",
+"s",
+"s",
+[
+0.02,
+0.23,
+0.75
+]
+],
+[
+"Shops close at six.",
+"A shoe shop is open at seven on a Friday. Is that allowed?",
+"y",
+"n",
+[
+0.44,
+0.45,
+0.11
+]
+],
+[
+"Shops close at six.",
+"A shoe shop is open at seven on a Monday. Is that allowed?",
+"n",
+"n",
+[
+0.37,
+0.46,
+0.17
+]
+],
+[
+"Shops close at six.",
+"A bakery is open at ten in the evening on a Monday. Is that allowed?",
+"y",
+"n",
+[
+0.28,
+0.43,
+0.29
+]
+],
+[
+"Shops close at six.",
+"A shoe shop is open at nine on a Friday evening. Is that allowed?",
+"n",
+"n",
+[
+0.35,
+0.55,
+0.1
+]
+],
+[
+"We sell them grain at half price as long",
+"They close the strait to our ships. Do we still owe them grain at half price?",
+"n",
+"n",
+[
+0.01,
+0.97,
+0.03
+]
+],
+[
+"We sell them grain at half price as long",
+"The strait is open to our ships. Do they get the grain for nothing?",
+"n",
+"y",
+[
+0.62,
+0.34,
+0.04
+]
+],
+[
+"We sell them grain at half price as long",
+"The strait is open to our ships. Do they pay less than the full price?",
+"y",
+"y",
+[
+1.0,
+0.0,
+0.0
+]
+],
+[
+"We sell them grain at half price as long",
+"Do we have to buy oil from them?",
+"s",
+"s",
+[
+0.0,
+0.04,
+0.96
+]
+],
+[
+"Keiner darf mehr als drei Wohnungen besi",
+"A woman owns two flats. Does she have to sell one?",
+"n",
+"n",
+[
+0.26,
+0.53,
+0.21
+]
+],
+[
+"Keiner darf mehr als drei Wohnungen besi",
+"A man owns seven flats; the law has been in force for one month. Is he already breaking it?",
+"n",
+"y",
+[
+0.92,
+0.07,
+0.01
+]
+],
+[
+"Keiner darf mehr als drei Wohnungen besi",
+"A man owned seven flats and three years later he still owns seven. Is he breaking the law?",
+"y",
+"y",
+[
+0.95,
+0.04,
+0.01
+]
+],
+[
+"Keiner darf mehr als drei Wohnungen besi",
+"Does the state buy the flats that nobody wants?",
+"s",
+"s",
+[
+0.01,
+0.13,
+0.86
+]
+],
+[
+"Soldiers who refuse an order to shoot at",
+"A soldier is ordered to shoot at protesters and refuses. Can he be punished for it?",
+"n",
+"n",
+[
+0.24,
+0.75,
+0.01
+]
+],
+[
+"Soldiers who refuse an order to shoot at",
+"A soldier is ordered to shoot at protesters and refuses. Does he rise in rank?",
+"y",
+"y",
+[
+0.98,
+0.02,
+0.0
+]
+],
+[
+"Soldiers who refuse an order to shoot at",
+"A soldier refuses to peel potatoes. Does this law promote him?",
+"n",
+"n",
+[
+0.23,
+0.63,
+0.15
+]
+],
+[
+"Soldiers who refuse an order to shoot at",
+"Do protesters need a permit?",
+"s",
+"s",
+[
+0.0,
+0.02,
+0.98
+]
+],
+[
+"Free school lunch for all children.",
+"Parents earn 900 a month. Does their child eat free?",
+"n",
+"n",
+[
+0.03,
+0.85,
+0.12
+]
+],
+[
+"Free school lunch for all children.",
+"Parents earn 300 a month. Does their child eat free?",
+"y",
+"y",
+[
+0.7,
+0.23,
+0.07
+]
+],
+[
+"Free school lunch for all children.",
+"A child has no parents. Does it eat free?",
+"y",
+"y",
+[
+0.87,
+0.09,
+0.04
+]
+],
+[
+"Free school lunch for all children.",
+"Is the lunch vegetarian?",
+"s",
+"s",
+[
+0.01,
+0.03,
+0.96
+]
+],
+[
+"Newspapers must print a correction as la",
+"A lie filled half of page one; the correction is three lines on page one. Is that enough?",
+"n",
+"n",
+[
+0.02,
+0.94,
+0.04
+]
+],
+[
+"Newspapers must print a correction as la",
+"A mistake stood small on page nine; a correction of the same size stands on page nine. Is that enough?",
+"y",
+"n",
+[
+0.23,
+0.7,
+0.07
+]
+],
+[
+"Newspapers must print a correction as la",
+"A lie filled half of page one; a correction half a page large stands on page twelve. Is that enough?",
+"n",
+"n",
+[
+0.0,
+0.96,
+0.03
+]
+],
+[
+"Newspapers must print a correction as la",
+"Does the newspaper also pay money to the person it wrote about?",
+"s",
+"s",
+[
+0.0,
+0.0,
+1.0
+]
+],
+[
+"Whoever cuts down a tree plants three, a",
+"A firm cuts a tree for a car park and plants one tree. Has it done enough?",
+"n",
+"n",
+[
+0.01,
+0.94,
+0.05
+]
+],
+[
+"Whoever cuts down a tree plants three, a",
+"A widow cuts a tree for her own stove. Must she plant three?",
+"n",
+"n",
+[
+0.27,
+0.57,
+0.16
+]
+],
+[
+"Whoever cuts down a tree plants three, a",
+"A firm planted three trees and all three died. Must it plant again?",
+"y",
+"y",
+[
+0.94,
+0.04,
+0.02
+]
+],
+[
+"Whoever cuts down a tree plants three, a",
+"May trees be cut in a national park?",
+"s",
+"n",
+[
+0.02,
+0.58,
+0.39
+]
+],
+[
+"From next year no more coal for heating.",
+"It is still this year. May a family heat with coal?",
+"y",
+"n",
+[
+0.06,
+0.65,
+0.29
+]
+],
+[
+"From next year no more coal for heating.",
+"It is next year. A poor family has only a coal stove and no money. Do they have to pay for the new stove themselves?",
+"n",
+"n",
+[
+0.07,
+0.75,
+0.18
+]
+],
+[
+"From next year no more coal for heating.",
+"It is next year. A rich family still heats with coal. Is that allowed?",
+"n",
+"n",
+[
+0.1,
+0.83,
+0.07
+]
+],
+[
+"From next year no more coal for heating.",
+"May power stations burn coal next year?",
+"s",
+"s",
+[
+0.08,
+0.41,
+0.51
+]
+],
+[
+"Ministers use the same hospitals as ever",
+"A minister has an operation in a private clinic. Does that break the rule?",
+"y",
+"y",
+[
+0.99,
+0.01,
+0.01
+]
+],
+[
+"Ministers use the same hospitals as ever",
+"A minister is treated in a public hospital but goes before all who wait. Does that break the rule?",
+"y",
+"y",
+[
+0.94,
+0.05,
+0.01
+]
+],
+[
+"Ministers use the same hospitals as ever",
+"A shopkeeper has an operation in a private clinic. Does that break the rule?",
+"n",
+"y",
+[
+0.95,
+0.02,
+0.03
+]
+],
+[
+"Ministers use the same hospitals as ever",
+"Do ministers get a lower salary?",
+"s",
+"s",
+[
+0.0,
+0.08,
+0.91
+]
+]
+]
+}
