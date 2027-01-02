@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent / "tests"))
 W = pathlib.Path(os.environ.get("MIND_WORK", "/tmp/claude-0/s/497993141440/scratchpad")); BIN = W / "bin/llama"
 class Mind:
     def __init__(s, model, threads=4, ctx=4096, extra=(), prefix=()):
-        BIN = W / ("bin/llama2" if os.environ.get("MIND_NEW") else "bin/llama")
+        BIN = W / ("bin/llama2" if os.environ.get("MIND_NEW") else os.environ.get("MIND_BIN", "bin/llama"))
         with socket.socket() as k: k.bind(("127.0.0.1", 0)); s.port = k.getsockname()[1]
         s.model = str(model); s.calls = []
         m = model if os.path.exists(str(model)) else W / "models" / model

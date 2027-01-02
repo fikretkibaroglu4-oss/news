@@ -27,15 +27,18 @@ void ggml_vec_dot_t5_q8_0(int n, float * GGML_RESTRICT s, size_t bs, const void 
     UNUSED(bs); UNUSED(bx); UNUSED(by); UNUSED(nrc);
     const block_t5 * GGML_RESTRICT x = vx; const block_q8_0 * GGML_RESTRICT y = vy; const int nb = n / 128; float sum = 0;
 #if defined(__AVX2__)
-    const __m256i one = _mm256_set1_epi8(1), three = _mm256_set1_epi8(3), zero = _mm256_setzero_si256(), w1 = _mm256_set1_epi16(1); __m256 acc = _mm256_setzero_ps();
-    uint8_t u[176];
-    for (int i = 0; i < nb; i++) {
-        __m256i q = _mm256_castsi128_si256(_mm_loadu_si128((const __m128i *) x[i].qs)); uint8_t t[16]; memset(t, 0, 16); memcpy(t, x[i].qs + 16, 10); q = _mm256_inserti128_si256(q, _mm_loadu_si128((const __m128i *) t), 1);
+    const __m256i one = _mm256_set1_epi8(1), three = _mm256_set1_epi8(3), zero = _mm256_setzero_si256(), w1 = _mm256_set1_epi16(1); __m256 acc[4] = {_mm256_setzero_ps(), _mm256_setzero_ps(), _mm256_setzero_ps(), _mm256_setzero_ps()};
+    uint8_t buf[16 * 128 + 64];                                                                           // unpacked in batches: reading back at once what was just written stalls the processor
+    for (int i0 = 0; i0 < nb; i0 += 16) { const int i1 = i0 + 16 < nb ? i0 + 16 : nb;
+    for (int i = i0; i < i1; i++) { uint8_t * u = buf + 128 * (i - i0);
+        __m256i q = _mm256_castsi128_si256(_mm_loadu_si128((const __m128i *) x[i].qs)); q = _mm256_inserti128_si256(q, _mm_srli_si128(_mm_loadu_si128((const __m128i *) (x[i].qs + 10)), 6), 1);
         for (int k = 0; k < 5; k++) {
             __m256i h = _mm256_subs_epu8(q, one); h = _mm256_avg_epu8(h, _mm256_avg_epu8(h, zero));             // top two bits of 3q: the digit
             _mm256_storeu_si256((__m256i *) (u + 26 * k), _mm256_and_si256(_mm256_srli_epi16(h, 6), three));
             q = _mm256_add_epi8(q, _mm256_add_epi8(q, q));
         }
+    }
+    for (int i = i0; i < i1; i++) { const uint8_t * u = buf + 128 * (i - i0);
         const float d = GGML_CPU_FP16_TO_FP32(x[i].d);
         for (int b = 0; b < 4; b++) {
             const __m256i v = _mm256_loadu_si256((const __m256i *) y[4*i + b].qs), a = _mm256_loadu_si256((const __m256i *) (u + 32 * b));
@@ -44,10 +47,10 @@ void ggml_vec_dot_t5_q8_0(int n, float * GGML_RESTRICT s, size_t bs, const void 
 #else
             const __m256i p = _mm256_madd_epi16(_mm256_sub_epi16(_mm256_maddubs_epi16(a, v), _mm256_maddubs_epi16(one, v)), w1);
 #endif
-            acc = _mm256_add_ps(acc, _mm256_mul_ps(_mm256_set1_ps(d * GGML_CPU_FP16_TO_FP32(y[4*i + b].d)), _mm256_cvtepi32_ps(p)));
+            acc[b] = _mm256_fmadd_ps(_mm256_set1_ps(d * GGML_CPU_FP16_TO_FP32(y[4*i + b].d)), _mm256_cvtepi32_ps(p), acc[b]);
         }
-    }
-    sum = hsum_float_8(acc);
+    } }
+    sum = hsum_float_8(_mm256_add_ps(_mm256_add_ps(acc[0], acc[1]), _mm256_add_ps(acc[2], acc[3])));
 #else
     static const uint8_t p3[5] = {1, 3, 9, 27, 81};
     for (int i = 0; i < nb; i++) for (int b = 0; b < 4; b++) { int t = 0; for (int j = 0; j < 32; j++) { const int w = 32*b + j; const uint8_t q = x[i].qs[w % 26] * p3[w / 26]; t += ((int)(((uint16_t) q * 3) >> 8) - 1) * y[4*i + b].qs[j]; } sum += t * GGML_CPU_FP16_TO_FP32(x[i].d) * GGML_CPU_FP16_TO_FP32(y[4*i + b].d); }

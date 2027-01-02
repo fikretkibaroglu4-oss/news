@@ -10,5 +10,5 @@ def watch():
         except Exception: pass
         time.sleep(.3)
 t = threading.Thread(target=watch); t.start(); s = roll()
-for c in dev.C[:3]: read(m, c, "new")
+for c in dev.C[:int(os.environ.get("N", 3))]: read(m, c, "new")
 go = False; t.join(); print(sys.argv[1:], "at start", s, "highest", top, "calls s/prompt/out", m.calls); m.close()

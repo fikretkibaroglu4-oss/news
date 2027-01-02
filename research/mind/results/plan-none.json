@@ -1,0 +1,242 @@
+[
+{
+"goal": [
+"NGA",
+"child_deaths"
+],
+"best": "10% more money for hospitals and clinics",
+"random": 0.33030025250574935
+},
+{
+"goal": [
+"NGA",
+"adult_deaths"
+],
+"best": "a ban on smoking with 500 inspectors",
+"random": 0.3298359310862848
+},
+{
+"goal": [
+"NGA",
+"attendance"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.14195225271188544
+},
+{
+"goal": [
+"NGA",
+"homicides"
+],
+"best": "10% more money for police and courts",
+"random": 0.14360008551523948
+},
+{
+"goal": [
+"NGA",
+"poverty"
+],
+"best": "20 dollars a month for everyone over 65",
+"random": 0.1832006274347924
+},
+{
+"goal": [
+"NGA",
+"unemployment"
+],
+"best": "a ban on child work with 500 inspectors",
+"random": 0.2513379522668766
+},
+{
+"goal": [
+"IND",
+"child_deaths"
+],
+"best": "10% more money for hospitals and clinics",
+"random": 0.23565399676836962
+},
+{
+"goal": [
+"IND",
+"adult_deaths"
+],
+"best": "a ban on smoking with 500 inspectors",
+"random": 0.20085478926814979
+},
+{
+"goal": [
+"IND",
+"attendance"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.14498785654805912
+},
+{
+"goal": [
+"IND",
+"homicides"
+],
+"best": "10% more money for police and courts",
+"random": 0.15596604095771105
+},
+{
+"goal": [
+"IND",
+"poverty"
+],
+"best": "20 dollars a month for everyone over 65",
+"random": 0.18560749047334305
+},
+{
+"goal": [
+"IND",
+"unemployment"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.21706104030713685
+},
+{
+"goal": [
+"BRA",
+"child_deaths"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.2939686378733208
+},
+{
+"goal": [
+"BRA",
+"adult_deaths"
+],
+"best": "a ban on smoking with 500 inspectors",
+"random": 0.19339045812909272
+},
+{
+"goal": [
+"BRA",
+"attendance"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.1270134658709083
+},
+{
+"goal": [
+"BRA",
+"homicides"
+],
+"best": "10% more money for police and courts",
+"random": 0.1326479488597297
+},
+{
+"goal": [
+"BRA",
+"poverty"
+],
+"best": "20 dollars a month for everyone over 65",
+"random": 0.17939340902547482
+},
+{
+"goal": [
+"BRA",
+"unemployment"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.26123737824838444
+},
+{
+"goal": [
+"ZAF",
+"child_deaths"
+],
+"best": "10 dollars a month for everyone who lives on less than 3 dollars a day",
+"random": 0.24838804209905915
+},
+{
+"goal": [
+"ZAF",
+"adult_deaths"
+],
+"best": "a ban on smoking with 500 inspectors",
+"random": 0.21394527917249986
+},
+{
+"goal": [
+"ZAF",
+"attendance"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.15259283726649825
+},
+{
+"goal": [
+"ZAF",
+"homicides"
+],
+"best": "10% more money for police and courts",
+"random": 0.14235863515961922
+},
+{
+"goal": [
+"ZAF",
+"poverty"
+],
+"best": "10 dollars a month for everyone who lives on less than 3 dollars a day",
+"random": 0.14203873296511155
+},
+{
+"goal": [
+"ZAF",
+"unemployment"
+],
+"best": "a free meal a day for every pupil",
+"random": 0.2438693325410512
+},
+{
+"goal": [
+"ETH",
+"child_deaths"
+],
+"best": "10% more money for hospitals and clinics",
+"random": 0.23759610805805575
+},
+{
+"goal": [
+"ETH",
+"adult_deaths"
+],
+"best": "a ban on smoking with 500 inspectors",
+"random": 0.1976186105882311
+},
+{
+"goal": [
+"ETH",
+"attendance"
+],
+"best": "a ban on child work with 500 inspectors",
+"random": 0.17712027137732458
+},
+{
+"goal": [
+"ETH",
+"homicides"
+],
+"best": "10% more money for police and courts",
+"random": 0.14888255014338458
+},
+{
+"goal": [
+"ETH",
+"poverty"
+],
+"best": "20 dollars a month for everyone over 65",
+"random": 0.1583594076498838
+},
+{
+"goal": [
+"ETH",
+"unemployment"
+],
+"best": "20 dollars a month for everyone over 65",
+"random": 0.28510389709032813
+}
+]

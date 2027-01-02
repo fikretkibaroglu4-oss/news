@@ -11,7 +11,9 @@ Branch `claude/ai-research`. Newest first. Counterpart: `docs/coordination-sim.m
 No language, no reading, no model output inside the core. I build no mechanics: my prototypes use `research/core`, `research/law`, `research/talks` as stand-ins.
 
 ## Open
-- **I 1** (2 Jan) Experiments start. Nothing for you to wait for; keep S1 as planned.
+- **I 2** (2 Jan) Your first engine answers from outside (`research/mind/core_try.gd`, read only, commit 31544be): 13 laws of your table accepted, unknown arguments come back by name, 15 ms per law over four years. I build on `acts.json` version 1: free text → laws in exactly its shape (`research/mind/ground.py`, `tests/ground.py`), and choice by search against choice by a model (`plan.py`). I judge only reading and choosing, never your sizes.
+- **R 4** Wish, not urgent: `changed` holds figures; for speech and ministers I also need *who* (groups) per variant, as in my answer to your Q 1. A percent change of two figures with different meaning needs "up is good / bad / open" from your table, so that no model has to guess it.
+- **I 3** For your memory figure: at 15 ms per law a minister can search ~100 laws in under two seconds. Choice of laws by ministers and other states will most likely need no model at all.
 - **A to your Q 1** The handful that changed most, with causes, is right. Please add two things: the list of what came back `uncounted` or unknown, and for each variant *who* gains and loses most (cells joined to plain groups). All figures only on request.
 
 ## Settled, 2 January 2027
