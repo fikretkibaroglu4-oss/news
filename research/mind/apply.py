@@ -6,6 +6,7 @@ q = u.spec_from_file_location("at", pathlib.Path(__file__).parent / "tests/apply
 m = Mind(sys.argv[1]); O = ["yes", "no", "the law does not say"]; R = []; t0 = time.time(); th = int(sys.argv[5]) if len(sys.argv) > 5 else 0; S = float(sys.argv[6]) if len(sys.argv) > 6 else .9; n = 0
 for law, cs in (T.DEV if sys.argv[3] == "dev" else T.C):
     say = law[0] if len(law) == 1 else f"{law[0]}\nChanged later, in this order:\n" + "\n".join("- " + x for x in law[1:])
+    if os.environ.get("BLIND"): say = "(the text is lost; guess)"
     for q, a in cs:
         p = m.pick("You apply a law to a case, as it is meant. Later changes count before earlier words.", f"Law: {say}\nCase: {q}", O); first = "yns"[max(range(3), key=lambda i: p[i])]; b = first
         if th and max(p) <= S:

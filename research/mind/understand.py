@@ -16,7 +16,7 @@ for part in sys.argv[3:]:
         only = os.environ.get("ONLY")
         for i, kind, ctx, t, gold, Q in {"dev": dev, "final": final}[part].C:
             if only and kind != only: continue
-            u = framed((i, kind, ctx, t))
+            u = framed((i, kind, ctx, t)) if not os.environ.get('BLIND') else 'The message is lost. Guess what it most likely said.'    # control: how much of the score can be guessed from the questions alone?
             P = [m.pick(SY, u + "\nQuestion: " + q[0], q[1:]) for q in Q]
             R.append([i, kind, [p[0] == max(p) for p in P], [round(p[0], 2) for p in P], [[round(x, 2) for x in p] for p in P]])
         by = {}

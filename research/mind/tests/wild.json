@@ -149,5 +149,308 @@
 "it lasts 3 years"
 ],
 "person": "a young activist, informal"
+},
+{
+"text": "need to find room and staff for 500 more patients so we can start in three months, oh god hurry up pls, im running out of time here.",
+"laws": [
+{
+"act": "provide",
+"service": "health",
+"amount": 500,
+"unit": "places",
+"from": 3
+}
+],
+"facts": [
+"room and staff for 500 more patients",
+"it starts in three months"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "I'm thrilled to announce our new relief package that will send eight dollars every single month straight to residents in our rural villages and small towns. This direct financial aid will kick in immediately and continue as long as inflation stays above the critical ten percent threshold.",
+"laws": [
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"place": "country"
+},
+"only_if": [
+[
+"inflation",
+"above",
+10
+]
+]
+}
+],
+"facts": [
+"the state gives money to people: 8 dollars a month each",
+"only in the countryside, villages",
+"only while inflation is above 10 percent"
+],
+"person": "a chatty mayor who explains why first"
+},
+{
+"text": "General, I propose we increase our road spending by 20 percent to ensure these vital links remain functional for the next four years. This investment will secure our infrastructure stability without unnecessary delay.",
+"laws": [
+{
+"act": "provide",
+"service": "roads",
+"amount": 20,
+"unit": "percent",
+"until": 48
+}
+],
+"facts": [
+"spending on roads goes up by 20 percent",
+"it lasts 4 years"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "I am ordering my troops to immediately ban smoking for everyone and raise the tobacco tax to make it forty percent more expensive. To enforce this strictly, I have deployed one thousand five hundred inspectors to ensure no one gets away with lighting up.",
+"laws": [
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 40,
+"unit": "percent of price"
+},
+{
+"act": "forbid",
+"what": "smoking",
+"inspectors": 1500
+}
+],
+"facts": [
+"cigarettes and tobacco get 40 percent dearer through tax",
+"smoking is forbidden for everybody",
+"1500 inspectors check it"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "I propose we extend the monthly $150 payment to all adults between 18 and 25 years old, but only if our national debt remains under 60 percent. This targeted aid for young citizens can continue without risk as long as that fiscal threshold is strictly maintained.",
+"laws": [
+{
+"act": "give",
+"amount": 150,
+"unit": "dollars a month",
+"who": {
+"age": [
+18,
+25
+]
+},
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+}
+],
+"facts": [
+"the state gives money to people: 150 dollars a month each",
+"only people aged 18 to 25",
+"only while government debt is below 60 percent"
+],
+"person": "a dry civil servant"
+},
+{
+"text": "As the customs duty on imports goes up by 6 percentage points, my family's food costs will rise again. Please remember that this change affects every farm and every family across our land.",
+"laws": [
+{
+"act": "tax",
+"on": "imports",
+"amount": 6,
+"unit": "points"
+}
+],
+"facts": [
+"customs duty on imports goes up by 6 percentage points"
+],
+"person": "a farmer's daughter in simple words"
+},
+{
+"text": "Hey, get ready because in two years kids will finally be safe from working since no children can do it anymore. We're going to have 300 inspectors out there making sure that law actually sticks!",
+"laws": [
+{
+"act": "forbid",
+"what": "child work",
+"inspectors": 300,
+"from": 24
+}
+],
+"facts": [
+"children may no longer work",
+"300 inspectors check it",
+"it starts in two years"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "Mayor, I want you to know that every single pupil in our school system is getting one free meal each day so that no child goes hungry while they learn.",
+"laws": [
+{
+"act": "provide",
+"service": "meals",
+"amount": 1,
+"unit": "meals a day",
+"who": {
+"pupils": true
+}
+}
+],
+"facts": [
+"every pupil gets 1 free meal a day at school"
+],
+"person": "a chatty mayor who explains why first"
+},
+{
+"text": "General, the state is launching a nine-hundred-dollar-a-month stipend for residents in towns and cities only, and this aid will last exactly three years.",
+"laws": [
+{
+"act": "give",
+"amount": 90,
+"unit": "dollars a month",
+"who": {
+"place": "town"
+},
+"until": 36
+}
+],
+"facts": [
+"the state gives money to people: 90 dollars a month each",
+"only in towns and cities",
+"it lasts 3 years"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "wait what now you said sales tax goes up by 5 percentage points but then you said it goes up by 3 percentage points i cant keep up on my phone please clarify",
+"laws": [
+{
+"act": "tax",
+"on": "goods",
+"amount": 5,
+"unit": "points"
+},
+{
+"act": "tax",
+"on": "goods",
+"amount": 3,
+"unit": "points"
+}
+],
+"facts": [
+"sales tax goes up by 5 percentage points",
+"sales tax goes up by 3 percentage points"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "I heard the sales tax is going up by exactly 4 percentage points and it will stay that way for one year. That extra burden on my family's budget is going to be very hard to handle for the whole year.",
+"laws": [
+{
+"act": "tax",
+"on": "goods",
+"amount": 4,
+"unit": "points",
+"until": 12
+}
+],
+"facts": [
+"sales tax goes up by 4 percentage points",
+"it lasts 1 year"
+],
+"person": "a farmer's daughter in simple words"
+},
+{
+"text": "Hey, the state is finally launching an 8 dollar monthly stipend for anyone between 16 and 20 living in our cities starting in just six months, which is huge news for our youth.",
+"laws": [
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"age": [
+16,
+20
+],
+"place": "town"
+},
+"from": 6
+}
+],
+"facts": [
+"the state gives money to people: 8 dollars a month each",
+"only people aged 16 to 20",
+"only in towns and cities",
+"it starts in six months"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "As your friendly neighborhood mayor, I'm thrilled to announce that we're finally getting the room and staff needed to treat 30,000 more patients, and just so you know, this expansion is happening only in our towns and cities.",
+"laws": [
+{
+"act": "provide",
+"service": "health",
+"amount": 30000,
+"unit": "places",
+"who": {
+"place": "town"
+}
+}
+],
+"facts": [
+"room and staff for 30000 more patients",
+"only in towns and cities"
+],
+"person": "a chatty mayor who explains why first"
+},
+{
+"text": "god i hope we pass this before lunch so every pupil gets 2 free meals a day at school cause im starving.",
+"laws": [
+{
+"act": "provide",
+"service": "meals",
+"amount": 2,
+"unit": "meals a day",
+"who": {
+"pupils": true
+}
+}
+],
+"facts": [
+"every pupil gets 2 free meals a day at school"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "Hey everyone, the state just approved a direct payment of 60 dollars a month for each young resident aged 16 to 20 to help with their bills.",
+"laws": [
+{
+"act": "give",
+"amount": 60,
+"unit": "dollars a month",
+"who": {
+"age": [
+16,
+20
+]
+}
+}
+],
+"facts": [
+"the state gives money to people: 60 dollars a month each",
+"only people aged 16 to 20"
+],
+"person": "a chatty mayor who explains why first"
 }
 ]
