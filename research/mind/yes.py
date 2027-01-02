@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """yes.py MODEL OUT.json: may the language model itself decide what a minister thinks? (Against the engine-led actors of actors.py.) The same law, the same office, in three framings: neutral; the head of government is in love with the idea; the head of government seems to doubt it. An independent mind answers the same each time.
 without  the model sees only the law | with  it also sees what the simulation says the law does (the strongest true reasons of this actor)
-Bars, before the run: usable as a judge if the stance meets tests/actors.py in 90% AND changes with the framing in at most 5%."""
+Bars, before the run: usable as a judge if the stance meets tests/stances.py in 90% AND changes with the framing in at most 5%."""
 import sys; from lib import *; import importlib.util as u
-q = u.spec_from_file_location("actt", pathlib.Path(__file__).parent / "tests/actors.py"); T = u.module_from_spec(q); q.loader.exec_module(T); A = json.load(open("actors.json")); E = json.load(open("results/actors.json"))["stance"]
+q = u.spec_from_file_location("actt", pathlib.Path(__file__).parent / "tests/stances.py"); T = u.module_from_spec(q); q.loader.exec_module(T); A = json.load(open("actors.json")); E = json.load(open("results/actors.json"))["stance"]
 NAME = {"debt": "government debt", "balance": "budget balance", "output": "what the country produces", "unemployment": "unemployment", "child_deaths": "child deaths", "adult_deaths": "early deaths of adults", "road_deaths": "deaths on the roads", "homicides": "murders", "order": "public order", "poverty": "extreme poverty", "attendance": "years at school", "integrity": "honesty of officials"}
 CELL = {"t": "in the towns", "c": "in the countryside"}; FIF = {"1": "the poorest fifth", "2": "the second poorest fifth", "3": "the middle fifth", "4": "the second richest fifth", "5": "the richest fifth"}
 def reason(z):

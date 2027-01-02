@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """actors.py: political actors without a yes-man and without a language model. An actor is duties, interests and beliefs as data (actors.json). The stance is worked out from what the law does in the simulation to what this actor cares about; the reasons are the true figures behind it; the alternative is found by trying out variants in the same engine. A model is only needed to say it. Nobody can forbid anything: the player's law goes to parliament unchanged.
-Measured against tests/actors.py, with controls that must fail."""
+Measured against tests/stances.py, with controls that must fail."""
 import sys, json, math, copy, pathlib, random, time; sys.argv = sys.argv[:1]; sys.path.insert(0, "."); import plan, importlib.util as u
-q = u.spec_from_file_location("actt", pathlib.Path(__file__).parent / "tests/actors.py"); T = u.module_from_spec(q); q.loader.exec_module(T)
+q = u.spec_from_file_location("actt", pathlib.Path(__file__).parent / "tests/stances.py"); T = u.module_from_spec(q); q.loader.exec_module(T)
 ACT = {k: v for k, v in json.load(open("actors.json")).items() if k != "note"}; LAND = {"BRA": "Brazil", "NGA": "Nigeria", "DEU": "Germany"}
 STEP = {"debt": 3, "balance": 1, "unemployment": .5, "poverty": 1, "attendance": .15, "order": .05, "integrity": .05}; REL = {"homicides": .05, "child_deaths": .03, "adult_deaths": .02, "road_deaths": .05, "output": .01, "births": .03}    # a change worth mentioning, in units of the figure or as a share of it
 def cmd(l):
