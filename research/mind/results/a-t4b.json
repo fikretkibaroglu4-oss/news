@@ -794,5 +794,103 @@
 0.91
 ]
 ]
+],
+"dev/think256": [
+[
+"Nobody fishes in the harbour on Sundays,",
+"A grown man fishes in the harbour on a Sunday. Does he break the law?",
+"y",
+"y",
+[
+0.95,
+0.04,
+0.01
+],
+"y"
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"A girl of nine fishes there on a Sunday with a rod. Does she break the law?",
+"n",
+"y",
+[
+0.77,
+0.21,
+0.02
+],
+"y"
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"A grown man fishes in the harbour on a Tuesday. Does he break the law?",
+"n",
+"n",
+[
+0.67,
+0.31,
+0.02
+],
+"y"
+],
+[
+"Nobody fishes in the harbour on Sundays,",
+"Must fishing boats carry a life jacket?",
+"s",
+"s",
+[
+0.0,
+0.01,
+0.99
+],
+"s"
+],
+[
+"Every new house gets a tree from the cit",
+"A house is built in a new suburb. Does the city give two trees?",
+"y",
+"n",
+[
+0.37,
+0.51,
+0.12
+],
+"n"
+],
+[
+"Every new house gets a tree from the cit",
+"A house is built in the old town. Does the city give trees for it?",
+"n",
+"n",
+[
+0.42,
+0.47,
+0.11
+],
+"n"
+],
+[
+"Every new house gets a tree from the cit",
+"Does the owner of the new house pay the city for the trees?",
+"s",
+"n",
+[
+0.06,
+0.38,
+0.56
+],
+"s"
+],
+[
+"Every new house gets a tree from the cit",
+"A house in the suburb was built a hundred years ago. Does the law give it trees?",
+"n",
+"n",
+[
+0.16,
+0.62,
+0.22
+],
+"n"
+]
 ]
 }
