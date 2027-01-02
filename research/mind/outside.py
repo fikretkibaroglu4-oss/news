@@ -52,7 +52,7 @@ def plain(t):
 if __name__ == "__main__":
     bad = 0
     def check(name, ok, planted):
-        global bad; bad += not ok or planted; print(f"{'ok ' if ok else 'BAD'} {name} | planted fault {'NOT noticed' if planted else 'noticed'}")
+        global bad; bad += not ok or bool(planted); print(f"{'ok ' if ok else 'BAD'} {name} | {'no fault planted' if planted is None else 'planted fault NOT noticed' if planted else 'planted fault noticed'}")
     rows = lambda ys: json.dumps([{"lastupdated": "2026-12-16"}, [{"date": str(y), "value": float(y), "indicator": {"value": "x"}, "country": {"value": "India", "id": "IN"}} for y in ys]]).encode(); page = lambda ts: json.dumps({"query": {"pages": [{"revisions": [{"revid": 1, "timestamp": ts + "T00:00:00Z", "slots": {"main": {"content": "'''X''' is a thing."}}}]}]}}).encode()
     fut = lambda d: lambda o: (o.statistic("IND", "SL.TLF.CACT.FE.ZS") or {}).get("dated", "0") < d    # a server that ignores the date asked for must not get a later year through
     o = Outside("2025-01-01", True, fetch=lambda u: rows(range(2018, 2027))); o2 = Outside("2030-01-01", True, fetch=lambda u: rows(range(2018, 2027))); check("no statistic from after the start", fut("2025")(o), fut("2025")(o2))
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     o = Outside("2025-01-01", False, fetch=boom); o.concept("Tontine"); o2 = Outside("2025-01-01", True, fetch=boom); o2.concept("Tontine"); check("switched off: nothing is sent", not o.sent, not o2.sent)
     msg = "I, President Ana Lopez, want 200 dollars for my cousin in Recife"; leak = lambda o: any(w.lower() in urllib.parse.unquote_plus(u).lower() for u in o.sent for w in ("Lopez", "cousin", "Recife", "200"))
     o = Outside("2025-01-01", True, fetch=boom); o.concept(msg); o.concept("Tontine"); o2 = Outside("2025-01-01", True, fetch=boom); o2.term = lambda w: w; o2.concept(msg); check("the player's sentence never leaves", not leak(o), not leak(o2))
-    t = time.time(); o = Outside("2025-01-01", True, fetch=boom); r = o.concept("Tontine"); check("no network: answers at once, without error", r is None and time.time() - t < .1, False)
+    t = time.time(); o = Outside("2025-01-01", True, fetch=boom); r = o.concept("Tontine"); check("no network: answers at once, without error", r is None and time.time() - t < .1, None)
     if "live" in sys.argv:
         o = Outside("2025-01-01", True, pack=sys.argv[-1] if sys.argv[-1].endswith(".db") else None)
         for c, k in (("IND", "SL.TLF.CACT.FE.ZS"), ("NGA", "SP.DYN.LE00.IN"), ("BRA", "GC.TAX.TOTL.GD.ZS")): t = time.time(); print(json.dumps(o.statistic(c, k)), "%.1f s" % (time.time() - t))
