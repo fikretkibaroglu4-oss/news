@@ -18,7 +18,7 @@ core.figure("KEN", "child_deaths"); core.why("KEN", "child_deaths"); core.laws("
 | `command(country, {"do": "propose", "law"})` | `{id, uncounted}`; `{id, same: true}` if it is already law; `{id, amends: true}` if only amounts are new; or `{unknown: [...], missing: [...]}` and **nothing has happened** |
 | `command(country, {"do": "change", "id", "add" / "set": {"amount", "inspectors", "share"}, "end": months})` | `{id}` or `{unknown}` |
 | `tryout(country, variants, months)` | for each variant `answers`; `open`: what came back unknown, missing or uncounted; `changed`: what differs most from doing nothing, each with its causes; `who`: each fifth in town and country, heads and percent more or less to live on |
-| `figure(country, name)` | `{value, known, unit, start, year}`; `value` null = nobody publishes it |
+| `figure(country, name)` | `{value, known, unit, start, year, better}`; `better` is 1 when more of it is good for people, -1 when less is, 0 when that is open; `value` null = nobody publishes it |
 | `why(country, name)` | causes that add up exactly to the change since the start |
 
 Rules that will not change: an identical law adds nothing; what the core does not know comes back by name; `uncounted` is kept and not carried out until somebody gives `share`; same seed and commands, same game; every new law also works when somebody else than the player proposes it.

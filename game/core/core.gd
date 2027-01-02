@@ -70,7 +70,7 @@ static func _land(id: String, d: Dictionary) -> CoreState.Land:
 	x[n + S.N_TAKEN] = 0.0; x[n + S.N_BOUGHT] = p[at["use"] + 2] * y; x[n + S.N_OFFERED] = p[at["use"] + 1] * y
 	for k in 5: x[n + S.N_TAKEN] += p[take + k] * y
 	for h in S.HOMES: var own := (out + p[at["owners_extra"]] * y) * p[at["owners"] + h]; x[n + S.N_TAKEN] += p[at["pay_tax"] + h] * (x[n + S.N_FORCE + h] * (1.0 - minf(1.0, p[at["jobless"]] * p[at["idle"] + h])) * p[at["skill"] + h] * pay + own)
-	for i in 66: p[at["base"] + i] = x[n + i]
+	for i in 67: p[at["base"] + i] = x[n + i]
 	for i in S.DRIVERS: p[at["base_drive"] + i] = x[S.DRIVE + i]
 	# What lenders hold today they believe in, or they would not hold it: where the rule finds less, belief makes up the difference. The list of such countries is in docs/core/report.md.
 	p[at["belief"]] = 1.0; p[at["talk_years"]] = CoreLenders.TALK_YEARS
@@ -123,9 +123,9 @@ func command(country: String, c: Dictionary) -> Dictionary:
 
 static func apply(l: CoreState.Land, c: Dictionary, month: int) -> Dictionary:
 	match str(c.get("do", "")):
-		"propose": return CoreInstruments.propose(l, c.get("law", {}), month)
+		"propose": return CoreInstruments.propose(l, c["law"], month) if c.get("law") is Dictionary else {"unknown": ["law: " + str(c.get("law"))]}
 		"change":
-			var how := c.duplicate(); how.erase("do"); how.erase("id"); return CoreInstruments.change(l, int(c.get("id", -1)), how, month)
+			var how := c.duplicate(); how.erase("do"); how.erase("id"); return CoreInstruments.change(l, int(c["id"]), how, month) if CoreInstruments.number(c.get("id")) else {"unknown": ["id: " + str(c.get("id"))]}
 	return {"unknown": ["do: " + str(c.get("do", ""))]}
 
 
@@ -158,16 +158,17 @@ func ahead(place: int, commands: Array, months: int, answers := []) -> CoreState
 
 ## {value, unit, known, start, source year}; value null = nobody publishes it.
 func figure(country: String, what: String) -> Dictionary:
+	if not world.index.has(country): return {"value": null, "known": false, "unknown": ["country: " + country]}
 	var l := world.lands[world.index[country]]; var v: Variant = l.figure(what); var s: Array = l.src.get(what, [null, null, 1])
-	return {"value": v, "known": v != null, "unit": CoreTables.links["conditions"].get(what, {}).get("unit", ""), "start": s[0], "year": s[1]}
+	return {"value": v, "known": v != null, "unit": CoreTables.links["conditions"].get(what, {}).get("unit", ""), "start": s[0], "year": s[1], "better": CoreWhy.better(what)}
 
 
 func why(country: String, what: String) -> Array:
-	return CoreWhy.causes(world.lands[world.index[country]], what)
+	return CoreWhy.causes(world.lands[world.index[country]], what) if world.index.has(country) else []
 
 
 func laws(country: String) -> Array:
-	return world.lands[world.index[country]].laws.duplicate(true)
+	return world.lands[world.index[country]].laws.duplicate(true) if world.index.has(country) else []
 
 
 # --- Saves --------------------------------------------------------------------------------------------------------------

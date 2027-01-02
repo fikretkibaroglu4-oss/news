@@ -21,5 +21,6 @@
  "forbid": {"says": "something people do", "who": false, "arguments": {"what": {"type": "one of", "values": ["smoking", "child work"], "needed": true}, "inspectors": {"type": "number", "needed": false, "says": "staff who check; none = only those obey who would anyway"}}}
 },
 "kept_unread": ["title", "text", "origin", "version", "note"],
-"figures": ["output", "debt", "balance", "unemployment", "poverty", "inflation", "population"]
+"better": {"output": 1, "debt": -1, "balance": 1, "unemployment": -1, "poverty": -1, "inflation": -1, "population": 0},
+	"figures": ["output", "debt", "balance", "unemployment", "poverty", "inflation", "population"]
 }

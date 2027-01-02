@@ -26,6 +26,7 @@ func _init() -> void:
 		"fuzz": fuzz()
 		"source": source()
 		"door": door()
+		"burden": burden()
 		"speed": speed()
 	quit(mini(bad, 100))
 
@@ -155,7 +156,8 @@ func extreme() -> void:
 	for on: String in ["pay", "profit", "goods", "imports"]: for v: float in [900.0, -900.0]: wild.append({"act": "tax", "on": on, "amount": {"value": v, "unit": "points"}})
 	for v: float in [9000.0, -900.0]: wild.append({"act": "tax", "on": "tobacco", "share": 1.0, "amount": {"value": v, "unit": "percent of price"}})
 	for s: String in ["health", "schools", "safety", "roads"]: for v: float in [1e6, -100.0, -1000.0]: wild.append({"act": "provide", "service": s, "amount": {"value": v, "unit": "percent"}})
-	wild.append_array([{"act": "give", "amount": {"value": 1e5, "unit": "percent of pay"}}, {"act": "provide", "service": "roads", "amount": {"value": 1e15, "unit": "dollars a year"}}, {"act": "provide", "service": "meals", "amount": {"value": 1e4, "unit": "meals a day"}}, {"act": "provide", "service": "safety", "amount": {"value": 1e12, "unit": "places"}}, {"act": "forbid", "what": "child work", "share": 1.0, "inspectors": 1e12}])
+	wild.append_array([{"act": "give", "amount": {"value": 1e5, "unit": "percent of pay"}}, {"act": "provide", "service": "roads", "amount": {"value": 1e15, "unit": "dollars a year"}}, {"act": "provide", "service": "meals", "amount": {"value": 1e4, "unit": "meals a day"}}, {"act": "provide", "service": "safety", "amount": {"value": 1e12, "unit": "places"}}, {"act": "forbid", "what": "child work", "share": 1.0, "inspectors": 1e12},
+		{"act": "give", "amount": {"value": 9e16, "unit": "dollars a month"}}, {"act": "provide", "service": "health", "amount": {"value": 9e16, "unit": "places"}}, {"act": "provide", "service": "roads", "amount": {"value": 9e16, "unit": "percent"}}, {"act": "tax", "on": "goods", "amount": {"value": 9e16, "unit": "points"}}, {"act": "tax", "on": "imports", "amount": {"value": 9e16, "unit": "points"}}, {"act": "tax", "on": "tobacco", "share": 1.0, "amount": {"value": 9e16, "unit": "percent of price"}}])
 	for k in wild.size():
 		if k % 3 != int(args[1]): continue
 		var odd := PackedStringArray()
@@ -206,6 +208,17 @@ func door() -> void:
 	for k: String in wrong:
 		var r := c.command(id, {"do": "propose", "law": wrong[k]}); say(not r.has("id") and not ((r["unknown"] as Array) + (r.get("missing", []) as Array)).is_empty(), "comes back by name: " + k, str(r))
 	say(c.world.lands[0].laws.is_empty() and c.world.lands[0].x == was, "and nothing has happened"); say(c.command("XYZ", {}).has("unknown"), "no such country"); say(c.command(id, {"do": "dance"}).has("unknown"), "no such command"); say(c.command(id, {"do": "change", "id": 77, "add": {"amount": 1}}).has("unknown"), "no such law")
+	# What a careless caller or a language model may send. All of it comes back, nothing of it happens.
+	var give := {"act": "give", "amount": {"value": 20.0, "unit": "dollars a month"}}; var ban := {"act": "forbid", "what": "smoking"}; var before: int = c.world.lands[0].laws.size()
+	for odd: Variant in ["give everybody money", 7, null, {"act": ["give"]}, give.merged({"amount": {"value": NAN, "unit": "dollars a month"}}, true), give.merged({"amount": {"value": INF, "unit": "dollars a month"}}, true), give.merged({"amount": {"value": 1e300, "unit": "dollars a month"}}, true), give.merged({"amount": {"value": "20", "unit": "dollars a month"}}, true), give.merged({"amount": 20}, true),
+			give.merged({"who": "children"}), give.merged({"who": {"age": 5}}), give.merged({"who": {"age": [60, 10]}}), give.merged({"who": {"age": ["a", "b"]}}), give.merged({"who": {"pupils": "yes"}}), give.merged({"who": {"income_below": {"value": "poor", "unit": "dollars a day"}}}), give.merged({"only_if": "debt"}), give.merged({"only_if": ["debt"]}), give.merged({"only_if": {"figure": "debt", "is": "above", "value": 1}}), give.merged({"only_if": [{"figure": "debt", "is": "above", "value": "x"}]}),
+			give.merged({"from": -5}), give.merged({"until": "soon"}), ban.merged({"share": 5}), ban.merged({"inspectors": -500}), ban.merged({"inspectors": NAN})]:
+		var back := c.command(id, {"do": "propose", "law": odd}); say(not back.has("id") and not ((back.get("unknown", []) as Array) + (back.get("missing", []) as Array)).is_empty() and c.world.lands[0].laws.size() == before, "senseless law comes back: " + str(odd).left(90), str(back))
+	var real := c.command(id, {"do": "propose", "law": give}); var kept := str(c.laws(id))
+	for odd: Dictionary in [{"add": {"amount": "much"}}, {"set": {"amount": NAN}}, {"set": {"amount": {"value": 3}}}, {"add": {"amount": -500.0}}, {"end": -5}, {"end": "soon"}, {"add": 5}, {"set": {"share": 3}}, {"set": {"amount": 5.0, "colour": "red"}}]:
+		say(c.command(id, odd.merged({"do": "change", "id": real["id"]})).has("unknown") and str(c.laws(id)) == kept, "senseless change comes back, and no half of it is done: " + str(odd))
+	var one := Core.new(); one.begin(); one.command(id, {"do": "propose", "law": ban.merged({"share": 0.2})}); say(one.command(id, {"do": "propose", "law": ban.merged({"share": 0.9})}).has("amends") and one.laws(id).size() == 1, "the same ban with another share is one law, not two")
+	c.command(id, {"do": "change", "id": real["id"], "end": 0})
 	# Understood but uncountable: kept, not carried out, until a share is given.
 	var blind := ""
 	for l in c.world.lands: if not l.known("smoking"): blind = l.id; break
@@ -215,6 +228,21 @@ func door() -> void:
 	print("     example: ", JSON.stringify(t[1]).left(900))
 	# A condition of the country is asked every month.
 	var rich := law("give"); rich["law"]["only_if"] = [{"figure": "population", "is": "above", "value": 1e12}]; say(c.ahead(0, [rich], 24).x == c.ahead(0, [], 24).x, "a law whose condition does not hold does nothing")
+
+
+## Somebody bears every tax: a year later people can buy less than without it, and no fewer are poor. (Customs once were free: poverty looked at money spent, not at what it buys.)
+func burden() -> void:
+	var c := Core.new(); c.begin(); c.world.luck = false
+	for on: String in ["pay", "goods", "imports", "tobacco"]:
+		var odd := PackedStringArray(); var n := 0; var lost := 0.0
+		for i in range(0, c.world.lands.size(), 4):
+			var l := c.world.lands[i]; var t: Dictionary = c.tryout(l.id, [[{"do": "propose", "law": {"act": "tax", "on": on, "share": 1.0, "amount": {"value": 50 if on == "tobacco" else 5, "unit": "percent of price" if on == "tobacco" else "points"}}}]], 12, 99)[0]
+			var heads := 0.0; var sum := 0.0
+			for w: Dictionary in t["who"]: heads += w["heads"]; sum += w["heads"] * w["percent"]
+			n += 1; lost += sum / heads
+			if sum >= 0.0: odd.append("%s live on %.3f%% more" % [l.id, sum / heads])
+			for f: Dictionary in t["changed"]: if f["figure"] == "poverty" and f["with"] < f["without"] - 1e-6: odd.append("%s has fewer poor: %.3f, without %.3f" % [l.id, f["with"], f["without"]])
+		say(odd.is_empty(), "somebody bears a tax on %s: people can buy %.2f%% less after a year, mean of %d countries" % [on, -lost / n, n], "; ".join(odd.slice(0, 5)))
 
 
 func speed() -> void:

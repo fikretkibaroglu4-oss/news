@@ -71,4 +71,23 @@ A gain that is the same everywhere needs a reason.
 
 ## Changes after the first run
 
-None yet.
+The expectations above were not changed. The **core** was, after results were seen. That makes the replay and the quiet run less independent than they look: I had seen them before these changes. Each change has a cause outside the result it improved, except where marked †.
+
+| Changed | Why | Seen in |
+|---|---|---|
+| Fall of births stops at 1.4 children | 73 country-decades below 1.5 children: mean change +0.02. A trend without end led to countries without children | quiet run |
+| Four tenths of migration last, the rest fades within 7 years | measured in UN series; one year's flow (war, oil) was carried on for 60 | quiet run |
+| Years of school from UNDP to 2025 instead of Barro and Lee to 2010 | the start was 15 years old | reading the sources |
+| Roads taken out of know-how when it is measured | counted twice | reading my own code |
+| Killings on a scale with 0.3 added | small countries publish 0; the old scale gave numbers below 0 | possible |
+| Lenders look at debt minus what the state owns; expect part of past growth; believe who pays little † | the rule refused Japan, Norway, Singapore on the first day. The belief list is now partly fitted to what lenders do, so it is **no independent test** any more | start |
+| Momentum: what was getting better goes on for about ten years | measured on other countries (child deaths 0.45 of the trend, births 0.29) | replay |
+| World trade closes; being dear counts against others only | everybody sold more abroad at once | books of the world |
+| Interest answers strain at once, homes put off spending, prices rise faster when nobody is left to hire † | the world swung for decades. Sizes from studies, but I looked for them because of the swing | quiet run |
+| Foreign debt does not grow with prices at home | Angola: 1,300% of output | replay |
+| Pupils do not work at the same time | counted twice | moved |
+| Pensions 0.4 to 0.6 of social protection by age of the country | flat three fifths gave young countries pensions nobody draws | reading the start |
+| Goods and buildings of ordered places counted once | counted twice: expansions cost too much | tools |
+| What smokers spend (0.15 to 0.08 of what homes spend, if all smoked); hidden smoking and child work fall by halves, not exponentially, with inspectors | 0.15 was judgement and twice the European accounts; exponentially, a few thousand inspectors ended smoking altogether | tools |
+| Limits for laws nobody could carry out (taxes of 900%, 10¹⁵ inspectors) | the state became no number | extreme |
+| Numbers, lists and shares are checked at the door; a change is done whole or not at all | `NaN`, `"20"`, `"children"` broke a country | my own probes at the end |

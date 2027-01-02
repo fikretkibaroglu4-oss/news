@@ -1,6 +1,6 @@
 # The new simulation core (S1)
 
-Built beside the playable engine, which is untouched. Code: `game/core/` (1,100 lines), data: `game/core/data/`, tools: `tools/core/`. Read [report.md](report.md) first: what it can and cannot do.
+Built beside the playable engine, which is untouched. Code: `game/core/` (1,300 lines), data: `game/core/data/`, tools: `tools/core/`. Read [report.md](report.md) first: what it can and cannot do.
 
 | File | What it is |
 |---|---|
@@ -40,6 +40,7 @@ python3 tools/core/fetch.py       # download 105 series (raw.json.gz is in the r
 python3 tools/core/fit.py         # sizes of links from studies and history -> links.json, fitted.json
 python3 tools/core/build.py       # the start of 196 countries -> start.json; build.py 2000 for the replay
 python3 tools/core/check.py       # everything that must hold; "quick" for one minute
+tools/core/run.sh OUTDIR quiet  # the runs behind report.md; steps are listed in the file
 godot --headless --path game -s res://core/checks/survey.gd -- out=FILE years=60; python3 tools/core/look.py FILE
 godot --headless --path game -s res://core/checks/explain.gd -- tools out=DIR/tools0.json part=0 of=1; python3 tools/core/explain.py DIR tools
 ```

@@ -25,7 +25,7 @@ const KEYS := ["pop", "output", "debt", "living", "born", "died", "pensions", "w
 ## What is kept of a country at a moment: conditions, then KEYS.
 func look(l: CoreState.Land) -> Array:
 	var x := l.x; var n := S.NOW; var live := 0.0
-	for h in S.HOMES: live += x[S.LIVING + h]
+	for h in S.HOMES: live += x[S.LIVING + h] * l.buys()
 	return Array(x.slice(S.Z, S.Z + S.CONDS)) + [x[n + S.N_POP], x[n + S.N_OUTPUT], x[S.DEBT] + x[S.DEBT + 1], live, x[n + S.N_BORN], x[n + S.N_DIED], x[S.LEDGER + 14], x[n + S.N_WORKERS], x[n + S.N_SPENT] - x[n + S.N_TAKEN], x[S.STAFF] + x[S.STAFF + 1], x[S.STAFF + 4] + x[S.STAFF + 5], x[S.STAFF + 8] + x[S.STAFF + 9],
 		x[S.BUILT], x[S.BUILT + 1], x[S.CAPITAL + 1], x[S.PRICE], x[n + S.N_REACH], CoreAccounts.poor(l, 3.0), x[n + S.N_RISK], x[S.HABIT]]
 

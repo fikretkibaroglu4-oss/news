@@ -23,13 +23,18 @@ static func causes(l: CoreState.Land, what: String) -> Array:
 	return out
 
 
+## 1 = people are better off with more of it, -1 = with less, 0 = open.
+static func better(what: String) -> int:
+	return int(CoreTables.links["conditions"].get(what, {}).get("better", CoreTables.acts["better"].get(what, 0)))
+
+
 ## Who lives on more and who on less than in the twin: [{fifth 1 = poorest, place, heads, percent}], who gains most first.
 static func winners(l: CoreState.Land, twin: CoreState.Land) -> Array:
 	var out := []
 	for h in S.HOMES:
 		var a := twin.x[S.NOW + h]; var b := l.x[S.NOW + h]
 		if a < 1.0 or b < 1.0: continue
-		out.append({"fifth": (h >> 1) + 1, "place": "town" if h & 1 else "country", "heads": roundf(b), "percent": ((l.x[S.LIVING + h] + _gifts(l, h)) / b / ((twin.x[S.LIVING + h] + _gifts(twin, h)) / a) - 1.0) * 100.0})
+		out.append({"fifth": (h >> 1) + 1, "place": "town" if h & 1 else "country", "heads": roundf(b), "percent": ((l.x[S.LIVING + h] * l.buys() + _gifts(l, h)) / b / ((twin.x[S.LIVING + h] * twin.buys() + _gifts(twin, h)) / a) - 1.0) * 100.0})
 	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p["percent"] > q["percent"])
 	return out
 
@@ -52,9 +57,9 @@ static func compare(l: CoreState.Land, twin: CoreState.Land, most: int) -> Array
 		for s: Dictionary in causes(l, name):
 			var e: float = s["share"] - by[s["cause"]]
 			if absf(e) > absf(d) * 0.02: shares.append({"cause": s["cause"], "share": e})
-		out.append({"figure": name, "without": twin.level(c) if l.known(name) else null, "with": l.level(c) if l.known(name) else null, "size": d, "causes": shares})
+		out.append({"figure": name, "without": twin.level(c) if l.known(name) else null, "with": l.level(c) if l.known(name) else null, "size": d, "better": better(name), "causes": shares})
 	for f: String in CoreTables.acts["figures"]:
 		var a: Variant = twin.figure(f); var b: Variant = l.figure(f)
-		if a != null and b != null and absf(float(b) - float(a)) > 1e-9 * absf(float(a)): out.append({"figure": f, "without": a, "with": b, "size": (float(b) - float(a)) / (maxf(absf(float(a)), 1.0) if f in ["output", "population"] else 100.0), "causes": []})
+		if a != null and b != null and absf(float(b) - float(a)) > 1e-9 * absf(float(a)): out.append({"figure": f, "without": a, "with": b, "size": (float(b) - float(a)) / (maxf(absf(float(a)), 1.0) if f in ["output", "population"] else 100.0), "better": better(f), "causes": []})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["size"]) > absf(b["size"]))
 	return out.slice(0, most)

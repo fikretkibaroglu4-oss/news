@@ -31,7 +31,7 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, dt: float) -> PackedF
 	var hire := 1.0 - exp(-dt / HIRE); var drop := 1.0 - exp(-dt / DISMISS); var short := 0.0
 	var spend := 0.0; var spend0 := 0.0
 	for h in S.HOMES: spend += x[S.LIVING + h]; spend0 += p[at["base_living"] + h]
-	var richer := spend / spend0 * p[at["base"] + S.N_PAY] / pay      # private patients: what homes spend, in places it can pay
+	var richer := spend * l.buys() / spend0 * p[at["base"] + S.N_PAY] / pay      # private patients: what homes spend, in places it can pay
 	for s in S.SERVED:
 		var i := S.STAFF + s * 4; var facts: int = at[NAMES[s]]
 		var law := wanted(l, o, s); var want := law * paid
@@ -82,6 +82,6 @@ static func volume(l: CoreState.Land, s: int, cost: PackedFloat64Array) -> float
 	var spend := 0.0; var spend0 := 0.0
 	if mine < 1.0:
 		for h in S.HOMES: spend += x[S.LIVING + h]; spend0 += p[at["base_living"] + h]
-	var goods := mine * cost[s * 3 + 1] / maxf(1e-9, p[at["goods0"] + s]) + ((1.0 - mine) * spend / spend0 if mine < 1.0 else 0.0)
+	var goods := mine * cost[s * 3 + 1] / maxf(1e-9, p[at["goods0"] + s]) + ((1.0 - mine) * spend * l.buys() / spend0 if mine < 1.0 else 0.0)
 	var built := x[S.BUILT + s] / maxf(1e-9, p[at["built0"] + s])
 	return p[facts + 1] * log(maxf(0.01, staff / grown)) + p[facts + 2] * log(maxf(0.01, goods / grown)) + p[facts + 3] * log(maxf(0.01, built / grown)) + log(x[S.NOW + S.N_REACH] / p[at["base"] + S.N_REACH])

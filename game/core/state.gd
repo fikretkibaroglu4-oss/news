@@ -40,7 +40,7 @@ const TALKS := PAID + 1                     ## years of talks with lenders still
 const ODD := TALKS + 1                       ## interest beyond or below what world rate, inflation and risk explain; dies down
 const LEDGER := ODD + 1                   ## what went through the budget since the start, by line (Accounts.LINE)
 const NOW := LEDGER + 24                    ## what came out last month, for questions and for the next step (see N_)
-const DRIVE := NOW + 66                     ## drivers of conditions, now
+const DRIVE := NOW + 67                     ## drivers of conditions, now
 const SIZE := DRIVE + DRIVERS
 
 ## Places in NOW.
@@ -74,17 +74,18 @@ const N_INVEST := 62     ## by firms
 const N_TRADE := 63      ## sold abroad minus bought abroad
 const N_BOUGHT := 64     ## abroad
 const N_OFFERED := 65    ## what would be sold abroad if the world bought as at the start
+const N_DEAR := 66       ## part of what homes spend that only pays for taxes and customs which make things dearer than at the start
 
 ## Names, for saves and for questions: [name, first place, how many].
 const TABLE := [["heads", HEADS, AGES * HOMES], ["years", YEARS, AGES], ["learnt", LEARNT, AGES], ["capital", CAPITAL, 2], ["living", LIVING, HOMES], ["purse", PURSE, ACCOUNTS], ["debt", DEBT, 2], ["rate", RATE, 1],
 	["staff", STAFF, SERVED * 4], ["built", BUILT, SERVED], ["office", OFFICE, 1], ["z", Z, CONDS], ["world", WORLD, CONDS], ["fade", FADE, CONDS], ["far", FAR, CONDS], ["poorer", POORER, CONDS], ["push", PUSH, LINKS],
-	["habit", HABIT, 3], ["harm", HARM, 1], ["gap", GAP, 1], ["price", PRICE, 1], ["grew", GREW, 3], ["paid", PAID, 1], ["talks", TALKS, 1], ["odd", ODD, 1], ["ledger", LEDGER, 24], ["now", NOW, 66], ["drive", DRIVE, DRIVERS]]
+	["habit", HABIT, 3], ["harm", HARM, 1], ["gap", GAP, 1], ["price", PRICE, 1], ["grew", GREW, 3], ["paid", PAID, 1], ["talks", TALKS, 1], ["odd", ODD, 1], ["ledger", LEDGER, 24], ["now", NOW, 67], ["drive", DRIVE, DRIVERS]]
 
 # --- p: facts of the start that stay. Filled by name from start.json, the rest worked out once by Core.begin ------------------------
 const P := [["women", 21], ["fertility", 7], ["mortality", 21], ["moves", 21], ["work", 21], ["skill", 10], ["idle", 10], ["owners", 10], ["pay_tax", 10], ["pension", 10], ["benefit", 10], ["remit", 10], ["spend_rate", 10], ["spread", 10],
 	["health", 4], ["schools", 4], ["safety", 4], ["use", 4], ["take", 5], ["give", 8], ["habits", 3], ["z0", 13], ["luck", 13], ["drift", 13], ["bend_births", 1], ["to_town", 1], ["jobless", 1], ["jobless_young", 1], ["wage", 1], ["return", 1], ["private_health", 1],
 	["payout", 1], ["owners_extra", 1], ["growth_past", 1], ["swing", 1], ["inflation", 1], ["rate", 1], ["ppp", 1], ["survey", 1],
-	["base", 66], ["base_drive", 29], ["base_living", 10], ["income0", 10], ["living0", 1], ["bought0", 1], ["interest0", 1], ["talk_years", 1], ["staff_need", 3], ["goods", 3], ["build", 3], ["built0", 3], ["staff0", 3], ["others0", 3], ["goods0", 3], ["own_part", 3], ["capital0", 2], ["profit_rate", 1], ["belief", 1], ["assets", 1], ["risk0", 1], ["output0", 1]]
+	["base", 67], ["base_drive", 29], ["base_living", 10], ["income0", 10], ["living0", 1], ["bought0", 1], ["interest0", 1], ["talk_years", 1], ["staff_need", 3], ["goods", 3], ["build", 3], ["built0", 3], ["staff0", 3], ["others0", 3], ["goods0", 3], ["own_part", 3], ["capital0", 2], ["profit_rate", 1], ["belief", 1], ["assets", 1], ["risk0", 1], ["output0", 1]]
 static var p_size := 0
 static var at := _places()       ## name -> first place in p
 
@@ -118,6 +119,10 @@ class Land extends RefCounted:
 		return CoreTables.from_z(c, p[int(CoreState.at["z0"]) + c] + x[Z + c])
 
 	## A figure that laws and questions can name; null if nobody knows it.
+	## What money spent still buys, against the start: less when goods are dearer through taxes or customs.
+	func buys() -> float: return maxf(1e-6, 1.0 - x[NOW + N_DEAR])
+
+
 	func figure(what: String) -> Variant:
 		match what:
 			"output": return x[NOW + N_OUTPUT]

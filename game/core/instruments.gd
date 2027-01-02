@@ -33,9 +33,10 @@ static func propose(l: CoreState.Land, law: Dictionary, month: int) -> Dictionar
 	var key := matter(law)
 	for old: Dictionary in l.laws:
 		if old["until"] >= 0 and old["until"] <= month or old["key"] != key: continue
-		if old["law"].get("amount") == law.get("amount") and old["law"].get("inspectors") == law.get("inspectors") and law.get("until") == null and law.get("from") == null: return {"id": old["id"], "same": true, "uncounted": old["uncounted"]}
-		for k: String in ["amount", "inspectors"]:
-			if law.has(k): old["law"][k] = law[k]
+		if old["law"].get("amount") == law.get("amount") and old["law"].get("inspectors") == law.get("inspectors") and old["law"].get("share") == law.get("share") and law.get("until") == null and law.get("from") == null: return {"id": old["id"], "same": true, "uncounted": old["uncounted"]}
+		for k: String in ["amount", "inspectors", "share"]:
+			if law.has(k): old["law"][k] = law[k].duplicate() if law[k] is Dictionary else law[k]
+		if law.has("share"): old["uncounted"] = []
 		if law.has("until"): old["until"] = month + int(law["until"])
 		return {"id": old["id"], "amends": true, "uncounted": old["uncounted"]}
 	var from := month + int(law.get("from", 0))
@@ -48,23 +49,35 @@ static func propose(l: CoreState.Land, law: Dictionary, month: int) -> Dictionar
 static func change(l: CoreState.Land, id: int, how: Dictionary, month: int) -> Dictionary:
 	for old: Dictionary in l.laws:
 		if old["id"] != id or (old["until"] >= 0 and old["until"] <= month): continue
-		var odd := []
+		var odd := []; var new: Dictionary = old["law"].duplicate(true); var end: int = old["until"]; var counted := false
 		for k: String in how:
-			if k == "end": old["until"] = month + int(how[k]); continue
-			if k not in ["add", "set"]: odd.append(k); continue
+			if k == "end" and number(how[k]) and how[k] >= 0: end = month + int(how[k]); continue
+			if k not in ["add", "set"] or not how[k] is Dictionary: odd.append(k); continue
 			for a: String in how[k]:
-				if a == "amount" and old["law"].has("amount"): old["law"]["amount"]["value"] = float(how[k][a]) + (float(old["law"]["amount"]["value"]) if k == "add" else 0.0)
-				elif a == "inspectors" and old["law"]["act"] == "forbid": old["law"]["inspectors"] = maxf(0.0, float(how[k][a]) + (float(old["law"].get("inspectors", 0.0)) if k == "add" else 0.0))
-				elif a == "share": old["law"]["share"] = clampf(float(how[k][a]), 0.0, 1.0); old["uncounted"] = []
+				var v: Variant = how[k][a]
+				if not number(v): odd.append("%s: %s" % [a, v]); continue
+				if a == "amount" and new.has("amount"):
+					new["amount"]["value"] = float(v) + (float(new["amount"]["value"]) if k == "add" else 0.0)
+					if new["act"] == "give" and new["amount"]["value"] < 0.0: odd.append("amount: less than nothing (that is a tax)")
+				elif a == "inspectors" and new["act"] == "forbid": new["inspectors"] = maxf(0.0, float(v) + (float(new.get("inspectors", 0.0)) if k == "add" else 0.0))
+				elif a == "share" and k == "set" and v >= 0 and v <= 1: new["share"] = float(v); counted = true
 				else: odd.append(a)
-		return {"id": id, "unknown": odd} if not odd.is_empty() else {"id": id}
+		if not odd.is_empty(): return {"unknown": odd}      # all of it or nothing
+		old["law"] = new; old["until"] = end
+		if counted: old["uncounted"] = []
+		return {"id": id}
 	return {"unknown": ["law %d" % id]}
+
+
+## A number that can be meant: no text, and not more than a thousand times everything that is made on earth in a year, in dollars.
+static func number(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(v) and absf(v) <= 1e17
 
 
 ## What two laws must share to be about the same thing: everything but how much, when, and the words.
 static func matter(law: Dictionary) -> String:
 	var d := law.duplicate(true)
-	for k: String in ["amount", "inspectors", "from", "until"] + Data.acts["kept_unread"]: d.erase(k)
+	for k: String in ["amount", "inspectors", "share", "from", "until"] + Data.acts["kept_unread"]: d.erase(k)
 	return JSON.stringify(_plain(d), "", true)
 
 
@@ -88,26 +101,32 @@ static func check(l: CoreState.Land, law: Dictionary) -> Dictionary:
 		if k == "act" or k in Data.acts["kept_unread"]: continue
 		if k == "who":
 			if spec["who"] is bool and not spec["who"]: unknown.append("who"); continue
+			if not law["who"] is Dictionary: unknown.append("who: %s" % str(law["who"])); continue
 			for w: String in law["who"]:
 				if not Data.acts["who"].has(w) or (spec["who"] is Array and w not in spec["who"]): unknown.append("who." + w); continue
 				var t: Dictionary = Data.acts["who"][w]; var v: Variant = law["who"][w]
 				if t["type"] == "one of" and v not in t["values"]: unknown.append("who.%s: %s" % [w, v])
-				elif t["type"] == "amount" and (not v is Dictionary or v.get("unit") not in t["units"] or not v.has("value")): unknown.append("who.%s: %s" % [w, v])
-				elif t["type"] == "range" and (not v is Array or (v as Array).size() != 2): unknown.append("who.%s: %s" % [w, v])
+				elif t["type"] == "amount" and (not v is Dictionary or v.get("unit") not in t["units"] or not number(v.get("value"))): unknown.append("who.%s: %s" % [w, v])
+				elif t["type"] == "range" and (not v is Array or (v as Array).size() != 2 or not number(v[0]) or not number(v[1]) or v[0] > v[1]): unknown.append("who.%s: %s" % [w, v])
+				elif t["type"] == "yes" and not v is bool: unknown.append("who.%s: %s" % [w, v])
 			continue
 		if Data.acts["common"].has(k):
 			if k == "only_if":
-				for c: Dictionary in law[k]:
-					if c.get("figure") not in Data.acts["figures"] or c.get("is") not in ["above", "below"] or not c.has("value"): unknown.append("only_if: %s" % str(c.get("figure", c)))
+				for c: Variant in law[k] if law[k] is Array else [law[k]]:
+					if not c is Dictionary or c.get("figure") not in Data.acts["figures"] or c.get("is") not in ["above", "below"] or not number(c.get("value")): unknown.append("only_if: %s" % str(c.get("figure", c) if c is Dictionary else c))
+				if law[k] is Dictionary: unknown.append("only_if: a list is needed")
+			elif not number(law[k]) or law[k] < 0 or (k == "share" and law[k] > 1): unknown.append("%s: %s" % [k, law[k]])
 			continue
 		if not takes.has(k): unknown.append(k); continue
 		var a: Dictionary = takes[k]; var v: Variant = law[k]
 		if a["type"] == "one of" and v not in a["values"]: unknown.append("%s: %s" % [k, v])
 		elif a["type"] == "amount":
 			if not v is Dictionary or v.get("value") == null: missing.append(k + ".value")
+			elif not number(v["value"]): unknown.append("%s.value: %s" % [k, v["value"]])
 			elif v.get("unit") not in a["units"]: unknown.append("%s.unit: %s" % [k, v.get("unit")])
 			elif law["act"] == "give" and float(v["value"]) < 0.0: unknown.append(k + ".value: less than nothing (that is a tax)")
 			elif not _fits(law, v["unit"]): unknown.append("%s.unit: %s" % [k, v["unit"]])
+		elif a["type"] == "number" and (not number(v) or v < 0): unknown.append("%s: %s" % [k, v])
 	for k: String in takes:
 		if takes[k]["needed"] and not law.has(k): missing.append(k)
 	if law.get("act") == "forbid" and law.get("what") in ["smoking", "child work"] and not law.has("share") and not l.known("smoking" if law["what"] == "smoking" else "child_work"): uncounted.append("what: %s, share of people who do it" % law["what"])
@@ -150,7 +169,7 @@ static func meant(l: CoreState.Land, who: Dictionary, month: int, without: Packe
 
 ## A line of income as dollars of the country a year. Dollars a day are meant as buying power in the United States in 2021, like the poverty line.
 static func line_of(l: CoreState.Land, a: Dictionary) -> float:
-	if a["unit"] == "dollars a day": return float(a["value"]) * 365.0 * 1.2 / l.p[CoreState.at["ppp"]]
+	if a["unit"] == "dollars a day": return float(a["value"]) * 365.0 * 1.2 / l.p[CoreState.at["ppp"]] / l.buys()
 	var all := 0.0
 	for h in S.HOMES: all += l.x[S.LIVING + h]
 	return float(a["value"]) * 0.01 * all * 1e6 * l.p[CoreState.at["survey"]] / l.x[S.NOW + S.N_POP]

@@ -13,7 +13,7 @@ spec = json.loads((ROOT / "game/core/data/links.json").read_text()); LINKS = spe
 
 def moved(C, K, L):
     """Does each condition push what its links say, and does it reach people or the state's money?"""
-    k = {n: i for i, n in enumerate(C + K)}; wrong = []; quiet = {}; print("moved by a tenth of the way to the best tenth, 20 years later, median of countries: children under 15 saved a year per million | deaths % | people % | output % | living % | debt, points")
+    k = {n: i for i, n in enumerate(C + K)}; wrong = []; quiet = {}; print("moved by a tenth of the way to the best tenth, 20 years later, median of countries: deaths % | people % | output % | living % | debt, points")
     for i, c in enumerate(C):
         rows = []
         for id, r in L.items():

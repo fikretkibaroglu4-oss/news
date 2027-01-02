@@ -74,7 +74,7 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	bought += line[17]
 	# --- taxes on what is bought. Dearer goods leave less for the same money; part of the trade hides, all of it where the state is weak.
 	var t0 := p[take + 1] * y0 / p[at["living0"]]; var add := o[I.O_TAX + 1]; var goods_rate := (t0 * clean + maxf(-t0, add * clean * exp(-HIDES * absf(add) * 4.0))) / (1.0 + add)
-	var tob := o[I.O_TAX + 3]; var tob_base := TOBACCO * spent * p[at["habits"]] * smoke; line[6] = tob_base * tob * clean - TOBACCO * spent * p[at["habits"]] * (1.0 - smoke) * DUTY
+	var tob := o[I.O_TAX + 3]; var tob_base := TOBACCO * spent * p[at["habits"]] * minf(smoke, 1.0 / (TOBACCO * (1.0 + maxf(-0.9, tob)))); line[6] = tob_base * tob * clean - TOBACCO * spent * p[at["habits"]] * (1.0 - smoke) * DUTY
 	line[2] = goods_rate * spent
 	var before := could(l, 1.0)      # what trade and investment go by: size of the economy
 	var price := x[S.PRICE]; var dear := price + BANK * gap; var customs := maxf(-p[take + 2] / p[use + 2], o[I.O_TAX + 2])      # a tax can be lowered to nothing; less would be a gift
@@ -125,7 +125,8 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	x[S.HARM] += (x[S.HABIT] - x[S.HARM]) * (1.0 - exp(-dt / 12.0))      # half the extra danger is gone after about eight to ten years without (Jha and others 2013)
 	x[n + S.N_PAY] = pay; x[n + S.N_INVEST] = invest; x[n + S.N_TRADE] = sold - imports; x[n + S.N_BOUGHT] = imports; x[n + S.N_OFFERED] = offered; x[n + S.N_MEALS] = o[I.O_COVER]
 	x[n + S.N_TAKEN] = line[0] + line[1] + line[2] + line[3] + line[4] + line[5] + line[6]; x[n + S.N_SPENT] = due
-	_drivers(l, kind, wedge / maxf(1e-9, spent), dt)
+	x[n + S.N_DEAR] = wedge / maxf(1e-9, spent)
+	_drivers(l, kind, x[n + S.N_DEAR], dt)
 
 
 ## The state's purse: what it lacks it borrows, as far as somebody lends. Returns all it spends, interest included.
@@ -201,7 +202,7 @@ static func _drivers(l: CoreState.Land, kind: PackedFloat64Array, wedge: float, 
 
 ## Share of people who live on less than so many dollars a day (buying power of 2021).
 static func poor(l: CoreState.Land, line: float) -> float:
-	var sum := 0.0; var at := CoreState.at; var cut := line * 365.0 * 1.2 / l.p[at["ppp"]]
+	var sum := 0.0; var at := CoreState.at; var cut := line * 365.0 * 1.2 / l.p[at["ppp"]] / l.buys()
 	for h in S.HOMES:
 		var heads := l.x[S.NOW + h]
 		if heads > 0.0: sum += heads * CoreLenders.normal(log(cut / maxf(1e-9, l.x[S.LIVING + h] * 1e6 * l.p[at["survey"]] / heads)) / l.p[at["spread"] + h])

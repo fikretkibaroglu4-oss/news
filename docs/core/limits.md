@@ -1,7 +1,7 @@
 # Every bound in the core
 
 Each `clamp`, `min` and `max` in `game/core/*.gd`. **Definition**: the thing itself cannot be otherwise (a share, a head). **Arithmetic**: keeps a division or logarithm defined and is not reached in a run that makes sense. **Stand-in**: a bound in place of something the core does not know yet; these are weaknesses. `python3 tools/core/limits.py` fails when this list and the code differ.
-Now: 45 arithmetic, 46 definition, 10 stand-in.
+Now: 46 arithmetic, 46 definition, 10 stand-in.
 
 
 ## accounts.gd
@@ -47,6 +47,7 @@ Now: 45 arithmetic, 46 definition, 10 stand-in.
 | `minf(0.95, gap * OKUN / maxf(0.01, p[at["jobless"]]))` | arithmetic | division near full employment |
 | `minf(1.0, jobless * p[at["idle"] + h])` | definition | a share of people |
 | `minf(p[at["inflation"]], CoreLenders.ABROAD_LOSES)` | definition | debt in other people's money loses what that money loses; less where prices at home rise less, which is a simplification |
+| `minf(smoke, 1.0 / (TOBACCO * (1.0 + maxf(-0.9, tob))))` | definition | nobody spends more on tobacco than all they live on |
 
 ## conditions.gd
 | Bound | Kind | Why |
@@ -75,9 +76,8 @@ Now: 45 arithmetic, 46 definition, 10 stand-in.
 |---|---|---|
 | `clampf((float(age[0]) - a) / wide, 0.0, 1.0)` | definition | part of an age group |
 | `clampf((float(age[1]) + 1.0 - a) / wide, 0.0, 1.0)` | definition | part of an age group |
-| `clampf(float(how[k][a]), 0.0, 1.0)` | definition | a share |
 | `maxf(0.0, float(d.get("inspectors", 0.0)))` | definition | staff |
-| `maxf(0.0, float(how[k][a]) + (float(old["law"].get("inspectors", 0.0)) if k == "add" else 0.0))` | definition | staff |
+| `maxf(0.0, float(v) + (float(new.get("inspectors", 0.0)) if k == "add" else 0.0))` | definition | staff |
 | `maxf(0.0, o[O_PLACES + s])` | definition | only what is ordered counts, not what is cut |
 | `maxf(0.0, o[O_ROADS])` | definition | only what is ordered counts, not what is cut |
 | `maxf(1.0, doers)` | arithmetic | division |
@@ -129,6 +129,11 @@ Now: 45 arithmetic, 46 definition, 10 stand-in.
 | `maxf(1e-9, p[at["staff0"] + s])` | arithmetic | division or logarithm of nothing |
 | `minf(1.0, exp(0.5 * l.x[S.OFFICE]))` | stand-in | offices better kept than at the start carry no more than they did |
 | `minf(move, idle * hire)` | definition | nobody can be hired who is not there |
+
+## state.gd
+| Bound | Kind | Why |
+|---|---|---|
+| `maxf(1e-6, 1.0 - x[NOW + N_DEAR])` | arithmetic | division; reached only when taxes take nearly all that homes spend |
 
 ## tables.gd
 | Bound | Kind | Why |

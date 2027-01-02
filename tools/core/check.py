@@ -3,8 +3,8 @@
 import concurrent.futures as cf, os, subprocess, sys, time
 from panel import ROOT
 quick = "quick" in sys.argv
-JOBS = [["door"], ["source"], ["repeat"], ["same", "0"], ["extreme", "0"], ["fuzz", "1"]] if quick else \
-    [["books", "1"], ["books", "2"], *[["possible", str(s)] for s in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -11, -12)], *[["same", str(k)] for k in range(4)], *[["extreme", str(k)] for k in range(3)], ["fuzz", "1"], ["fuzz", "2"], ["fuzz", "3"], ["repeat"], ["door"], ["source"]]
+JOBS = [["door"], ["burden"], ["source"], ["repeat"], ["same", "0"], ["extreme", "0"], ["fuzz", "1"]] if quick else \
+    [["books", "1"], ["books", "2"], *[["possible", str(s)] for s in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -11, -12)], *[["same", str(k)] for k in range(4)], *[["extreme", str(k)] for k in range(3)], ["fuzz", "1"], ["fuzz", "2"], ["fuzz", "3"], ["repeat"], ["door"], ["burden"], ["source"]]
 def run(job):
     t = time.time()
     try: r = subprocess.run(["godot", "--headless", "--path", str(ROOT / "game"), "-s", "res://core/checks/checks.gd", "--", *job], capture_output=True, text=True, timeout=400); text = r.stdout + r.stderr; code = r.returncode
