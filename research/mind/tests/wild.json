@@ -36,5 +36,118 @@
 "it lasts 3 years"
 ],
 "person": "a dry civil servant"
+},
+{
+"text": "General, with the smoking ban kicking in three months, we must enforce the rule that it is now forbidden for everybody.",
+"laws": [
+{
+"act": "forbid",
+"what": "smoking",
+"from": 3
+}
+],
+"facts": [
+"smoking is forbidden for everybody",
+"it starts in three months"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "I'm just thrilled to announce that we're raising customs duties by exactly 5 percentage points for the next three years, a brilliant move sure to delight our importers.",
+"laws": [
+{
+"act": "tax",
+"on": "imports",
+"amount": 5,
+"unit": "points",
+"until": 36
+}
+],
+"facts": [
+"customs duty on imports goes up by 5 percentage points",
+"it lasts 3 years"
+],
+"person": "someone ironic"
+},
+{
+"text": "I'm excited to announce that we're raising the corporate profit tax by exactly 4 percentage points to support our community, and this new rate will take effect in six months.",
+"laws": [
+{
+"act": "tax",
+"on": "profit",
+"amount": 4,
+"unit": "points",
+"from": 6
+}
+],
+"facts": [
+"tax on company profits goes up by 4 percentage points",
+"it starts in six months"
+],
+"person": "a chatty mayor who explains why first"
+},
+{
+"text": "General, I can't wait six months before the tax on cigarettes and tobacco rises by 10 percent, but please ensure the funding for hospitals and doctors increases by 20 percent immediately since our government debt is currently below 60 percent.",
+"laws": [
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 10,
+"unit": "percent of price",
+"from": 6
+},
+{
+"act": "provide",
+"service": "health",
+"amount": 20,
+"unit": "percent",
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+}
+],
+"facts": [
+"cigarettes and tobacco get 10 percent dearer through tax",
+"it starts in six months",
+"spending on health care (hospitals, doctors) goes up by 20 percent",
+"only while government debt is below 60 percent"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "Dad says everyone is finally banned from smoking because there are now 1,500 inspectors making sure the rules are followed.",
+"laws": [
+{
+"act": "forbid",
+"what": "smoking",
+"inspectors": 1500
+}
+],
+"facts": [
+"smoking is forbidden for everybody",
+"1500 inspectors check it"
+],
+"person": "a farmer's daughter in simple words"
+},
+{
+"text": "Hey, are you finally approving that 10 percent boost to road spending so we can get the project finished in three years? Please say yes because our streets have been crumbling for far too long.",
+"laws": [
+{
+"act": "provide",
+"service": "roads",
+"amount": 10,
+"unit": "percent",
+"until": 36
+}
+],
+"facts": [
+"spending on roads goes up by 10 percent",
+"it lasts 3 years"
+],
+"person": "a young activist, informal"
 }
 ]
