@@ -729,24 +729,24 @@ true,
 "unit": "dollars a month",
 "who": {
 "age": {
-"from": 65,
+"from": 66,
 "to": 120
 }
 }
 }
 ],
-false,
-42.2,
+true,
+47.0,
 [
 [
-"Everyone over 65 gets an additional 40 dollars a month.",
+"Everyone over 65 gets 40 dollars a month more.",
 "money paid to people",
 1.0,
 {
 "from": 0.0,
 "until": 0.0,
 "only_if": 0.0,
-"age": 0.97,
+"age": 0.96,
 "place": 0.0,
 "income_below": 0.0,
 "income_above": 0.0,
@@ -762,11 +762,11 @@ false,
 "act": "provide",
 "service": "health",
 "amount": 5000,
-"unit": "percent"
+"unit": "places"
 }
 ],
-false,
-38.8,
+true,
+45.4,
 [
 [
 "Hire enough nurses and doctors for five thousand more patients.",
@@ -800,10 +800,10 @@ false,
 }
 ],
 false,
-37.0,
+44.7,
 [
 [
-"Smoking costs 20% more starting in January.",
+"Smoking costs 20% more from January.",
 "the price of or tax on cigarettes and tobacco",
 1.0,
 {
@@ -826,14 +826,14 @@ false,
 [
 {
 "act": "not possible here",
-"missing": "Rename the currency to the name of my dog."
+"missing": "The currency will be renamed after my dog."
 }
 ],
 true,
-11.2,
+12.7,
 [
 [
-"Rename the currency to the name of my dog.",
+"The currency will be renamed after my dog.",
 "something else, none of these",
 0.99
 ]
@@ -855,7 +855,7 @@ true,
 }
 ],
 true,
-42.0,
+52.9,
 [
 [
 "Students aged 20 to 26 get 80 dollars a month.",
@@ -885,7 +885,7 @@ true,
 }
 ],
 false,
-33.6,
+44.2,
 [
 [
 "Town hospitals lose five percent for three years.",
@@ -893,10 +893,10 @@ false,
 1.0,
 {
 "from": 0.0,
-"until": 0.35,
+"until": 0.0,
 "only_if": 0.0,
 "age": 0.0,
-"place": 0.0,
+"place": 0.01,
 "income_below": 0.0,
 "income_above": 0.0,
 "pupils": 0.0
@@ -922,7 +922,7 @@ false,
 }
 ],
 true,
-36.6,
+39.2,
 [
 [
 "If inflation exceeds 12 percent, sales tax decreases by one point.",
@@ -931,7 +931,7 @@ true,
 {
 "from": 0.0,
 "until": 0.0,
-"only_if": 0.86,
+"only_if": 0.87,
 "income_above": 0.0,
 "income_below": 0.0
 }
@@ -949,10 +949,10 @@ true,
 }
 ],
 true,
-33.5,
+42.8,
 [
 [
-"Add 3000 police stations.",
+"More police stations will be built at 3000 places.",
 "more or less police and courts",
 1.0,
 {
@@ -979,7 +979,7 @@ true,
 "act": "provide",
 "service": "health",
 "amount": 200,
-"unit": "percent"
+"unit": "places"
 },
 {
 "act": "tax",
@@ -989,7 +989,7 @@ true,
 }
 ],
 false,
-78.7,
+90.0,
 [
 [
 "No child may work.",
@@ -1003,7 +1003,7 @@ false,
 }
 ],
 [
-"Two hundred inspectors look after the children.",
+"Two hundred inspectors look after it.",
 "more or less health care: hospitals, doctors, nurses",
 0.99,
 {
@@ -1040,7 +1040,7 @@ false,
 }
 ],
 true,
-10.5,
+11.7,
 [
 [
 "Make the mountains taller.",

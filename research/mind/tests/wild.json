@@ -1,0 +1,40 @@
+[
+{
+"text": "Hey boss, if you approve this plan, folks aged 66 and older will start getting thirty-five dollars every month. It's a simple way to help our neighbors who have worked hard their whole lives.",
+"laws": [
+{
+"act": "give",
+"amount": 35,
+"unit": "dollars a month",
+"who": {
+"age": [
+66,
+120
+]
+}
+}
+],
+"facts": [
+"the state gives money to people: 35 dollars a month each",
+"only people aged 66 and older"
+],
+"person": "a farmer's daughter in simple words"
+},
+{
+"text": "Sir, we must reduce school spending by fifteen percent for the next three years as part of our new budget adjustments. This temporary cut will take effect immediately and will remain in place for the full duration of the fiscal plan.",
+"laws": [
+{
+"act": "provide",
+"service": "schools",
+"amount": -15,
+"unit": "percent",
+"until": 36
+}
+],
+"facts": [
+"spending on schools goes down by 15 percent",
+"it lasts 3 years"
+],
+"person": "a dry civil servant"
+}
+]

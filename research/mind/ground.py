@@ -4,6 +4,7 @@ one      message -> laws in one go, held to the grammar
 fields   as `one`; then the engine asks for every argument the chosen act could have whether the message says anything about it (a question with two answers, place averaged), and has the law written again with exactly those fields: none that was not said, none that was forgotten
 steps    first said in plain clauses (read.py, `new`), then each clause -> one law: act, then only the arguments of that act (a grammar for each act)
 ask      no form at all until the end: the message is split into single measures in words; the model points at the kind of act in a plain list; the engine asks for each argument whether it is said; only then is a tiny record written, whose numbers can only be numbers of the message (also as words, doubled to a minus, years turned into months, "over 65" as 66). So no number can come from the model
+roles    nothing is written by the model except the split into single measures. The engine finds every number in the message by rule and asks what it stands for (size of the change, an age, how long, when it starts, who checks, an income, the state of the country); then only what is still open: up or down, older or younger, town or countryside, in what it is measured. The law is put together by the engine
 Scored by program against tests/ground.py."""
 import sys; from lib import *; import importlib.util as u, subprocess as sp; import read
 q = u.spec_from_file_location("gt", pathlib.Path(__file__).parent / "tests/ground.py"); T = u.module_from_spec(q); q.loader.exec_module(T)
@@ -102,6 +103,78 @@ def ask(m, t):
         r = js(m.chat("You copy the numbers of a decision into a record. amount: how much is given, added or, with a minus, taken away. Times are in months from now. 'over 65' starts at 66, 'from 65' starts at 65; an open end is 120. Incomes: 'three times the usual' is 300 percent of usual.", "Decision: " + whole, 160, (), obj(list(q), **q)))
         if r: L.append(r)
     return L, log
+FRAC = {"third": 33, "half": 50, "halve": 50, "halves": 50, "halved": 50, "quarter": 25, "fifth": 20, "tenth": 10, "double": 100, "doubled": 100, "twice": 2, "once": 1}; TIME = {"year": 12, "years": 12, "month": 1, "months": 1, "week": .25, "weeks": .25, "yr": 12, "yrs": 12, "jahr": 12, "jahre": 12, "jahren": 12, "monat": 1, "monate": 1}
+def spans(t):
+    """[(value, in months if a length of time follows, the words around it)] for every number in the message."""
+    t = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", t); W = re.findall(r"\d+(?:\.\d+)?|[^\W\d]+(?:'[a-z]+)?|[^\w\s]", t); L = [w.lower() for w in W]; R = []; i = 0
+    while i < len(W):
+        v = None; j = i + 1; w = L[i]; nx = L[j] if j < len(L) else ""
+        if w[0].isdigit(): v = float(w)
+        elif w in ("a", "an", "one", "next", "half") and (nx in ("year", "month") or (w == "half" and L[j:j + 2] in (["a", "year"], ["a", "dozen"]))):
+            if w == "half": R.append([6, 6, i, i + 3]); i += 3; continue
+            if w == "next" or i and L[i - 1] in ("for", "in", "after", "within", "than", "about", "of", "lasts", "until"): R.append([1, TIME[nx], i, j + 1])    # "40 dollars a month" is a rate, not a length of time
+            i = j + 1; continue
+        elif w in ("a", "an") and nx in MUL: v = 1.0
+        elif w in WN and w not in ("a", "an"): v = float(WN[w])
+        elif w in FRAC: v = float(FRAC[w])
+        if v is None: i += 1; continue
+        if v in (20, 30, 40, 50, 60, 70, 80, 90) and L[i] in WN:
+            if nx == "-": nx = L[j + 1] if j + 1 < len(L) else ""; j += nx in WN
+            if 0 < WN.get(nx, 0) < 10: v += WN[nx]; j += 1
+        while j < len(L) and (L[j] in MUL or L[j] in ("k", "mio", "m") and L[i][0].isdigit()): v *= {**MUL, "k": 1e3, "mio": 1e6, "m": 1e6}[L[j]]; j += 1
+        mo = next((v * TIME[x] for n, x in enumerate(L[j:j + 2]) if x in TIME and not (n and L[j] in ("a", "per", "each", "every", "pro", "dollars", "percent", "%"))), None) if "old" not in L[j:j + 3] else None
+        R.append([v, mo, i, j]); i = j
+    f = lambda x: int(x) if x == int(x) else x
+    return [(f(v), f(mo) if mo else None, " ".join(W[max(0, a - 4):a]) + " [" + " ".join(W[a:b]) + "] " + " ".join(W[b:b + 5])) for v, mo, a, b in R]
+ROLE = {"amount": "how much is given, added or taken away", "age": "an age of people", "until": "how long it lasts or when it ends", "from": "when it starts", "inspectors": "how many people check or enforce it", "income_below": "an income: it is for people who have less than that", "income_above": "an income: it is for people who have more than that", "only_if": "a level of debt, prices or unemployment in the country, as a condition", "x": "something else"}
+FIG = {"output": "output", "debt": "government debt", "balance": "the budget balance", "unemployment": "unemployment", "poverty": "poverty", "inflation": "inflation or prices", "population": "population"}
+KIND2 = KIND[:-1] + [("nothing by itself: it only says when, how long, under which condition, for whom or who checks it", "part"), KIND[-1]]
+def roles(m, t):
+    G = "You check what a decision says. Go only by its words."; ask1 = lambda q, o, turns=None: (lambda p: max(range(len(o)), key=lambda i: p[i]))(m.pick(G, q, o, turns)); best = lambda q, D, turns=None: list(D)[ask1(q, list(D.values()), turns)]
+    p = m.chat(SPLIT, "Decision: " + t, 160, [("Decision: Fishermen over 50 get a new net from us, and no more ships from abroad within 12 miles", "Fishermen over 50 get a new net from the state.\nShips from abroad may not come within 12 miles."), ("Decision: as long as it doesnt rain, farmers in the north get water for free", "As long as it does not rain, farmers in the north get water for free.")])
+    cs = [x.strip("-*• ") for x in p.split("\n") if x.strip()][:4]; ks = []; log = []; L = []
+    for c in cs:
+        q = m.pick("You sort decisions of a government by what they change directly.", f"Decision: {c}\nWhat does it change directly?", [k for k, _ in KIND2], turns=3); b = max(range(len(KIND2)), key=lambda i: q[i]); k = KIND2[b][1]; log.append([c, KIND2[b][0], round(q[b], 2)])
+        if k == "part": continue
+        if k not in [x[1] for x in ks] or k is None: ks.append((c, k))
+    if not ks: return [{"act": "not possible here", "missing": t}], log
+    one = len([1 for _, k in ks if k]) == 1; S0 = spans(t); got = {i: {} for i in range(len(ks))}
+    if len(ks) > 1 and one: ks = [x for x in ks if x[1]] + [x for x in ks if not x[1]]
+    for i, (c, k) in enumerate(ks):
+        if k is None: L.append({"act": "not possible here", "missing": c}); continue
+        whole = t if one else c; N = S0 if one else spans(c); a = A["acts"][k["act"]]; P = act(k["act"], a)["properties"]; can = set(P) | (set(P["who"]["properties"]) if "who" in P else set()); l = dict(k); w = {}; r = {}
+        for v, mo, sn in N:
+            o = {x: y for x, y in ROLE.items() if x in can or x == "x"}
+            if mo is None: o.pop("until", 0); o.pop("from", 0)
+            else: o = {x: y for x, y in o.items() if x in ("until", "from", "x", "amount")}
+            x = best(f"Decision: {whole}\nWhat does the number in brackets stand for: \"{sn.strip()}\"?", o, min(4, len(o))); r.setdefault(x, []).append((v, mo, sn)); log[-1].append([sn, x])
+        if "amount" in P:
+            v = r.get("amount", [[None]])[0][0]; us = P["unit"]["enum"]
+            if v is None and k.get("service") == "meals": v = 1
+            if v is None: l["missing"] = "amount"; L.append(l); continue
+            if k["act"] != "give" and k.get("service") != "meals" and best(f"Decision: {whole}\nWhat happens to {'the price of tobacco' if k.get('on') == 'tobacco' else 'this tax' if k['act'] == 'tax' else 'this service'}?", {"u": "it goes up, there will be more of it", "d": "it goes down, there will be less of it"}) == "d": v = -v
+            if k["act"] == "tax": u = "percent of price" if k["on"] == "tobacco" else "points"
+            elif k.get("service") == "meals": u = "meals a day"
+            else: us = [x for x in us if x != "meals a day"]; u = best(f"Decision: {whole}\nIn what is \"{(r.get('amount') or [[0, 0, '']])[0][2].strip()}\" measured?", {x: UNIT[x] for x in us})
+            l["amount"] = v; l["unit"] = u
+        if r.get("inspectors"): l["inspectors"] = r["inspectors"][0][0]
+        for x in ("from", "until"):
+            if r.get(x): l[x] = r[x][0][1] or r[x][0][0]
+        if r.get("age"):
+            g = sorted(x[0] for x in r["age"]); low = whole.lower()
+            if len(g) > 1: w["age"] = [g[0], g[-1]]
+            else:
+                v = g[0]; up = best(f"Decision: {whole}\nWho is meant?", {"o": f"people of {v} and older", "y": f"people of {v} and younger"}) == "o"; out = re.search(rf"\b(over|above|older than|more than|under|below|younger than|less than|über|unter)\s+(the age of )?{v}\b", low); w["age"] = [v + bool(out), 120] if up else [0, v - bool(out)]
+        for x in ("income_below", "income_above"):
+            if r.get(x): v = r[x][0][0]; u = best(f"Decision: {whole}\nIn what is the income limit \"{r[x][0][2].strip()}\" measured?", {"dollars a day": "dollars a day", "percent of usual": "times or percent of what people usually have"}); w[x] = [v * 100 if u == "percent of usual" and v < 20 else v, u]
+        if r.get("only_if"): v, _, sn = r["only_if"][0]; l["only_if"] = [[best(f"Decision: {whole}\nWhat is meant by \"{sn.strip()}\"?", FIG, 3), best(f"Decision: {whole}\nWhen does it apply?", {"above": f"while it is above {v}", "below": f"while it is below {v}"}), v]]
+        if "place" in can:
+            x = best(f"Decision: {whole}\nFor which places is it?", {"all": "the whole country, or no place is named", "town": "only towns and cities", "country": "only villages and the countryside"})
+            if x != "all": w["place"] = x
+        if k.get("service") == "meals" and best(f"Decision: {whole}\nWho gets the meals?", {"p": "children at school", "a": "everybody or others"}) == "p": w["pupils"] = True
+        if w: l["who"] = w
+        L.append(l)
+    return L, log
 def norm(ls):
     R = []
     for l in ls or []:
@@ -135,7 +208,7 @@ if __name__ == "__main__":
         R = []; t0 = time.time()
         for t, gold in cases:
             s = time.time(); p = ""
-            if mode == "ask": L, p = ask(m, t)
+            if mode in ("ask", "roles"): L, p = (ask if mode == "ask" else roles)(m, t)
             elif mode == "steps":
                 p = read.read(m, ("x", "law", "", t), "new"); L = []
                 for c in (p or {}).get("clauses", []): x = js(m.chat(SY, "Decision: " + read.back({"clauses": [c]}), 200, SHOT, obj(["laws"], laws={"type": "array", "minItems": 1, "maxItems": 1, "items": LAW}))); L += (x or {}).get("laws", [])
