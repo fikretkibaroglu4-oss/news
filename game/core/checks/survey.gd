@@ -1,0 +1,30 @@
+extends SceneTree
+## Lets every country run with its laws of today and writes down what comes of it, for tools/core/look.py. No judgement here.
+## godot --headless --path game -s res://core/checks/survey.gd -- out=FILE [years=60] [luck=1] [seed=1] [start=FILE] [parts=1]
+const S := preload("res://core/state.gd")
+const KEYS := ["pop", "births", "child_deaths", "adult_deaths", "output", "gap", "price", "jobless", "taken", "spent", "debt", "limit", "risk", "rate", "paid", "talks", "machines", "roads", "invest", "trade", "reach", "order", "integrity", "knowhow", "school", "living", "gini", "kids", "old", "upswing", "short", "moved", "lost", "interest", "could", "force", "water", "power", "homicides", "road_deaths", "attendance", "learning", "born", "poor"]
+
+
+static func sum(x: PackedFloat64Array, from: int, many: int) -> float:
+	var v := 0.0
+	for i in many: v += x[from + i]
+	return v
+
+
+static func row(l: CoreState.Land) -> Array:
+	var x := l.x; var n := S.NOW; var y := x[n + S.N_OUTPUT]; var r := [x[n + S.N_POP], l.level(2), l.level(0), l.level(1), y, x[S.GAP], x[S.PRICE], x[n + S.N_JOBLESS], x[n + S.N_TAKEN] / y, x[n + S.N_SPENT] / y, (x[S.DEBT] + x[S.DEBT + 1]) / y, x[n + S.N_LIMIT] / y, x[n + S.N_RISK], x[S.RATE], x[S.PAID], x[S.TALKS],
+		x[S.CAPITAL], x[S.CAPITAL + 1], x[n + S.N_INVEST] / y, x[n + S.N_TRADE] / y, x[n + S.N_REACH], x[S.Z + 10], x[S.Z + 9], x[S.Z + 12], x[n + S.N_MOTHERS], sum(x, S.LIVING, 10) / y, x[n + S.N_GINI], sum(x, n + S.N_KIDS, 10) / x[n + S.N_POP], sum(x, n + S.N_OLD, 10) / x[n + S.N_POP], x[S.GREW] - x[S.GREW + 1], x[n + S.N_SHORT], x[n + S.N_MOVED] / x[n + S.N_POP], x[n + S.N_LOST] / y, x[S.RATE] * (x[S.DEBT] + x[S.DEBT + 1]) / y, x[n + S.N_COULD], sum(x, n + S.N_FORCE, 10), l.level(3), l.level(4), l.level(5), l.level(6), l.level(7), l.level(8), x[n + S.N_BORN], CoreAccounts.poor(l, 3.0)]
+	return r.map(func(v: float) -> Variant: return snappedf(v, 1e-5) if is_finite(v) else 1e99)
+
+
+func _init() -> void:
+	var o := {"years": "60", "luck": "1", "seed": "1", "parts": "1"}
+	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	var c := Core.new(); var t := Time.get_ticks_msec(); c.begin(int(o["seed"]), CoreTables.start(o["start"]) if o.has("start") else {}); c.world.luck = o["luck"] == "1"; c.world.parts = int(o["parts"])
+	var out := {}; var t1 := Time.get_ticks_msec()
+	for l in c.world.lands: out[l.id] = [row(l)]
+	for y in int(o["years"]):
+		for m in 12: c.step()
+		for l in c.world.lands: out[l.id].append(row(l))
+	print("start %d ms, %.1f ms a month" % [t1 - t, float(Time.get_ticks_msec() - t1) / 12.0 / maxi(1, int(o["years"]))])
+	FileAccess.open(o["out"], FileAccess.WRITE).store_string(JSON.stringify({"year0": c.world.year0, "keys": KEYS, "lands": out})); quit()

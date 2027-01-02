@@ -2,6 +2,7 @@
 import gzip, json, math, pathlib
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent
 RAW = json.loads(gzip.open(HERE / "raw.json.gz").read())["series"]
+ROADS = 0.106                # output gained from public capital (Bom and Ligthart 2014)
 ALPHA, WEAR = 0.35, 0.05     # share of capital in output (Gollin 2002: labour share of two thirds once the self-employed are counted); wear of machines and buildings a year
 
 
@@ -34,8 +35,14 @@ def to_z(name, v):
     """A condition on the scale on which causes add up; the core has the same in CoreState.to_z."""
     d = CONDS[name]; k = d["kind"]
     if k == "index": return v
-    if k == "log": return math.log(max(0.01, v + d.get("plus", 0)))
+    if k == "log": return math.log(max(d.get("least", 0.01), v + d.get("plus", 0)))
     top = d.get("of", 100.0); q = min(0.999, max(0.001, v / top)); return math.log(q / (1 - q))
+
+
+def finished(e):
+    """Years of school that somebody has in the end where pupils can expect e years in class: classes are repeated and left, far more where school is short.
+    B: what the mean years of all over 25 (UNDP) say about those who joined them, 146 countries, against years expected 10 to 15 years before: 5.5 of 7.7, 9.7 of 11, 12.9 of 13.2, 15.8 of 16.8."""
+    return e / (1 + (5.8 / max(1.0, e)) ** 3.3)
 
 
 _k = {}

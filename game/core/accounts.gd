@@ -16,6 +16,7 @@ const WEAR := 0.05              ## machines and buildings of firms that wear out
 const ANSWER := 0.25            ## years until firms make what is asked for
 const OKUN := 0.4               ## jobs lost for each point of output below what is possible (Ball, Leigh and Loungani 2017: 0.4 to 0.5 in rich countries, less in poor)
 const GIVES := 0.5              ## speed at which strain raises prices and interest, a year: a slump of the usual kind is over in three to four years. STAND-IN for prices and the central bank (S2)
+const BANK := 1.3             ## the same for one percent of strain today, before prices move: central banks raise interest by half to one point for it, and a point costs 1.7 percent of investment (Taylor 1993; Christiano, Eichenbaum and Evans 2005)
 const TRADE := 1.0              ## trade lost for one percent of price (Hooper, Johnson and Marquez 2000: about one, both ways together)
 const WORKS_LESS := 0.25        ## hours and effort lost for what a tax leaves less of pay (Chetty 2012: 0.33 and 0.25)
 const INVESTS_LESS := 0.5       ## investment lost for what a tax leaves less of profit
@@ -25,6 +26,7 @@ const TOBACCO := 0.15           ## of what homes spend, if all smoked: 3 percent
 const DUTY := 0.45              ## of the price of tobacco that is tax today (C: WHO, world mean about 0.6 rich, 0.35 poor)
 const NORMAL := 0.03            ## growth at which households' savings keep step with income
 const HABIT := [0.1, 0.1, 0.2, 0.2, 0.4, 0.4, 0.7, 0.7, 1.2, 1.2]      ## years until spending follows income: the poor at once, the rich late (C: Jappelli and Pistaferri 2010)
+const WAITS := [0.0, 0.0, 0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.35, 0.35]      ## spending put off for one percent of price, as money is dear: together a quarter of what firms put off (Christiano, Eichenbaum and Evans 2005); who has nothing set aside cannot wait (D)
 const RUNS := [0.5, 0.5, 0.3, 0.3, 0.15, 0.15, 0.08, 0.08, 0.05, 0.05] ## part of savings above or below normal that is spent in a year (C: 3 to 5 cents of wealth for owners, far more for the poor)
 
 
@@ -36,7 +38,7 @@ static func could(l: CoreState.Land, work: float) -> float:
 
 
 ## One step of everybody's money. `cost`: what services cost a year, from CoreServices. Every payment has a payer and a receiver.
-static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Array, dt: float) -> void:
+static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Array, market: float, level: float, dt: float) -> void:
 	var x := l.x; var p := l.p; var at := CoreState.at; var n := S.NOW; var b: int = at["base"]
 	var flow := PackedFloat64Array(); flow.resize(S.ACCOUNTS)
 	var paid := x[S.PAID]; var clean := x[n + S.N_REACH] / p[b + S.N_REACH]; var give: int = at["give"]; var take: int = at["take"]; var use: int = at["use"]; var y0 := p[at["output0"]]
@@ -74,12 +76,12 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	var tob := o[I.O_TAX + 3]; var tob_base := TOBACCO * spent * p[at["habits"]] * smoke; line[6] = tob_base * tob * clean - TOBACCO * spent * p[at["habits"]] * (1.0 - smoke) * DUTY
 	line[2] = goods_rate * spent
 	var before := could(l, 1.0)      # what trade and investment go by: size of the economy
-	var price := x[S.PRICE]; var customs := o[I.O_TAX + 2]
-	var invest := p[use] * before * exp(x[S.Z + 11] - price) * pow(maxf(0.0, 1.0 - o[I.O_TAX] / maxf(0.05, 1.0 - p[at["profit_rate"]])), INVESTS_LESS)
-	var sold := p[use + 1] * before * exp(-TRADE * price)
+	var price := x[S.PRICE]; var dear := price + BANK * gap; var customs := o[I.O_TAX + 2]
+	var invest := p[use] * before * exp(x[S.Z + 11] - dear) * pow(maxf(0.0, 1.0 - o[I.O_TAX] / maxf(0.05, 1.0 - p[at["profit_rate"]])), INVESTS_LESS)
+	var offered := p[use + 1] * before * exp(-TRADE * (price - level)); var sold := offered * market
 	var wedge := line[2] + line[6] - t0 * spent
 	var home := (spent - wedge) + invest + bought; var home0 := (p[use + 3] + p[use]) * y0 + p[at["bought0"]]
-	var imports := p[use + 2] * y0 * home / home0 * exp(TRADE * price) * pow(1.0 + maxf(-0.9, customs), -TRADE)
+	var imports := p[use + 2] * y0 * home / home0 * exp(TRADE * (price - level)) * pow(1.0 + maxf(-0.9, customs), -TRADE)
 	line[3] = imports * maxf(0.0, p[take + 2] / p[use + 2] + customs) * clean; var dearer := line[3] - imports * p[take + 2] / p[use + 2] * minf(1.0, clean)
 	home -= dearer; wedge += dearer
 	line[4] = p[take + 3] * y; line[5] = p[take + 4] * y0 * x[n + S.N_POP] / p[b + S.N_POP]
@@ -97,6 +99,7 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 		line[0] += tax; income[h] += own - tax
 		flow[h] += income[h] - x[S.LIVING + h]; flow[ABROAD] -= p[at["remit"] + h] * y + p[at["owners_extra"]] * y * p[at["owners"] + h]
 		var aim: float = p[at["spend_rate"] + h] * income[h] * (1.0 + NORMAL * HABIT[h]); var usual := (1.0 - p[at["spend_rate"] + h]) / NORMAL
+		aim *= exp(-WAITS[h] * dear)
 		aim += RUNS[h] * (x[S.PURSE + h] + usual * (p[at["income0"] + h] - income[h]))
 		x[S.LIVING + h] += (maxf(0.0, aim) - x[S.LIVING + h]) * (1.0 - exp(-dt / HABIT[h]))
 	flow[STATE] += line[0] + line[1] + line[2] + line[3] + line[4] + line[5] + line[6] - line[14] - line[15] - line[16]
@@ -105,9 +108,10 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	var due := CoreAccounts._borrow(l, line, flow, interest, home_part, dt)
 	for a in S.ACCOUNTS: x[S.PURSE + a] += flow[a] * dt
 	for k in 24: x[S.LEDGER + k] += line[k] * dt
+	var tight := 1.0 / (1.0 - minf(0.95, gap * OKUN / maxf(0.01, p[at["jobless"]]))) if gap > 0.0 else 1.0      # the fewer are left to hire, the more goes into prices (bent Phillips curve: Benigno and Eggertsson 2023)
 	# --- what is made follows what is asked for; strain drives up what money and goods cost
 	var asked := home + sold - imports + public_pay
-	x[S.GAP] += (asked / can - 1.0 - gap) * (1.0 - exp(-dt / ANSWER)); x[S.PRICE] += GIVES * gap * dt
+	x[S.GAP] += (asked / can - 1.0 - gap) * (1.0 - exp(-dt / ANSWER)); x[S.PRICE] += GIVES * gap * tight * dt
 	x[S.CAPITAL] += invest * dt - x[S.CAPITAL] * (1.0 - exp(-WEAR * dt)); x[S.CAPITAL + 1] += line[10] * dt * clampf(clean, 0.0, 1.5) - x[S.CAPITAL + 1] * (1.0 - exp(-CoreServices.WEAR_ROADS * dt))
 	# --- habits that tax and ban move
 	for i: int in [0, 2]:
@@ -115,7 +119,7 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 		if i == 0: aim *= pow(1.0 + maxf(-0.9, tob), -SMOKES_LESS)
 		x[S.HABIT + i] += (aim - x[S.HABIT + i]) * (1.0 - exp(-dt / 1.0))
 	x[S.HARM] += (x[S.HABIT] - x[S.HARM]) * (1.0 - exp(-dt / 12.0))      # half the extra danger is gone after about eight to ten years without (Jha and others 2013)
-	x[n + S.N_PAY] = pay; x[n + S.N_INVEST] = invest; x[n + S.N_TRADE] = sold - imports; x[n + S.N_MEALS] = o[I.O_COVER]
+	x[n + S.N_PAY] = pay; x[n + S.N_INVEST] = invest; x[n + S.N_TRADE] = sold - imports; x[n + S.N_BOUGHT] = imports; x[n + S.N_OFFERED] = offered; x[n + S.N_MEALS] = o[I.O_COVER]
 	x[n + S.N_TAKEN] = line[0] + line[1] + line[2] + line[3] + line[4] + line[5] + line[6]; x[n + S.N_SPENT] = due
 	_drivers(l, kind, wedge / maxf(1e-9, spent), dt)
 

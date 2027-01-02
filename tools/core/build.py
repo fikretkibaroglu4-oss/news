@@ -6,7 +6,7 @@ only used inside; whoever asks for the figure is told that it is unknown.
 Everything is in millions of dollars of the start date, people, and years. Shares written as D are judgement; docs/core/assumptions.md lists them."""
 import json, math, sys
 from statistics import NormalDist, median
-from panel import RAW, ROOT, ALPHA, WEAR, CONDS, to_z, at, near, capital
+from panel import RAW, ROOT, ALPHA, WEAR, CONDS, to_z, at, near, capital, finished
 N = NormalDist(); YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2026; LAST = YEAR - 1
 GAME = json.loads((ROOT / "game/data/countries.json").read_text())["countries"]
 AGES = 21; STRATA = 5; LIFE = [0, 1] + list(range(5, 101, 5))
@@ -107,14 +107,14 @@ def country(c):
     force = sum(heads[a] * p["work"][a] for a in range(AGES))
     u = get(c, "unemployment", "unemployment") / 100; p["jobless"] = u; p["jobless_young"] = get(c, "jobless_young", "youth_unemployment") / 100; workers = force * (1 - u)
     # --- schooling of each cohort: the young from the years they can expect, the old so that the mean is the published one
-    mean = get(c, "schooling", "attained"); e = cond["attendance"]; top = max(mean, 0.92 * e); w15 = heads[5:]
+    mean = get(c, "schooling", "attained"); e = cond["attendance"]; top = max(mean, finished(e)); w15 = heads[5:]
     lo, hi = 0.0, 1.0
     for _ in range(40):
         b = (lo + hi) / 2; m_ = sum(v * max(0.3, top - b * i * 5) for i, v in enumerate(w15)) / sum(w15)
         if m_ > mean: lo = b
         else: hi = b
     x["years"] = [0.0] * AGES
-    for a in range(AGES): x["years"][a] = max(0.3, top - lo * (a - 5) * 5) if a >= 5 else min(top, sum(still_at_school(q / 4, e) / 4 for q in range(20, a * 20 + 10)))
+    for a in range(AGES): x["years"][a] = max(0.3, top - lo * (a - 5) * 5) if a >= 5 else min(top, finished(e) / e * sum(still_at_school(q / 4, e) / 4 for q in range(20, a * 20 + 10)))
     p["return"] = 0.09 * cond["learning"] / 470       # a year of school adds 9 percent to pay (Psacharopoulos and Patrinos 2018), more where pupils learn more (C)
     pupils = sum(heads[a] * still_at_school(a * 5 + 2.5, e) for a in range(AGES))
     # --- what is made and what it is used for
@@ -156,7 +156,7 @@ def country(c):
     for f in range(5):
         a, b = per[2 * f], per[2 * f + 1]; r = 1.1; z = a + r * b; live += [q[f] * g["cons"] * a / z, q[f] * g["cons"] * r * b / z]       # in town a tenth more, within the same fifth (D)
     save = [0.0, 0.0, 0.02, 0.02, 0.05, 0.05, 0.10, 0.10, 0.22, 0.22]; olds = cell(lambda a: 1.0 if a >= 13 else 0.0); job = cell(lambda a: p["work"][a]); rel = [1.5, 1.2, 1.0, 0.75, 0.55]
-    pens = social * (0.45 + 0.25 * min(1.0, old_share[c] / 0.2)); ben = social - pens; lean = 0.7     # pensions follow former pay (D)
+    pens = social * (0.40 + 0.20 * min(1.0, old_share[c] / 0.2)); ben = social - pens; lean = 0.7     # old age and survivors take three fifths of social protection in Europe (Eurostat COFOG 2022), less where few are old (D); pensions follow former pay (D)
     for cut in range(40):
         have = [live[i] / (1 - save[i] * 0.9 ** cut) for i in range(10)]; lv = [have[i] / per[i] if per[i] else 0 for i in range(10)]
         pw = [olds[i] * lv[i] ** lean if per[i] else 0 for i in range(10)]; bw = [per[i] * (lv[i] + 1e-12) ** -0.3 if per[i] else 0 for i in range(10)]
@@ -210,6 +210,7 @@ def country(c):
     p["ppp"] = ppp; p["wage"] = wage; p["output0"] = gdp; p["growth_past"] = growth; p["swing"] = swing(c)
     # --- debts. Who holds them: foreigners hold what the World Bank counts as external public debt; for rich countries about a third (D)
     ext = near("debt_ext_public", c, LAST)[0]; ext = min(0.95, ext / 1e6 / max(1e-9, debt * gdp)) if ext and debt else 0.33; s["debt_abroad"] = [round(ext, 4), LAST, 1] if near("debt_ext_public", c, LAST)[0] else [None, LAST, 0]
+    net = near("imf_GGXWDN_G01_GDP_PT", c, LAST, 5)[0]; s["assets"] = [round(debt * 100 - net, 2) if net is not None else None, LAST, int(net is not None)]; p["assets"] = max(0.0, debt - net / 100) if net is not None else 0.0      # where nobody publishes them, lenders cannot count on them either
     infl = expected_inflation(c); nominal = owed / debt if debt > 0.02 else 0.05; s["inflation"] = [round(infl * 100, 2), LAST, 1]
     p["inflation"] = infl; p["rate"] = nominal; x["debt"] = [debt * gdp * (1 - ext), debt * gdp * ext]; s["rate"] = [round(nominal * 100, 3), s["interest"][1], s["interest"][2]]
     # --- habits
@@ -267,6 +268,16 @@ def usual(out):
         slope = sum((xs[c] - mx) * (ys[c] - my) for c in known) / sum((xs[c] - mx) ** 2 for c in known)
         for c, v in out.items():
             p = v["p"]; p["far"].append(my + slope * (xs[c] - mx) - ys[c]); p["poorer"].append(slope * (mx - xs[c])); p["luck"].append(f["walk"] * (p["swing"] / scatter if k == "knowhow" else 1.0)); p["z0"].append(ys[c])
+    # What moved a country in the last ten years for reasons nobody has named goes on for a while, where history says so.
+    import fit as F
+    for v in out.values(): v["p"]["drift"] = []
+    for k in CONDS:
+        keep = F.SPEC["conditions"][k].get("keep", 0.0); seen = {}
+        for b in range(LAST - 1, LAST - 7, -1):
+            if keep > 0:
+                for c, s in F.unexplained(k, (b - 10, b)).items(): seen.setdefault(c, s)
+        mid = median(seen.values()) if seen else 0.0; wide = 2.5 * sorted(abs(s - mid) for s in seen.values())[int(len(seen) * 0.8)] if seen else 0.0
+        for c, v in out.items(): v["p"]["drift"].append(max(-wide, min(wide, seen.get(c, mid) - mid)) * keep / (1 - math.exp(-10 / F.STAY)) * 10 / F.STAY)
     for v in out.values(): v["p"].pop("level")
 
 

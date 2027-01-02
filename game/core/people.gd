@@ -8,7 +8,8 @@ const SHIFT := 60                      ## months after which every cohort become
 ## How strongly death at an age follows death between 15 and 60: slope of changes 2000 to 2019 in all countries (World Population Prospects 2024).
 const FOLLOWS := [0.0, 1.0, 1.0, 1.1, 1.2, 1.2, 1.2, 1.1, 1.0, 0.95, 0.92, 0.82, 0.72, 0.6, 0.49, 0.4, 0.32, 0.28, 0.25, 0.25, 0.25, 0.25]
 const CARE := [1.4, 0.6, 0.6, 0.6, 0.7, 0.8, 0.9, 0.9, 1.0, 1.1, 1.3, 1.5, 1.8, 2.3, 3.0, 3.8, 4.5, 5.0, 5.0, 5.0, 5.0, 5.0]   ## what one person of an age costs in care (profile of the EU Ageing Report)
-const SETTLE := 0.055                   ## speed at which the moves of the last ten years die down: 0.5 to 0.65 of a country's rate is still there ten years later (B: cohorts 2000 to 2025)
+const STAYS := 0.4                      ## part of the moves of the last ten years that is lasting; the rest dies down within about SETTLE years
+const SETTLE := 7.0                     ## (B: slope of net migration on itself 10, 15, 20 years later, 196 countries 1990 to 2025: 0.53, 0.49, 0.41)
 
 
 ## Value of a table by age for a cohort: tables stand at the middle of five-year groups, f is how far the cohorts have moved toward the next.
@@ -19,6 +20,11 @@ static func _age(p: PackedFloat64Array, from: int, k: int, f: float) -> float:
 
 static func at_school(age: float, years: float) -> float:
 	return 1.0 / (1.0 + exp((age - 6.0 - years) / 1.5))
+
+
+## Years of school that somebody has in the end where pupils can expect e years in class: classes are repeated and left, far more where school is short (B: tools/core/panel.py).
+static func finished(e: float) -> float:
+	return e / (1.0 + pow(5.8 / maxf(1.0, e), 3.3))
 
 
 ## One step: births, deaths, moves, a year of school for those who go. `t` is the month, `dt` the step in years, `into` the part of the month gone by.
@@ -51,7 +57,7 @@ static func step(l: CoreState.Land, t: int, into: float, dt: float) -> void:
 	# Deaths by age; the poor die earlier. Killings and crashes beyond those of the start fall on those of 15 to 60.
 	var za := x[z + 1]
 	var violent := (exp(p[at["z0"] + 5] + x[z + 5]) - exp(p[at["z0"] + 5]) + exp(p[at["z0"] + 6] + x[z + 6]) - exp(p[at["z0"] + 6])) * 1.6e-5
-	var moved := 0.0; var still := exp(-SETTLE * t / 12.0)
+	var moved := 0.0; var still := STAYS + (1.0 - STAYS) * exp(-t / 12.0 / SETTLE)
 	for k in range(1, S.AGES):
 		var r := _age(p, m0, k, f) if k > 1 else p[m0 + 1] * f
 		r *= exp(za * (FOLLOWS[k - 1] * (1.0 - f) + FOLLOWS[k] * f))
@@ -66,9 +72,9 @@ static func step(l: CoreState.Land, t: int, into: float, dt: float) -> void:
 		for k in range(4, 8):
 			for s in 5: var i := k * S.HOMES + s * 2; var n := x[i] * go; x[i] -= n; x[i + 1] += n
 	# A year of school for those who go.
-	var years := l.level(7); var good := exp(x[z + 8])
+	var years := l.level(7); var kept := finished(years) / years; var good := exp(x[z + 8])
 	for k in range(1, 7):
-		var add := at_school((k - 1 + f) * 5.0 + 2.5, years) * dt if (k - 1 + f) * 5.0 + 2.5 >= 5.0 else 0.0
+		var add := at_school((k - 1 + f) * 5.0 + 2.5, years) * kept * dt if (k - 1 + f) * 5.0 + 2.5 >= 5.0 else 0.0
 		x[S.YEARS + k] += add; x[S.LEARNT + k] += add * good
 	x[S.NOW + S.N_BORN] = born / dt; x[S.NOW + S.N_DIED] = died / dt; x[S.NOW + S.N_MOVED] = moved / dt
 const POOR := [1.19, 1.09, 1.0, 0.91, 0.84]     ## deaths of each fifth against the middle: about 40 percent between poorest and richest (C: life tables by income, rich countries)

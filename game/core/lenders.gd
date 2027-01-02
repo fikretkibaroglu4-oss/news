@@ -35,10 +35,11 @@ static func gain(wide: float) -> float:
 ## The most that lenders would hold, in millions.
 static func limit(l: CoreState.Land) -> float:
 	var x := l.x; var p := l.p; var at := CoreState.at; var n := S.NOW
-	var swing := p[at["swing"]]; var grows := x[S.GREW + 1] + (x[n + S.N_BORN] - x[n + S.N_DIED] + x[n + S.N_MOVED]) / x[n + S.N_POP]
-	var beyond := (grows - WORLD_RATE) * (0.3 if grows > WORLD_RATE else 1.0)      # growth above the world's own fades: three tenths of it are still there a decade later (Pritchett and Summers 2014)
+	# What lenders expect of growth: three tenths of what was above or below the usual is still there a decade later (Pritchett and Summers 2014). Fewer people are certain, though: who will be missing at work is born, or not, already.
+	var swing := p[at["swing"]]; var people := (x[n + S.N_BORN] - x[n + S.N_DIED] + x[n + S.N_MOVED]) / x[n + S.N_POP]
+	var beyond := 0.3 * (x[S.GREW + 1] - WORLD_RATE) + people * (0.3 if people > 0.0 else 1.0)
 	var g := minf(0.999, gain(swing * sqrt(TERM)) * exp(beyond * TERM))
-	return p[at["belief"]] * TURN_OVER * x[n + S.N_TAKEN] * TERM * g / (1.0 - g)
+	return p[at["belief"]] * TURN_OVER * x[n + S.N_TAKEN] * TERM * g / (1.0 - g) + p[at["assets"]] * x[n + S.N_OUTPUT]      # what the state owns in claims on others, published for 86 states; its returns are in its other income
 
 
 ## Chance that the debt outgrows what lenders carry before it falls due, and the extra interest that makes up for it.
@@ -48,6 +49,16 @@ static func chance(debt: float, most: float, swing: float) -> float:
 
 static func extra(debt: float, most: float, swing: float) -> float:
 	return -log(1.0 - LOSS * chance(debt, most, swing)) / TERM
+
+
+## The limit at which the rule would ask for just this much extra interest: what the market must believe if that is all it asks for.
+static func believed(debt: float, more: float, swing: float) -> float:
+	var chance_ := clampf((1.0 - exp(-TERM * more)) / LOSS, 1e-6, 0.999); var lo := -6.0; var hi := 6.0
+	for i in 50:
+		var mid := 0.5 * (lo + hi)
+		if normal(mid) < chance_: lo = mid
+		else: hi = mid
+	return debt / exp(lo * sqrt(TERM) * sqrt(swing * swing + OTHER_SWINGS * OTHER_SWINGS))
 
 
 ## What lenders agree to after a failure: the debt from which they can expect most. More on paper would be worth less (Krugman 1988).

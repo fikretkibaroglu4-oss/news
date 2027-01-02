@@ -17,6 +17,7 @@ static func start(path := DIR + "start.json") -> Dictionary:
 
 
 static var _plus := _each("plus", 0.0)
+static var _least := _each("least", 0.01)
 static var _of := _each("of", 100.0)
 static var _kind := _each("kind", "log")
 static func _each(what: String, other: Variant) -> Array:
@@ -29,3 +30,11 @@ static func from_z(c: int, z: float) -> float:
 		"log": return exp(z) - _plus[c]
 		"share": return _of[c] / (1.0 + exp(-z))
 	return z
+
+
+static func to_z(name: String, v: float) -> float:
+	var c := conds.find(name)
+	match _kind[c]:
+		"log": return log(maxf(_least[c], v + _plus[c]))
+		"share": var q := clampf(v / float(_of[c]), 0.001, 0.999); return log(q / (1.0 - q))
+	return v

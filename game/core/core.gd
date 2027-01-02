@@ -15,6 +15,9 @@ func begin(seed := 1, start: Dictionary = {}) -> void:
 	var d := start if not start.is_empty() else CoreTables.start(); world.year0 = d["year"]
 	for id: String in d["countries"]:
 		world.index[id] = world.lands.size(); world.lands.append(_land(id, d["countries"][id]))
+	var bought := 0.0; var sold := 0.0
+	for l in world.lands: var u: int = CoreState.at["use"]; var y := l.p[CoreState.at["output0"]]; sold += l.p[u + 1] * y; bought += l.p[u + 2] * y
+	world.lopsided = sold / bought
 
 
 static func _land(id: String, d: Dictionary) -> CoreState.Land:
@@ -61,17 +64,20 @@ static func _land(id: String, d: Dictionary) -> CoreState.Land:
 	var grows := (x[n + S.N_BORN] - x[n + S.N_DIED]) / pop; x[S.GREW] = p[at["growth_past"]] - grows; x[S.GREW + 1] = x[S.GREW]
 	p[at["base"] + S.N_POP] = pop
 	var none := PackedFloat64Array(); none.resize(S.HOMES); CoreAccounts._drivers(l, none, 0.0, 0.0)
-	x[n + S.N_TAKEN] = 0.0
+	x[n + S.N_TAKEN] = 0.0; x[n + S.N_BOUGHT] = p[at["use"] + 2] * y; x[n + S.N_OFFERED] = p[at["use"] + 1] * y
 	for k in 5: x[n + S.N_TAKEN] += p[take + k] * y
 	for h in S.HOMES: var own := (out + p[at["owners_extra"]] * y) * p[at["owners"] + h]; x[n + S.N_TAKEN] += p[at["pay_tax"] + h] * (x[n + S.N_FORCE + h] * (1.0 - minf(1.0, p[at["jobless"]] * p[at["idle"] + h])) * p[at["skill"] + h] * pay + own)
-	for i in 64: p[at["base"] + i] = x[n + i]
+	for i in 66: p[at["base"] + i] = x[n + i]
 	for i in S.DRIVERS: p[at["base_drive"] + i] = x[S.DRIVE + i]
 	# What lenders hold today they believe in, or they would not hold it: where the rule finds less, belief makes up the difference. The list of such countries is in docs/core/report.md.
 	p[at["belief"]] = 1.0; p[at["talk_years"]] = CoreLenders.TALK_YEARS
-	var debt := x[S.DEBT] + x[S.DEBT + 1]; var most := CoreLenders.limit(l); var spend := 0.0
+	var debt := x[S.DEBT] + x[S.DEBT + 1]; var most := CoreLenders.limit(l); var own := p[at["assets"]] * y; var spend := 0.0
 	for k in 8: spend += p[at["give"] + k] * y
 	var lack := maxf(0.0, spend + p[at["rate"]] * debt - x[n + S.N_TAKEN])
-	p[at["belief"]] = maxf(1.0, (debt + lack * CoreLenders.TERM * 0.5) / maxf(1e-9, most)); p[at["risk0"]] = CoreLenders.extra(debt, CoreLenders.limit(l), p[at["swing"]])
+	var must := debt + lack * CoreLenders.TERM * 0.5
+	# Where a market sets the price (countries outside the World Bank's list of borrowers), the interest itself says what lenders believe: who pays next to nothing beyond the world rate is thought safe.
+	if not l.known("debt_abroad"): must = maxf(must, CoreLenders.believed(debt, maxf(0.0005, p[at["rate"]] - p[at["inflation"]] - CoreLenders.WORLD_RATE), p[at["swing"]]))
+	p[at["belief"]] = maxf(1.0, (must - own) / maxf(1e-9, most - own)); p[at["risk0"]] = CoreLenders.extra(debt, CoreLenders.limit(l), p[at["swing"]])
 	x[S.ODD] = p[at["rate"]] - p[at["inflation"]] - CoreLenders.WORLD_RATE - p[at["risk0"]]
 	x[n + S.N_LIMIT] = CoreLenders.limit(l); x[n + S.N_SPENT] = spend + p[at["rate"]] * debt; x[n + S.N_RISK] = p[at["risk0"]]
 	p[at["base_drive"] + 27] = p[at["risk0"]]
@@ -81,6 +87,10 @@ static func _land(id: String, d: Dictionary) -> CoreState.Land:
 # --- Time ------------------------------------------------------------------------------------------------------
 
 func step() -> void:
+	# What all sell abroad is what all buy: who would sell how much at his prices is scaled to what the world bought last month, with the gap of the statistics at the start.
+	var bought := 0.0; var sold := 0.0; var dear := 0.0
+	for l in world.lands: var b := l.x[S.NOW + S.N_BOUGHT]; bought += b; sold += l.x[S.NOW + S.N_OFFERED]; dear += b * l.x[S.PRICE]
+	if bought > 0.0 and sold > 0.0: world.market = bought / sold * world.lopsided; world.level = dear / bought
 	for i in world.lands.size(): run(world, i)
 	world.month += 1
 
@@ -93,7 +103,7 @@ static func run(w: CoreState, i: int) -> void:
 		CorePeople.step(l, w.month, into, dt); CorePeople.count(l, w.month, into + 1.0 / w.parts)
 		var o := CoreInstruments.orders(l, w.month, dt)
 		var cost := CoreServices.step(l, o, dt)
-		CoreAccounts.step(l, o, cost, dt)
+		CoreAccounts.step(l, o, cost, w.market, w.level, dt)
 		for s in S.SERVED: l.x[S.DRIVE + 16 + s] = CoreServices.volume(l, s, cost)
 		CoreConditions.step(w, i, w.month, dt)
 
@@ -130,7 +140,7 @@ func tryout(country: String, variants: Array, months := 48, most := 12) -> Array
 
 
 func ahead(place: int, commands: Array, months: int, answers := []) -> CoreState.Land:
-	var w := CoreState.new(); w.seed = world.seed; w.luck = world.luck; w.parts = world.parts; w.month = world.month; w.lands = world.lands.duplicate()
+	var w := CoreState.new(); w.seed = world.seed; w.luck = world.luck; w.parts = world.parts; w.market = world.market; w.level = world.level; w.month = world.month; w.lands = world.lands.duplicate()
 	w.lands[place] = world.lands[place].copy()
 	for c: Dictionary in commands: answers.append(apply(w.lands[place], c, w.month))
 	for m in months: run(w, place); w.month += 1

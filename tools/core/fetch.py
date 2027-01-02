@@ -20,7 +20,7 @@ WB = {  # World Bank; number = source database, 2 = World Development Indicators
  "inflation": "FP.CPI.TOTL.ZG", "debt_ext_public": "DT.DOD.DPPG.CD", "service_ext_public": "DT.TDS.DPPG.CD", "oil_rent": "NY.GDP.TOTL.RT.ZS", "lending_rate": "FR.INR.LEND"}
 WB_OTHER = {"wgi_integrity": ("GOV_WGI_CC.EST", 3), "wgi_effect": ("GOV_WGI_GE.EST", 3), "wgi_order": ("GOV_WGI_PV.EST", 3), "wgi_law": ("GOV_WGI_RL.EST", 3), "wgi_integrity_se": ("GOV_WGI_CC.SE", 3), "wgi_order_se": ("GOV_WGI_PV.SE", 3),
 
- "school_years": ("HD.HCI.EYRS", 63), "test_scores": ("HD.HCI.HLOS", 63), "attained": ("BAR.SCHL.15UP", 12), "school_life": ("SE.SCH.LIFE", 12)}
+ "school_years": ("HD.HCI.EYRS", 63), "test_scores": ("HD.HCI.HLOS", 63), "school_life": ("SE.SCH.LIFE", 12)}
 IMF = ["NGDP_RPCH", "PCPIPCH", "GGXWDG_NGDP", "GGXCNL_NGDP", "NGDPD", "PPPGDP", "LUR", "LP", "BCA_NGDPD", "GGR_G01_GDP_PT", "G_X_G01_GDP_PT", "GGXWDN_G01_GDP_PT", "rev", "exp", "prim_exp", "ie", "pb"]
 
 
@@ -120,7 +120,7 @@ def main():
     numbers()
     raw["people"] = people(); raw["births_by_age"] = births()
     raw["deaths_by_age"] = deaths("Life_Table_Abridged_Medium_1950-2023", ("2000", "2010", "2019", "2023"))
-    extra = [lambda: owid("police-officers-per-1000-people", "police"), lambda: sdg("SL_EMP_GTOTL", "labour_share"),
+    extra = [lambda: owid("years-of-schooling", "attained"), lambda: owid("police-officers-per-1000-people", "police"), lambda: sdg("SL_EMP_GTOTL", "labour_share"),
              lambda: sdg("SG_XPD_PROT", "protection_share"), lambda: sdg("SL_TLF_CHLDEA", "child_work", lambda d: d.get("Sex", "BOTHSEX") == "BOTHSEX" and d.get("Age", "5-17") == "5-17"), lambda: sdg("SL_TLF_NEET", "idle_youth", lambda d: d.get("Sex") == "BOTHSEX"),
              lambda: sdg("SI_COV_BENFTS", "covered", lambda d: d.get("Sex", "BOTHSEX") == "BOTHSEX")  ]
     for e in extra:
