@@ -1,20 +1,65 @@
-# For the simulation session: start here
+# Simulation session: start here
 
-Wait for the owner's approval. Then read, in this order: `CLAUDE.md`, [architecture.md](architecture.md), [roadmap.md](roadmap.md) (your column), and only when needed [findings.md](findings.md). Work on your own new branch from `claude/funny-darwin-ttd27g`. Do not merge `claude/simulation-audit-backup`; its probes are worth porting, its patches are not.
+**Approved by the owner on 2 January 2027:** rebuild the simulation core, keep the shell, end compatibility with Alpha 1.0 saves. Start with S1. **Not approved:** any AI approach, any training, a release, a pull request, asking V-Dem for the licence.
 
-**First**: stage 0 with the AI session, then S1.
-1. Write `contract/` schemas and recorded examples from `research/law/law.py` (`LAWS`).
-2. Build `game/core/` from nothing beside `game/sim/`. `research/core/core.gd` shows the equation, the money book and the choice by matter; **read it, do not copy it**: sizes are not calibrated, debt drifts down, `LOSE` and `taste` are stand-ins for §6.
-3. Port the probes first, see them fail, then build.
+## Before writing code
 
-**Traps already found** (each cost time here)
-- An instrument that writes a condition directly wins over honest ones.
-- Capacity must be asked every month, not stored at the start.
-- Trade links let one collapsing country take all others to infinity unless lenders stop lending and spending is cut.
+```bash
+git fetch origin claude/architecture-review claude/serene-bardeen-mcsj7w
+```
+Start your branch from `origin/claude/architecture-review`: its `game/` is that of `claude/funny-darwin-ttd27g` unchanged, plus these documents and prototypes. Merge no other branch; `claude/simulation-audit-backup` has probes worth reading and patches that are not to be used.
+
+Read, in this order:
+1. The owner's rules: `git show origin/claude/serene-bardeen-mcsj7w:CLAUDE.md` (not on this branch), and "What the owner wants" in [../continue.md](../continue.md). Its "Now" and "Rules in force" are out of date.
+2. [s1-acceptance.md](s1-acceptance.md): what S1 has to show.
+3. [architecture.md](architecture.md) §1–5, 9, 11, 12. It is a proposal, not a law: change what proves wrong and say so.
+4. [open.md](open.md): what my prototype does **not** show. [findings.md](findings.md) when needed.
+
+## S1: what to build
+
+In `game/core/`, beside `game/sim/`, connected to nothing:
+
+| Part | Scope in S1 |
+|---|---|
+| `tables`, `state` | data with source and grade, state by columns, save and load, copy of one country, one random stream per country, system and month |
+| `people` | cells by age, income, place: births, ageing, deaths, income |
+| `accounts` | double entry: taxes, transfers, spending on health, schools, safety, debt, lenders |
+| `conditions` | the equation over services and circumstances |
+| `instruments` | *give, tax, provide, forbid*: start, carry out, **expand, cut, change**, end |
+| `why` | shares of causes, run without one decision |
+
+Not in S1: opinion, parties, elections, governments, trade, war, pages, AI. The old engine keeps running the game and is not deleted.
+
+**Order**: write the expectations and bars of s1-acceptance and commit them → write the checks, see them fail → build → report. Read `research/core/core.gd`, do not copy it: it has written limits, no double entry and uncalibrated sizes.
+
+**At the end of S1**: report all checks to the owner, failures first, and **stop**. S2 needs a new yes. S1 cannot show whether the game is realistic or feels like governing; do not claim it.
+
+## The door for AI stays open
+
+How a player's words become an instrument is being investigated by the other session. So:
+1. The core takes **instruments**, never words, readings or model output. In S1 they are written by hand in tests. Build no `reading` format, no fake reader, no form.
+2. An instrument is a list of acts with *named* arguments. Acts stand in a table with the arguments they know, so new acts and arguments can be added without touching callers.
+3. An argument the core does not know comes back by name. Never dropped, never guessed.
+4. Trying out is free of side effects, cheap and repeatable, also for incomplete instruments and for several variants side by side, so that an AI could propose, look and revise.
+5. What the player can see can be asked for as data. Ministers, parties and states act through the same commands as the player, so that any of them could later be led by another mind.
+6. Player's text, origin and version are kept with the instrument but never read by the core. Commands are recorded, so a saved game never needs a model to be repeated.
+
+Needs of the AI session arrive in `docs/ai-needs.md` on its branch. Read them when S1 is done, not before every step.
+
+## Traps already found
+- An instrument that writes a condition directly beats all honest ones.
+- Capacity has to be asked every month, not stored at the start.
+- Debt without lenders who stop lending runs to infinity, and trade carries one collapse to everybody. Find the real cause that ends it, do not write a limit.
 - A free law without losers becomes everyone's choice. Short forecasts kill schools.
-- Base unknown → range and *unknown*. A constant share of GDP is the old fault in new clothes.
-- Weak states gain less from good institutions. Do not "fix" that.
-- Without catching up and slow luck, countries move up to 50 times too alike. Add `v3` to a command to switch them on in the prototype. Keep `replay` and `replay_fit.py` running from the first day.
-- Codes of the World Bank governance series are now `GOV_WGI_PV.SC`, `_CC.SC`, `_VA.SC`.
+- Base unknown: range and *unknown*, not a constant share of GDP.
+- Weak states gain less from good institutions. Not a fault.
+- Without catching up and slow luck, countries move up to 50 times too alike (`v3` switches them on in the prototype).
+- World Bank governance series are now `GOV_WGI_PV.SC`, `_CC.SC`, `_VA.SC`.
 
-**Commands**: `godot --headless --path research/core -s probe.gd -- MODE` (solve, match_need, repeat, neglect, others, actors, rest, agenda, replay, loops, bench); `python research/law/law.py people.json vparty.RData` in `research/law` (needs `pyreadr`; the file is `data/vparty.RData` of the R package `vdeminstitute/vparty`, not kept here because of its licence).
+## Commands
+
+[Godot 4.8](https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip). `python3 tools/check.py` runs the game's own tests.
+```bash
+godot --headless --path research/core -s probe.gd -- solve v3
+```
+Other modes: match_need, repeat, neglect, others, actors, foresight, rest, agenda, replay, loops, bench. Without `v3`: the first version.

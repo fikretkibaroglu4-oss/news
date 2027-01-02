@@ -1,6 +1,8 @@
-# AI: evaluation and recommended approach
+# AI: preliminary study
 
-**Answer first.** None of the models that fit into 1.6 GB understands unusual orders well enough to act on its own: the best that leaves room for the game reads 17 of 36 rightly, the bar is 33. Neither double the size, nor reasoning, nor more bits, nor tool calls closes that gap. A control of 9B, far too big to ship, reads 27: so size does matter. But the control misses the bar as well, and by the rule fixed beforehand that means part of the fault lies in my form, prompt or cases, not only in the size of the models. So no model is chosen here as *the* mind of the game. The game must be complete without one; a small model may fill in slots that the player checks.
+> **The owner did not approve the approach in §6, nor any training (2 January 2027).** Kept as evidence. The AI session looks for alternatives on its own: [continue-ai.md](continue-ai.md). What was not tried: [open.md](open.md).
+
+**Answer first.** None of the models that fit into 1.6 GB understands unusual orders well enough to act on its own: the best that leaves room for the game reads 17 of 36 rightly, the bar is 33. Neither double the size, nor reasoning, nor more bits, nor tool calls closes that gap. A control of 9B, far too big to ship, reads 27: so size does matter. But the control misses the bar as well, and by the rule fixed beforehand that means part of the fault lies in my form, prompt or cases, not only in the size of the models. So no model is chosen. My proposal, not approved: a game complete without a model, which may fill in slots that the player checks.
 
 Criteria were written and committed before the first run ([CRITERIA.md](../../research/ai/CRITERIA.md)); what was added later is marked there. All cases are new; likeness to `ideas.txt`, `strange.txt` and the training data was checked by word overlap only, without reading the locked file. Raw answers: `research/ai/results/`.
 
@@ -117,7 +119,7 @@ Left for a model with 100 MB kept back: about 1,010 MB. So the models marked ✗
 
 One run each, – = not run. An order needs about 40 to 100 written tokens: 3 to 8 seconds here, see above. In the game half the answers came within 4.6 s, the slowest took 15 s. With SSE4.2 alone, an answer takes about twice as long and the first reading of the instructions some half a minute **[estimate]**; below that a model is unusable. One more reason for a complete game without one. A real old PC also has slower memory: **not tested**.
 
-## 6. Recommended approach
+## 6. What I proposed (not approved)
 
 **The game must be complete without a model. The model saves typing; it is never the only way, and never the last word.**
 
@@ -163,7 +165,7 @@ facts ──► voice: sentences written by hand with gaps, several per mood; no
 
 **Reading back.** The law is shown as a sentence built from the slots, never as the model's own words. So what the player confirms is exactly what will be calculated.
 
-### Next experiment, if the owner allows a small one
+### A training experiment I proposed (not approved)
 Train for the new, size-free reading, with the sentence types found here (who gives and who gets, exceptions, later conditions, changes to a draft). Stop rule fixed before: 2,000 examples, one pass, one evening of this machine; new unseen messages, written first. Continue only if at least 80% of messages need no mending (today 10 to 17 of 36 are right as they come) and wrong readings without any visible sign stay below 3%. Otherwise the form stays the main way, and the model an aid.
 
 ## 7. Limits of this evaluation

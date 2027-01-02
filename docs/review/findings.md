@@ -34,7 +34,7 @@ Both sessions' proposals agree with each other and, in the main line, with mine:
 | N1 The effect language itself is the fault. Nearly all content, other governments, wars and players' laws speak it. So no repair at the edges | verified |
 | N2 The pages read the state directly in 68 places and call 266 functions of the simulation. That is the real cost of a new core | verified |
 | N3 One random stream for everything: each new dice roll changes every game, so changes cannot be compared cleanly | verified |
-| N4 Shared growth links plus debt run to infinity without lenders who stop lending. Real brakes cure it; caps are not needed | observed |
+| N4 Shared growth links plus debt run to infinity without lenders who stop lending. Lenders in the sum ended it in the prototype, which also has written limits, so "no caps needed" is **not shown** | observed |
 | N5 Weak states carry out less, so good institutions help least where they are most needed | observed in prototype |
 | N6 An instrument allowed to push a result directly beats all honest ones | observed |
 | N7 "Engine counts everything" fails where no data exists: who owns the water, number of second homes. My trial gave every country the same bill | observed |

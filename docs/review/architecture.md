@@ -1,6 +1,6 @@
 # Proposed architecture
 
-Proposal, not approved, nothing of it is in the game. Marks: **[run]** seen in a prototype here (`research/`), **[data]** checked at the source, **[est]** estimate, **[open]** untested.
+**Owner, 2 January 2027: new core, same shell, and the end of Alpha 1.0 saves are approved as a direction.** Everything that concerns AI or how words become laws (parts of §4, §9, §10, §13) is **not** approved and stays open. Details may change where S1 proves them wrong. Nothing of it is in the game yet. Marks: **[run]** seen in a prototype here (`research/`), **[data]** checked at the source, **[est]** estimate, **[open]** untested.
 Findings behind it: [findings.md](findings.md). AI: [ai.md](ai.md). Order of work: [roadmap.md](roadmap.md).
 
 ## 1. Verdict
@@ -85,8 +85,8 @@ About 1–2 MB in all **[est]**; the prototype needs 88 KB for 26 variables **[r
 
 **Instrument** (a record; the same for a prepared reform, a player's law, a foreign government's law, a duty from a treaty):
 ```
-id, country, origin {player|government|treaty|situation}, title, text (player's words), reading (fields from AI or form)
-kind      law | value | programme | building | one_off        decides what "again" means: nothing | change | extend | another | another with fading surprise
+id, country, origin {player|government|treaty|situation}, title, text (player's words, kept but never read by the core)
+kind      law | value | programme | building | one_off        what it is; what "again" does follows from what is added (money, staff, reach, time), not from the kind
 matter    the condition it is meant for (agenda), may be none
 measures  [ {act, who: set of cells + filter, what: base, amount {value, unit, per}, funding, only_if, except} ]
 stage     draft → tabled → passed | rejected → starting → in force → ended;  since, until, review
@@ -107,7 +107,7 @@ carried   share really carried out this month (capacity, money, staff), never fi
 
 **Bases**: the closed list of what can be counted in a country: people by cell, 12 kinds of household spending (ICP 2021, 162–165 countries **[data, AI session]**), branches, tax bases, budget lines, pupils, staff, soldiers, homes, land, trade by partner. Each value has unit, year, source, kind: *measured, modelled by publisher, estimated, unknown*. Anything a player names that is not in the list is stored as *a part of* something that is, with a range. The list is closed; what can be said about it is not.
 
-**Links** are data, not code: `target, driver, weight, grade, source` (44 in `research/core/links.json`). Adding one needs a source and passes the loop test (§12).
+**Links** are data, not code: `target, driver, weight, grade, source` (44 in `research/core/links.json`). Adding one needs a source and goes into the list of loops (§12).
 
 ## 5. Conditions: one equation
 
@@ -117,7 +117,7 @@ Levels on the log scale, shares on the log-odds scale, as distance `z` from a co
 Why this form: the same effort closes a share of what is left, so Burundi gains more than Germany without a rule that says so, and no ceiling has to be written **[run]**: gain follows need with rank correlation 0.66–0.95 for eight of twelve instruments. It also splits exactly into causes, since it is linear in `z`.
 - **Services wear out.** Money only keeps them; 20 years of 30% less cost Germany a quarter of its doctors and 7% of income, Nigeria's child deaths rise, and recovery takes years **[run]**. Today: nothing changes (F10).
 - **World trends** from real figures: child deaths fell in 94% of all ten-year windows, by 3.2% a year **[data]**. Starts are not resting points.
-- **Money is arithmetic, not links.** Output: lasting level from conditions (roads 0.106, meta-analysis), demand around it, catching up. Debt, interest, lenders who stop lending, spending that then cannot be paid, settlement. These real brakes replaced every artificial cap **[run]**: no senseless value in 60 years, also after a shock to all countries.
+- **Money is arithmetic, not links.** Output: lasting level from conditions (roads 0.106, meta-analysis), demand around it, catching up. Debt, interest, lenders who stop lending, spending that then cannot be paid, settlement. With lenders in the sum the runaway stopped **[run]**, but the prototype still has written limits (debt cut at a fixed level, bounds on interest, inflation and growth) and its check of values had gaps: [open.md](open.md).
 - **Tested against history** **[run]**: started in 2000 with real figures, incomes and health spending, asked for 2018, judged on countries not used for fitting. Share of the real differences between countries explained, average of 13 conditions:
 
   | | prototype | "who is behind catches up" alone | both |
@@ -163,7 +163,7 @@ So: (1) each month some governments review; the graver a matter and the more it 
 
 ## 9. Interfaces
 
-Plain data only (numbers, texts, lists), versioned, with recorded examples in `contract/` that both sessions test against.
+Plain data only (numbers, texts, lists), versioned. **The path from words to an instrument is open** until the AI investigation is finished and the owner has decided; `view.ontology`, `view.draft(…, reading)` and the `reading` format below are examples, not a contract. Firm for S1 is only what [continue-simulation.md](continue-simulation.md) lists under "The door for AI".
 
 | Call | Gives |
 |---|---|
@@ -177,7 +177,7 @@ Plain data only (numbers, texts, lists), versioned, with recorded examples in `c
 | `view.facts(subject)` | short true statements with numbers: the only thing AI may put into words |
 | `command.propose / change / end / send / end_month` | id of a job; result by signal |
 
-`reading` is what AI or the form delivers, and has no size that the player did not write:
+*Withdrawn as a contract, kept as an example:* `reading` is what AI or a form could deliver, with no size that the player did not write:
 ```json
 {"measures":[{"act":"give","who":{"text":"every child up to 14","set":{"age":[0,14]}},"what":{"text":"a hot lunch on school days","base":"meal"},
   "amount":{"value":1,"unit":"meal","per":"school day"},"paid_by":null,"when":null,"only_if":null,"except":null}],"unread":[]}
@@ -193,7 +193,7 @@ Numbers from `research/law/out.txt` and `research/core/results/` **[run]**; size
 3. **"Bread may cost no more than 70 percent of today's price."** Cheaper on paper, a third less on the shelves, the poorest lose. *With the state paying the difference*: 0.5% of GDP in Germany, 1.0% in Nigeria, 18% of what that state takes in. One added half sentence changes the law, so the reading must not lose it ([ai.md](ai.md)).
 4. **"Nobody under 16 may have an account on social media."** 6 million young Germans, 0.01% of GDP for checks, *effect on health: no agreed evidence*. It is carried out, liked by some and disliked by others, and no figure moves by decree.
 5. **"The state takes over the water companies and pays a third of their value."** The trial gave 4% of GDP *in every country*, the very fault we want to remove, since no table says who owns the water today. So: value *unknown*, a range, and the real bill when it happens. An honest limit.
-6. **The same law again.** In force already; nothing changes **[run]**. Today honesty rises from +1.8 to +10.5 by repeating.
+6. **The same law again.** In force already and nothing added: nothing changes **[run]**. Expanding it is a real change; the prototype cannot do that yet. Today honesty rises from +1.8 to +10.5 by repeating.
 7. **Cutting health by 30% for 20 years.** Little to see in year one, the money is there. Germany then has 46 doctors per 10,000 instead of 60. Who cut is long out of office **[run]**.
 8. **Talks.** Kenya opens its market to Ethiopia and wants gas at a fixed price. The engine values both sides in thousandths of their own output: bad for Ethiopia. It looks for the smallest change that both would sign and answers "with joint patrols on the border, yes". If Ethiopia trusts Kenya little (0.4), what comes later is worth less, and it offers something else: patrols for a power plant. The USA offering a power plant for a base gets 15 different answers from 195 states: 75 yes, 29 no, the rest want visas, an open market, arms or a loan. AI only reads the terms and puts the answer into words.
 
@@ -207,15 +207,15 @@ Numbers from `research/law/out.txt` and `research/core/results/` **[run]**; size
 
 The full core is four to six times the prototype **[est]**: about 150–300 ms here and perhaps 0.5–1 s on a weak PC, without blocking the picture. If measured worse: review fewer governments a month, then move `conditions` and the forecast (about 300 lines) to C++. Not before, since it means building for every platform.
 Memory with AI and platform state: [ai.md](ai.md), §5.
-**Saves**: header, then columns *by name* and lists. A new column gets its start value, an unknown one is dropped with a note; a file of every released version stays in the tests. Saves of Alpha 1.0 cannot be carried over, since their figures have no causes: the game must say so plainly. Same seed and same commands give the same game on one platform; between platforms the last digits of `exp` and `log` may differ **[open]**.
+**Saves**: header, then columns *by name* and lists. A new column gets its start value, an unknown one is dropped with a note; a file of every released version stays in the tests. Saves of Alpha 1.0 end here (approved): the game says so plainly and leaves the file alone. Same seed and same commands give the same game on one platform; between platforms the last digits of `exp` and `log` may differ **[open]**.
 
 ## 12. How it stays right
 
-- **Loop test**: strength of all loops with every sign taken as reinforcing must stay below 1 per month for all 196 countries (prototype 0.9951 **[run]**), and 60 years still, with luck, after a shock. Runs in seconds, for every change of a link.
-- **Audit probes** as acceptance: solve, match (possible gain), cure, repeat, neglect, answers, others, touch.
-- **Against reality**: spread of ten-year changes against World Bank figures (`research/data/real_changes.txt`); cost of ten real programmes within a factor of two; rerun 2000–2019 from old starts and compare (`probe.gd replay`, `replay_fit.py`). First result above: bad, and now measurable.
-- **Books balance** every month: money, people, seats, trade.
-- **No exceptions**: a test searches the core for country codes.
+Full list with reasons: [s1-acceptance.md](s1-acceptance.md). In short:
+- **Must hold**: books balance, nothing impossible, same seed gives the same game, same rules for all, clicks without added means do nothing while real expansion counts.
+- **Must be explained**: loops may reinforce themselves, problems may improve one thing and harm another, neglect may heal or not. Expectations are written first; surprises are traced, not tuned away.
+- **Reported**: replay 2000–2018 (`probe.gd replay`, `replay_fit.py`), spread of ten-year changes (`research/data/real_changes.txt`), sensitivity to assumed links, speed.
+- The earlier loop test (factor 0.9951 a month) covered links between conditions only, not money. As a bar it is withdrawn: a value above 1 means "look at this loop", not "wrong".
 
 ## 13. Interface and use
 
@@ -231,7 +231,7 @@ The look stays. What changes is what pages are about:
 | Objection | Result |
 |---|---|
 | "Starts are resting points" makes a dead world | True. World trends added |
-| Feedback loops will explode without caps | They did (NaN everywhere). Real brakes fixed it, not caps |
+| Feedback loops will explode without caps | They did (NaN everywhere). Lenders who stop lending ended it, together with written limits that remain in the prototype. Loops that feed themselves are wanted; what ends them has to be a cause |
 | One forecast for all makes governments wise and equal | True. Matter first, beliefs, losers |
 | A direct push on order is harmless | False. Rule 1 |
 | Everything counted, so nothing is the same everywhere | False where no data exists (example 5). Ranges and *unknown* |

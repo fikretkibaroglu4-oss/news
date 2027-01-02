@@ -1,5 +1,7 @@
 # Continue here
 
+> **Out of date since 2 January 2027.** The owner approved a new simulation core. Start with [review/continue-simulation.md](review/continue-simulation.md) or [review/continue-ai.md](review/continue-ai.md). "What the owner wants" below still holds.
+
 For a fresh session working on the overhaul outside the AI. Short on purpose; evidence is in [simulation-audit.md](simulation-audit.md), the plan in [alpha-1.1-plan.md](alpha-1.1-plan.md), stage by stage in [alpha-1.1-progress.md](alpha-1.1-progress.md).
 
 ## Now
