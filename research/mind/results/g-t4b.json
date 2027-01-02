@@ -32,7 +32,7 @@ false,
 }
 ],
 true,
-4.8,
+4.2,
 ""
 ],
 [
@@ -48,7 +48,7 @@ true,
 }
 ],
 false,
-6.7,
+6.2,
 ""
 ],
 [
@@ -60,7 +60,140 @@ false,
 }
 ],
 true,
-3.1,
+2.8,
+""
+],
+[
+"Students aged 20 to 26 get 80 dollars a month",
+[
+{
+"act": "give",
+"amount": 80,
+"unit": "dollars a month",
+"who": {
+"age": {
+"from": 20,
+"to": 26
+},
+"place": "country"
+}
+}
+],
+false,
+6.6,
+""
+],
+[
+"Town hospitals lose five percent, for three years",
+[
+{
+"act": "tax",
+"on": "pay",
+"amount": -5,
+"unit": "percent of price",
+"from": 0,
+"until": 3
+}
+],
+false,
+6.0,
+""
+],
+[
+"If inflation goes over 12 percent, sales tax down by 1 point",
+[
+{
+"act": "tax",
+"on": "pay",
+"amount": -1,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "above",
+"value": 12
+}
+]
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 1,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "below",
+"value": 12
+}
+]
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 0,
+"unit": "points",
+"only_if": [
+{
+"figure": "inflation",
+"is": "above",
+"value": 12
+},
+{
+"figure": "inflation",
+"is": "below",
+"value": 12
+}
+]
+}
+],
+false,
+22.9,
+""
+],
+[
+"More police: 3000 places.",
+[
+{
+"act": "provide",
+"service": "safety",
+"amount": 3000,
+"unit": "places"
+}
+],
+true,
+4.9,
+""
+],
+[
+"No child may work, 200 inspectors look after it. And imports get 2 points cheaper",
+[
+{
+"act": "forbid",
+"what": "child work",
+"inspectors": 200
+},
+{
+"act": "tax",
+"on": "imports",
+"amount": -2,
+"unit": "points"
+}
+],
+true,
+6.5,
+""
+],
+[
+"Make the mountains taller",
+[
+{
+"act": "not possible here",
+"missing": "changing mountain height"
+}
+],
+true,
+2.6,
 ""
 ]
 ],

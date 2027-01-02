@@ -239,5 +239,268 @@
 6.7,
 52
 ]
+},
+"dev/two": {
+"d01": [
+{
+"clauses": [
+{
+"who": "zoos that keep elephants alone",
+"mode": "must",
+"does": "find them a companion",
+"to": "none",
+"when": "within a year",
+"except": "give them away to one that can"
+}
+],
+"plain": "The head of government decides that zoos must find a companion for elephants kept alone within one year or give them away to another zoo capable of housing them."
+},
+18.1,
+90
+],
+"d02": [
+{
+"clauses": [
+{
+"who": "passengers over 70 years old",
+"mode": "state_does",
+"does": "get free bus rides",
+"when": "during times other than rush hour"
+}
+],
+"plain": "The head of government decides that free bus rides are provided to passengers over 70 years old, but only during times other than rush hour."
+},
+17.5,
+76
+],
+"d03": [
+{
+"clauses": [
+{
+"who": "companies",
+"mode": "must",
+"does": "pay wages",
+"to": "a pregnant woman",
+"when": "until the child starts school",
+"except": "none"
+}
+],
+"plain": "The head of government decides that companies which dismiss a pregnant woman must pay her wages until the child starts school."
+},
+17.1,
+72
+],
+"d04": [
+{
+"clauses": [
+{
+"who": "bars",
+"mode": "state_stops",
+"does": "calculate drinking water costs",
+"when": "no longer",
+"except": "ice and lemon"
+}
+],
+"plain": "The head of government decides that the calculation of drinking water (Leitungswasser) is no longer permitted, while ice and lemon are still included in the cost."
+},
+19.9,
+78
+],
+"d05": [
+{
+"clauses": [
+{
+"who": "the mines",
+"mode": "state_does",
+"does": "pay for the miners' lungs",
+"except": "the health fund"
+}
+],
+"plain": "The head of government decides that the mines pay for the miners' lungs, not the health fund."
+},
+15.2,
+60
+],
+"d06": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "decide",
+"to": "no pesticide may be sold",
+"if": "its maker has drunk from the river below the field for a month"
+}
+],
+"plain": "The head of government decides that no pesticide may be sold unless its maker has drunk from the river below the field for a month. The head of government means this decision."
+},
+19.8,
+90
+],
+"d07": [
+{
+"clauses": [
+{
+"who": "cafes",
+"mode": "may",
+"does": "use the pavement",
+"when": "not in front of schools"
+},
+{
+"who": "cafes",
+"mode": "must",
+"does": "pay the city",
+"to": "the city",
+"amount": "10 dollars a day",
+"when": "a day",
+"if": "they use the pavement",
+"except": "in front of schools"
+}
+],
+"plain": "The head of government decides that cafes may use the pavement.\nThe head of government orders that cafes pay the city ten dollars a day for the pavement.\nThe head of government adds the condition that this payment must be halved.\nThe head of government adds the condition that this pavement usage must not occur in front of schools."
+},
+32.0,
+168
+],
+"d08": [
+{
+"clauses": [
+{
+"who": "hunters",
+"mode": "may",
+"does": "shoot wolves",
+"when": "in winter",
+"except": "the ones that took sheep"
+},
+{
+"who": "the government",
+"mode": "state_stops",
+"does": "winter",
+"when": "in winter"
+}
+],
+"plain": "The head of government decides that hunters may not shoot wolves in winter.\nThe head of government decides that only the ones that took sheep are allowed to shoot wolves.\nThe head of government decides that winter is scrapped.\nThe head of government decides that the ones that took sheep are the only ones who can shoot wolves."
+},
+25.9,
+137
+],
+"d09": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "give old rescue helicopters to Nepal"
+},
+{
+"who": "they",
+"does": "give first pick of climbing guides to our army"
+}
+],
+"plain": "Nepal pays nothing and receives nothing.\nNepal says they are listening to our message.\nWe give old rescue helicopters to Nepal.\nNepal gives first pick of their climbing guides to our army.\nWe accept the offer of old rescue helicopters from Nepal.\nNepal accepts the offer of climbing guides for our army from us.\nThere is no time limit, no number, and no exception stated in these talks.\nThe condition is that we give the helicopters and they give the guides.\nThe reason for this exchange is not stated, only the terms are given.\nThis is an offer from us to Nepal.\nThis is an acceptance from Nepal to us.\nNo gift, threat, or question is included in these talks."
+},
+39.6,
+206
+],
+"d10": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "give 120 doctors to Cuba",
+"when": "for two years"
+},
+{
+"who": "they",
+"does": "give 200 doctors to us",
+"when": "for two years"
+}
+],
+"plain": "We decide to give 50 buses to Cuba.\nCuba decides to give 200 doctors to us.\nCuba says that 200 doctors is too many for us.\nWe decide to give 120 doctors to Cuba.\nWe decide to give these 120 doctors to Cuba for two years.\nCuba accepts this offer for two years."
+},
+29.7,
+148
+],
+"d11": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "give food aid to Mali"
+},
+{
+"who": "they",
+"does": "give free passage for our trucks to Mali"
+}
+],
+"reason": "Mali says that our trucks ruin their roads",
+"plain": "We decide to give food aid to Mali. Mali decides to give free passage for our trucks to Mali. Mali says that our trucks ruin their roads. We say that we will mend what they ruin every spring."
+},
+24.6,
+104
+],
+"d12": [
+{
+"clauses": [
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "answer a letter",
+"to": "a prisoner",
+"when": "every evening",
+"except": "none"
+},
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "publish letters",
+"to": "the public",
+"amount": "both letters"
+}
+],
+"plain": "The head of government will answer one letter from a prisoner every evening and publish both letters to the public."
+},
+33.7,
+109
+],
+"d13": [
+{
+"clauses": [
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "turn the presidential palace into a hospital"
+},
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "rent a flat",
+"to": "anyone else"
+}
+],
+"plain": "The head of government decides to turn the presidential palace into a hospital. The head of government will rent a flat like anyone else."
+},
+21.0,
+93
+],
+"d14": [
+{
+"clauses": [
+{
+"who": "the head of government",
+"mode": "state_does",
+"does": "invite",
+"to": "the mothers of the rebels",
+"when": "to the peace talks",
+"except": "the rebels themselves"
+}
+],
+"plain": "The head of government decides to invite the mothers of the rebels to the peace talks, not the rebels themselves."
+},
+19.7,
+78
+]
 }
 }
