@@ -1,0 +1,5 @@
+cpu.sh, 2 threads, Xeon 2.1 GHz, machine otherwise quiet; tokens per second read / written; 256 read and 32 written (sse42, x64: 64 and 8)
+qwen35-08-q4  best 225.1/19.7  haswell 141.3/18.4  sandybridge 80.9/16.3  sse42 18.2/9.7  x64 5.2/3.3
+qwen35-08-q8  best 192.3/26.5  haswell 90.5/13.8  sandybridge 59.5/12.3
+lfm25-qad     best 135.3/27.0  haswell 62.5/15.7  sandybridge 29.3/13.0  sse42 22.3/13.2
+lfm3-q4       best 123.7/11.8  haswell 61.4/10.6

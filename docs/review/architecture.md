@@ -201,11 +201,11 @@ Numbers from `research/law/out.txt` and `research/core/results/` **[run]**; size
 
 | | Measured here | Budget |
 |---|---|---|
-| Month, 196 countries, governments by matter and forecast | 34 ms in the prototype, machine busy (26 variables, 44 links) | 250 ms on a weak PC, on the worker thread |
-| One country-month | 17 µs quiet, up to 96 µs busy | forecast of 4 years ≤ 10 ms |
+| Month, 196 countries, governments by matter and forecast | 47 ms in the last run on a quiet machine, 34 ms in an earlier one (26 variables, 44 links) | 500 ms on a weak PC, on the worker thread |
+| One country-month | 17 to 26 µs quiet, up to 96 µs busy | forecast of 4 years ≤ 10 ms |
 | State | 88 KB | ≤ 2 MB, save ≤ 1 MB packed |
 
-The full core is four to six times the prototype **[est]**: about 150–200 ms here and perhaps 0.5 s on a weak PC, without blocking the picture. If measured worse: review fewer governments a month, then move `conditions` and the forecast (about 300 lines) to C++. Not before, since it means building for every platform.
+The full core is four to six times the prototype **[est]**: about 150–300 ms here and perhaps 0.5–1 s on a weak PC, without blocking the picture. If measured worse: review fewer governments a month, then move `conditions` and the forecast (about 300 lines) to C++. Not before, since it means building for every platform.
 Memory with AI and platform state: [ai.md](ai.md), §5.
 **Saves**: header, then columns *by name* and lists. A new column gets its start value, an unknown one is dropped with a note; a file of every released version stays in the tests. Saves of Alpha 1.0 cannot be carried over, since their figures have no causes: the game must say so plainly. Same seed and same commands give the same game on one platform; between platforms the last digits of `exp` and `log` may differ **[open]**.
 
