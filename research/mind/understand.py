@@ -18,7 +18,7 @@ for part in sys.argv[3:]:
             if only and kind != only: continue
             u = framed((i, kind, ctx, t))
             P = [m.pick(SY, u + "\nQuestion: " + q[0], q[1:]) for q in Q]
-            R.append([i, kind, [p[0] == max(p) for p in P], [round(p[0], 2) for p in P]])
+            R.append([i, kind, [p[0] == max(p) for p in P], [round(p[0], 2) for p in P], [[round(x, 2) for x in p] for p in P]])
         by = {}
         for r in R: by.setdefault(r[1], []).append(all(r[2]))
         print(out["model"][:28], "U", part, sum(all(r[2]) for r in R), "of", len(R), "| single", sum(sum(r[2]) for r in R), "of", 3 * len(R), "|", {k: f"{sum(v)}/{len(v)}" for k, v in by.items()}, "| %.0f s" % (time.time() - t0), flush=True)
