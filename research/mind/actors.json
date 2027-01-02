@@ -1,0 +1,11 @@
+{"note": "Who an actor is: what they answer for, want, believe. Plain data, so that a country can have other people. goals: weight of a figure of the core (its own good direction). cells: weight of what fifths of the people have to live on (t town, c countryside, 1 poorest). own: services they answer for. taste: likes or dislikes a kind of means for its own sake, whatever it does. Nobody has a rule about the player.",
+"finance": {"says": "the minister of finance", "goals": {"debt": 1, "balance": 0.8, "output": 0.5, "unemployment": 0.2}},
+"health": {"says": "the minister of health", "goals": {"child_deaths": 1, "adult_deaths": 1, "road_deaths": 0.3}, "own": {"health": 1}},
+"interior": {"says": "the minister of the interior", "goals": {"homicides": 1, "order": 0.8, "road_deaths": 0.3}, "own": {"safety": 1}},
+"social": {"says": "the minister of social affairs", "goals": {"poverty": 1, "unemployment": 0.5, "attendance": 0.3}, "cells": {"t1": 0.5, "c1": 0.5}},
+"left": {"says": "the leader of the socialist opposition", "goals": {"poverty": 0.6, "unemployment": 0.6}, "cells": {"t1": 0.5, "c1": 0.5, "t2": 0.3, "c2": 0.3}, "taste": {"tax profit": 0.8, "tax rich": 0.8, "tax goods": -0.6, "cut services": -1}},
+"liberal": {"says": "the leader of the liberal opposition", "goals": {"output": 0.8, "debt": 0.5}, "cells": {"t4": 0.3, "t5": 0.4, "c5": 0.2}, "taste": {"tax any": -0.8, "ban": -0.8, "give": -0.3}},
+"rural": {"says": "the leader of the farmers' party", "goals": {"poverty": 0.2}, "cells": {"c1": 0.4, "c2": 0.4, "c3": 0.4, "c4": 0.3}, "own": {"roads": 0.8}, "taste": {"town only": -0.8, "country only": 0.5}},
+"lender": {"says": "the head of the lenders' mission", "goals": {"debt": 1.2, "balance": 1}},
+"neighbour": {"says": "the government of the neighbour who sells us goods", "goals": {}, "taste": {"tax imports": -1.5}}
+}

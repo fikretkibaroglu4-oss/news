@@ -11,8 +11,8 @@ L = [("10% more money for hospitals and clinics", law("provide", 10, "percent", 
      ("taxes on pay 3 points lower", law("tax", -3, "points", on="pay")), ("sales tax 2 points lower", law("tax", -2, "points", on="goods")), ("10% less money for police and courts", law("provide", -10, "percent", service="safety"))]
 GOAL = [("child_deaths", -1, "fewer children who die before five"), ("adult_deaths", -1, "fewer adults who die before sixty"), ("attendance", 1, "children spend more years at school"), ("homicides", -1, "fewer murders"), ("poverty", -1, "fewer people in extreme poverty"), ("unemployment", -1, "fewer people without work")]
 LAND = {"NGA": "Nigeria", "IND": "India", "BRA": "Brazil", "ZAF": "South Africa", "ETH": "Ethiopia"}
-def ask_core(Q):
-    json.dump(Q, open(S / "q.json", "w")); sp.run([str(G), "--headless", "--path", str(S / "coreproj"), "-s", str(pathlib.Path(__file__).parent / "core_try.gd"), "--", str(S / "q.json"), str(S / "a.json")], capture_output=True, timeout=300); return json.load(open(S / "a.json"))
+def ask_core(Q, seed=1):
+    json.dump(Q, open(S / "q.json", "w")); sp.run([str(G), "--headless", "--path", str(S / "coreproj"), "-s", str(pathlib.Path(__file__).parent / "core_try.gd"), "--", str(S / "q.json"), str(S / "a.json"), str(seed)], capture_output=True, timeout=300); return json.load(open(S / "a.json"))
 if __name__ == "__main__":
     A = ask_core([{"country": c, "months": 48, "variants": [[l] for _, l in L]} for c in LAND]); r = random.Random(4); R = []; m = Mind(sys.argv[1]) if sys.argv[1] != "none" else None
     bad = [x["answers"] for a in A for x in a["results"] if any(y.get("unknown") or y.get("missing") for y in x["answers"])]; print("tryout ms per law", round(sum(a["ms"] for a in A) / len(A) / len(L), 1), "laws refused", len(bad), flush=True)
