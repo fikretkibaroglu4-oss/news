@@ -58,7 +58,11 @@ Needs of the AI session arrive in `docs/ai-needs.md` on its branch. Read them wh
 
 ## Commands
 
-[Godot 4.8](https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip). `python3 tools/check.py` runs the game's own tests.
+[Godot 4.8](https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip). `python3 tools/check.py` runs the game's own tests (needs `GODOT=path/to/godot`). Starting state, run on this branch on 2 January 2027: 85 tests, 109,235 checks, all passed, 143 s. That says the old game is intact, not that it is good.
+The prototype has to be imported once after a fresh clone, otherwise it stops with "Core not declared":
+```bash
+godot --headless --path research/core --import
+```
 ```bash
 godot --headless --path research/core -s probe.gd -- solve v3
 ```
