@@ -1,4 +1,6 @@
-# The new simulation core (S1)
+# The new simulation core
+
+Rules for working on it: [`CLAUDE.md`](../../CLAUDE.md), "Permanent development principles".
 
 Built beside the playable engine, which is untouched. Code: `game/core/` (1,300 lines), data: `game/core/data/`, tools: `tools/core/`. Read [report.md](report.md) first: what it can and cannot do.
 

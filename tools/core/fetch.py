@@ -18,6 +18,11 @@ WB = {  # World Bank; number = source database, 2 = World Development Indicators
  "unemployment": "SL.UEM.TOTL.ZS", "youth_unemployment": "SL.UEM.1524.ZS", "active": "SL.TLF.CACT.ZS", "employed": "SL.EMP.TOTL.SP.ZS", "self": "SL.EMP.SELF.ZS", "farming": "SL.AGR.EMPL.ZS",
  "poverty": "SI.POV.DDAY", "gini": "SI.POV.GINI", "q1": "SI.DST.FRST.20", "q2": "SI.DST.02ND.20", "q3": "SI.DST.03RD.20", "q4": "SI.DST.04TH.20", "q5": "SI.DST.05TH.20",
  "inflation": "FP.CPI.TOTL.ZG", "debt_ext_public": "DT.DOD.DPPG.CD", "service_ext_public": "DT.TDS.DPPG.CD", "oil_rent": "NY.GDP.TOTL.RT.ZS", "lending_rate": "FR.INR.LEND"}
+# For the second milestone: money, banks, know-how. All from 1990; what may be looked at says docs/core/validation.md.
+WB2 = {"dollar": "PA.NUS.FCRF", "reer": "PX.REX.REER", "credit": "FS.AST.PRVT.GD.ZS", "bank_capital": "FB.BNK.CAPA.ZS", "bad_loans": "FB.AST.NPER.ZS", "deposit_rate": "FR.INR.DPST", "money": "FM.LBL.BMNY.GD.ZS", "deflator": "NY.GDP.DEFL.KD.ZG",
+ "research": "GB.XPD.RSDV.GD.ZS", "patents": "IP.PAT.RESD", "researchers": "SP.POP.SCIE.RD.P6", "internet": "IT.NET.USER.ZS", "mobiles": "IT.CEL.SETS.P2", "phones": "IT.MLT.MAIN.P2", "high_tech": "TX.VAL.TECH.MF.ZS", "foreign_invest": "BX.KLT.DINV.WD.GD.ZS",
+ "reserves": "FI.RES.TOTL.CD", "fuel_exports": "TX.VAL.FUEL.ZS.UN", "farm_share": "NV.AGR.TOTL.ZS", "factory_share": "NV.IND.MANF.ZS", "energy_use": "EG.USE.PCAP.KG.OE"}
+WB2_OTHER = {"bank_crisis": ("GFDD.OI.19", 32), "credit_deep": ("GFDD.DI.14", 32), "bank_state": ("GFDD.EI.08", 32), "state_claims": ("GFDD.DI.06", 32)}
 WB_OTHER = {"wgi_integrity": ("GOV_WGI_CC.EST", 3), "wgi_effect": ("GOV_WGI_GE.EST", 3), "wgi_order": ("GOV_WGI_PV.EST", 3), "wgi_law": ("GOV_WGI_RL.EST", 3), "wgi_integrity_se": ("GOV_WGI_CC.SE", 3), "wgi_order_se": ("GOV_WGI_PV.SE", 3),
 
  "school_years": ("HD.HCI.EYRS", 63), "test_scores": ("HD.HCI.HLOS", 63), "school_life": ("SE.SCH.LIFE", 12)}
@@ -114,7 +119,7 @@ def numbers():
 def main():
     raw = {}
     with cf.ThreadPoolExecutor(6) as pool:
-        jobs = [pool.submit(wb, k, c, 2) for k, c in WB.items()] + [pool.submit(wb, k, c, s) for k, (c, s) in WB_OTHER.items()] + [pool.submit(imf, c) for c in IMF]
+        jobs = [pool.submit(wb, k, c, 2) for k, c in WB.items()] + [pool.submit(wb, k, c, s) for k, (c, s) in {**WB_OTHER, **{k: (c, 2) for k, c in WB2.items()}, **WB2_OTHER}.items()] + [pool.submit(imf, c) for c in IMF]
         for j in cf.as_completed(jobs):
             k, v = j.result(); raw[k] = v
     numbers()
