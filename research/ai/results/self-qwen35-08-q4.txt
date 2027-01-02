@@ -1,0 +1,1 @@
+right 10 wrong 22 auc 0.70 (0.5 = no use)

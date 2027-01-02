@@ -25,7 +25,7 @@ facts ──► voice: sentences written by hand with gaps, several per mood; no
 | Which act (give, tax, forbid …) | model proposes, shown as the first slot | Often wrong; decides everything |
 | Which base or group is meant | engine's lists, model only picks among few | A closed list cannot be invented |
 | Direction, size, winners, losers, cost | **engine** | Models say "worse" almost always |
-| Is something unclear? | **engine**: only if a slot is empty that the calculation needs, or two readings give clearly different results | Models ask in about half of the clear cases |
+| Is something unclear? | **engine**: only if a slot is empty that the calculation needs, or two readings give clearly different results | Models would question nearly every clear case |
 | Value of an offer, consent, counter-offer | **engine** (`research/talks`) | |
 | Terms and argument in a letter | model, then shown before sending | |
 | Voice of ministers, parties, states | **engine**: written sentences with gaps, chosen by character, mood and what was said before | Small models invent claims and have no character; numbers alone can be checked, claims cannot |
@@ -36,7 +36,7 @@ facts ──► voice: sentences written by hand with gaps, several per mood; no
 **Reading back.** The law is shown as a sentence built from the slots, never as the model's own words. So what the player confirms is exactly what will be calculated.
 
 ### Next experiment, if the owner allows a small one
-Train for the new, size-free reading, with the sentence types found here (who gives and who gets, exceptions, later conditions, changes to a draft). Stop rule fixed before: 2,000 examples, one pass, one evening of this machine; new unseen messages, written first. Continue only if at least 80% of messages need no mending (today about half) and wrong readings without any visible sign stay below 3%. Otherwise the form stays the main way, and the model an aid.
+Train for the new, size-free reading, with the sentence types found here (who gives and who gets, exceptions, later conditions, changes to a draft). Stop rule fixed before: 2,000 examples, one pass, one evening of this machine; new unseen messages, written first. Continue only if at least 80% of messages need no mending (today 10 to 17 of 36 are right as they come) and wrong readings without any visible sign stay below 3%. Otherwise the form stays the main way, and the model an aid.
 
 ## 7. Limits of this evaluation
 

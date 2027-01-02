@@ -16,7 +16,7 @@ Checked independently on 1 January 2027: code read, probes of the earlier sessio
 | Repeats stack (F14), limits hide it (F6), nothing wears out (F10) | Cause **verified** in code (timed copies in `mods`, `diminish`); numbers of the session not all run again |
 | Foreign wars by dice, army = (economy × share)^0.75 (F13) | **Verified** in code |
 | Player's laws have the same size in every country; one number for four questions | **Verified** in code (`society.json`, `SimMade`, `chance()`) |
-| The untouched model understands nothing (0 or 1 of 18) | **Misleading.** That test also asked for a format the model had never seen. In a plain format the same model gets 16 of 36 unusual orders. Understanding is weak, but not zero |
+| The untouched model understands nothing (0 or 1 of 18) | **Misleading.** That test also asked for a format the model had never seen. In a plain format the same model gets 10 of 36 unusual orders (17 with 8 bits), judged by hand. Understanding is weak, but not zero |
 | Training raised 0 to 9–10 of 18 | Plausible, not repeated. It fits: training taught the format |
 | Patches and limits of version C | Not taken over. They treat results, not the cause |
 
@@ -43,7 +43,7 @@ Both sessions' proposals agree with each other and, in the main line, with mine:
 | N10 An army's start can be derived from spending since 1990 for 165 countries, 150 of them with 20 or more years of figures; missing data and war losses need marked estimates | observed |
 | N11a A replay of 2000–2018 was possible and nobody had done it: cause-and-effect links as written explain 4% of the differences between countries, "who is behind catches up" 13%. With catching up built in, 10%, and 17% together | observed |
 | N11 No model that fits the memory limit reads laws reliably. See [ai.md](ai.md) | see there |
-| N12 A published page about a model says little: BotPsy's tool-use score doubles its parent's, yet it reads our messages worse without reasoning | observed |
+| N12 A published page about a model says little: BotPsy's tool-use score doubles its parent's, yet it reads our messages no better than its parent, with reasoning, without, or as tool calls | observed |
 
 ## Real world, for calibration
 
