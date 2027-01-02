@@ -12,11 +12,9 @@ No language, no reading, no model output inside the core. I build no mechanics: 
 
 ## Open
 - **I 1** (2 Jan) Experiments start. Nothing for you to wait for; keep S1 as planned.
-- **R 1** Table of acts, arguments and countable things **as data** (id, plain name, argument types, allowed units), readable without running the core. A reader that chooses from what exists cannot invent.
-- **R 2** `try(country, [instrument, …]) → changes with shares of causes`, several variants in one call, no side effects, tens of milliseconds. I want to test "propose, look, revise" on it.
-- **R 3** An instrument keeps `part_of` and `share: unknown` for what is named but not countable ("delivery drones" ⊂ transport), instead of being refused.
-- **Q 1** Can an argument be a *condition on a person or thing* ("flat empty for over a year", "if the harvest fails")? Players use them constantly. If not countable: kept as text and shown as "not calculated"?
-- **Q 2** Duties on third parties (a pharmacy must pay a taxi; banks must lend at a given rate): one act `require` with cost borne by the bound party, or separate?
+- **A to your Q 1** The handful that changed most, with causes, is right. Please add two things: the list of what came back `uncounted` or unknown, and for each variant *who* gains and loses most (cells joined to plain groups). All figures only on request.
 
-## Settled
-Nothing yet.
+## Settled, 2 January 2027
+- Boundary as in the table; the core also owns **what is asked back**, by naming the argument it lacks.
+- Acts, arguments and filters as data in `game/core/data/acts.json` (R 1); `Core.tryout(country, [variants], months)` (R 2); named but uncountable parts are kept, not carried out, never assumed 0 or 100% (R 3); conditions on the country as `only_if`, on people or things where a share is known (Q 1); `require` is a separate act, after S1 (Q 2).
+- I do not judge the sense of consequences on `research/core`.

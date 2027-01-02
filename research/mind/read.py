@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""read.py MODEL OUT.json dev|final MODE...: part R of CRITERIA.md. Message -> meaning the engine could use. MODES
+old    the form of the earlier study, its prompt word for word
+new    clauses that keep the order of a natural sentence: who, must/may/..., does what, to whom; empty fields may be left out
+two    first said again in plain full sentences (free text), then the new form
+best   four more readings by chance (temperature 0.8); the model then says which restated version means the same as the message, place averaged out
+think  new form after reasoning, budget N tokens (think384, think1024 ...)
+Nothing here mentions or derives from a case in final.py."""
+import sys, json, time, re
+from lib import *
+import dev, final
+S = {"type": "string"}
+MODE = ["must", "may", "must_not", "need_not", "state_does", "state_stops"]
+def obj(req, **k): return {"type": "object", "properties": k, "required": req, "additionalProperties": False}
+OPT = dict(to=S, amount=S, paid_by=S, when=S, **{"if": S, "except": S})
+LAW = obj(["clauses"], clauses={"type": "array", "minItems": 1, "maxItems": 4, "items": obj(["who", "mode", "does"], who=S, mode={"enum": MODE}, does=S, **OPT)})
+TALK = obj(["move", "clauses"], move={"enum": ["offer", "accept", "refuse", "reason", "threat", "question", "gift"]}, reason=S, clauses={"type": "array", "maxItems": 5, "items": obj(["who", "does"], who={"enum": ["we", "they"]}, does=S, **OPT)})
+LAW_SYS = """You write down what the head of government has decided, as clauses in JSON. Write in English, in plain words, only what the message says or clearly means.
+who: who acts, pays or is bound. mode: must (gets a duty), may (gets a right), must_not (is forbidden), need_not (an old duty or ban ends), state_does (the government itself gives, pays, builds, does), state_stops (the government itself ends something).
+does: what, with its object. to: who receives it. amount: sum, price, share or number. paid_by: where the money comes from. when: time or duration. if: condition. except: who or what is left out.
+Leave out fields that do not apply. One clause for each separate measure. If there is a draft, write the whole draft as it stands after the message."""
+LAW_SHOTS = [("The head of government: Parents who adopt get 2,000 dollars at once, from the lottery fund, but not those who already have five children",
+   '{"clauses": [{"who": "the government", "mode": "state_does", "does": "pay money", "to": "parents who adopt a child", "amount": "2,000 dollars each", "paid_by": "the lottery fund", "when": "at once", "except": "parents who already have five children"}]}'),
+  ("Draft: 1. Shops may not hand out plastic bags from 2029.\nThe head of government: markets can keep them. and a shop thats caught pays 500 to the beach cleaners",
+   '{"clauses": [{"who": "shops", "mode": "must_not", "does": "hand out plastic bags", "when": "from 2029", "except": "markets"}, {"who": "shops that still hand out plastic bags", "mode": "must", "does": "pay a fine", "to": "the people who clean the beaches", "amount": "500"}]}')]
+TALK_SYS = """You keep the record of talks between our government (we) and another one (they). Write down in JSON where things stand after our last message, in English and plain words.
+move: what our message does: offer (new or changed terms), accept, refuse, reason (an argument, terms unchanged), threat, question, gift (we give and want nothing).
+reason: the argument our message gives, if any. clauses: every term on the table after our message. who: the side that gives or does it. does: what. to, amount, paid_by, when, if, except: only if they apply.
+Keep terms that our message does not touch. Leave out terms that were dropped."""
+TALK_SHOTS = [("Talks with Nepal. On the table: nothing. They said: We are listening.\nWe say: We build your airport if your guides train our mountain rescue",
+   '{"move": "offer", "clauses": [{"who": "we", "does": "build an airport for them"}, {"who": "they", "does": "let their guides train our mountain rescue"}]}'),
+  ("Talks with Nepal. On the table: we: an airport. they: their guides train our mountain rescue. They said: We need it by 2028.\nWe say: 2029 at the earliest, concrete has to dry",
+   '{"move": "offer", "reason": "concrete needs time to dry", "clauses": [{"who": "we", "does": "build an airport for them", "when": "2029 at the earliest"}, {"who": "they", "does": "let their guides train our mountain rescue"}]}')]
+PLAIN = "Say again in plain, complete English sentences what is decided. Name in every sentence who does or pays, what, and to whom. Keep every condition, number, time and exception. Say each thing once. Add nothing."
+# the form of the earlier study, unchanged
+o = open(pathlib.Path(__file__).parent.parent / "ai/run.py").read(); g = {"json": json}; exec(o[o.index('S = {"type"'):o.index("res = {")], g)
+OLD_KIND = g["obj"](kind={"enum": ["order", "wish", "question", "impossible"]}, measures={"type": "array", "items": g["MEASURE"], "maxItems": 4})
+OLD_N = g["obj"](move={"enum": ["propose", "accept", "refuse", "argue", "threaten", "ask", "leave", "greet"]}, we={"type": "array", "items": S, "maxItems": 5}, they={"type": "array", "items": S, "maxItems": 5})
+def back(r, talk=False):
+    """The reading as a sentence, by rule."""
+    if not r: return "(nothing)"
+    M = {"must": "must", "may": "may", "must_not": "must not", "need_not": "no longer have to / are no longer forbidden to", "state_does": "[the state]", "state_stops": "[the state stops]"}
+    L = []
+    for c in r.get("clauses", []):
+        s = f"{c.get('who', '')} {M.get(c.get('mode'), '')} {c.get('does', '')}".replace("  ", " ")
+        for k, w in (("to", "to"), ("amount", "amount"), ("paid_by", "paid by"), ("when", "when"), ("if", "if"), ("except", "except")):
+            if c.get(k): s += f"; {w}: {c[k]}"
+        L.append(s)
+    return (f"[{r['move']}]" + (f" because {r['reason']}" if r.get("reason") else "") + " " if "move" in r else "") + " | ".join(L)
+def setup(kind): return (TALK_SYS, TALK_SHOTS, TALK) if kind == "talks" else (LAW_SYS, LAW_SHOTS, LAW)
+def user(c): return (c[2] + "\n" if c[2] else "") + ("We say: " if c[1] == "talks" else "The head of government: ") + c[3]
+def read(m, c, mode):
+    sy, sh, sc = setup(c[1]); u = user(c); n0 = len(m.calls)
+    if mode == "old":
+        if c[1] == "talks":
+            a = re.match(r"Talks with (\w+)\. On the table: (.*?)\. They said: (.*)", c[2]); tb = a[2]; we = re.search(r"we: (.*?)(?=\. they:|$)", tb); th = re.search(r"they: (.*)", tb)
+            return js(m.chat(g["N_SYS"], f"Talks with {a[1]}. On the table: we: {we[1] if we else 'nothing'}. they: {th[1] if th else 'nothing'}.\nThey said: {a[3]}\nWe say: {c[3]}", 250, g["N_SHOTS"], OLD_N))
+        return js(m.chat(g["X_SYS"], (c[2] + "\n" if c[2] else "") + "Message: " + c[3], 420, g["X_SHOTS"], OLD_KIND))
+    if mode == "new": return js(m.chat(sy, u, 350, sh, sc))
+    if mode == "two":
+        p = m.chat(PLAIN + (" These are talks: say what we give or do and what they give or do, all terms as they stand after our message, and what our message is (offer, acceptance, refusal, reason, threat, question, gift)." if c[1] == "talks" else " If there is a draft, say the whole draft as it stands after the message."), u, 220)
+        r = js(m.chat(sy, u + "\nIn other words: " + p.strip().replace("\n", " "), 350, sh, sc))
+        if r: r["plain"] = p
+        return r
+    if mode == "best":
+        R = [js(m.chat(sy, u, 350, sh, sc))] + [js(m.chat(sy, u, 350, sh, sc, temp=.8, seed=i)) for i in range(4)]; T = {}
+        for r in R:
+            if r: T.setdefault(back(r), [r, 0])[1] += 1
+        if len(T) == 1: r = list(T.values())[0][0]; r["sure"] = 1.0; return r
+        p = m.pick("You check the record of what a head of government said. Choose the version that means exactly what was said: same people, same roles, nothing lost, nothing added.", u, list(T))
+        b = max(range(len(T)), key=lambda i: p[i]); r = list(T.values())[b][0]; r["sure"] = round(p[b], 2); r["others"] = [x for x in T if x != back(r)]; return r
+    if mode.startswith("think"): return js(m.chat(sy, u, 400, sh, sc, think=int(mode[5:])))
+if __name__ == "__main__":
+    model, out, part = sys.argv[1:4]; m = Mind(model); cases = {"dev": dev, "final": final}[part].C
+    try: O = json.load(open(out))
+    except Exception: O = {"model": model}
+    for mode in sys.argv[4:]:
+        t0 = time.time(); R = {}
+        for c in cases:
+            n0 = len(m.calls); t = time.time(); r = read(m, c, mode); R[c[0]] = [r, round(time.time() - t, 1), sum(x[2] for x in m.calls[n0:])]
+        O[part + "/" + mode] = R; json.dump(O, open(out, "w"), ensure_ascii=False, indent=0)
+        print(model[:24], part, mode, "valid", sum(bool(v[0]) for v in R.values()), "%.0f s" % (time.time() - t0), flush=True)
+    m.close()

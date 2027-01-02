@@ -23,3 +23,6 @@ The earlier test asked whether a model can fill a form. Here each question is se
 **Play parts** (talks, rivals, consequences) are measured by what happens, not by wording: does changing one true fact change the outcome in the right direction, does a false or irrelevant argument change nothing, does a broken promise matter later. Bars stand beside each experiment in its file, written before its run.
 
 ## Changes after this commit
+
+- 2 January, before any run of them: part **E** consequences (`tests/mech.py`, 24 activities under two opposite laws) and part **P** play skills (`tests/play.py`: 16 arguments to be tied to a fact the engine knows, 12 decisions seen by two audiences). Bar for use in play: 90%. Part U had been run on dev.py, and U and K on the untouched 0.8B, when this was written.
+- The simulation session asks that "do consequences make sense" is not measured on `research/core`, whose sizes are not calibrated. Followed: directions are judged against answers written beforehand, never against that prototype.

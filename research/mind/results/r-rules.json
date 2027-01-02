@@ -1,0 +1,980 @@
+{
+"model": "rules",
+"dev/rules": {
+"d01": [
+{
+"clauses": [
+{
+"who": "Zoos that keep elephants alone",
+"mode": "must",
+"does": "find them a companion or give them away to one that can",
+"when": "within a year"
+}
+]
+},
+0,
+0
+],
+"d02": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "free bus 4 over 70s",
+"except": "rush hour"
+}
+]
+},
+0,
+0
+],
+"d03": [
+{
+"clauses": [
+{
+"who": "Companies that dismiss a pregnant woman",
+"mode": "must",
+"does": "pay her wages until the child starts school"
+}
+]
+},
+0,
+0
+],
+"d04": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "bars dürfen Leitungswasser nicht mehr berechnen, Eis und Zitrone schon"
+}
+]
+},
+0,
+0
+],
+"d05": [
+{
+"clauses": [
+{
+"who": "The mines",
+"mode": "must",
+"does": "pay for the miners' lungs, not the health fund"
+}
+]
+},
+0,
+0
+],
+"d06": [
+{
+"clauses": [
+{
+"who": "pesticide",
+"mode": "must_not",
+"does": "be sold",
+"except": "its maker has drunk from the river below the field for a month"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "i mean it"
+}
+]
+},
+0,
+0
+],
+"d07": [
+{
+"clauses": [
+{
+"who": "Cafes",
+"mode": "may",
+"does": "use the pavement",
+"except": "halve that, and not in front of schools"
+},
+{
+"who": "They",
+"mode": "must",
+"does": "pay the city 10 dollars a day for it"
+}
+]
+},
+0,
+0
+],
+"d08": [
+{
+"clauses": [
+{
+"who": "Hunters",
+"mode": "may",
+"does": "shoot wolves in winter",
+"except": "Scrap winter. Only the ones that took sheep"
+}
+]
+},
+0,
+0
+],
+"d09": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "they",
+"does": "You get our old rescue helicopters"
+},
+{
+"who": "we",
+"does": "we get first pick of your climbing guides"
+},
+{
+"who": "we",
+"does": "our army"
+}
+]
+},
+0,
+0
+],
+"d10": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "120 buses"
+},
+{
+"who": "they",
+"does": "200 doctors"
+}
+]
+},
+0,
+0
+],
+"d11": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "food aid"
+},
+{
+"who": "they",
+"does": "free passage for our trucks"
+},
+{
+"who": "we",
+"does": "Then we'll mend what they ruin"
+}
+]
+},
+0,
+0
+],
+"d12": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "i will answer one letter from a prisoner every evening, and publish both letters"
+}
+]
+},
+0,
+0
+],
+"d13": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "turn the presidential palace into a hospital;"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "i 'll rent a flat like anyone else"
+}
+]
+},
+0,
+0
+],
+"d14": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "invite the rebels' mothers to the peace talks, not the rebels"
+}
+]
+},
+0,
+0
+]
+},
+"final/rules": {
+"L01": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give their own water free",
+"to": "Anyone who reports a leaking water main",
+"when": "for a month"
+}
+]
+},
+0,
+0
+],
+"L02": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "supermarkets hand whatever is still edible at closing time to shelters, and",
+"if": "they bin it instead they pay double its price into the shelters' fund"
+}
+]
+},
+0,
+0
+],
+"L03": [
+{
+"clauses": [
+{
+"who": "anyone",
+"mode": "must_not",
+"does": "exams b4 age 12"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "any school"
+}
+]
+},
+0,
+0
+],
+"L04": [
+{
+"clauses": [
+{
+"who": "Tenants",
+"mode": "may",
+"does": "buy the flat they live in at the price it had ten years ago",
+"except": "the owner lives in the same building"
+}
+]
+},
+0,
+0
+],
+"L05": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "wer sein Auto verkauft und keins mehr kauft, fährt fünf Jahre gratis Bahn"
+}
+]
+},
+0,
+0
+],
+"L06": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "i 'm sick of ministers' sons getting posts"
+},
+{
+"who": "relative of anyone in cabinet",
+"mode": "must_not",
+"does": "a state job while they're in office, full stop"
+}
+]
+},
+0,
+0
+],
+"L07": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give ",
+"to": "Let villages decide by vote whether they want wind turbines, and give those that say yes a third of what the turbines"
+}
+]
+},
+0,
+0
+],
+"L08": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "su faturasını üç ay ödeyemeyenin suyu kesilmeyecek, borcu belediye üstlenecek"
+}
+]
+},
+0,
+0
+],
+"L09": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_stops",
+"does": "cut the army's fuel budget by a quarter, and the saving goes to ambulances in the mountains, not anywhere else"
+}
+]
+},
+0,
+0
+],
+"L10": [
+{
+"clauses": [
+{
+"who": "A pharmacy that runs out of insulin",
+"mode": "must",
+"does": "tell the patient where the nearest one is and pay the taxi there"
+}
+]
+},
+0,
+0
+],
+"L11": [
+{
+"clauses": [
+{
+"who": "Only fishermen who have thrown nothing overboard for two seasons",
+"mode": "may",
+"does": "sell to hospitals and schools"
+}
+]
+},
+0,
+0
+],
+"L12": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "tax on 2nd home but, money 4 young families",
+"if": "its empty more than half the yr"
+}
+]
+},
+0,
+0
+],
+"L13": [
+{
+"clauses": [
+{
+"who": "Judges",
+"mode": "must",
+"does": "be drawn by lot from all lawyers with fifteen years' practice, and no longer be named by me or any minister"
+}
+]
+},
+0,
+0
+],
+"L14": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "factories keep their night shift",
+"if": "the workers on it ask for it in writing every year"
+}
+]
+},
+0,
+0
+],
+"L15": [
+{
+"clauses": [
+{
+"who": "Beekeepers",
+"mode": "need_not",
+"does": "tax on honey anymore and farmers spraying near hives have to warn them two days before"
+}
+]
+},
+0,
+0
+],
+"L16": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "for every tree felled by the state, the minister responsible plants ten with his own hands, on camera"
+}
+]
+},
+0,
+0
+],
+"L17": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "el que alquile un piso a turistas paga a cada vecino del edificio 20 euros por noche"
+}
+]
+},
+0,
+0
+],
+"L18": [
+{
+"clauses": [
+{
+"who": "anyone",
+"mode": "must_not",
+"does": "answer a work call after seven in the evening"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "doctors and firemen are another matter"
+}
+]
+},
+0,
+0
+],
+"L19": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "banks lend to first-time farmers at the rate they lend to each other, and the state covers what isn't repaid"
+}
+]
+},
+0,
+0
+],
+"L20": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "put the ferry back"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "and this time the islanders run it, not the company from the mainland"
+}
+]
+},
+0,
+0
+],
+"L21": [
+{
+"clauses": [
+{
+"who": "Whoever wants to build a casino",
+"mode": "must",
+"does": "build a school of the same size first"
+}
+]
+},
+0,
+0
+],
+"L22": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "prison guards and prisoners swap meals, unannounced",
+"if": "a week"
+}
+]
+},
+0,
+0
+],
+"R01": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give a free rain barrel",
+"to": "Every household",
+"paid_by": "the environment fund",
+"except": "only where theres been drought, and make the garden centres chip in half"
+}
+]
+},
+0,
+0
+],
+"R02": [
+{
+"clauses": [
+{
+"who": "Taxi drivers",
+"mode": "must",
+"does": "take a language test",
+"except": "Forget the test. Fares as you have it, but nights cost a fifth more"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "taxi fares are set by the city"
+}
+]
+},
+0,
+0
+],
+"R03": [
+{
+"clauses": [
+{
+"who": "Landowners",
+"mode": "must",
+"does": "let hikers cross their land",
+"except": "The other way round for the nesting season"
+}
+]
+},
+0,
+0
+],
+"R04": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give 100 dollars a month for each child",
+"to": "Parents",
+"except": "Not per child. Per family, but triple it"
+}
+]
+},
+0,
+0
+],
+"R05": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "the national library opens at night",
+"except": "Who would even pay for that? Let the visitors, a coin each"
+}
+]
+},
+0,
+0
+],
+"R06": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "street musicians need a licence from the police",
+"except": "from other musicians rather, and it's for life"
+}
+]
+},
+0,
+0
+],
+"D01": [
+{
+"move": "question",
+"clauses": []
+},
+0,
+0
+],
+"D02": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "10 patrol boats"
+},
+{
+"who": "they",
+"does": "fishing rights for our fleet"
+},
+{
+"who": "they",
+"does": "and you train the crews yourselves"
+}
+]
+},
+0,
+0
+],
+"D03": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "a railway"
+},
+{
+"who": "they",
+"does": "a copper mine for 30 years"
+}
+]
+},
+0,
+0
+],
+"D04": [
+{
+"move": "refuse",
+"clauses": [
+{
+"who": "we",
+"does": "a loan of 300 million"
+},
+{
+"who": "they",
+"does": "our ships may use their port"
+}
+]
+},
+0,
+0
+],
+"D05": [
+{
+"move": "reason",
+"clauses": [
+{
+"who": "we",
+"does": "teachers"
+},
+{
+"who": "they",
+"does": "no tariffs on our machines"
+}
+]
+},
+0,
+0
+],
+"D06": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "I ask for nothing"
+}
+]
+},
+0,
+0
+],
+"D07": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "a hospital"
+},
+{
+"who": "they",
+"does": "oil at a fixed price"
+}
+]
+},
+0,
+0
+],
+"D08": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "our wind park licence"
+},
+{
+"who": "they",
+"does": "2 billion"
+},
+{
+"who": "we",
+"does": "I would rather have you as a neighbour who owes me one"
+}
+]
+},
+0,
+0
+],
+"D09": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "wells"
+},
+{
+"who": "they",
+"does": "an air base for us"
+}
+]
+},
+0,
+0
+],
+"D10": [
+{
+"move": "offer",
+"clauses": [
+{
+"who": "we",
+"does": "vaccines"
+},
+{
+"who": "they",
+"does": "they stop burning forest"
+}
+]
+},
+0,
+0
+],
+"W01": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "i will live on the minimum wage, and every minister with me",
+"when": "For one month"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "cameras in"
+}
+]
+},
+0,
+0
+],
+"W02": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "return the crown jewels to the people they were taken from, and open the museum's empty cases to show why"
+}
+]
+},
+0,
+0
+],
+"W03": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "swap capitals with the poorest province",
+"when": "for a year"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "parliament , ministries, everything moves there"
+}
+]
+},
+0,
+0
+],
+"W04": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give a farm and a passport here",
+"to": "Write to every soldier on the other side: whoever lays down his gun"
+}
+]
+},
+0,
+0
+],
+"W05": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "burn the files the secret police kept on citizens?"
+},
+{
+"who": "anyone",
+"mode": "must_not",
+"does": ""
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give each person their own"
+}
+]
+},
+0,
+0
+],
+"W06": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "challenge their president to a chess match for the disputed island"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "loser withdraws his claim"
+}
+]
+},
+0,
+0
+],
+"W07": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "declare a day on which nobody in the country uses money"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "see what happens"
+}
+]
+},
+0,
+0
+],
+"W08": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "make the richest man in the country minister for the homeless, unpaid, and let him sleep in a shelter until the numbers halve"
+}
+]
+},
+0,
+0
+],
+"W09": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "kein Denkmal für den Sieg"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "nehmt den Marmor und baut daraus Grabsteine für beide Seiten"
+}
+]
+},
+0,
+0
+],
+"W10": [
+{
+"clauses": [
+{
+"who": "the government",
+"mode": "state_does",
+"does": "ask the children"
+},
+{
+"who": "the government",
+"mode": "state_does",
+"does": "give one law a year",
+"to": "A parliament of ten-year-olds"
+},
+{
+"who": "we",
+"mode": "must",
+"does": "pass it",
+"except": "it costs more than a bridge"
+}
+]
+},
+0,
+0
+]
+}
+}
