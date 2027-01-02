@@ -1,0 +1,15 @@
+Qwen3.5-0.8B-Q4_K_M                budget   0 game first 5.2 s, then median 3.7 worst 4.0 s, tokens median 72, peak 755 MB
+Qwen3.5-0.8B-Q8_0                  budget   0 game first 7.1 s, then median 4.3 worst 5.0 s, tokens median 62, peak 1020 MB
+botpsy-0.8b-q4_k_m-imat            budget   0 game first 5.1 s, then median 3.4 worst 3.9 s, tokens median 63, peak 759 MB
+botpsy-0.8b-q8_0                   budget   0 game first 7.6 s, then median 4.5 worst 6.7 s, tokens median 68, peak 1028 MB
+LFM2.5-1.2B-Instruct-Q4_K_M        budget   0 game first 6.8 s, then median 5.1 worst 5.2 s, tokens median 68, peak 789 MB
+LFM2.5-1.2B-Instruct-QAD-Q4_0      budget   0 game first 11.4 s, then median 6.4 worst 10.1 s, tokens median 72, peak 754 MB
+LFM3-1.7B-QAD-Q4_0                 budget   0 game first 16.4 s, then median 7.7 worst 8.7 s, tokens median 71, peak 1146 MB
+LFM3-1.7B-Q4_K_M                   budget   0 game first 10.9 s, then median 6.4 worst 12.3 s, tokens median 68, peak 1199 MB
+gemma-3-1b-it-Q4_K_M               budget   0 game first 8.2 s, then median 4.7 worst 5.5 s, tokens median 60, peak 954 MB
+Qwen3.5-2B-IQ4_XS                  budget   0 game first 12.7 s, then median 8.7 worst 9.9 s, tokens median 65, peak 1333 MB
+Qwen3.5-0.8B-Q4_K_M                budget   0 eval first 5.6 s, then median 3.8 worst 4.3 s, tokens median 72, peak 775 MB
+LFM3-1.7B-QAD-Q4_0                 budget   0 eval first 15.8 s, then median 7.6 worst 8.8 s, tokens median 71, peak 1153 MB
+Qwen3.5-0.8B-Q4_K_M                budget 384 game first 25.0 s, then median 23.2 worst 23.4 s, tokens median 450, peak 755 MB
+botpsy-0.8b-q4_k_m-imat            budget 384 game first 27.1 s, then median 22.6 worst 22.7 s, tokens median 451, peak 717 MB
+LFM3-1.7B-QAD-Q4_0                 budget 384 game first 60.0 s, then median 47.0 worst 51.3 s, tokens median 491, peak 1146 MB

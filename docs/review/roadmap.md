@@ -27,7 +27,7 @@ Nothing starts before the owner approves. Each stage ends with a build that runs
 | **7 Locked test** | AI | `ideas.txt`, once | as in `CLAUDE.md` |
 
 The old engine stays in the game until S2 and UI1–2 are done; then the switch is made in one step. The two never feed one game together.
-**First decision point after S1**: if the slice does not feel like governing and the probes do not pass, stop there. It costs one stage, not seven.
+**First decision point after S1**: if the probes do not pass, stop there. S1 has no pages, so it cannot show whether it *feels* like governing; that can be judged only with UI1. And S1 does not show that the world is realistic; S2 does.
 
 ## What each session owns
 

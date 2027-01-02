@@ -3,7 +3,7 @@
 For the owner's decision. Nothing of this is in the game; no branch was merged; nothing was published.
 
 **In short**
-- **AI: no model that fits understands unusual orders well enough** (10 to 17 of 36 right, needed 33; a control ten times too big got 27). BotPsy brings no gain, LFM3 and Qwen 2B do not fit into 1.6 GB. So the game must be complete without a model; one may fill in a form that the player checks, and never decides size, direction or consent.
+- **AI: no model that fits understands unusual orders well enough** (8 to 17 of 36 right, needed 33; a far too big control got 27, so the test or form has a share in it). BotPsy brings no gain, LFM3 and Qwen 2B do not fit into 1.6 GB. So the game must be complete without a model; one may fill in a form that the player checks, and never decides size, direction or consent.
 - **Memory holds**: game and small model together peaked at 1,210 of 1,600 MB, on Linux.
 - **Simulation: new core, same shell.** Repairing the old one cannot work, because every event, policy and foreign government is written as "this figure, that much, so many months". Map, look, data tools, saves and tests stay.
 - **One chain for all 196 countries**: a law in force → money, staff, rules → services → how people live → money, opinion, politics → governments. Nothing may skip a step.

@@ -1,6 +1,6 @@
 # AI: evaluation and recommended approach
 
-**Answer first.** None of the models that fit into 1.6 GB understands unusual orders well enough to act on its own: the best that leaves room for the game reads 17 of 36 rightly, the bar is 33. Neither double the size, nor reasoning, nor more bits, nor tool calls closes that gap. A control of 9B, far too big to ship, reads 27: so the cases can be understood, size does matter, and even ten times the memory would not clear the bar. So no model is chosen here as *the* mind of the game. The game must be complete without one; a small model may fill in slots that the player checks.
+**Answer first.** None of the models that fit into 1.6 GB understands unusual orders well enough to act on its own: the best that leaves room for the game reads 17 of 36 rightly, the bar is 33. Neither double the size, nor reasoning, nor more bits, nor tool calls closes that gap. A control of 9B, far too big to ship, reads 27: so size does matter. But the control misses the bar as well, and by the rule fixed beforehand that means part of the fault lies in my form, prompt or cases, not only in the size of the models. So no model is chosen here as *the* mind of the game. The game must be complete without one; a small model may fill in slots that the player checks.
 
 Criteria were written and committed before the first run ([CRITERIA.md](../../research/ai/CRITERIA.md)); what was added later is marked there. All cases are new; likeness to `ideas.txt`, `strange.txt` and the training data was checked by word overlap only, without reading the locked file. Raw answers: `research/ai/results/`.
 
@@ -16,7 +16,7 @@ Criteria were written and committed before the first run ([CRITERIA.md](../../re
 | Gemma 3 1B | 0.8 GB | Gemma terms | alternative |
 | Qwen3.5 9B | 5.7 GB | Apache 2.0 | **control only**, can never ship |
 
-The control was added later, to tell a bad test from a weak model. Not run: LFM3 in 8 bits, Qwen3.5 2B Q4_K_M, Qwen3 1.7B (none fits into the memory); Qwen3.5 0.8B with reasoning; reasoning in parts P, M, G.
+The control was added later, to tell a bad test from a weak model. Not run: LFM3 in 8 bits, Qwen3.5 2B Q4_K_M, Qwen3 1.7B (none fits into the memory); reasoning in parts P, M, G and C.
 
 ## 2. Results
 
@@ -42,11 +42,13 @@ Chance in P is 15 of 60 if each answer were a coin; the yes-or-no answers lean s
 
 | What was tried to get more out of the same model (part X, of 36) | Result |
 |---|---|
-| Reasoning, up to 384 tokens | BotPsy 8 → 7, LFM3 QAD 15 → 18; 26 and 52 seconds per answer instead of 5 and 8 |
+| Reasoning, up to 384 tokens | Qwen 10 → 5, in 8 bits 17 → 8; BotPsy 8 → 7; LFM3 QAD 15 → 18. 23 to 47 seconds per answer instead of 3 to 8 (§5). Cut short, they copy the example ("forbid plastic bags from 2029") |
 | Fields forced to be words of the message | Qwen 10 → 11, BotPsy 8 → 8, LFM2.5 QAD 11 → 9, LFM3 QAD 15 → 14 |
-| Orders as tool calls | Qwen 10 → 7, BotPsy 8 → 5: invented sums, refusals ("I don't have a tool for passports"); LFM3 QAD 15 → 11. BotPsy with reasoning *and* tools, as it was made for: 9, at 16 seconds per answer (worst 27) |
+| Orders as tool calls | Qwen 10 → 7, BotPsy 8 → 5: invented sums, refusals ("I don't have a tool for passports"); LFM3 QAD 15 → 11. BotPsy with reasoning *and* tools, as it was made for: 9, at 16 seconds per answer on *four* threads (worst 27) |
 | The model checks its own reading (0.5 = luck, useful from 0.85) | 0.70 to 0.83 (Qwen 2B best): a hint at most, no gate |
 | Adapter trained by the AI session (part P only, it knows no other form) | 19 of 60 against 17 |
+
+**Where the runs differ from the criteria.** Planned were reasoning budgets of 128 and 512 tokens on parts X and M for every model that can reason. Done: 384 only, on X (BotPsy also on N). That budget is used up in most answers, so this says what *cut short* reasoning does; longer would take still more time. Times were to be taken on an idle machine; the first ones were not, and are replaced in §5.
 
 ## 3. What goes wrong
 
@@ -56,7 +58,7 @@ Chance in P is 15 of 60 if each answer were a coin; the yes-or-no answers lean s
 - **Invention.** Sums when asked through tools ("1,000,000,000"), phrases copied from the examples ("plastic bags from 2029", worst in LFM3 *with* reasoning).
 - **Direction.** Asked whether a measure makes its condition better or worse, most models say "worse" in 12 to 21 of 22 cases; true in 2. Condition and direction both right: 1 to 6 of 22.
 - **Needless questions.** Left to decide, models call 10 to 16 of 16 clear orders unclear. Gemma does the opposite: 1, but it lets all 16 unclear ones pass.
-- **Voice.** 12 sets of facts put into words: no invented number in any model, but the small ones invent or turn claims around or say nothing of use in several of 12 ("We are losing 140 tanks every day"; Laos offers *us* the railway), and no character. The rule that checks numbers does not catch these. The control does it well.
+- **Voice.** 12 sets of facts put into words: no invented number in any model, but wrong claims, read by hand with names visible: LFM2.5 QAD 2 of 12, BotPsy 3, LFM3 QAD 3 (and its own working shown in 4 more), Qwen 0.8B 4, control 1; bar: at most 1. One case (Laos) did not say clearly who "we" are, and all failed it. LFM2.5 is the nearest, but reports ("The speaker emphasizes …") instead of speaking ("We are losing 140 tanks every day"; Laos offers *us* the railway). The rule that checks numbers does not catch these. Only the control passes.
 
 ## 4. Which part contributes what
 
@@ -66,7 +68,7 @@ Chance in P is 15 of 60 if each answer were a coin; the yes-or-no answers lean s
 | **Quantisation** | Qwen 0.8B: 10 → 17 from 4 to 8 bits, for 270 MB more, yet 17 → 13 on pairs; BotPsy 8 → 9; LFM2.5 8 → 11 with the version trained for 4 bits. Plain 4 bits seem to cost something; not certain with so few cases |
 | **Form** | The same untouched Qwen had 0 or 1 of 18 in the game's own form and 10 of 36 in a plain one. Forcing fields to be words of the message removes invention but not errors |
 | **Training** (adapter of the AI session) | Pairs: 19 against 17 of 60. It taught form, not understanding, as that session itself concluded |
-| **Reasoning** | LFM3 15 → 18, BotPsy 8 → 7, at five to six times the time. Not worth it here |
+| **Reasoning** | Qwen 10 → 5 and 17 → 8, BotPsy 8 → 7, LFM3 15 → 18, at six to seven times the time. Not worth it here |
 | **Rules** | Lost or invented words: catch 71 to 91% of wrong readings and flag 50 to 100% of right ones too. Useless as a gate |
 | **Other kind of model** | Two small reading models that mark answers in the text (82M, 184M, untrained for this) find 5% and 32% of slots; generating models 32–58%. Untrained no help; trained, untested |
 | **Simulation** | With perfect readings the old engine still gives absurd results (verified in code). With the new one a wrong *slot* gives a wrong law, but visibly |
@@ -82,9 +84,29 @@ Chance in P is 15 of 60 if each answer were a coin; the yes-or-no answers lean s
 | **Both, highest at one moment** | **1,210** |
 | Limit | 1,600 |
 
-Left for a model with 100 MB kept back: about 1,010 MB. Sums of separate measurements, **not run together**: with Qwen3.5 0.8B in 8 bits 1,534; LFM3 1,635 to 1,683; Qwen3.5 2B 1,869. So the models marked ✗ are out. The new core adds little (state 88 KB in the prototype, ≤ 2 MB planned); a long game and a loaded save were not measured.
+Left for a model with 100 MB kept back: about 1,010 MB. So the models marked ✗ below are out. The new core adds little (state 88 KB in the prototype, ≤ 2 MB planned); a long game and a loaded save were not measured.
 
-**Speed on two threads**, this machine (Xeon, 2.1 GHz) with the instruction sets of older processors forced (`cpu.sh`); tokens per second, reading / writing:
+**Time and memory of each model**, one after the other on a quiet machine, two threads, the game's settings, part X (`speed.py`, `results/speed.txt`):
+
+| Model | First answer, s | Later ones, median / worst, s | Highest memory, MB | With the game (489), MB |
+|---|---|---|---|---|
+| Qwen3.5 0.8B | 5.2 | 3.7 / 4.0 | 755 | 1,244 |
+| – reasoning 384 | 25.0 | 23.2 / 23.4 | 755 | 1,244 |
+| Qwen3.5 0.8B, 8 bits | 7.1 | 4.3 / 5.0 | 1,020 | 1,509 |
+| BotPsy 0.8B | 5.1 | 3.4 / 3.9 | 759 | 1,248 |
+| – reasoning 384 | 27.1 | 22.6 / 22.7 | 717 | 1,206 |
+| BotPsy 0.8B, 8 bits | 7.6 | 4.5 / 6.7 | 1,028 | 1,517 |
+| LFM2.5 1.2B | 6.8 | 5.1 / 5.2 | 789 | 1,278 |
+| LFM2.5 1.2B QAD | 11.4 | 6.4 / 10.1 | 754 | 1,243 |
+| Gemma 3 1B | 8.2 | 4.7 / 5.5 | 954 | 1,443 |
+| LFM3 1.7B QAD | 16.4 | 7.7 / 8.7 | 1,146 | 1,635 ✗ |
+| – reasoning 384 | 60.0 | 47.0 / 51.3 | 1,146 | 1,635 ✗ |
+| LFM3 1.7B | 10.9 | 6.4 / 12.3 | 1,199 | 1,688 ✗ |
+| Qwen3.5 2B | 12.7 | 8.7 / 9.9 | 1,333 | 1,822 ✗ |
+
+9 orders each, 4 with reasoning. The last column is a sum; only Qwen with its adapter was measured together with the game, and there the sum was right to 1 MB. LFM3 QAD is over by 35 MB only. These replace the earlier times, taken while other runs were going.
+
+**Tokens per second on two threads**, this machine (Xeon, 2.1 GHz) with the instruction sets of older processors forced (`cpu.sh`); tokens per second, reading / writing:
 
 | | AVX-512 | AVX2 (most PCs of the last ten years) | AVX | SSE4.2 (older and many cheap processors) | nothing newer than SSE2 |
 |---|---|---|---|---|---|
@@ -93,7 +115,7 @@ Left for a model with 100 MB kept back: about 1,010 MB. Sums of separate measure
 | LFM2.5 1.2B QAD | 135 / 27 | 63 / 16 | 29 / 13 | 22 / 13 | – |
 | LFM3 1.7B | 124 / 12 | 61 / 11 | – | – | – |
 
-One run each, – = not run. An order needs about 40 to 100 written tokens: roughly 4 to 8 seconds here, once the instructions are in the cache; the first answer after a start takes longer. In the game half the answers came within 4.6 s, the slowest took 15 s. With SSE4.2 alone, an answer takes about twice as long and the first reading of the instructions some half a minute **[estimate]**; below that a model is unusable. One more reason for a complete game without one. A real old PC also has slower memory: **not tested**.
+One run each, – = not run. An order needs about 40 to 100 written tokens: 3 to 8 seconds here, see above. In the game half the answers came within 4.6 s, the slowest took 15 s. With SSE4.2 alone, an answer takes about twice as long and the first reading of the instructions some half a minute **[estimate]**; below that a model is unusable. One more reason for a complete game without one. A real old PC also has slower memory: **not tested**.
 
 ## 6. Recommended approach
 
@@ -125,6 +147,17 @@ facts ──► voice: sentences written by hand with gaps, several per mood; no
 | Ideas for laws | engine composes from acts, bases, groups; model may word them | Fits the country; models gave poor ideas |
 
 **Which model in that place?** Not chosen, as asked. What the results say: LFM3 and Qwen3.5 2B are out by memory; BotPsy gives no gain over its parent, even used as it was made to be; LFM2.5 is no better and its licence has strings. Qwen3.5 0.8B stays the yardstick, in 8 bits if its lead (17 against 10) holds on new messages and the sum is measured in the real game. None deserves to act unasked.
+
+**Is this the best there is? Not shown.** It is the choice that loses least if models stay weak. What was *not* tried, and could beat it:
+
+| Not tried | Why it might matter |
+|---|---|
+| A reader of rules and word lists, without any model, on the same 36 orders | The missing baseline: nobody knows yet what the model adds |
+| A small tagger (80–200 MB) **trained** for these slots | Cannot invent, quick, leaves 800 MB free. Untrained ones failed, which says little |
+| One short question per slot instead of the whole form at once | Small models do better with small questions; the pairs speak against it |
+| Several readings, and asking only where they differ | Would mark doubtful slots; costs two to three times the time |
+| Training a model for the new form, or LFM3 and LFM2.5 at all | No training was allowed here; see below |
+| Players using the form | Whether mending a slot is really quick is a guess |
 
 **Why not wait for a better model?** Since a better one fits in the same place: it changes how often the player has to mend a slot, nothing else. The interface stays.
 
