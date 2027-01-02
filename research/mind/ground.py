@@ -126,7 +126,7 @@ def spans(t):
         R.append([v, mo, i, j]); i = j
     f = lambda x: int(x) if x == int(x) else x
     return [(f(v), f(mo) if mo else None, " ".join(W[max(0, a - 4):a]) + " [" + " ".join(W[a:b]) + "] " + " ".join(W[b:b + 5])) for v, mo, a, b in R]
-ROLE = {"amount": "how much is given, added or taken away", "age": "an age of people", "until": "how long it lasts or when it ends", "from": "when it starts", "inspectors": "how many people check or enforce it", "income_below": "an income: it is for people who have less than that", "income_above": "an income: it is for people who have more than that", "only_if": "a level of debt, prices or unemployment in the country, as a condition", "x": "something else"}
+ROLE = {"amount": "the size of the change: how much or how many, more or less", "age": "an age of people", "until": "how long it goes on, until it ends", "from": "how long from now until it starts", "inspectors": "how many people check or enforce it", "income_below": "an income: it is for people who have less than that", "income_above": "an income: it is for people who have more than that", "only_if": "a level of debt, prices or unemployment in the country, as a condition", "x": "something else"}
 FIG = {"output": "output", "debt": "government debt", "balance": "the budget balance", "unemployment": "unemployment", "poverty": "poverty", "inflation": "inflation or prices", "population": "population"}
 KIND2 = KIND[:-1] + [("nothing by itself: it only says when, how long, under which condition, for whom or who checks it", "part"), KIND[-1]]
 def roles(m, t):
@@ -134,8 +134,9 @@ def roles(m, t):
     p = m.chat(SPLIT, "Decision: " + t, 160, [("Decision: Fishermen over 50 get a new net from us, and no more ships from abroad within 12 miles", "Fishermen over 50 get a new net from the state.\nShips from abroad may not come within 12 miles."), ("Decision: as long as it doesnt rain, farmers in the north get water for free", "As long as it does not rain, farmers in the north get water for free.")])
     cs = [x.strip("-*• ") for x in p.split("\n") if x.strip()][:4]; ks = []; log = []; L = []
     for c in cs:
-        q = m.pick("You sort decisions of a government by what they change directly.", f"Decision: {c}\nWhat does it change directly?", [k for k, _ in KIND2], turns=3); b = max(range(len(KIND2)), key=lambda i: q[i]); k = KIND2[b][1]; log.append([c, KIND2[b][0], round(q[b], 2)])
-        if k == "part": continue
+        KK = KIND2 if ks else KIND    # the first line cannot be a mere addition
+        q = m.pick("You sort decisions of a government by what they change directly.", f"Decision: {c}\nWhat does it change directly?", [k for k, _ in KK], turns=3); b = max(range(len(KK)), key=lambda i: q[i]); k = KK[b][1]; log.append([c, KK[b][0], round(q[b], 2)])
+        if k == "part": ks[-1] = (ks[-1][0] + " " + c, ks[-1][1]); continue
         if k not in [x[1] for x in ks] or k is None: ks.append((c, k))
     if not ks: return [{"act": "not possible here", "missing": t}], log
     one = len([1 for _, k in ks if k]) == 1; S0 = spans(t); got = {i: {} for i in range(len(ks))}
@@ -148,6 +149,7 @@ def roles(m, t):
             if mo is None: o.pop("until", 0); o.pop("from", 0)
             else: o = {x: y for x, y in o.items() if x in ("until", "from", "x", "amount")}
             x = best(f"Decision: {whole}\nWhat does the number in brackets stand for: \"{sn.strip()}\"?", o, min(4, len(o))); r.setdefault(x, []).append((v, mo, sn)); log[-1].append([sn, x])
+        if "amount" in P and not r.get("amount") and len(r.get("x", [])) == 1: r["amount"] = r.pop("x")    # the law needs a size and one number is left
         if "amount" in P:
             v = r.get("amount", [[None]])[0][0]; us = P["unit"]["enum"]
             if v is None and k.get("service") == "meals": v = 1

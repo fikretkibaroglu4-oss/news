@@ -116,7 +116,8 @@
 "spending on health care (hospitals, doctors) goes up by 20 percent",
 "only while government debt is below 60 percent"
 ],
-"person": "an old general, short orders"
+"person": "an old general, short orders",
+"drop": "says 'can't wait six months', the law starts in six months"
 },
 {
 "text": "Dad says everyone is finally banned from smoking because there are now 1,500 inspectors making sure the rules are followed.",
@@ -148,7 +149,8 @@
 "spending on roads goes up by 10 percent",
 "it lasts 3 years"
 ],
-"person": "a young activist, informal"
+"person": "a young activist, informal",
+"drop": "three years is when the project ends, not how long the law lasts"
 },
 {
 "text": "need to find room and staff for 500 more patients so we can start in three months, oh god hurry up pls, im running out of time here.",
@@ -329,7 +331,8 @@
 "only in towns and cities",
 "it lasts 3 years"
 ],
-"person": "an old general, short orders"
+"person": "an old general, short orders",
+"drop": "900 instead of 90"
 },
 {
 "text": "wait what now you said sales tax goes up by 5 percentage points but then you said it goes up by 3 percentage points i cant keep up on my phone please clarify",
@@ -351,7 +354,8 @@
 "sales tax goes up by 5 percentage points",
 "sales tax goes up by 3 percentage points"
 ],
-"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop",
+"drop": "contradicts itself"
 },
 {
 "text": "I heard the sales tax is going up by exactly 4 percentage points and it will stay that way for one year. That extra burden on my family's budget is going to be very hard to handle for the whole year.",
@@ -497,5 +501,546 @@
 "it lasts 4 years"
 ],
 "person": "an old general, short orders"
+},
+{
+"text": "As a farmer's daughter, I worry that raising taxes on wages by 3 percentage points will hurt our families for the next two years.",
+"laws": [
+{
+"act": "tax",
+"on": "pay",
+"amount": 3,
+"unit": "points",
+"until": 24
+}
+],
+"facts": [
+"tax on wages goes up by 3 percentage points",
+"it lasts 2 years"
+],
+"person": "a farmer's daughter in simple words"
+},
+{
+"text": "Hey, just wanted to say that our push for schools is finally moving, with spending going up by exactly 20 percent. It's the kind of real investment we've been talking about for too long.",
+"laws": [
+{
+"act": "provide",
+"service": "schools",
+"amount": 20,
+"unit": "percent"
+}
+],
+"facts": [
+"spending on schools goes up by 20 percent"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "General, I need to approve immediate funding to expand our hospital capacity by thirty thousand beds along with the necessary staff, and this budget will cover the costs for the next four years.",
+"laws": [
+{
+"act": "provide",
+"service": "health",
+"amount": 30000,
+"unit": "places",
+"until": 48
+}
+],
+"facts": [
+"room and staff for 30000 more patients",
+"it lasts 4 years"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "hey just saw the update and its gonna be 12 dollars a month for everyone living under 4 dollars a day but my fingers are flying too fast so sorry if its messy and i cant stop typing this now",
+"laws": [
+{
+"act": "give",
+"amount": 12,
+"unit": "dollars a month",
+"who": {
+"income_below": [
+4,
+"dollars a day"
+]
+}
+}
+],
+"facts": [
+"the state gives money to people: 12 dollars a month each",
+"only people who live on less than 4 dollars a day"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "Since the national debt stays under sixty percent, we will cut the corporate profit tax by five points and start sending thirty-five dollars a month to anyone living on less than four dollars a day.",
+"laws": [
+{
+"act": "tax",
+"on": "profit",
+"amount": -5,
+"unit": "points",
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+},
+{
+"act": "give",
+"amount": 35,
+"unit": "dollars a month",
+"who": {
+"income_below": [
+4,
+"dollars a day"
+]
+},
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+}
+],
+"facts": [
+"tax on company profits goes down by 5 percentage points",
+"only while government debt is below 60 percent",
+"the state gives money to people: 35 dollars a month each",
+"only people who live on less than 4 dollars a day",
+"only while government debt is below 60 percent"
+],
+"person": "a farmer's daughter in simple words",
+"drop": "'since debt stays under 60' states a fact, no condition"
+},
+{
+"text": "Sir, I am ordering the immediate implementation of a six percentage point increase on all import duties, effective once our national debt drops below sixty percent. This measure will remain in full force until that fiscal threshold is crossed.",
+"laws": [
+{
+"act": "tax",
+"on": "imports",
+"amount": 6,
+"unit": "points",
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+}
+],
+"facts": [
+"customs duty on imports goes up by 6 percentage points",
+"only while government debt is below 60 percent"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "General, the state is launching a direct aid program for children and teenagers under eighteen, providing twenty-five dollars every month for three years. We will only distribute these funds to the young population, ensuring no adult receives a single penny from this specific budget line.",
+"laws": [
+{
+"act": "give",
+"amount": 25,
+"unit": "dollars a month",
+"who": {
+"age": [
+0,
+17
+]
+},
+"until": 36
+}
+],
+"facts": [
+"the state gives money to people: 25 dollars a month each",
+"only people aged 0 to 17",
+"it lasts 3 years"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "I've reviewed the budget proposal and confirmed that road spending will increase by exactly ten percent as requested. This adjustment aligns with the department's current infrastructure needs without exceeding the allocated limits.",
+"laws": [
+{
+"act": "provide",
+"service": "roads",
+"amount": 10,
+"unit": "percent"
+}
+],
+"facts": [
+"spending on roads goes up by 10 percent"
+],
+"person": "a dry civil servant"
+},
+{
+"text": "Hey, so the state is kicking in eight dollars a month for anyone over seventy-five, but honestly, that's only going to last a whole year.",
+"laws": [
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"age": [
+75,
+120
+]
+},
+"until": 12
+}
+],
+"facts": [
+"the state gives money to people: 8 dollars a month each",
+"only people aged 75 and older",
+"it lasts 1 year"
+],
+"person": "a young activist, informal",
+"drop": "'over 75' leaves 75 out, the law does not"
+},
+{
+"text": "General, I need you to approve the budget that allocates exactly twenty-five dollars a month to every child under five living in the villages, with the entire program set to begin in two years.",
+"laws": [
+{
+"act": "give",
+"amount": 25,
+"unit": "dollars a month",
+"who": {
+"age": [
+0,
+4
+],
+"place": "country"
+},
+"from": 24
+}
+],
+"facts": [
+"the state gives money to people: 25 dollars a month each",
+"only people aged 0 to 4",
+"only in the countryside, villages",
+"it starts in two years"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "wow this is urgent please pass the bill right away because we drop corporate taxes by exactly 3 percentage points but raise wage taxes by 1 percentage point and it only helps rich folks making more than 3 times usual income while unemployment stays above 9 percent so let's go",
+"laws": [
+{
+"act": "tax",
+"on": "profit",
+"amount": -3,
+"unit": "points"
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 1,
+"unit": "points",
+"who": {
+"income_above": [
+300,
+"percent of usual"
+]
+},
+"only_if": [
+[
+"unemployment",
+"above",
+9
+]
+]
+}
+],
+"facts": [
+"tax on company profits goes down by 3 percentage points",
+"tax on wages goes up by 1 percentage points",
+"only people who earn more than 3 times the usual income",
+"only while unemployment is above 9 percent"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop",
+"drop": "open which of the two taxes the limits belong to"
+},
+{
+"text": "I've just sent the draft reducing the corporate profits tax by exactly four percentage points, and it will remain in effect for four years.",
+"laws": [
+{
+"act": "tax",
+"on": "profit",
+"amount": -4,
+"unit": "points",
+"until": 48
+}
+],
+"facts": [
+"tax on company profits goes down by 4 percentage points",
+"it lasts 4 years"
+],
+"person": "a dry civil servant"
+},
+{
+"text": "hey boss cut police and court spending by 15 percent starting in 2 yrs just type the msg rn",
+"laws": [
+{
+"act": "provide",
+"service": "safety",
+"amount": -15,
+"unit": "percent",
+"from": 24
+}
+],
+"facts": [
+"spending on police and courts goes down by 15 percent",
+"it starts in two years"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "uhh its 8 dollars a month for everyone over 66 but only if unemployment stays above 9 percent lol gosh hurry up.",
+"laws": [
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"age": [
+66,
+120
+]
+},
+"only_if": [
+[
+"unemployment",
+"above",
+9
+]
+]
+}
+],
+"facts": [
+"the state gives money to people: 8 dollars a month each",
+"only people aged 66 and older",
+"only while unemployment is above 9 percent"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop",
+"drop": "'over 66' leaves 66 out, the law does not"
+},
+{
+"text": "Hey, we just cut school funding by 20 percent and that's going to last a whole year, which is a disaster for kids everywhere. This is a huge mistake that needs to be fixed immediately.",
+"laws": [
+{
+"act": "provide",
+"service": "schools",
+"amount": -20,
+"unit": "percent",
+"until": 12
+}
+],
+"facts": [
+"spending on schools goes down by 20 percent",
+"it lasts 1 year"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "Sir, the state is allocating twenty-five dollars monthly to every individual surviving on less than four dollars a day, but this aid remains strictly conditional on unemployment staying above nine percent. I urge you to issue orders immediately that enforce these limits without exception to prevent fiscal strain.",
+"laws": [
+{
+"act": "give",
+"amount": 25,
+"unit": "dollars a month",
+"who": {
+"income_below": [
+4,
+"dollars a day"
+]
+},
+"only_if": [
+[
+"unemployment",
+"above",
+9
+]
+]
+}
+],
+"facts": [
+"the state gives money to people: 25 dollars a month each",
+"only people who live on less than 4 dollars a day",
+"only while unemployment is above 9 percent"
+],
+"person": "an old general, short orders"
+},
+{
+"text": "Hey, we're bumping healthcare spending for hospitals and doctors by a full 30 percent starting in six months, but don't worry about your paycheck unless you earn more than five times the average income while unemployment stays above 9 percent, because that's when the wage tax goes up by 2 percentage points.",
+"laws": [
+{
+"act": "provide",
+"service": "health",
+"amount": 30,
+"unit": "percent",
+"from": 6
+},
+{
+"act": "tax",
+"on": "pay",
+"amount": 2,
+"unit": "points",
+"who": {
+"income_above": [
+500,
+"percent of usual"
+]
+},
+"only_if": [
+[
+"unemployment",
+"above",
+9
+]
+]
+}
+],
+"facts": [
+"spending on health care (hospitals, doctors) goes up by 30 percent",
+"it starts in six months",
+"tax on wages goes up by 2 percentage points",
+"only people who earn more than 5 times the usual income",
+"only while unemployment is above 9 percent"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "so smoking is banned for everyone but only while unemployment stays above 9 percent. hurry up pls i need to hit send before the meeting",
+"laws": [
+{
+"act": "forbid",
+"what": "smoking",
+"only_if": [
+[
+"unemployment",
+"above",
+9
+]
+]
+}
+],
+"facts": [
+"smoking is forbidden for everybody",
+"only while unemployment is above 9 percent"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "Hey, just heard the state is launching an $8 monthly stipend for everyone aged 55 and up, but it's only kicking in while our debt stays under 60 percent. I think that's a pretty tight deal to roll out right now.",
+"laws": [
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"age": [
+55,
+120
+]
+},
+"only_if": [
+[
+"debt",
+"below",
+60
+]
+]
+}
+],
+"facts": [
+"the state gives money to people: 8 dollars a month each",
+"only people aged 55 and older",
+"only while government debt is below 60 percent"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "I'm really excited about this new plan that cuts the customs duty on imports by exactly 6 percentage points for the next year, which will definitely boost our local businesses and keep the momentum going.",
+"laws": [
+{
+"act": "tax",
+"on": "imports",
+"amount": -6,
+"unit": "points",
+"until": 12
+}
+],
+"facts": [
+"customs duty on imports goes down by 6 percentage points",
+"it lasts 1 year"
+],
+"person": "a chatty mayor who explains why first"
+},
+{
+"text": "smoking is finally forbidden for everybody and we got 1500 inspectors checking it so it should last 4 years",
+"laws": [
+{
+"act": "forbid",
+"what": "smoking",
+"inspectors": 1500,
+"until": 48
+}
+],
+"facts": [
+"smoking is forbidden for everybody",
+"1500 inspectors check it",
+"it lasts 4 years"
+],
+"person": "someone typing in a hurry on a phone, lower case, a typo or two, no full stop"
+},
+{
+"text": "Hey, they just voted to hike customs duties on imports by exactly 3 percentage points. This new tariff hike is going to drive up prices for everyone right now.",
+"laws": [
+{
+"act": "tax",
+"on": "imports",
+"amount": 3,
+"unit": "points"
+}
+],
+"facts": [
+"customs duty on imports goes up by 3 percentage points"
+],
+"person": "a young activist, informal"
+},
+{
+"text": "We have slashed school budgets by thirty percent to fund a new rural relief program that hands out eight dollars monthly exclusively to villagers between sixteen and twenty years of age.",
+"laws": [
+{
+"act": "provide",
+"service": "schools",
+"amount": -30,
+"unit": "percent"
+},
+{
+"act": "give",
+"amount": 8,
+"unit": "dollars a month",
+"who": {
+"age": [
+16,
+20
+],
+"place": "country"
+}
+}
+],
+"facts": [
+"spending on schools goes down by 30 percent",
+"the state gives money to people: 8 dollars a month each",
+"only people aged 16 to 20",
+"only in the countryside, villages"
+],
+"person": "a dry civil servant"
 }
 ]

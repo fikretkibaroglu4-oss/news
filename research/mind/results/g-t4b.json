@@ -1049,5 +1049,296 @@ true,
 ]
 ]
 ]
+],
+"dev/roles": [
+[
+"Everyone over 65 gets 40 dollars a month more.",
+[
+{
+"act": "give",
+"amount": 40,
+"unit": "dollars a month",
+"who": {
+"age": [
+66,
+120
+]
+}
+}
+],
+true,
+35.5,
+[
+[
+"Everyone over 65 gets 40 dollars a month more.",
+"money paid to people",
+0.96,
+[
+"Everyone over [65] gets 40 dollars a month",
+"age"
+],
+[
+"Everyone over 65 gets [40] dollars a month more .",
+"amount"
+]
+]
+]
+],
+[
+"Hire enough nurses and doctors for five thousand more patients",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": 5000,
+"unit": "places"
+}
+],
+true,
+28.4,
+[
+[
+"Hire enough nurses and doctors for five thousand more patients.",
+"more or less health care: hospitals, doctors, nurses",
+1.0,
+[
+"nurses and doctors for [five thousand] more patients",
+"amount"
+]
+]
+]
+],
+[
+"smokes cost 20% more from january, thats 6 months from now",
+[
+{
+"act": "tax",
+"on": "tobacco",
+"amount": 20,
+"unit": "percent of price",
+"until": 6
+}
+],
+false,
+38.0,
+[
+[
+"Smoking costs 20% more from January.",
+"the price of or tax on cigarettes and tobacco",
+1.0
+],
+[
+"This increase applies for six months from now.",
+"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
+1.0,
+[
+"smokes cost [20] % more from january ,",
+"amount"
+],
+[
+"from january , thats [6] months from now",
+"until"
+]
+]
+]
+],
+[
+"Rename the currency after my dog.",
+[
+{
+"act": "not possible here",
+"missing": "Rename the currency after my dog."
+}
+],
+true,
+12.3,
+[
+[
+"The currency will be renamed after my dog.",
+"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
+0.97
+]
+]
+],
+[
+"Students aged 20 to 26 get 80 dollars a month",
+[
+{
+"act": "give",
+"amount": 80,
+"unit": "dollars a month",
+"who": {
+"age": [
+20,
+26
+]
+}
+}
+],
+true,
+43.8,
+[
+[
+"Students aged 20 to 26 get 80 dollars a month.",
+"money paid to people",
+0.96,
+[
+"Students aged [20] to 26 get 80 dollars",
+"age"
+],
+[
+"Students aged 20 to [26] get 80 dollars a month",
+"age"
+],
+[
+"20 to 26 get [80] dollars a month",
+"amount"
+]
+]
+]
+],
+[
+"Town hospitals lose five percent, for three years",
+[
+{
+"act": "provide",
+"service": "health",
+"amount": -5,
+"unit": "percent",
+"until": 36
+}
+],
+false,
+34.6,
+[
+[
+"Town hospitals lose five percent for three years.",
+"more or less health care: hospitals, doctors, nurses",
+1.0,
+[
+"Town hospitals lose [five] percent , for three years",
+"amount"
+],
+[
+"five percent , for [three] years",
+"until"
+]
+]
+]
+],
+[
+"If inflation goes over 12 percent, sales tax down by 1 point",
+[
+{
+"act": "tax",
+"on": "goods",
+"amount": -1,
+"unit": "points",
+"only_if": [
+[
+"inflation",
+"above",
+12
+]
+]
+}
+],
+true,
+35.4,
+[
+[
+"If inflation exceeds 12 percent, sales tax decreases by one point.",
+"the sales tax on goods people buy",
+1.0,
+[
+"If inflation goes over [12] percent , sales tax down",
+"only_if"
+],
+[
+"sales tax down by [1] point",
+"amount"
+]
+]
+]
+],
+[
+"More police: 3000 places.",
+[
+{
+"act": "provide",
+"service": "safety",
+"missing": "amount"
+}
+],
+false,
+20.5,
+[
+[
+"More police stations will be built at 3000 places.",
+"more or less police and courts",
+1.0,
+[
+"More police : [3000] places .",
+"x"
+]
+]
+]
+],
+[
+"No child may work, 200 inspectors look after it. And imports get 2 points cheaper",
+[
+{
+"act": "tax",
+"on": "imports",
+"amount": -2,
+"unit": "points"
+}
+],
+false,
+43.7,
+[
+[
+"No child may work.",
+"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
+0.78
+],
+[
+"Two hundred inspectors look after it.",
+"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
+0.99
+],
+[
+"Imports get two points cheaper.",
+"the duty on goods from abroad",
+1.0,
+[
+"child may work , [200] inspectors look after it .",
+"x"
+],
+[
+". And imports get [2] points cheaper",
+"amount"
+]
+]
+]
+],
+[
+"Make the mountains taller",
+[
+{
+"act": "not possible here",
+"missing": "Make the mountains taller"
+}
+],
+true,
+10.7,
+[
+[
+"Make the mountains taller.",
+"nothing by itself: it only says when, how long, under which condition, for whom or who checks it",
+0.85
+]
+]
+]
 ]
 }
