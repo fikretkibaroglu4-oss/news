@@ -6,24 +6,22 @@ extends RefCounted
 const S := preload("res://core/state.gd")
 const Data := preload("res://core/tables.gd")
 # What the laws in force ask for in a month, all as money or places a year.
-const O_PLACES := 0          ## places in health, schools, safety
-const O_GOODS := 3
-const O_BUILD := 6
-const O_ROADS := 9
-const O_GIVE := 10           ## money for each kind of household
-const O_PAY_TAX := 20        ## share of pay, added for each kind of household
-const O_TAX := 30            ## profit, goods, imports, tobacco (share of its price)
-const O_MEALS := 34          ## worth of meals for each kind of household
-const O_RUN := 44            ## running costs: offices that pay out, inspectors
-const O_COVER := 45          ## share of pupils with a meal
-const O_OBEY := 46           ## share who stop: smoking, unused, child work
-const O_SIZE := 49
+const O_PLACES := 0          ## places in health, schools, safety; goods and buildings go with the place
+const O_ROADS := 3
+const O_GIVE := 4           ## money for each kind of household
+const O_PAY_TAX := 14        ## share of pay, added for each kind of household
+const O_TAX := 24            ## profit, goods, imports, tobacco (share of its price)
+const O_MEALS := 28          ## worth of meals for each kind of household
+const O_RUN := 38            ## running costs: offices that pay out, inspectors
+const O_COVER := 39          ## share of pupils with a meal
+const O_OBEY := 40           ## share who stop: smoking, unused, child work
+const O_SIZE := 43
 
 const START_UP := 0.75       ## years until most of those entitled are registered (D: cash programmes take one to two years)
 const OFFICE_COST := 0.06    ## cost of paying out, of what is paid (Grosh and others 2008: 8 to 10 percent where means are checked, less where not)
 const WILLING := 0.25        ## share who obey a ban that nobody checks (D)
-const WATCHED := 1500.0      ## people one inspector can keep from it (D)
-const MEAL := 1.2            ## dollars for a school meal at the prices of the USA, food and cooking (C: about 1 to 4 in published programmes, WFP 2022); 200 days a year
+const WATCHED := 1500.0      ## people among whom one inspector halves what is done in hiding (D; drink under prohibition in America fell to a third at first, later to two thirds: Miron and Zwiebel 1991)
+const MEAL := 1.2            ## dollars for a school meal at the prices of the United States, food and cooking (C: about 1 to 4 in published programmes, WFP 2022); 200 days a year
 const SPLIT := 0.4           ## a working child brings this part of what an adult of the same home earns (D)
 
 
@@ -108,6 +106,7 @@ static func check(l: CoreState.Land, law: Dictionary) -> Dictionary:
 		elif a["type"] == "amount":
 			if not v is Dictionary or v.get("value") == null: missing.append(k + ".value")
 			elif v.get("unit") not in a["units"]: unknown.append("%s.unit: %s" % [k, v.get("unit")])
+			elif law["act"] == "give" and float(v["value"]) < 0.0: unknown.append(k + ".value: less than nothing (that is a tax)")
 			elif not _fits(law, v["unit"]): unknown.append("%s.unit: %s" % [k, v["unit"]])
 	for k: String in takes:
 		if takes[k]["needed"] and not law.has(k): missing.append(k)
@@ -149,7 +148,7 @@ static func meant(l: CoreState.Land, who: Dictionary, month: int, without: Packe
 	return out
 
 
-## A line of income as dollars of the country a year. Dollars a day are meant as buying power in the USA in 2021, like the poverty line.
+## A line of income as dollars of the country a year. Dollars a day are meant as buying power in the United States in 2021, like the poverty line.
 static func line_of(l: CoreState.Land, a: Dictionary) -> float:
 	if a["unit"] == "dollars a day": return float(a["value"]) * 365.0 * 1.2 / l.p[CoreState.at["ppp"]]
 	var all := 0.0
@@ -194,7 +193,7 @@ static func orders(l: CoreState.Land, month: int, dt: float) -> PackedFloat64Arr
 					var places := v
 					if unit == "percent": places = v * 0.01 * p[at["staff_need"] + s] * CoreServices.need(l, s)
 					elif unit == "dollars a year": places = v * 1e-6 / (each * (1.0 + goods + build))
-					o[O_PLACES + s] += places; o[O_GOODS + s] += places * each * goods; o[O_BUILD + s] += places * each * build
+					o[O_PLACES + s] += places
 					law["costs"] = places * each * (1.0 + goods + build); law["reached"] = places
 				elif d["service"] == "roads":
 					var m := v * 1e-6 if unit == "dollars a year" else v * 0.01 * p[at["give"] + 3] * p[at["output0"]] * _index(l)
@@ -212,9 +211,14 @@ static func orders(l: CoreState.Land, month: int, dt: float) -> PackedFloat64Arr
 					for h in S.HOMES: kids += x[n + S.N_KIDS + h] * 0.66      # those of 5 to 14
 					doers *= kids
 				var staff := maxf(0.0, float(d.get("inspectors", 0.0)))
-				o[O_OBEY + i] = 1.0 - (1.0 - o[O_OBEY + i]) * (1.0 - WILLING) * exp(-staff * reach * WATCHED / maxf(1.0, doers))
+				o[O_OBEY + i] = 1.0 - (1.0 - o[O_OBEY + i]) * (1.0 - WILLING) / (1.0 + staff * reach * WATCHED / maxf(1.0, doers))      # the last ones are the hardest to find
 				law["costs"] = staff * pay * 1.5; o[O_RUN] += law["costs"]; law["reached"] = doers * (1.0 - x[S.HABIT + i])
-	for s in S.SERVED: o[O_PLACES + s] = maxf(o[O_PLACES + s], -p[at["staff_need"] + s] * CoreServices.need(l, s))      # nobody can cut more than there is
+	var sum := maxf(0.0, o[O_ROADS]) + o[O_RUN]
+	for h in S.HOMES: sum += o[O_GIVE + h] + o[O_MEALS + h]
+	for s in S.SERVED:      # nobody can cut more than there is
+		var there := p[at["staff_need"] + s] * CoreServices.need(l, s); var each := p[int(at[CoreServices.NAMES[s]])] * pay
+		o[O_PLACES + s] = maxf(o[O_PLACES + s], -there); sum += maxf(0.0, o[O_PLACES + s]) * each * (1.0 + p[at["goods"] + s] + p[at["build"] + s])
+	if sum > x[n + S.N_OUTPUT]: x[S.PAID] = minf(x[S.PAID], x[n + S.N_OUTPUT] / sum)      # nobody can hand out more in a year than is made in one
 	o[O_COVER] = minf(1.0, o[O_COVER])
 	return o
 

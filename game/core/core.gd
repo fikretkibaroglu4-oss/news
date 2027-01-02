@@ -29,6 +29,9 @@ static func _land(id: String, d: Dictionary) -> CoreState.Land:
 			if v is Array: for i in mini((v as Array).size(), r[2] if r.size() > 2 else r[1]): l.p[at[r[0]] + i] = v[i]
 			else: l.p[at[r[0]]] = v
 	var x := l.x; var p := l.p; var s: Dictionary = d["x"]; var n := S.NOW
+	var whole := 0.0      # the file is rounded; shares of one whole must be one whole
+	for h in S.HOMES: whole += p[at["owners"] + h]
+	for h in S.HOMES: p[at["owners"] + h] /= whole
 	for i in 210: x[S.HEADS + S.HOMES + i] = s["heads"][i]
 	for i in 21: x[S.YEARS + 1 + i] = s["years"][i]; x[S.LEARNT + 1 + i] = s["years"][i]
 	for i in 10: x[S.LIVING + i] = s["living"][i]; p[at["base_living"] + i] = s["living"][i]; p[at["living0"]] += s["living"][i]
@@ -76,9 +79,9 @@ static func _land(id: String, d: Dictionary) -> CoreState.Land:
 	var lack := maxf(0.0, spend + p[at["rate"]] * debt - x[n + S.N_TAKEN])
 	var must := debt + lack * CoreLenders.TERM * 0.5
 	# Where a market sets the price (countries outside the World Bank's list of borrowers), the interest itself says what lenders believe: who pays next to nothing beyond the world rate is thought safe.
-	if not l.known("debt_abroad"): must = maxf(must, CoreLenders.believed(debt, maxf(0.0005, p[at["rate"]] - p[at["inflation"]] - CoreLenders.WORLD_RATE), p[at["swing"]]))
+	if not l.known("debt_abroad"): must = maxf(must, CoreLenders.believed(debt, maxf(0.0005, p[at["rate"]] - CoreLenders.expected(l) - CoreLenders.WORLD_RATE), p[at["swing"]]))
 	p[at["belief"]] = maxf(1.0, (must - own) / maxf(1e-9, most - own)); p[at["risk0"]] = CoreLenders.extra(debt, CoreLenders.limit(l), p[at["swing"]])
-	x[S.ODD] = p[at["rate"]] - p[at["inflation"]] - CoreLenders.WORLD_RATE - p[at["risk0"]]
+	x[S.ODD] = p[at["rate"]] - CoreLenders.expected(l) - CoreLenders.WORLD_RATE - p[at["risk0"]]
 	x[n + S.N_LIMIT] = CoreLenders.limit(l); x[n + S.N_SPENT] = spend + p[at["rate"]] * debt; x[n + S.N_RISK] = p[at["risk0"]]
 	p[at["base_drive"] + 27] = p[at["risk0"]]
 	return l
@@ -129,13 +132,17 @@ static func apply(l: CoreState.Land, c: Dictionary, month: int) -> Dictionary:
 # --- Trying out ---------------------------------------------------------------------------------------------------
 
 ## Runs copies of one country, each with its own list of commands, and compares them with a copy in which nothing is decided. The game itself is not touched.
-## Same luck in all. Returns for each variant {answers, changed: [{figure, without, with, causes}], by size}.
+## Same luck in all. Returns for each variant {answers, open: what came back unknown, missing or uncounted, changed: [{figure, without, with, causes}] by size, who: who lives on more or less}.
 func tryout(country: String, variants: Array, months := 48, most := 12) -> Array:
 	if not world.index.has(country): return [{"unknown": ["country: " + country]}]
 	var place: int = world.index[country]; var base := ahead(place, [], months); var out := []
 	for v: Array in variants:
 		var answers := []; var l := ahead(place, v, months, answers)
-		out.append({"answers": answers, "changed": CoreWhy.compare(l, base, most)})
+		var open := []
+		for a: Dictionary in answers:
+			for k: String in ["unknown", "missing", "uncounted"]:
+				for what: String in a.get(k, []): open.append([k, what])
+		out.append({"answers": answers, "open": open, "changed": CoreWhy.compare(l, base, most), "who": CoreWhy.winners(l, base)})
 	return out
 
 

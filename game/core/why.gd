@@ -23,6 +23,24 @@ static func causes(l: CoreState.Land, what: String) -> Array:
 	return out
 
 
+## Who lives on more and who on less than in the twin: [{fifth 1 = poorest, place, heads, percent}], who gains most first.
+static func winners(l: CoreState.Land, twin: CoreState.Land) -> Array:
+	var out := []
+	for h in S.HOMES:
+		var a := twin.x[S.NOW + h]; var b := l.x[S.NOW + h]
+		if a < 1.0 or b < 1.0: continue
+		out.append({"fifth": (h >> 1) + 1, "place": "town" if h & 1 else "country", "heads": roundf(b), "percent": ((l.x[S.LIVING + h] + _gifts(l, h)) / b / ((twin.x[S.LIVING + h] + _gifts(twin, h)) / a) - 1.0) * 100.0})
+	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p["percent"] > q["percent"])
+	return out
+
+
+static func _gifts(l: CoreState.Land, h: int) -> float:      # things given instead of money
+	var v := 0.0
+	for law: Dictionary in l.laws:
+		if law["law"].get("service") == "meals" and law["costs"] > 0.0 and law.has("gave"): v += law["gave"][h]
+	return v
+
+
 ## What differs between a country and its twin: conditions and the figures of money and people, largest first, each with the causes that differ.
 static func compare(l: CoreState.Land, twin: CoreState.Land, most: int) -> Array:
 	var out := []

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Lets every country run with its laws of today and writes down what comes of it, for tools/core/look.py. No judgement here.
-## godot --headless --path game -s res://core/checks/survey.gd -- out=FILE [years=60] [luck=1] [seed=1] [start=FILE] [parts=1]
+## godot --headless --path game -s res://core/checks/survey.gd -- out=FILE [years=60] [luck=1] [seed=1] [start=FILE] [parts=1] [links=FILE] [care=1]
 const S := preload("res://core/state.gd")
 const KEYS := ["pop", "births", "child_deaths", "adult_deaths", "output", "gap", "price", "jobless", "taken", "spent", "debt", "limit", "risk", "rate", "paid", "talks", "machines", "roads", "invest", "trade", "reach", "order", "integrity", "knowhow", "school", "living", "gini", "kids", "old", "upswing", "short", "moved", "lost", "interest", "could", "force", "water", "power", "homicides", "road_deaths", "attendance", "learning", "born", "poor"]
 
@@ -21,10 +21,29 @@ func _init() -> void:
 	var o := {"years": "60", "luck": "1", "seed": "1", "parts": "1"}
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var c := Core.new(); var t := Time.get_ticks_msec(); c.begin(int(o["seed"]), CoreTables.start(o["start"]) if o.has("start") else {}); c.world.luck = o["luck"] == "1"; c.world.parts = int(o["parts"])
+	if o.has("links"):      # sizes estimated on other countries, for a fair replay
+		var f: Dictionary = CoreTables._read_any(o["links"])
+		for k in f["links"].size(): CoreConditions.w[k] = f["links"][k]
+		for name: String in f["conditions"]: var q := CoreTables.conds.find(name); var d: Dictionary = f["conditions"][name]; CoreConditions.trend[q] = d["trend"]; CoreConditions.own[q] = d["own"]; CoreConditions.poorer[q] = d["poor"]
 	var out := {}; var t1 := Time.get_ticks_msec()
 	for l in c.world.lands: out[l.id] = [row(l)]
 	for y in int(o["years"]):
+		if o.has("care"): _care(c)
 		for m in 12: c.step()
 		for l in c.world.lands: out[l.id].append(row(l))
 	print("start %d ms, %.1f ms a month" % [t1 - t, float(Time.get_ticks_msec() - t1) / 12.0 / maxi(1, int(o["years"]))])
 	FileAccess.open(o["out"], FileAccess.WRITE).store_string(JSON.stringify({"year0": c.world.year0, "keys": KEYS, "lands": out})); quit()
+
+
+## Governments that mind their money and nothing else, through the same commands as everybody: a deficit above 3 percent of output is narrowed by up to one percent a year, half by taxes on pay
+## and goods, half by services; a surplus is given back the same way. Not part of the core: it shows whether the world holds when somebody governs it.
+var effort := {}
+func _care(c: Core) -> void:
+	for l in c.world.lands:
+		var n := S.NOW; var y := l.x[n + S.N_OUTPUT]; var lack := (l.x[n + S.N_SPENT] - l.x[n + S.N_TAKEN]) / y * 100.0; var e: float = effort.get(l.id, 0.0)
+		var step := clampf(lack - 3.0, 0.0, 1.0) - clampf(0.0 - lack, 0.0, 1.0) * 0.5
+		if step == 0.0: continue
+		e += step; effort[l.id] = e; var spend := 0.0
+		for k in 4: spend += l.p[CoreState.at["give"] + k] * 100.0
+		for law: Dictionary in [{"act": "tax", "on": "pay", "amount": {"value": e * 0.25 / l.p[CoreState.at["wage"]], "unit": "points"}}, {"act": "tax", "on": "goods", "amount": {"value": e * 0.25 / 0.6, "unit": "points"}}]: c.command(l.id, {"do": "propose", "law": law})
+		for s: String in ["health", "schools", "safety", "roads"]: c.command(l.id, {"do": "propose", "law": {"act": "provide", "service": s, "amount": {"value": maxf(-60.0, -e * 0.5 / spend * 100.0), "unit": "percent"}}})

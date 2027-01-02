@@ -20,9 +20,10 @@ const BANK := 1.3             ## the same for one percent of strain today, befor
 const TRADE := 1.0              ## trade lost for one percent of price (Hooper, Johnson and Marquez 2000: about one, both ways together)
 const WORKS_LESS := 0.25        ## hours and effort lost for what a tax leaves less of pay (Chetty 2012: 0.33 and 0.25)
 const INVESTS_LESS := 0.5       ## investment lost for what a tax leaves less of profit
+const MOST_TAX := 0.9           ## part of pay and profit that can be taken at most: beyond it nobody declares any (D)
 const HIDES := 0.25             ## part of the base that goes into hiding for what a tax on goods adds (D)
 const SMOKES_LESS := 0.45       ## tobacco not bought for one percent of price (IARC 2011: 0.4 rich, 0.5 poor)
-const TOBACCO := 0.15           ## of what homes spend, if all smoked: 3 percent where a fifth do (D)
+const TOBACCO := 0.08           ## of what homes spend, if all smoked: nearly 2 percent in Europe, where a quarter do (C: Eurostat household accounts 2022)
 const DUTY := 0.45              ## of the price of tobacco that is tax today (C: WHO, world mean about 0.6 rich, 0.35 poor)
 const NORMAL := 0.03            ## growth at which households' savings keep step with income
 const HABIT := [0.1, 0.1, 0.2, 0.2, 0.4, 0.4, 0.7, 0.7, 1.2, 1.2]      ## years until spending follows income: the poor at once, the rich late (C: Jappelli and Pistaferri 2010)
@@ -47,7 +48,7 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	var keep := PackedFloat64Array(); keep.resize(S.HOMES); var weight := PackedFloat64Array(); weight.resize(S.HOMES); var sum := 0.0; var work := 0.0; var workers := 0.0
 	var child := p[at["habits"] + 2] * (x[S.HABIT + 2] - 1.0) * 0.66 * I.SPLIT; var all0 := 0.0
 	for h in S.HOMES:
-		keep[h] = clampf(p[at["pay_tax"] + h] * minf(1.0, clean) + o[I.O_PAY_TAX + h] * clean, 0.0, 1.0)
+		keep[h] = clampf(p[at["pay_tax"] + h] * minf(1.0, clean) + o[I.O_PAY_TAX + h] * clean, 0.0, MOST_TAX)
 		var emp := x[n + S.N_FORCE + h] * (1.0 - minf(1.0, jobless * p[at["idle"] + h])); workers += emp
 		var w := maxf(0.0, emp + x[n + S.N_KIDS + h] * child) * p[at["skill"] + h]; all0 += emp * p[at["skill"] + h]
 		weight[h] = w; sum += w; work += w * pow((1.0 - keep[h]) / (1.0 - p[at["pay_tax"] + h]), WORKS_LESS)
@@ -76,19 +77,22 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, cost: PackedFloat64Ar
 	var tob := o[I.O_TAX + 3]; var tob_base := TOBACCO * spent * p[at["habits"]] * smoke; line[6] = tob_base * tob * clean - TOBACCO * spent * p[at["habits"]] * (1.0 - smoke) * DUTY
 	line[2] = goods_rate * spent
 	var before := could(l, 1.0)      # what trade and investment go by: size of the economy
-	var price := x[S.PRICE]; var dear := price + BANK * gap; var customs := o[I.O_TAX + 2]
-	var invest := p[use] * before * exp(x[S.Z + 11] - dear) * pow(maxf(0.0, 1.0 - o[I.O_TAX] / maxf(0.05, 1.0 - p[at["profit_rate"]])), INVESTS_LESS)
+	var price := x[S.PRICE]; var dear := price + BANK * gap; var customs := maxf(-p[take + 2] / p[use + 2], o[I.O_TAX + 2])      # a tax can be lowered to nothing; less would be a gift
+	var invest := p[use] * before * exp(x[S.Z + 11] - dear) * pow(maxf(0.0, 1.0 - maxf(-p[at["profit_rate"]], o[I.O_TAX]) / maxf(0.05, 1.0 - p[at["profit_rate"]])), INVESTS_LESS)
 	var offered := p[use + 1] * before * exp(-TRADE * (price - level)); var sold := offered * market
 	var wedge := line[2] + line[6] - t0 * spent
 	var home := (spent - wedge) + invest + bought; var home0 := (p[use + 3] + p[use]) * y0 + p[at["bought0"]]
-	var imports := p[use + 2] * y0 * home / home0 * exp(TRADE * (price - level)) * pow(1.0 + maxf(-0.9, customs), -TRADE)
+	var part := p[use + 2] * y0 / (home0 + p[use + 1] * y0); var cheap := part * exp(TRADE * (price - level))
+	var imports := (home + sold) * cheap / (1.0 - part + cheap) / (1.0 + customs)      # the part of all that is sold here and from here that comes from abroad: more when it is cheaper, never more than all. Customs: the same money buys less
 	line[3] = imports * maxf(0.0, p[take + 2] / p[use + 2] + customs) * clean; var dearer := line[3] - imports * p[take + 2] / p[use + 2] * minf(1.0, clean)
 	home -= dearer; wedge += dearer
+	# When everybody works, no more can be made, whatever is paid for it: the rest comes from abroad.
+	var room := maxf(0.03, p[at["jobless"]]) / OKUN; imports += maxf(0.0, home + sold - imports + public_pay - can * (1.0 + room))
 	line[4] = p[take + 3] * y; line[5] = p[take + 4] * y0 * x[n + S.N_POP] / p[b + S.N_POP]
 	# --- firms: what is left is profit, part of it goes to the owners
 	var interest := x[S.RATE] * maxf(0.0, x[S.DEBT] + x[S.DEBT + 1]); var home_part := x[S.DEBT] / maxf(1e-9, x[S.DEBT] + x[S.DEBT + 1])
 	var profit := y + wedge - wages - line[2] - line[6] - line[3] - line[4] + line[13]
-	line[1] = maxf(0.0, profit) * clampf(p[at["profit_rate"]] * minf(1.0, clean) + o[I.O_TAX] * clean, 0.0, 1.0)
+	line[1] = maxf(0.0, profit) * clampf(p[at["profit_rate"]] * minf(1.0, clean) + o[I.O_TAX] * clean, 0.0, MOST_TAX)
 	var out := p[at["payout"]] * maxf(0.0, profit - line[1] + interest * home_part * (1.0 if x[S.TALKS] <= 0.0 else 0.0) - p[at["interest0"]] * y)
 	# --- write it down: from, to
 	flow[FIRMS] += spent + bought + sold + line[13] - (wages - public_pay) - line[2] - line[6] - line[3] - line[4] - line[1] - imports - out
@@ -136,19 +140,19 @@ static func _borrow(l: CoreState.Land, line: PackedFloat64Array, flow: PackedFlo
 	flow[FIRMS] += interest * home_part; flow[ABROAD] += interest * (1.0 - home_part); flow[STATE] -= interest
 	var lack := spend + interest - taken
 	# Inflation pays part of every debt in own money; of debt abroad only what money loses there.
-	var eaten := x[S.DEBT] * p[at["inflation"]] + x[S.DEBT + 1] * minf(p[at["inflation"]], 0.02)
+	var eaten := x[S.DEBT] * p[at["inflation"]] + x[S.DEBT + 1] * minf(p[at["inflation"]], CoreLenders.ABROAD_LOSES)
 	if debt <= 0.0: eaten = 0.0
-	flow[FIRMS] -= x[S.DEBT] * p[at["inflation"]] if debt > 0.0 else 0.0; flow[ABROAD] -= x[S.DEBT + 1] * minf(p[at["inflation"]], 0.02) if debt > 0.0 else 0.0; flow[STATE] += eaten
+	flow[FIRMS] -= x[S.DEBT] * p[at["inflation"]] if debt > 0.0 else 0.0; flow[ABROAD] -= x[S.DEBT + 1] * minf(p[at["inflation"]], CoreLenders.ABROAD_LOSES) if debt > 0.0 else 0.0; flow[STATE] += eaten
 	line[19] = eaten
 	# What can be paid next month: all of it, or what comes in and what is lent.
 	var aim := 1.0
-	if talks: aim = minf(1.0, taken / maxf(1e-6, full))
+	if talks: aim = clampf(taken / maxf(1e-6, full), 0.0, 1.0)
 	else:
 		var can := maxf(0.0, most - debt * (1.0 - dt / CoreLenders.TERM)) / dt; var want := full + interest - taken + debt / CoreLenders.TERM
 		if want > can:
 			aim = maxf(0.0, 1.0 - (want - can) / full)
 			var hardest := 1.0 - CoreLenders.TURN_OVER      # below this it no longer turns over what it takes in, it stops paying interest instead
-			if aim * full < taken * hardest: x[S.TALKS] = p[at["talk_years"]]; aim = minf(1.0, taken / full)
+			if aim * full < taken * hardest: x[S.TALKS] = p[at["talk_years"]]; aim = clampf(taken / full, 0.0, 1.0)
 	x[S.PAID] += (aim - x[S.PAID]) * (1.0 - exp(-dt / 0.25))
 	# Who lends the rest: at home and abroad as before. A surplus pays back.
 	var more := (lack - eaten) * dt; var abroad := x[S.DEBT + 1] / maxf(1e-9, debt) if debt > 0.0 else 0.0
@@ -156,7 +160,7 @@ static func _borrow(l: CoreState.Land, line: PackedFloat64Array, flow: PackedFlo
 	# The price of lending follows the danger, as old debt is replaced by new.
 	var risk := CoreLenders.extra(debt, most, swing)
 	x[S.ODD] *= exp(-CoreLenders.CALM * dt)
-	x[S.RATE] += (maxf(0.0, p[at["inflation"]] + CoreLenders.WORLD_RATE + risk + x[S.ODD]) - x[S.RATE]) * (1.0 - exp(-dt / CoreLenders.TERM))
+	x[S.RATE] += (maxf(0.0, CoreLenders.expected(l) + CoreLenders.WORLD_RATE + risk + x[S.ODD]) - x[S.RATE]) * (1.0 - exp(-dt / CoreLenders.TERM))
 	x[n + S.N_LIMIT] = most; x[n + S.N_RISK] = risk
 	if talks:
 		x[S.TALKS] -= dt

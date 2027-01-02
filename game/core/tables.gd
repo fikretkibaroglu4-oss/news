@@ -8,12 +8,12 @@ static var links: Dictionary = _read("links.json")
 static var conds: PackedStringArray = PackedStringArray(links["conditions"].keys())
 
 
-static func _read(name: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(DIR + name))
+static func _read(name: String) -> Dictionary: return _read_any(DIR + name)
+static func _read_any(path: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
 static func start(path := DIR + "start.json") -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _read_any(path)
 
 
 static var _plus := _each("plus", 0.0)

@@ -111,4 +111,18 @@ def main():
     path.write_text('{\n"note": %s,\n"conditions": {\n%s\n},\n"links": [\n%s\n]\n}\n' % (json.dumps(spec["note"]), ",\n".join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in spec["conditions"].items()), lines(spec["links"])))
 
 
-if __name__ == "__main__": main()
+def without(fold, folds, path):
+    """The same sizes estimated without every country of one fold, for judging the replay on exactly those. Writes them to `path` and changes nothing else."""
+    global rows
+    every = rows; out_ = set(sorted(RAW["pop"])[fold::folds]); rows = lambda *a, **k: [r for r in every(*a, **k) if r[0] not in out_]
+    new = {"left_out": sorted(out_), "conditions": {}, "links": [l.get("fit", l["w"]) for l in SPEC["links"]]}
+    for t, info in SPEC["conditions"].items():
+        if t not in SERIES: continue
+        L = [l for l in SPEC["links"] if l["to"] == t and l["from"] in SERIES]; R = rows(t, [l["from"] for l in L]); W = weigh(t, L, R, info["pace"] <= 1.5); T = float(np.mean([r[6] for r in R]))
+        b, _, _ = solve([(r[0], r[1] - sum(w[3] * d for w, d in zip(W, r[4])), r[2], r[3], [], 0, r[6], r[7], r[8]) for r in R], [], []); kappa = lambda k: -math.log(1 - min(0.95, max(0.0, k))) / T
+        new["conditions"][t] = {"trend": float(b[0]), "own": kappa(b[1]), "poor": kappa(b[2])}
+        for l, w in zip(L, W): new["links"][SPEC["links"].index(l)] = w[3]
+    json.dump(new, open(path, "w"))
+
+
+if __name__ == "__main__": main() if len(sys.argv) < 2 else without(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])

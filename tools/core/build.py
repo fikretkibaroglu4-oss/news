@@ -20,8 +20,9 @@ FAULTY = {("ZWE", "schools_gov")}      # 60 percent of GDP is published for 2020
 def get(c, key, name, scale=1.0, reach=25):
     """Published value up to the start, else the middle of the 15 most alike that have one."""
     v, y = near(name, c, LAST, reach) if (c, name) not in FAULTY else (None, None)
+    if v is None and YEAR < 2026 and RAW[name].get(c): y = min(map(int, RAW[name][c])); v = RAW[name][c][str(y)]      # for the replay only: the first year anybody counted it, even if that is later
     if v is not None: src[c][key] = [round(v * scale, 5), y, 1]; return v * scale
-    got = [x for d in most_alike(c) if (x := near(name, d, LAST, reach)[0]) is not None][:15]
+    got = [x for d in most_alike(c) if (x := near(name, d, LAST, reach)[0]) is not None][:15] or [RAW[name][d][min(RAW[name][d], key=int)] for d in most_alike(c) if RAW[name].get(d)][:15]
     v = median(got) * scale; src[c][key] = [None, LAST, 0]; return v
 
 
@@ -118,13 +119,13 @@ def country(c):
     p["return"] = 0.09 * cond["learning"] / 470       # a year of school adds 9 percent to pay (Psacharopoulos and Patrinos 2018), more where pupils learn more (C)
     pupils = sum(heads[a] * still_at_school(a * 5 + 2.5, e) for a in range(AGES))
     # --- what is made and what it is used for
-    g = {k: get(c, k, k, 0.01) for k in ("cons", "gov_cons", "exports", "imports", "invest")}; g["remit"] = get(c, "remit", "remit", 0.01, 8)
+    g = {k: get(c, k, k, 0.01) for k in ("cons", "gov_cons", "exports", "imports", "invest")}; g["invest"] = max(g["invest"], 0.05); g["remit"] = get(c, "remit", "remit", 0.01, 8)
     gi = get(c, "gov_invest", "gov_invest", 0.01); gi = min(max(gi, 0.005), 0.15, g["invest"] * 0.7)
     rev = min(0.9, get(c, "revenue", "imf_GGR_G01_GDP_PT", 0.01)); exp = min(1.1, get(c, "spending", "imf_G_X_G01_GDP_PT", 0.01))
     debt = get(c, "debt", "imf_GGXWDG_NGDP", 0.01); owed = get(c, "interest", "imf_ie", 0.01, 12)
     if not s["interest"][2] or LAST - s["interest"][1] > 6:      # the rate carries over better than the sum
         rates = [near("imf_ie", d, LAST, 12)[0] / near("imf_GGXWDG_NGDP", d, near("imf_ie", d, LAST, 12)[1])[0] for d in most_alike(c) if near("imf_ie", d, LAST, 12)[0] and near("imf_GGXWDG_NGDP", d, near("imf_ie", d, LAST, 12)[1])[0]][:15]; owed = min(owed, debt * 0.15) if s["interest"][2] else debt * median(rates)
-    owed = min(owed, 0.25 * debt + 1e-4, 0.5 * rev)
+    owed = min(owed, 0.25 * debt + 1e-4, 0.5 * rev, 0.5 * exp)
     health, hall, hext = get(c, "health_money", "health_gov", 0.01), get(c, "health_all", "health_all", 0.01), get(c, "health_ext", "health_ext", 0.01)
     school, arms = get(c, "school_money", "schools_gov", 0.01), get(c, "arms_money", "milex", 0.01)
     social = get(c, "protection_share", "protection_share", 0.01) * exp

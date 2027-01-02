@@ -12,6 +12,13 @@ const LOSS := 0.37            ## what lenders lose in a settlement, mean of 180 
 const OTHER_SWINGS := 0.05    ## what moves a debt ratio in a year beside growth: banks to rescue, exchange rates, hidden debts (B: residual of debt ratios, IMF 2016)
 const TALK_YEARS := 2.33      ## length of talks, mean of 28 months (Das, Papaioannou and Trebesch 2012)
 const CALM := 0.08            ## speed at which what a state pays beyond or below world rate and risk returns to them: 0.45 of it is still there after ten years (B: effective real rates of 149 states, 2000 to 2020)
+## Inflation that lenders ask to be paid for: that of the country for what is owed at home; for what is owed abroad, in other people's money, only what that loses.
+static func expected(l: CoreState.Land) -> float:
+	var all := l.x[S.DEBT] + l.x[S.DEBT + 1]; var away := clampf(l.x[S.DEBT + 1] / all, 0.0, 1.0) if all > 1e-9 else 0.0; var own := l.p[CoreState.at["inflation"]]
+	return own * (1.0 - away) + minf(own, ABROAD_LOSES) * away
+
+
+const ABROAD_LOSES := 0.02     ## what the money in which states borrow abroad loses in a year: what its central banks aim at
 static var _gain := PackedFloat64Array()
 
 
@@ -39,7 +46,7 @@ static func limit(l: CoreState.Land) -> float:
 	var swing := p[at["swing"]]; var people := (x[n + S.N_BORN] - x[n + S.N_DIED] + x[n + S.N_MOVED]) / x[n + S.N_POP]
 	var beyond := 0.3 * (x[S.GREW + 1] - WORLD_RATE) + people * (0.3 if people > 0.0 else 1.0)
 	var g := minf(0.999, gain(swing * sqrt(TERM)) * exp(beyond * TERM))
-	return p[at["belief"]] * TURN_OVER * x[n + S.N_TAKEN] * TERM * g / (1.0 - g) + p[at["assets"]] * x[n + S.N_OUTPUT]      # what the state owns in claims on others, published for 86 states; its returns are in its other income
+	return p[at["belief"]] * TURN_OVER * maxf(0.0, x[n + S.N_TAKEN]) * TERM * g / (1.0 - g) + p[at["assets"]] * x[n + S.N_OUTPUT]      # what the state owns in claims on others, published for 86 states; its returns are in its other income
 
 
 ## Chance that the debt outgrows what lenders carry before it falls due, and the extra interest that makes up for it.

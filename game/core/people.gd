@@ -87,7 +87,7 @@ static func count(l: CoreState.Land, t: int, into: float) -> void:
 	for i in 40: x[n + i] = 0.0
 	var pop := 0.0; var made := 0.0; var care := 0.0; var pupils := 0.0; var women := 0.0; var taught := 0.0
 	var ret: float = p[at["return"]]; var wk: int = at["work"]; var wm: int = at["women"]
-	var years := l.level(7)
+	var years := l.level(7); var years0 := CoreTables.from_z(7, p[at["z0"] + 7])
 	for k in S.AGES:
 		var a := k * S.HOMES; var all := 0.0
 		for h in S.HOMES: all += x[a + h]; x[n + h] += x[a + h]
@@ -95,6 +95,8 @@ static func count(l: CoreState.Land, t: int, into: float) -> void:
 		var kid := 1.0 if k <= 2 else (1.0 - f if k == 3 else 0.0)
 		var old := 1.0 if k >= 14 else (f if k == 13 else 0.0)
 		var work := _age(p, wk, k, f)
+		if k >= 3 and k <= 7 and work > 0.0:      # who sits in class is not at work: longer schooling takes the young out of the labour force
+			var mid := (k - 1 + f) * 5.0 + 2.5; work *= (1.0 - at_school(mid, years)) / (1.0 - at_school(mid, years0))
 		if kid > 0.0:
 			for h in S.HOMES: x[n + S.N_KIDS + h] += x[a + h] * kid
 		if old > 0.0:

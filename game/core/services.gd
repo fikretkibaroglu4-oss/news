@@ -56,8 +56,8 @@ static func step(l: CoreState.Land, o: PackedFloat64Array, dt: float) -> PackedF
 		short += maxf(0.0, want - own)
 		var each := p[facts] * pay
 		out[s * 3] = own * each + maxf(0.0, learn - TRAIN[s] * leaving) * 0.4 * each * paid      # more training than usual costs the state four tenths of a place (D)
-		out[s * 3 + 1] = (p[at["goods"] + s] * each * law + o[CoreInstruments.O_GOODS + s]) * paid
-		out[s * 3 + 2] = (p[at["build"] + s] * each * law + o[CoreInstruments.O_BUILD + s]) * paid
+		out[s * 3 + 1] = p[at["goods"] + s] * each * law * paid
+		out[s * 3 + 2] = p[at["build"] + s] * each * law * paid
 		x[S.BUILT + s] += out[s * 3 + 2] * dt - x[S.BUILT + s] * (1.0 - exp(-WEAR * dt))
 	x[n + S.N_SHORT] = short
 	# The offices of the state: kept by the money for them, or they decay; then less of everything arrives.
